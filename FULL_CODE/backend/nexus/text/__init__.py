@@ -21,14 +21,16 @@ from dataclasses import dataclass
 
 from nexus.config import Settings
 from nexus.contracts import IntakeRecord, TextAnalysis
-from nexus.text import context, context_rules
+from nexus.text import category, context, context_rules, signs
 from nexus.text._cache import compiled
+from nexus.text.category import Categories, categorise
 from nexus.text.context import age_band, context_flags
 from nexus.text.context_rules import Evidence, Route, apply_rules
 from nexus.text.duration import fever_days
 from nexus.text.lexicon import RawHit, Vocabulary, make_doc, new_vocabulary
 from nexus.text.negation import negate
 from nexus.text.script import detect_language
+from nexus.text.signs import SignRoute, level1_signs
 
 # The 20 uninformative complaints (lowercased, stripped). "" covers blank cells; "nan" covers a
 # blank cell that was stringified upstream.
@@ -62,6 +64,8 @@ JUNK_STRINGS: frozenset[str] = frozenset(
 class _Engine:
     vocab: Vocabulary
     routes: list[Route]
+    sign_routes: list[SignRoute]
+    categories: Categories
     context_pids: dict[str, frozenset[int]]
     fever_pids: frozenset[int]
 
@@ -69,9 +73,13 @@ class _Engine:
 def _build(cfg: Settings) -> _Engine:
     vocab = new_vocabulary(cfg)
     routes = context_rules.register(vocab, cfg)
+    sign_routes = signs.register(vocab, cfg)
+    categories = category.register(vocab, cfg)
     context_pids = context.register(vocab, cfg)
     vocab.freeze()
-    return _Engine(vocab, routes, context_pids, vocab.concepts.get("fever", frozenset()))
+    return _Engine(
+        vocab, routes, sign_routes, categories, context_pids, vocab.concepts.get("fever", frozenset())
+    )
 
 
 def analyse(rec: IntakeRecord, cfg: Settings) -> TextAnalysis:
@@ -88,6 +96,7 @@ def analyse(rec: IntakeRecord, cfg: Settings) -> TextAnalysis:
     days = fever_days(doc, fever_tokens, cfg)
     ev = Evidence(doc=doc, hits=dict(hits), age=rec.age, sex=rec.sex, context=ctx, fever_days=days)
     flags, candidates = apply_rules(eng.routes, ev)
+    cat, locked, hint = categorise(eng.categories, ev)
     return TextAnalysis(
         original=original,
         normalised=doc.normalised,
@@ -96,12 +105,12 @@ def analyse(rec: IntakeRecord, cfg: Settings) -> TextAnalysis:
         context=ctx,
         flags=flags,
         candidate_flags=candidates,
-        level1_signs=[],
+        level1_signs=level1_signs(eng.sign_routes, ev, flags),
         negated=sorted({h.phrase for h in negated}),
         fever_days=days,
-        complaint_category="",
-        specialty_locked=False,
-        dept_hint=None,
+        complaint_category=cat,
+        specialty_locked=locked,
+        dept_hint=hint,
         resource_estimate=None,
         resource_evidence=[],
     )

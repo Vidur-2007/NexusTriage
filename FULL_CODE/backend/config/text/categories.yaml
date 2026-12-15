@@ -1,0 +1,176 @@
+# Owner: C. Complaint category -> department hint (primer Section 5; data/departments.csv).
+# The first category in `order` with a passing route wins (route grammar as in config/lexicon);
+# no match -> "medical". `lock: always` -> specialty_locked at any age; `lock_age_min: N` -> locked
+# from age N (children's medical complaints belong to Paediatrics, which A's router handles).
+# Infants below this age are never specialty-locked and get the infant hint (all infants < 3 months -> Paediatrics).
+unlock_below_age: 0.25
+infant_dept: Paediatrics
+order: [eye, ent, dental, skin, surgical, injury, obg, psych, cardiac_stable, chest_tb, admin]
+default: medical
+categories:
+  medical:
+    dept: General Medicine
+  eye:
+    dept: Ophthalmology
+    lock: always
+    excludes: [aankhen thodi andar, aankhen andar, aankhen band, "@sunken_eyes", ankhon ke aage andhera, cannot open eyes, "@fever", "@jaundice", peeli, yellow eyes, chokh holud, aankhen peeli]
+    phrases:
+      en: [difficulty reading small letters, reading small letters, eye, eyes, red eye, eye pain, in eye, vision, cannot see far, cannot read, spectacles, glasses, cataract,
+           eye flu, watering from eye, something fell in eye]
+      hinglish: [chhote akshar nai, door ka saaf nahi, aankh, aankhen, aankh mein, aankh laal, chashma, motiyabind, door ka saaf, chhote akshar, padhne mein dikkat,
+                 nazar kamzor, dikhta nahi, dhundhla dikh]
+      hi-deva: [आँख, मोतियाबिंद, चश्मा]
+      te-latn: [choopu mandaginchindi, choopu, kallu erraga, kanti]
+      ta-latn: [kann sivappaa, paarvai mangal, kannula]
+      bn-latn: [chokh lal, chokhe, chokh, jhapsa lagchhe]
+      mr-latn: [dolyat, dole laal, motibindu, nit disat nahi, dola]
+  ent:
+    dept: ENT
+    lock: always
+    phrases:
+      en: [nose bleeding, bead in nose, put a bead, something in ear, ear, ear pain, ear ache, ear discharge, blocked ear, tonsils, tonsil, nose bleed, bleeding from nose,
+           hearing less]
+      hinglish: [nakseer, kaan, kaan mein dard, kaan band, kaan se, kam sunai, naak se khoon, naak mein, gale ki gilti,
+                 kaan mein kuch daal]
+      hi-deva: [कान, नाक से खून]
+      te-latn: [vinikidi taggindi, chevi, mukku nunchi raktam]
+      ta-latn: [kaadhu, mookula rathsm, mookula ratham]
+      bn-latn: [nak diye rokto, kaan byatha]
+      mr-latn: [kaanatun pu, kami aiku, kaan dukhtay]
+    routes:
+      - name: throat_without_cold
+        phrases: [sore throat, throat pain, gala dukh, gale mein dard, gale mein kharash, gala kharab, nigalne mein dard,
+                  gonthu noppi, gola byatha, pain on swallowing]
+        excludes: ["@cough", balgam, zukaam, sardi, blocked nose, running nose, chheenkein, sneezing, naak beh, cold, "@fever"]
+
+  dental:
+    dept: Dental
+    lock: always
+    excludes: [kutte, dog, bitten, daant gade, teeth marks]
+    phrases:
+      en: [tooth, toothache, teeth, cavity, gum, gums, gum swelling, wisdom tooth, gum bleeding]
+      hinglish: [masoodon se khoon, daatun karte samay, daant, daadh, masoode, akal daadh, gaal daant]
+      hi-deva: [दाँत, दाढ़]
+      te-latn: [pannu, pannu noppi, chigulla]
+      ta-latn: [pal vali, pal]
+      bn-latn: [daant byatha, daanter]
+      mr-latn: [daat dkhtoy, daat dukhtoy, daat dukhtay]
+  skin:
+    dept: Dermatology
+    lock: always
+    phrases:
+      en: [fungal infection, itchy rash between fingers, rash between fingers, itching, itchy, ringworm, scabies, rash itchy, acne, pimples, white patches, white patch, eczema, hives,
+           numb skin patch, dandruff]
+      hinglish: [pitti uchhli, ptt uchhli, chehre pe daane, ungliyon ke beech, khujli, daad, safed daag, khaj, chakatte khujli, muhase, phunsiyan chehre]
+      hi-deva: [खुजली, दाद]
+      te-latn: [duradha, tamara]
+      ta-latn: [arippu]
+      bn-latn: [chulkani, daad hoyechhe]
+      mr-latn: [khaaj, gajkarn]
+    excludes: ["@fever", "@breathless", madhumakkhi, kaatne ke baad, after injection, "@vaginal_discharge", vagina, discharge,
+               peeche khujli, itching at bottom, itchng at bottom]
+  surgical:
+    dept: General Surgery
+    lock: always
+    phrases:
+      en: [swelling in breast, painless swelling in breast, pain in side of back going to front, not able to pass urine, lower belly full, leg red hot and swollen, swelling red and hot, wound not healing, foul smell from wound, pain below right ribs, right upper stomach after oily food, pain started near navel, now right side lower, urine stopped, redness spreading, swelling in groin, loin pain coming in waves, dog bite, dog bit, bitten by dog, bitten by street dog, cut, wound, boil, abscess, pus, kidney stone, stone pain,
+           hernia, piles, breast lump, lump, cellulitis, diabetic foot, loin pain, urine not passing, appendix, scratch]
+      hinglish: [jaangh ke jod pe, mulvyadh, khoon ki boondein, daayi pasli ke neeche dard, pet ke upar right side dard, peshab nahi utar raha, pair laal garam, pair laal aur garam, kamar ke bagal mein tez dard, ghaav nahi bhar raha, ghawv nahi bhar raha, badbu aa rahi, right pasli ke neeche dard, pasli ke neeche peeth mein, naabhi se shuru hoke right side, peshab band ho gaya, laali upar badh rahi, kamar ke side mein bahut tez dard, aage tak jaata, kutte ne kaat, kutte ne kaata, kutte ne, kat gaya, ghaav, phoda, phunsi, mawaad, pathri, hernia, bawaseer,
+                 gaanth, kharonch, peshab ruk, pet mein daayi taraf, daayi taraf neeche dard, right side neeche]
+      hi-deva: [दाईं पसली के नीचे दर्द, पेट में दाईं तरफ़ नीचे दर्द, कमर के बग़ल में तेज़ दर्द, पेशाब बंद हो गया, कुत्ते ने काट, फोड़ा, घाव]
+      te-latn: [kudi vaipu kinda noppi, kukka karichindi, gadda, geeru, cheyyi tegindi]
+      ta-latn: [moolam, valadhu vilaa kizha vali, mudhugu pakkam vali, katti vandhirukku, valadhu pakkam keezha vali, naai kadichiduchu, kattu, vettiduchu]
+      bn-latn: [kukure kamrechhe, kukurre kamrechhe, paa lal, dan pajorer niche byatha, phora, kete]
+      mr-latn: [phod aala, ujvya baajula khali dukhtay, kambrechya baajula dukhtay, kambrechya baajula, kutra chavla, haat kaapla]
+  injury:
+    dept: Orthopaedics
+    lock: always
+    excludes: ["@vaginal_discharge", safed paani, white discharge, tellabatta, "@fever", rashes, laal daane, red spots, joint pains, joint pain, body ache, pain all over body, haath pair mein dard]
+    phrases:
+      en: [shoulder pain, neck pain, knee pain, knees paining, pain in waist, waist pain, cervical pain, joint pain, fell, fall, after fall, slipped, sprain, fracture, bone broken, back pain, knee pain, neck pain, shoulder pain,
+           wrist pain, ankle, injury]
+      hinglish: [gardan mein dard, kandhe mein dard haath upar nahi jaata, haath upar nahi jaata, kamar dard, kmr dard, ghutne, ghutnon mein dard, ghutne jawab, cervical ka dard, gir gaya, gir gayi, gir gaye, girne ke baad, fisal, moch, haddi toot, kalai mein dard, pair mud, chot,
+                 kamar mein dard, ghutne mein dard, kandhe mein dard, gardan aur kandhe, peeth dard]
+      hi-deva: [गर्दन में दर्द, घुटनों में दर्द, कमर दर्द, गिर गया, गिर गई, मोच, चोट]
+      te-latn: [meda noppi, debba tagilaka, mokalla noppulu, mokalla noppi, jaari padi, debba tagilindi, kaalu benkindi, nadumu noppi, manikattu]
+      ta-latn: [adi pattu, thol vali, vizhundhadhula, sulukku, idupu vali]
+      bn-latn: [kandhe byatha, komor byatha, paa mochke, kobjite byatha, pore giye, pore gechhi, hatu byatha]
+      mr-latn: [maan dukhte, maar lagalyavar, gudghe dukhtat, paay murgala, paay mrgl, padlyavar, kambar dukhtey, managatat]
+  obg:
+    dept: Obstetrics & Gynaecology
+    lock_age_min: 12
+    phrases:
+      en: [discharge from vagina, spacing between children, not able to keep anything down, family planning, lower tummy pain with fever, white discharge, periods irregular, not conceiving, vaccination and checkup, pregnancy check, pregnancy, pregnant, anc, white discharge, periods, period problem, menses, missed period,
+           contraception, infertility]
+      hinglish: [grbh ki jaanch, santaan nahi, prgnncy, neeche pet mein dard aur bukhar, period time pe nahi, mahina chal raha, mahina aage peeche, parivar niyojan, bachchon mein gap, bachcha nahi ho raha, pet ki jaanch, garbhvati, teeka aur jaanch, garbh, mahwari, safed paani, pet se hoon, mahine ka pet, mahine ki pregnancy]
+      hi-deva: [परिवार नियोजन, गर्भवती, गर्भ, माहवारी]
+      te-latn: [nelasari, garbham, tellabatta]
+      ta-latn: [vellai paadu, karpam, karpa parisodhanai, maadhavidaai]
+      bn-latn: [mash thik somoy hoy na, msh thik somoy, shada srab, pet er check up, mashe]
+      mr-latn: [paali niyamit nahi, garbharpanachi tapasani, garbhar, paalit, pandhra srav]
+    routes:
+      - name: pregnancy_symptom
+        phrases: ["@vomiting", "@urine_burning", nausea, jee machal, weakness, kamzori, ashaktpana]
+        context: [pregnant]
+      - name: pelvic_pain_with_fever_woman
+        phrases: ["@lower_abdominal_pain", pedu mein dard, lower tummy pain, neeche pet mein dard, neeche pte mein dard,
+                  adivayiru vali, adivayiruuuu vali, tolpete byatha]
+        requires: [["@fever", "@vaginal_discharge"]]
+        excludes: ["@urine_burning", burning while passing urine, urine mein burning, pain in urine, peshab karte samay jalan]
+        sex: F
+        age_min: 12
+  psych:
+    dept: Psychiatry
+    lock_age_min: 12
+    phrases:
+      en: [stopping alcohol, quit alcohol, wants to quit, drinks daily, anxiety, low mood, worried all the time, fear,
+           feeling sad, sad all the time, anxious, fearful, tension and worry, restless uneasy feeling]
+      hinglish: [sharab chhod, daru chhod, chhodne ke baad haath, sharab peete hain, chhodni hai, udaas, mann nahi lagta,
+                 ghabrahat rehti, ghabrahat aur dar, chinta aur dar, chinta, dar lagta, dar laga rehta, tension rehti]
+      hi-deva: [चिंता, डर लगा]
+      bn-latn: [mon kharap]
+      ta-latn: [thookkam varala]
+      te-latn: [manasu]
+    routes:
+      - name: sleep_only
+        phrases: [neend nahi aati, no sleep, cannot sleep, नींद नहीं आती]
+        excludes: ["@tiredness", thakan, kamzori, weak, body pain, badan dard, haath pair, shareer mein dard, bhookh, giddy,
+                   "@giddiness", sar ghoom]
+  cardiac_stable:
+    dept: Cardiology
+    lock_age_min: 12
+    phrases:
+      en: [cannot lie flat, sleeps sitting up, fast heartbeat which settle, palpitations on and off, episodes of fast heartbeat,
+           palpitations settled]
+      hinglish: [lete hue saans nahi aati, letne par saans nahi, raat ko lete hue saans, dil tez dhadakta]
+      bn-latn: [bjk dhorphor, buk dhorphor]
+    routes:
+      - name: exertional_with_leg_swelling
+        phrases: [breathing difficulty on exertion, breathless on exertion, kaam karne par saans chadh, chalne par saans phoolti,
+                  chalne par saans phool, chln par saans, "@breathless"]
+        requires: [[pairon mein sujan, pairon mein soojan, pair sooje, swelling in legs, feet swollen, legs swollen, leg swelling]]
+  chest_tb:
+    dept: Pulmonology/Chest & TB
+    lock_age_min: 12
+    excludes: [body white, no blood, looks pale, running nose, sugar, pyaas]
+    phrases:
+      hi-deva: [टीबी, इनहेलर ख़त्म]
+      ta-latn: [romba naala irumal, romba naala irumal]
+      en: [dots, whistling sound in chest, cough not going since weeks, tb, tuberculosis, cough more than 2 weeks, cough for long, long time cough, inhaler, pump, wheezing, wheeze,
+           night sweats, asthma]
+      hinglish: [khansi jaa hi nahi, bhot dino se khansi, bahut dino se khansi, dots chal raha, tb ki dawa, khansi rukti hi nahi, lambi khansi, bahut dinon se khaansi, khaansi jaati hi nahi, khansi theek nahi, pump lena, chhati mein ghar ghar,
+                 seeti jaisi awaaz, seeti ki awaaz, raat ko pasina, shaam ko halka bukhar]
+      te-latn: [aayasam, chaala rojula nunchi daggu, saayantram jwaram]
+      bn-latn: [shnai shnai, buke shnai]
+      mr-latn: [dham lagtoy, kaph padtoy, sandhyakali taap]
+    routes:
+      - name: breathless_cough_no_fever
+        phrases: ["@breathless"]
+        requires: [["@cough", balgam, sputum]]
+        excludes: ["@fever", body white, no blood, looks pale, running nose]
+  admin:
+    dept: General Medicine
+    phrases:
+      en: [certificate, refill, new prescription, prescription, medicine over, tablets over, report, follow up, followup,
+           monthly medicine]
+      hinglish: [dawai khatam, dawai continue, report dikhana, goli khatam, parchi]
