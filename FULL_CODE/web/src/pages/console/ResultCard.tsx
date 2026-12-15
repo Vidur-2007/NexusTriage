@@ -1,5 +1,5 @@
 import { Building2, Gauge, Timer, Users } from 'lucide-react'
-import type { LevelOrAbstain, QueueAction, QueueItem, TriageResult, VitalName } from '@/api/types'
+import type { LevelOrAbstain, QueueAction, QueueItem, TriageRequest, TriageResult, VitalName } from '@/api/types'
 import { AbstainCard } from '@/components/AbstainCard'
 import { ConformalSet } from '@/components/ConformalSet'
 import { CostChart } from '@/components/CostChart'
@@ -17,6 +17,7 @@ import { VitalChip } from '@/components/VitalChip'
 import { levelMeta } from '@/design/levels'
 import { g, VITAL_LABELS } from '@/lib/vitals'
 import { Actions } from './Actions'
+import { WhatIf } from './WhatIf'
 
 export interface ActionNote {
   action: QueueAction
@@ -26,6 +27,8 @@ export interface ActionNote {
 
 interface Props {
   result: TriageResult
+  /** The request that produced `result` (what-if re-runs it with changes). */
+  record: TriageRequest
   level: LevelOrAbstain
   note?: ActionNote
   focusMode: boolean
@@ -45,7 +48,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 const BAND: Record<string, string> = { High: 'text-l4', Medium: 'text-l3', Low: 'text-l2' }
 
 /** Fixed order (Part D spec, Console): rule banner, level, complaint, reasons, counterfactual, similar, details. */
-export function ResultCard({ result, level, note, focusMode, onChanged, onRemeasure }: Props) {
+export function ResultCard({ result, record, level, note, focusMode, onChanged, onRemeasure }: Props) {
   const ex = result.explanation
   const abstain = level === 'ABSTAIN'
   const meta = levelMeta(level)
@@ -134,6 +137,8 @@ export function ResultCard({ result, level, note, focusMode, onChanged, onRemeas
           <Users aria-hidden className="size-4 text-muted" /> {summary}
         </p>
       )}
+
+      <WhatIf key={result.visit_id + result.latency_ms} record={record} result={result} />
 
       <Accordion type="multiple" className="rounded-[14px] border hairline px-4">
         <AccordionItem value="votes" title="Model votes">

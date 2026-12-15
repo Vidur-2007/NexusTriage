@@ -53,8 +53,13 @@ export const useSimulation = (date: string) =>
     staleTime: Infinity,
     placeholderData: keepPreviousData,
   })
-export const useReplayStatus = (poll: boolean) =>
-  useQuery({ queryKey: keys.replay, queryFn: () => get<ReplayStatus>('/queue/replay'), refetchInterval: poll ? 1000 : false })
+/** Polls once a second only while a replay is running. */
+export const useReplayStatus = () =>
+  useQuery({
+    queryKey: keys.replay,
+    queryFn: () => get<ReplayStatus>('/queue/replay'),
+    refetchInterval: (q) => (q.state.data?.status === 'running' ? 1000 : false),
+  })
 
 export const useTriage = () => useMutation({ mutationFn: (rec: TriageRequest) => post<TriageResult>('/triage', rec) })
 export const useWhatIf = () => useMutation({ mutationFn: (req: WhatIfRequest) => post<TriageResult>('/whatif', req) })

@@ -7,8 +7,10 @@ import type { DemoCase, LevelOrAbstain, QueueAction, QueueItem, TriageRequest, T
 import { FocusModeToggle } from '@/components/FocusModeToggle'
 import { levelMeta } from '@/design/levels'
 import { cn } from '@/lib/cn'
+import { useT } from '@/i18n'
 import { useUi } from '@/store/ui'
 import { DemoMenu } from './console/DemoMenu'
+import { MiniBar } from './console/MiniBar'
 import { IntakeForm, type IntakeFormHandle } from './console/IntakeForm'
 import { ResultCard, type ActionNote } from './console/ResultCard'
 import { toFormValues } from './console/schema'
@@ -26,23 +28,26 @@ function Skeleton() {
 }
 
 function Empty() {
+  const t = useT()
   return (
     <div className="grid h-full min-h-[28rem] place-items-center rounded-[14px] border border-dashed hairline p-8 text-center">
       <div>
         <ClipboardPlus aria-hidden className="mx-auto size-8 text-muted" />
-        <p className="mt-3 font-medium">Fill the form and press Enter</p>
-        <p className="mt-1 text-sm text-muted">Or load a demo case with Alt+1 … Alt+8.</p>
+        <p className="mt-3 font-medium">{t('console.empty')}</p>
+        <p className="mt-1 text-sm text-muted">{t('console.emptyHint')}</p>
       </div>
     </div>
   )
 }
 
 export function Component() {
+  const t = useT()
   const formRef = useRef<IntakeFormHandle>(null)
   const triage = useTriage()
   const demo = useDemoCases()
   const focusMode = useUi((s) => s.focusMode)
   const [result, setResult] = useState<TriageResult | null>(null)
+  const [record, setRecord] = useState<TriageRequest | null>(null)
   const [level, setLevel] = useState<LevelOrAbstain | null>(null)
   const [note, setNote] = useState<ActionNote>()
   const [highlight, setHighlight] = useState<VitalName[]>([])
@@ -52,9 +57,11 @@ export function Component() {
 
   const submit = (req: TriageRequest) => {
     setHighlight([])
-    triage.mutate(visitId.current ? { ...req, visit_id: visitId.current } : req, {
+    const sent = visitId.current ? { ...req, visit_id: visitId.current } : req
+    triage.mutate(sent, {
       onSuccess: (r) => {
         setResult(r)
+        setRecord({ ...sent, visit_id: r.visit_id })
         setLevel(r.level)
         setNote(undefined)
         // Never reuse an id by default: the next form may be a different patient.
@@ -87,6 +94,20 @@ export function Component() {
     setHighlight([])
     triage.reset()
   }, [triage])
+
+  // A demo case picked in the command palette from another page.
+  const pendingDemo = useUi((s) => s.pendingDemo)
+  useEffect(() => {
+    if (pendingDemo == null || !demo.data) return
+    const c = demo.data.find((d) => d.id === pendingDemo)
+    // Next frame: the form has mounted after the route transition. Clearing the request inside the
+    // callback (not before it) keeps this effect's cleanup from cancelling the load.
+    const id = requestAnimationFrame(() => {
+      useUi.getState().setPendingDemo(null)
+      if (c) loadCase(c)
+    })
+    return () => cancelAnimationFrame(id)
+  }, [pendingDemo, demo.data, loadCase])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -124,7 +145,7 @@ export function Component() {
   return (
     <div className="mx-auto max-w-[1440px]">
       <header className="mb-6 flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto font-display text-3xl font-semibold tracking-tight">Nurse console</h1>
+        <h1 className="mr-auto font-display text-3xl font-semibold tracking-tight">{t('console.title')}</h1>
         <DemoMenu cases={demo.data} onPick={loadCase} error={demoError} />
         <FocusModeToggle />
       </header>
@@ -134,13 +155,14 @@ export function Component() {
         </section>
         <section id="result" aria-label="Result" aria-busy={triage.isPending} className="min-h-[36rem] scroll-mt-20 lg:sticky lg:top-20 lg:self-start">
           <p aria-live="polite" className="sr-only">{announce}</p>
-          {triage.isPending ? <Skeleton /> : result && level != null ? (
-            <ResultCard result={result} level={level} note={note} focusMode={focusMode} onChanged={onChanged} onRemeasure={onRemeasure} />
+          {triage.isPending ? <Skeleton /> : result && record && level != null ? (
+            <ResultCard result={result} record={record} level={level} note={note} focusMode={focusMode} onChanged={onChanged} onRemeasure={onRemeasure} />
           ) : (
             <Empty />
           )}
         </section>
       </div>
+      <MiniBar level={triage.isPending ? null : level} targetId="result" />
     </div>
   )
 }

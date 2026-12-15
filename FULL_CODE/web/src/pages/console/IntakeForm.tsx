@@ -6,6 +6,7 @@ import type { TriageRequest, VitalName } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { VitalChip } from '@/components/VitalChip'
 import { cn } from '@/lib/cn'
+import { useT } from '@/i18n'
 import { cleanVitals, VITAL_LABELS } from '@/lib/vitals'
 import { ARRIVAL_MODES, EMPTY_FORM, intakeSchema, showsPregnancy, type IntakeInput } from './schema'
 
@@ -58,8 +59,8 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
   const showPregnant = showsPregnancy(sex, age)
 
   const num = (v: string | undefined) => (v && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null)
-  const [bs, bd, p, t, s] = vitalValues.map(num)
-  const cleaned = cleanVitals({ bp_systolic: bs, bp_diastolic: bd, pulse_bpm: p, temp_c: t, spo2_pct: s })
+  const [bs, bd, p, tc, s] = vitalValues.map(num)
+  const cleaned = cleanVitals({ bp_systolic: bs, bp_diastolic: bd, pulse_bpm: p, temp_c: tc, spo2_pct: s })
 
   useImperativeHandle(ref, () => ({
     load: (values) => reset(values),
@@ -72,6 +73,7 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
 
   useEffect(() => setFocus('age_years'), [setFocus])
 
+  const t = useT()
   const complaint = useWatch({ control, name: 'chief_complaint' })
   const addPick = (p: string) => setValue('chief_complaint', complaint ? `${complaint}, ${p}` : p, { shouldDirty: true })
   const errors = Object.values(formState.errors).map((e) => e?.message).filter(Boolean) as string[]
@@ -81,31 +83,31 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
       <fieldset className="grid grid-cols-[1fr_1fr] gap-3">
         <legend className="sr-only">Patient</legend>
         <div>
-          <label htmlFor="age_years" className={labelCls}>Age (years)</label>
+          <label htmlFor="age_years" className={labelCls}>{t('form.age')}</label>
           <input id="age_years" inputMode="numeric" autoComplete="off" className={cn(field, 'tabular')} aria-invalid={!!formState.errors.age_years} {...register('age_years')} />
         </div>
         <div className={cn(!showMonths && 'invisible')} aria-hidden={!showMonths}>
-          <label htmlFor="age_months" className={labelCls}>Age (months, under 2 y)</label>
+          <label htmlFor="age_months" className={labelCls}>{t('form.ageMonths')}</label>
           <input id="age_months" inputMode="numeric" autoComplete="off" tabIndex={showMonths ? 0 : -1} className={cn(field, 'tabular')} {...register('age_months')} />
         </div>
         <div className="col-span-2">
-          <span className={labelCls}>Sex</span>
+          <span className={labelCls}>{t('form.sex')}</span>
           <Segmented form={form} name="sex" options={['M', 'F', 'Other'] as const} labels={{ M: 'Male', F: 'Female', Other: 'Other' }} />
         </div>
         {showPregnant && (
           <div className="col-span-2">
-            <span className={labelCls}>Pregnant</span>
+            <span className={labelCls}>{t('form.pregnant')}</span>
             <Segmented form={form} name="pregnant" options={['Y', 'N', 'unknown'] as const} labels={{ Y: 'Yes', N: 'No', unknown: 'Unknown' }} />
           </div>
         )}
         <div className="col-span-2">
-          <span className={labelCls}>Arrival</span>
+          <span className={labelCls}>{t('form.arrival')}</span>
           <Segmented form={form} name="arrival_mode" options={ARRIVAL_MODES} labels={{ 'walk-in': 'Walk-in', 'brought by family': 'Family', 'ambulance-referred': 'Ambulance' }} />
         </div>
       </fieldset>
 
       <fieldset>
-        <legend className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">Vitals</legend>
+        <legend className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">{t('form.vitals')}</legend>
         <div className="grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-[1fr_1fr]">
           {VITALS.map((name) => {
             const meta = VITAL_LABELS[name]
@@ -120,7 +122,7 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
                   id={name}
                   inputMode="decimal"
                   autoComplete="off"
-                  placeholder="not measured"
+                  placeholder={t('form.notMeasured')}
                   className={cn(field, 'tabular', hot && 'border-abstain ring-2 ring-abstain/60')}
                   aria-describedby={`${name}-state`}
                   {...register(name)}
@@ -138,7 +140,7 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
       </fieldset>
 
       <div>
-        <label htmlFor="chief_complaint" className={labelCls}>Chief complaint (any language)</label>
+        <label htmlFor="chief_complaint" className={labelCls}>{t('form.complaint')}</label>
         <textarea
           id="chief_complaint"
           rows={3}
@@ -163,11 +165,11 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="known_conditions" className={labelCls}>Known conditions</label>
+          <label htmlFor="known_conditions" className={labelCls}>{t('form.conditions')}</label>
           <input id="known_conditions" autoComplete="off" placeholder="e.g. sugar; BP" className={field} {...register('known_conditions')} />
         </div>
         <div>
-          <label htmlFor="current_medications" className={labelCls}>Current medicines</label>
+          <label htmlFor="current_medications" className={labelCls}>{t('form.medicines')}</label>
           <input id="current_medications" autoComplete="off" placeholder="e.g. metformin 500" className={field} {...register('current_medications')} />
         </div>
       </div>
@@ -180,7 +182,7 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
 
       <div className="flex items-center gap-2">
         <Button type="submit" variant="primary" size="lg" disabled={pending} className="flex-1">
-          <Send aria-hidden className="size-4" /> {pending ? 'Triaging…' : 'Triage'}
+          <Send aria-hidden className="size-4" /> {pending ? t('form.triaging') : t('form.triage')}
           <kbd className="tabular ml-1 rounded bg-bg/15 px-1.5 text-[11px]">Enter</kbd>
         </Button>
         <Button variant="ghost" size="lg" onClick={() => { reset(EMPTY_FORM); setFocus('age_years') }} aria-label="Clear form (Esc)">

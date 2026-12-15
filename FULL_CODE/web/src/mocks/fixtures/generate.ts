@@ -92,6 +92,9 @@ const DEPTS = ['General Medicine', 'Paediatrics', 'Orthopaedics', 'ENT', 'Ophtha
 const FLAGS = ['RF_CHEST_PAIN_CARDIAC', 'RF_SNAKEBITE', 'RF_RESP_DISTRESS', 'RF_STROKE_SIGNS', 'RF_ANAPHYLAXIS']
 const TARGET: Record<string, number | null> = { '1': 1, ABSTAIN: 5, '2': 15, '3': 60, '4': 120, '5': null }
 
+/** Wall-clock ISO without a zone (like the backend's naive timestamps); parses back as local time. */
+export const localIso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 19)
+
 export function queueItem(visit_id: string, level: LevelOrAbstain, waited: number, now: Date, dept?: string, flags: string[] = []): QueueItem {
   const target = TARGET[String(level)] ?? null
   return {
@@ -100,7 +103,7 @@ export function queueItem(visit_id: string, level: LevelOrAbstain, waited: numbe
     triaged_level: level,
     department: dept ?? (level === 1 || level === 2 ? 'Emergency/Casualty' : level === 'ABSTAIN' ? '' : DEPTS[visit_id.charCodeAt(5) % DEPTS.length]!),
     red_flags: flags,
-    arrival_ts: new Date(now.getTime() - waited * 60_000).toISOString().slice(0, 19),
+    arrival_ts: localIso(new Date(now.getTime() - waited * 60_000)),
     waited_min: Math.round(waited * 10) / 10,
     status: 'waiting',
     overdue: target !== null && waited > target,
@@ -131,6 +134,6 @@ export function fakeHash(input: string): string {
 
 export function auditEntry(prev: AuditEntry | undefined, e: Omit<AuditEntry, 'id' | 'prev_hash' | 'hash' | 'ts' | 'config_hash' | 'manifest_version'>): AuditEntry {
   const prev_hash = prev?.hash ?? '0'.repeat(64)
-  const base = { ...e, id: (prev?.id ?? 0) + 1, ts: new Date().toISOString().slice(0, 19), config_hash: '3be6dc2837fa', manifest_version: 'mock-2026-12-16', prev_hash }
+  const base = { ...e, id: (prev?.id ?? 0) + 1, ts: localIso(new Date()), config_hash: '3be6dc2837fa', manifest_version: 'mock-2026-12-16', prev_hash }
   return { ...base, hash: fakeHash(prev_hash + JSON.stringify(base)) }
 }

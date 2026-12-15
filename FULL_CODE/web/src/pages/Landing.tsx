@@ -2,9 +2,12 @@ import { ArrowRight } from 'lucide-react'
 import { motion, useScroll, useSpring } from 'motion/react'
 import { Disclaimer } from '@/components/Disclaimer'
 import { MagneticButton } from '@/components/MagneticButton'
+import { Explain } from './landing/Explain'
 import { Hero } from './landing/Hero'
 import { Pipeline } from './landing/Pipeline'
 import { Problem } from './landing/Problem'
+import { QueueImpact } from './landing/QueueImpact'
+import { Responsibility } from './landing/Responsibility'
 import { SafetyFirst } from './landing/SafetyFirst'
 
 function ScrollProgress() {
@@ -25,6 +28,9 @@ export function Component() {
       <Problem />
       <Pipeline />
       <SafetyFirst />
+      <Explain />
+      <QueueImpact />
+      <Responsibility />
       <footer className="border-t hairline px-6 py-24 text-center">
         <p className="font-display text-display-md font-semibold">Ready when the queue is.</p>
         <div className="mt-8"><MagneticButton to="/console">Open the nurse console <ArrowRight aria-hidden className="size-4" /></MagneticButton></div>

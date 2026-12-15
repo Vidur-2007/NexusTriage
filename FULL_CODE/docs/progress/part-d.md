@@ -42,28 +42,45 @@ Run: `cd FULL_CODE/web && npm ci && npm run dev` → http://localhost:5173 (mock
 - `/safety` "missed emergencies" can only list the evaluator's first 10 ids: there is no complaint text or reason per missed case. A small `reports/missed_emergencies.json` (visit_id, complaint, predicted level, rule hits, p_emergency) from the holdout run would let the page show "why missed" as the spec asks.
 - Fairness and calibration in `/api/metrics` are `{}` until Part B's reports exist; the pages show an empty state.
 
+## Phase 3: queue, lab, model card, batch, audit, story 5–7, palette, what-if, Hindi (on mocks)
+- [x] Queue: live lanes over the WebSocket (L1, Nurse now, L2–L5, overdue rows in red), "Replay this day" (date, 30/60/120×, stop; progress and queue clock from `GET /api/queue/replay`), FCFS vs Nexus from `/api/simulation` (emergency median wait, waits by level including the honest +min for Level 5, and an animated timeline of the first 160 patients).
+- [x] Lab: model zoo, blend comparison, global SHAP, surrogate tree (React Flow), EBM shapes, partial dependence, calibration, conformal sets. Everything reads the optional `LabManifest` from `GET /api/models`; missing parts show an empty state, and the mock data carries an "illustrative" banner.
+- [x] Model card (markdown from `/api/models`), Batch (CSV upload → summary + download link), Audit (hash-chained table: every triage and nurse action).
+- [x] Landing sections 5–7: explain (a real result card, annotated), queue impact (race bars FCFS vs Nexus), responsibility (who decides, what we log, limits); footer CTA.
+- [x] Command palette (Ctrl/⌘+K): go to a page, load a demo case on the console from anywhere, role, language, motion, theme, focus mode. Word-prefix search ("demo" no longer hits "model card"). The palette code loads on first open (prefetched 1.5 s after first paint) and is not part of the first-paint chunk.
+- [x] What-if on the result card: a slider per vital, checkboxes to drop matched phrases, `POST /api/whatif` debounced 150 ms; the badge morphs and shows "was Level N" plus the rules that fired. Never queued or audited. Checked: demo 6 with SpO2 99 → 87 moves Level 3 → Level 2 with "SpO2 87 < 92 → at least Level 2".
+- [x] Hindi: nav, roles, console title and empty state, every intake label, Triage, Accept/Escalate/Re-measure/Override. Clinical codes, rule text and level names stay English (they come from the server).
+- [x] Phones: below 1024 px a mini-bar with the level sits above the bottom tabs while the result card is off screen; tap scrolls to it. No horizontal overflow at 360/768/1024/1440 on the new pages (the Lab tables scroll inside their own box).
+- [x] Accessibility: keyboard-only pass (skip link first, every control in order with a visible focus ring); sliders have labels; light theme checked on console and queue.
+- [x] Playwright `e2e/console.spec.ts` (mocks): demo case 1 → Level 1 with the rule banner → Accept → that visit's audit row → `/rules` SpO2 88 → floor Level 2 → `/safety` recall. Green, repeated runs. `E2E_REAL=1 npm run e2e` runs it against the real API.
+- Mock fixes found while checking: replay timestamps were UTC read back as local time (waits showed "5 h 30" in IST); the replay clock now starts at the first arrival; waits tick once per minute over the socket.
+- Bundles (gzip): first-paint index 106 KB (was 88 in Phase 2: router, query, motion, sonner, i18n and the app shell now live there), Console 58, Queue 5, Lab 89 (React Flow + charts), Model card 50 (markdown). Vitest 40 green, ESLint clean, `tsc -b` clean.
+
+### Notes for Part B (not changed by D)
+- The Lab reads these optional keys from `GET /api/models` (shape in `web/src/api/lab.ts`): `models[]` (name, task, weight, holdout {ap, recall, brier}), `comparison[]` (method, ap, brier, ece, recall, primary, chosen), `shap_summary[]` (feature, mean_abs), `surrogate` {fidelity, depth, nodes[] (id, feature, threshold, samples, value = P(emergency), left, right)}, `ebm.shapes[]` and `pdp[]` (feature, x[], y[]), `conformal` {alpha, coverage, avg_set_size}, plus `version`, `blend_method`, `trained` (bool) and `illustrative` (bool). Please confirm or tell me your names; the page shows whatever is present.
+
 ## Wave 1 (Phases 0–2)
 - [x] tokens
 - [x] motion system
 - [x] layouts
 - [x] router transitions
 - [x] mocks
-- [x] Console (complete; what-if sliders are Wave 2)
+- [x] Console
 - [x] Rules page with test box
 - [x] Safety page core (recall, score parts, cost breakdown, confusion, missed list)
 - [x] Landing hero with 3D + 3 story sections
 
 ## Wave 2 (Phase 3)
-- [ ] Queue + replay + simulation
-- [ ] Lab
-- [ ] Model card
-- [ ] Batch
-- [ ] Audit
-- [ ] remaining landing sections
-- [ ] mobile polish
-- [ ] i18n en/hi
-- [ ] command palette
-- [ ] what-if sliders
+- [x] Queue + replay + simulation
+- [x] Lab
+- [x] Model card
+- [x] Batch
+- [x] Audit
+- [x] remaining landing sections
+- [x] mobile polish
+- [x] i18n en/hi
+- [x] command palette
+- [x] what-if sliders
 
 ## Wave 3
 - [ ] Telugu UI strings

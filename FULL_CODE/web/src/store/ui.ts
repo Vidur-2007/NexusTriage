@@ -14,12 +14,17 @@ export interface UiState {
   theme: Theme
   focusMode: boolean
   paletteOpen: boolean
+  /** True once the palette has opened (its lazy code stays mounted for the close animation). */
+  paletteOpened: boolean
+  /** Demo case chosen elsewhere (command palette) for the console to load on arrival. */
+  pendingDemo: number | null
   setRole: (role: Role) => void
   setMotion: (motion: MotionLevel) => void
   setLang: (lang: Lang) => void
   setTheme: (theme: Theme) => void
   toggleFocus: () => void
   setPaletteOpen: (open: boolean) => void
+  setPendingDemo: (id: number | null) => void
 }
 
 export const useUi = create<UiState>()(
@@ -31,12 +36,15 @@ export const useUi = create<UiState>()(
       theme: 'dark',
       focusMode: false,
       paletteOpen: false,
+      paletteOpened: false,
+      pendingDemo: null,
       setRole: (role) => set({ role }),
       setMotion: (motion) => set({ motion }),
       setLang: (lang) => set({ lang }),
       setTheme: (theme) => set({ theme }),
       toggleFocus: () => set((s) => ({ focusMode: !s.focusMode })),
-      setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
+      setPaletteOpen: (paletteOpen) => set((s) => ({ paletteOpen, paletteOpened: s.paletteOpened || paletteOpen })),
+      setPendingDemo: (pendingDemo) => set({ pendingDemo }),
     }),
     {
       name: 'nexus-ui',

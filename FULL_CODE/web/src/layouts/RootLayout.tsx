@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Outlet, ScrollRestoration } from 'react-router'
 import { Toaster } from 'sonner'
+import { PaletteHost } from '@/components/PaletteHost'
 import { useUi } from '@/store/ui'
 import { RouteWipe } from './RouteWipe'
 
@@ -15,6 +16,7 @@ export function RootLayout() {
     <>
       <Outlet />
       <RouteWipe />
+      <PaletteHost />
       <Toaster theme={theme} position="bottom-right" richColors closeButton mobileOffset={{ bottom: 72 }} />
       <ScrollRestoration />
     </>

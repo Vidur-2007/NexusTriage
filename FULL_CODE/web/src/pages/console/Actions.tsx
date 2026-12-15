@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { escalated, LEVELS, urgency, type LevelKey } from '@/design/levels'
 import { cn } from '@/lib/cn'
+import { useT } from '@/i18n'
 import { VITAL_LABELS } from '@/lib/vitals'
 import { useUi } from '@/store/ui'
 
@@ -29,6 +30,7 @@ function errorText(e: unknown): string {
 
 /** Accept / Escalate / Re-measure / Override; every action is written to the audit log by the server. */
 export function Actions({ visitId, level, doubtful, onChanged, onRemeasure }: Props) {
+  const t = useT()
   const role = useUi((s) => s.role)
   const mutation = useQueueAction()
   const [open, setOpen] = useState(false)
@@ -55,10 +57,10 @@ export function Actions({ visitId, level, doubtful, onChanged, onRemeasure }: Pr
   return (
     <div className="flex flex-wrap gap-2" aria-label="Actions">
       <Button variant="primary" onClick={() => run('accept', {}, 'Accepted')} disabled={mutation.isPending}>
-        <Check aria-hidden className="size-4" /> Accept
+        <Check aria-hidden className="size-4" /> {t('action.accept')}
       </Button>
       <Button onClick={() => run('escalate', { reason: 'nurse escalated' }, `Escalated to ${up === 'ABSTAIN' ? 'nurse' : `Level ${up}`}`)} disabled={mutation.isPending || level === 1}>
-        <ArrowUp aria-hidden className="size-4" /> Escalate
+        <ArrowUp aria-hidden className="size-4" /> {t('action.escalate')}
       </Button>
       {level !== 1 && level !== 2 && (
         <Button variant="ghost" onClick={() => run('escalate', { new_level: 1, reason: 'nurse escalated to Level 1' }, 'Escalated to Level 1')} disabled={mutation.isPending}>
@@ -72,11 +74,11 @@ export function Actions({ visitId, level, doubtful, onChanged, onRemeasure }: Pr
         }}
         disabled={mutation.isPending}
       >
-        <RefreshCcw aria-hidden className="size-4" /> Re-measure
+        <RefreshCcw aria-hidden className="size-4" /> {t('action.remeasure')}
       </Button>
       <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o) { setTarget(level); setReason('') } }}>
         <Button variant="ghost" onClick={() => setOpen(true)} disabled={mutation.isPending}>
-          <PenLine aria-hidden className="size-4" /> Override
+          <PenLine aria-hidden className="size-4" /> {t('action.override')}
         </Button>
         <DialogContent title="Override the level" description="A nurse can always make a case more urgent. Making it less urgent needs the doctor role and a reason.">
           <form

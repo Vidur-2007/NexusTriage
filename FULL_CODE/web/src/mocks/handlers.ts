@@ -18,10 +18,10 @@ import { cleanVitals } from '@/lib/vitals'
 import { mockTriage } from './engine'
 import configJson from './fixtures/config.json'
 import { demoCases } from './fixtures/demo'
-import { auditEntry, pickLevel, queueItem, rng, seedQueue, simulateDay } from './fixtures/generate'
+import { auditEntry, localIso, pickLevel, queueItem, rng, seedQueue, simulateDay } from './fixtures/generate'
 import healthJson from './fixtures/health.json'
 import metricsJson from './fixtures/metrics.json'
-import modelsJson from './fixtures/models.json'
+import { LAB_MANIFEST } from './fixtures/labManifest'
 import rulesJson from './fixtures/rules.json'
 import rulesTestJson from './fixtures/rules_test.json'
 import { MODEL_CARD } from './modelCard'
@@ -36,6 +36,9 @@ const state = {
   replay: { status: 'idle', date: null, speed: null, n_total: 0, n_done: 0, queue_time: null, error: '' } as ReplayStatus,
   replayTimer: undefined as ReturnType<typeof setInterval> | undefined,
 }
+
+for (const item of state.queue.values())
+  state.audit.push(auditEntry(state.audit.at(-1), { visit_id: item.visit_id, actor_role: 'system', action: 'triage', before_level: '', after_level: String(item.level), reason: 'seeded queue' }))
 
 const queueLink = ws.link('*/api/queue/stream')
 
@@ -132,7 +135,7 @@ export const handlers = [
   }),
 
   http.get(api('/metrics'), async () => (await delay(LATENCY), HttpResponse.json(metricsJson))),
-  http.get(api('/models'), async () => (await delay(LATENCY), HttpResponse.json(modelsJson))),
+  http.get(api('/models'), async () => (await delay(LATENCY), HttpResponse.json(LAB_MANIFEST))),
   http.get(api('/model-card'), async () => (await delay(LATENCY), new HttpResponse(MODEL_CARD, { headers: { 'Content-Type': 'text/markdown' } }))),
   http.get(api('/demo-cases'), async () => (await delay(LATENCY), HttpResponse.json(demoCases))),
   http.get(api('/config'), async () => (await delay(LATENCY), HttpResponse.json(configJson))),
@@ -173,8 +176,9 @@ export const handlers = [
     const events = day.nexus.timeline_sample
     const total = req.limit ? Math.min(req.limit, events.length) : events.length
     const start = new Date(`${req.date}T08:00:00`)
-    state.replay = { status: 'running', date: req.date, speed: req.speed, n_total: total, n_done: 0, queue_time: start.toISOString().slice(0, 19), error: '' }
-    let simMin = 0
+    // Start the clock at the first arrival so the demo never opens on an empty minute.
+    let simMin = Math.max((events[0]?.arrival_min ?? 0) - 0.5, 0)
+    state.replay = { status: 'running', date: req.date, speed: req.speed, n_total: total, n_done: 0, queue_time: localIso(new Date(start.getTime() + simMin * 60_000)), error: '' }
     const tickMs = 250
     state.replayTimer = setInterval(() => {
       simMin += (req.speed * tickMs) / 60_000
@@ -187,10 +191,12 @@ export const handlers = [
       for (const item of state.queue.values()) {
         const waited = (now.getTime() - new Date(item.arrival_ts).getTime()) / 60_000
         const fresh = queueItem(item.visit_id, item.level, Math.max(waited, 0), now, item.department, item.red_flags)
-        if (fresh.overdue !== item.overdue) upsert({ ...item, waited_min: fresh.waited_min, overdue: fresh.overdue })
-        else state.queue.set(item.visit_id, { ...item, waited_min: fresh.waited_min })
+        const next = { ...item, waited_min: fresh.waited_min, overdue: fresh.overdue }
+        // Broadcast once per whole minute (or overdue flip) so the lanes tick without flooding the socket.
+        if (fresh.overdue !== item.overdue || Math.floor(fresh.waited_min) !== Math.floor(item.waited_min)) upsert(next)
+        else state.queue.set(item.visit_id, next)
       }
-      state.replay.queue_time = now.toISOString().slice(0, 19)
+      state.replay.queue_time = localIso(now)
       if (state.replay.n_done >= total) {
         stopReplay('done')
         state.replay = { ...state.replay, status: 'done' }
