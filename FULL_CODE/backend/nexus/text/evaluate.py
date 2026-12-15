@@ -140,8 +140,8 @@ def evaluate(cfg: Settings) -> dict[str, Any]:
     }
     report: dict[str, Any] = {
         "description": "Lexicon flags vs train_labels.red_flags (official labels). fit = 3-22 Aug (mined), "
-        "holdout = 23-29 Aug (never mined). Flags come from analyse() alone: A's vital flag "
-        "RF_HIGH_FEVER_INFANT and B's model flags are not included.",
+        "holdout = 23-29 Aug (never mined). Flags come from analyse() alone: RF_HIGH_FEVER_INFANT counts "
+        "only a reported fever (A's vital rule adds measured temperatures); B's model flags are not included.",
         "config_hash": cfg.config_hash,
         "lexicon_codes": lexicon_codes,
         "analyse_mean_ms": round(mean_ms, 3),

@@ -41,9 +41,9 @@ Emergencies: 640 in the fit period (591 carry a red flag), 215 in the holdout.
 - [x] context map (`context.py`; `conditions.yaml` / `medicines.yaml` list every distinct value in the pack, plus complaint words)
 - [x] negation (`negation.py`, `config/text/negation.yaml`: pre/post cues, clause breaks, terminators, pseudo-negations)
 - [x] duration (`duration.py`, `config/text/duration.yaml`: 21 phrasings tested, 5 languages)
-- [ ] all 30 lexicon files with context rules: **12 of 30** (the ten the baseline misses most + SNAKEBITE, ANAPHYLAXIS)
-- [ ] level-1 signs (`level1_signs` is still `[]`)
-- [ ] category + dept hint (`complaint_category` is still `""`, so A routes as before)
+- [x] all 30 lexicon files with context rules (Phase 2; each with real fit-period examples, BURNS has one real case + two marked `examples_constructed_positive`)
+- [x] level-1 signs (`signs.py`, `config/text/signs.yaml`: 62/69 fit L1 cases carry a sign, the other 7 are junk text or vitals-only; no sign fires on any non-L1 fit case)
+- [x] category + dept hint (`category.py`, `config/text/categories.yaml`: A's router + B's stub give 0.967 department accuracy on fit L3–5, 0.983 on non-junk text)
 - [x] `lexicon_eval.json` (`python -m nexus.text.evaluate` -> `reports/lexicon_eval.json`)
 - [x] mining script (`python -m nexus.text.mine RF_X [--misses] [--false]`, fit period only; refuses frames reaching the holdout)
 
@@ -93,18 +93,72 @@ Notes for other parts:
 - **B:** `TextAnalysis` is real now: `flags`, `candidate_flags` (score 0.5, `context_rule` says why it failed),
   `context`, `fever_days`, `language`, `negated`. `normalise_with_offsets(text, cfg)` is in `nexus/text/normalise.py`.
 
+### Phase 2 results (15 Dec)
+All 30 codes have lexicons; signs, category + department hint and resource estimate are wired into `analyse`.
+Primer-exact points: HYPOGLYCAEMIA needs `on_insulin_or_sulfonylurea` (insulin or any sugar tablet, as the primer
+says "insulin/sugar tablets"); SCORPION any sting under 15; MENINGITIS vs febrile seizure by age (fit with only
+sleepiness under 5 stays SEIZURE); SEPSIS any fever on chemo; ECLAMPSIA pregnant or postpartum; HIGH_FEVER_INFANT
+from a reported fever under 3 months (A's vital rule covers measured temperature). Every route that fails becomes a
+candidate flag (score 0.5, with the reason), never an emitted flag. Tuned on the fit period; holdout scored once.
+
+Holdout (`reports/lexicon_eval.json`, flags from `analyse` alone):
+
+| Code | support | TP | FP | FN | P | R | F1 |
+|---|---|---|---|---|---|---|---|
+| CHEST_PAIN_CARDIAC | 31 | 27 | 0 | 4 | 1.00 | 0.87 | 0.93 |
+| CHILD_DANGER_SIGNS | 25 | 22 | 0 | 3 | 1.00 | 0.88 | 0.94 |
+| SEIZURE | 19 | 17 | 0 | 2 | 1.00 | 0.89 | 0.94 |
+| ALTERED_SENSORIUM | 18 | 17 | 2 | 1 | 0.89 | 0.94 | 0.92 |
+| SUICIDAL | 15 | 14 | 0 | 1 | 1.00 | 0.93 | 0.97 |
+| POISONING | 14 | 9 | 0 | 5 | 1.00 | 0.64 | 0.78 |
+| TRAUMA_MAJOR | 14 | 14 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| DENGUE_WARNING | 12 | 10 | 2 | 2 | **0.83** | 0.83 | 0.83 |
+| SEVERE_DEHYDRATION | 12 | 10 | 0 | 2 | 1.00 | 0.83 | 0.91 |
+| ACUTE_ABDOMEN | 11 | 11 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| RESP_DISTRESS | 11 | 11 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| PREGNANCY_BLEEDING | 10 | 8 | 0 | 2 | 1.00 | 0.80 | 0.89 |
+| STROKE_SIGNS | 10 | 9 | 0 | 1 | 1.00 | 0.90 | 0.95 |
+| SEPSIS_SIGNS | 9 | 9 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| SNAKEBITE | 9 | 8 | 0 | 1 | 1.00 | 0.89 | 0.94 |
+| ANAPHYLAXIS, HIGH_FEVER_INFANT | 5 + 5 | 10 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| DKA, SCORPION, EYE, SEVERE_BLEEDING | 3 each | 10 | 0 | 2 | 1.00 | 0.83 | 0.91 |
+| PSYCHOSIS, ECLAMPSIA, TORSION | 2 each | 6 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| BURNS_MAJOR | 2 | 0 | 0 | 2 | – | 0.00 | 0.00 |
+| HEAT_STROKE, HYPOGLYCAEMIA, MENINGITIS, THUNDERCLAP | 1 each | 4 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| **All 30 codes (micro)** | 254 | 226 | 4 | 28 | 0.983 | 0.890 | **0.934** |
+
+Fit period: micro F1 0.981 (P 0.999, R 0.963). "Any emitted flag" recall on true emergencies 0.814 holdout
+(0.891 fit). `analyse` 1.6 ms/record.
+
+| Run (holdout, official evaluator) | Primary | Recall | Safety | Dept acc | Flag F1 | Missed |
+|---|---|---|---|---|---|---|
+| Official baseline | 0.4569 | 0.540 | 0.416 | 0.644 | 0.349 | 99 |
+| A, B/C stubs | 0.4275 | 0.679 | 0.395 | 0.524 | 0.023 | 69 |
+| C Phase 1, B stub | 0.6134 | 0.898 | 0.509 | 0.538 | 0.745 | 22 |
+| **C Phase 2, B stub** | **0.7030** | **0.954** | 0.539 | **0.957** | **0.934** | **10** |
+
+Notes for other parts:
+- **A:** `tests/core/test_departments.py` builds its `TextAnalysis` from `analyse()` on the fixture complaint
+  "knee pain for 2 months", which is now (correctly) `injury`, locked, hint Orthopaedics; 8 router cases that
+  override only `complaint_category` now route to Orthopaedics. Fix in A's helper `analysis()`: start the update
+  from `{"complaint_category": "", "specialty_locked": False, "dept_hint": None}` (checked on a copy: 18/18 pass).
+  Demo case 5 XPASSes; the xfail can go. Infants < 3 months get `dept_hint` Paediatrics and are never locked,
+  because the router also locks by category name.
+- **B:** new features: `level1_signs`, `complaint_category`, `specialty_locked`, `dept_hint`, `resource_estimate`
+  (0/1/2) with `resource_evidence` ("kind (work-up): 'words'"), and candidates for all 30 codes.
+
 ## Wave 2 (Phase 3)
-- [ ] resource estimate
+- [x] resource estimate (`resources.py`, `config/text/resources.yaml`: work-up → resource kinds; 0.909 agreement with the level on non-amber fit L3–5 rows)
 - [ ] queue simulation + replay + `simulation.json`
 - [ ] language fairness
-- [ ] second lexicon pass on the misses list
+- [x] second lexicon pass on the misses list (fit period: 70 of 72 text misses are junk text or vitals-only emergencies without a flag label; the 2 real ones fixed)
 
 ## Wave 3
 - [ ] LLM layer (translation, primer Q&A, voice)
 - [ ] Devanagari UI strings for D (JSON of translated labels)
 
 ## Acceptance for merging
-- [ ] Holdout emitted-flag micro-F1 ≥ 0.70 (**0.735 ✓**); per-code precision ≥ 0.85 for codes with ≥ 10 cases (DENGUE 0.83; TRAUMA_MAJOR, POISONING, SEIZURE, RESP_DISTRESS have no lexicon yet)
-- [x] Full pipeline with B's stub beats A's stub-only holdout score: 0.6134 vs 0.4275 (Phase 1; record again in the PR)
+- [ ] Holdout emitted-flag micro-F1 ≥ 0.70 (**0.934 ✓**); per-code precision ≥ 0.85 for codes with ≥ 10 cases (all ✓ except DENGUE_WARNING 0.83: 2 FP in 12, not tuned on the holdout)
+- [x] Full pipeline with B's stub beats A's stub-only holdout score: **0.7030** vs 0.4275 (Phase 2)
 - [ ] FCFS simulation reproduces the log exactly; `simulation.json` committed
-- [ ] All tests green; mypy strict clean; `analyse` < 5 ms average
+- [ ] All tests green (Part C's are; 8 of A's `tests/core/test_departments.py` cases fail, see Phase 2 notes); mypy strict clean ✓; `analyse` 1.6 ms average ✓
