@@ -1,0 +1,1827 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Nexus Triage API",
+    "description": "Clinician-assisting OPD triage. Synthetic data only; not for clinical use.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Liveness and versions",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/triage": {
+      "post": {
+        "tags": [
+          "triage"
+        ],
+        "summary": "Triage one intake form",
+        "description": "visit_id and arrival_ts are optional; the server fills them. The level is never less urgent than the rule floor; ABSTAIN means 'cannot assess, send to nurse now'.",
+        "operationId": "triage_one_api_triage_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TriageResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rules": {
+      "get": {
+        "tags": [
+          "rules"
+        ],
+        "summary": "Every escalation rule, with holdout hit counts",
+        "operationId": "list_rules_api_rules_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RuleInfo"
+                  },
+                  "type": "array",
+                  "title": "Response List Rules Api Rules Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rules/test": {
+      "post": {
+        "tags": [
+          "rules"
+        ],
+        "summary": "Clean vitals and apply the rule floor",
+        "operationId": "try_rules_api_rules_test_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RulesTestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulesTestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metrics": {
+      "get": {
+        "tags": [
+          "metrics"
+        ],
+        "summary": "Latest holdout score, ladder and reports",
+        "operationId": "metrics_api_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo-cases": {
+      "get": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "The 8 demo cases with expected outcomes",
+        "operationId": "demo_cases_api_demo_cases_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DemoCase"
+                  },
+                  "type": "array",
+                  "title": "Response Demo Cases Api Demo Cases Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CleanVitals": {
+        "properties": {
+          "readings": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/VitalReading"
+            },
+            "propertyNames": {
+              "enum": [
+                "bp_systolic",
+                "bp_diastolic",
+                "pulse_bpm",
+                "temp_c",
+                "spo2_pct"
+              ]
+            },
+            "type": "object",
+            "title": "Readings"
+          },
+          "usable_count": {
+            "type": "integer",
+            "title": "Usable Count"
+          },
+          "escalate_on_doubt": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Escalate On Doubt",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "readings",
+          "usable_count"
+        ],
+        "title": "CleanVitals"
+      },
+      "ContextFlags": {
+        "properties": {
+          "diabetic": {
+            "type": "boolean",
+            "title": "Diabetic",
+            "default": false
+          },
+          "on_insulin_or_sulfonylurea": {
+            "type": "boolean",
+            "title": "On Insulin Or Sulfonylurea",
+            "default": false
+          },
+          "hypertensive": {
+            "type": "boolean",
+            "title": "Hypertensive",
+            "default": false
+          },
+          "asthma_copd": {
+            "type": "boolean",
+            "title": "Asthma Copd",
+            "default": false
+          },
+          "on_chemotherapy": {
+            "type": "boolean",
+            "title": "On Chemotherapy",
+            "default": false
+          },
+          "pregnant": {
+            "type": "boolean",
+            "title": "Pregnant",
+            "default": false
+          },
+          "postpartum": {
+            "type": "boolean",
+            "title": "Postpartum",
+            "default": false
+          },
+          "heat_exposure": {
+            "type": "boolean",
+            "title": "Heat Exposure",
+            "default": false
+          },
+          "age_band": {
+            "type": "string",
+            "enum": [
+              "<3m",
+              "<1y",
+              "<5y",
+              "<8y",
+              "<12y",
+              "<15y",
+              "<16y",
+              ">=16y"
+            ],
+            "title": "Age Band"
+          }
+        },
+        "type": "object",
+        "required": [
+          "age_band"
+        ],
+        "title": "ContextFlags"
+      },
+      "Counterfactual": {
+        "properties": {
+          "change": {
+            "type": "string",
+            "title": "Change"
+          },
+          "new_level": {
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              "ABSTAIN"
+            ],
+            "title": "New Level"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "change",
+          "new_level"
+        ],
+        "title": "Counterfactual"
+      },
+      "Decision": {
+        "properties": {
+          "level": {
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              "ABSTAIN"
+            ],
+            "title": "Level"
+          },
+          "expected_costs": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Expected Costs"
+          },
+          "allowed_options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allowed Options"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "expected_costs",
+          "allowed_options",
+          "reason"
+        ],
+        "title": "Decision"
+      },
+      "DemoCase": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "shows": {
+            "type": "string",
+            "title": "Shows"
+          },
+          "record": {
+            "$ref": "#/components/schemas/IntakeRecord"
+          },
+          "expected": {
+            "$ref": "#/components/schemas/DemoExpected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "shows",
+          "record",
+          "expected"
+        ],
+        "title": "DemoCase"
+      },
+      "DemoExpected": {
+        "properties": {
+          "level": {
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              "ABSTAIN"
+            ],
+            "title": "Level"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "red_flags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Red Flags"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level"
+        ],
+        "title": "DemoExpected"
+      },
+      "Explanation": {
+        "properties": {
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "shap_top": {
+            "items": {
+              "$ref": "#/components/schemas/ShapItem"
+            },
+            "type": "array",
+            "title": "Shap Top"
+          },
+          "counterfactuals": {
+            "items": {
+              "$ref": "#/components/schemas/Counterfactual"
+            },
+            "type": "array",
+            "title": "Counterfactuals"
+          },
+          "similar_cases": {
+            "items": {
+              "$ref": "#/components/schemas/SimilarCase"
+            },
+            "type": "array",
+            "title": "Similar Cases"
+          },
+          "conformal_set": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Conformal Set"
+          },
+          "agreement": {
+            "type": "string",
+            "title": "Agreement"
+          },
+          "confidence_band": {
+            "type": "string",
+            "enum": [
+              "High",
+              "Medium",
+              "Low"
+            ],
+            "title": "Confidence Band"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reasons",
+          "shap_top",
+          "counterfactuals",
+          "similar_cases",
+          "conformal_set",
+          "agreement",
+          "confidence_band"
+        ],
+        "title": "Explanation"
+      },
+      "FlagHit": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "lexicon",
+              "model",
+              "vital"
+            ],
+            "title": "Source"
+          },
+          "phrase": {
+            "type": "string",
+            "title": "Phrase",
+            "default": ""
+          },
+          "span": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Span"
+          },
+          "context_rule": {
+            "type": "string",
+            "title": "Context Rule",
+            "default": ""
+          },
+          "score": {
+            "type": "number",
+            "title": "Score",
+            "default": 1.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "source"
+        ],
+        "title": "FlagHit"
+      },
+      "GateResult": {
+        "properties": {
+          "assessable": {
+            "type": "boolean",
+            "title": "Assessable"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assessable",
+          "reason"
+        ],
+        "title": "GateResult"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "versions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Versions"
+          },
+          "models_loaded": {
+            "type": "boolean",
+            "title": "Models Loaded"
+          },
+          "llm_enabled": {
+            "type": "boolean",
+            "title": "Llm Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "versions",
+          "models_loaded",
+          "llm_enabled"
+        ],
+        "title": "HealthResponse"
+      },
+      "IntakeRecord": {
+        "properties": {
+          "visit_id": {
+            "type": "string",
+            "title": "Visit Id"
+          },
+          "arrival_ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Arrival Ts"
+          },
+          "age_years": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 0.0,
+            "title": "Age Years"
+          },
+          "age_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Months"
+          },
+          "sex": {
+            "type": "string",
+            "enum": [
+              "M",
+              "F",
+              "Other"
+            ],
+            "title": "Sex"
+          },
+          "pregnant": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Y",
+                  "N",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pregnant"
+          },
+          "arrival_mode": {
+            "type": "string",
+            "enum": [
+              "walk-in",
+              "brought by family",
+              "ambulance-referred"
+            ],
+            "title": "Arrival Mode"
+          },
+          "bp_systolic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bp Systolic"
+          },
+          "bp_diastolic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bp Diastolic"
+          },
+          "pulse_bpm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pulse Bpm"
+          },
+          "temp_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temp C"
+          },
+          "spo2_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spo2 Pct"
+          },
+          "chief_complaint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chief Complaint"
+          },
+          "known_conditions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known Conditions"
+          },
+          "current_medications": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Medications"
+          }
+        },
+        "type": "object",
+        "required": [
+          "visit_id",
+          "arrival_ts",
+          "age_years",
+          "sex",
+          "arrival_mode"
+        ],
+        "title": "IntakeRecord"
+      },
+      "MetricsResponse": {
+        "properties": {
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "ladder": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Ladder"
+          },
+          "fairness": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Fairness"
+          },
+          "latency": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Latency"
+          },
+          "abstain_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abstain Rate"
+          },
+          "calibration": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Calibration"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "score",
+          "ladder",
+          "fairness",
+          "latency",
+          "abstain_rate",
+          "calibration"
+        ],
+        "title": "MetricsResponse"
+      },
+      "ModelOutput": {
+        "properties": {
+          "p_emergency": {
+            "type": "number",
+            "title": "P Emergency"
+          },
+          "p_level_given_non_emergency": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "enum": [
+                "3",
+                "4",
+                "5"
+              ]
+            },
+            "type": "object",
+            "title": "P Level Given Non Emergency"
+          },
+          "dept_probs": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Dept Probs"
+          },
+          "flag_probs": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Flag Probs"
+          },
+          "votes": {
+            "items": {
+              "$ref": "#/components/schemas/ModelVote"
+            },
+            "type": "array",
+            "title": "Votes"
+          },
+          "blend_method": {
+            "type": "string",
+            "enum": [
+              "weighted_average",
+              "stacking",
+              "safety_max",
+              "stub"
+            ],
+            "title": "Blend Method"
+          },
+          "manifest_version": {
+            "type": "string",
+            "title": "Manifest Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "p_emergency",
+          "p_level_given_non_emergency",
+          "dept_probs",
+          "flag_probs",
+          "votes",
+          "blend_method",
+          "manifest_version"
+        ],
+        "title": "ModelOutput"
+      },
+      "ModelVote": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "p_emergency": {
+            "type": "number",
+            "title": "P Emergency"
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "p_emergency",
+          "weight"
+        ],
+        "title": "ModelVote"
+      },
+      "RuleFloor": {
+        "properties": {
+          "max_allowed_level": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "Max Allowed Level"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/RuleHit"
+            },
+            "type": "array",
+            "title": "Hits"
+          },
+          "level1_fired": {
+            "type": "boolean",
+            "title": "Level1 Fired"
+          }
+        },
+        "type": "object",
+        "required": [
+          "max_allowed_level",
+          "hits",
+          "level1_fired"
+        ],
+        "title": "RuleFloor"
+      },
+      "RuleHit": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "max_level": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "Max Level"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "primer_ref": {
+            "type": "string",
+            "title": "Primer Ref"
+          },
+          "inputs": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Inputs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "max_level",
+          "reason",
+          "primer_ref",
+          "inputs"
+        ],
+        "title": "RuleHit"
+      },
+      "RuleInfo": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "title": "Step"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "condition": {
+            "type": "string",
+            "title": "Condition"
+          },
+          "max_level": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "Max Level"
+          },
+          "primer_ref": {
+            "type": "string",
+            "title": "Primer Ref"
+          },
+          "hits_on_holdout": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hits On Holdout",
+            "description": "holdout rows this rule fired on (latest run); null if no run"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "step",
+          "description",
+          "condition",
+          "max_level",
+          "primer_ref",
+          "hits_on_holdout"
+        ],
+        "title": "RuleInfo"
+      },
+      "RulesTestRequest": {
+        "properties": {
+          "age_years": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 0.0,
+            "title": "Age Years"
+          },
+          "age_months": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 23.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Months"
+          },
+          "pregnant": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Y",
+                  "N",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pregnant"
+          },
+          "bp_systolic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bp Systolic"
+          },
+          "bp_diastolic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bp Diastolic"
+          },
+          "pulse_bpm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pulse Bpm"
+          },
+          "temp_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temp C"
+          },
+          "spo2_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spo2 Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "age_years"
+        ],
+        "title": "RulesTestRequest",
+        "description": "Vitals for the rules page \"Test it\" box.",
+        "examples": [
+          {
+            "age_years": 40,
+            "spo2_pct": 88
+          }
+        ]
+      },
+      "RulesTestResponse": {
+        "properties": {
+          "vitals": {
+            "$ref": "#/components/schemas/CleanVitals"
+          },
+          "floor": {
+            "$ref": "#/components/schemas/RuleFloor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vitals",
+          "floor"
+        ],
+        "title": "RulesTestResponse"
+      },
+      "ShapItem": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "span": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Span"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feature",
+          "value"
+        ],
+        "title": "ShapItem"
+      },
+      "SimilarCase": {
+        "properties": {
+          "visit_id": {
+            "type": "string",
+            "title": "Visit Id"
+          },
+          "complaint": {
+            "type": "string",
+            "title": "Complaint"
+          },
+          "level": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "Level"
+          },
+          "red_flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Red Flags"
+          },
+          "similarity": {
+            "type": "number",
+            "title": "Similarity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "visit_id",
+          "complaint",
+          "level",
+          "red_flags",
+          "similarity"
+        ],
+        "title": "SimilarCase"
+      },
+      "TextAnalysis": {
+        "properties": {
+          "original": {
+            "type": "string",
+            "title": "Original"
+          },
+          "normalised": {
+            "type": "string",
+            "title": "Normalised"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "is_junk": {
+            "type": "boolean",
+            "title": "Is Junk"
+          },
+          "context": {
+            "$ref": "#/components/schemas/ContextFlags"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/FlagHit"
+            },
+            "type": "array",
+            "title": "Flags"
+          },
+          "candidate_flags": {
+            "items": {
+              "$ref": "#/components/schemas/FlagHit"
+            },
+            "type": "array",
+            "title": "Candidate Flags"
+          },
+          "level1_signs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Level1 Signs"
+          },
+          "negated": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Negated"
+          },
+          "fever_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fever Days"
+          },
+          "complaint_category": {
+            "type": "string",
+            "title": "Complaint Category"
+          },
+          "specialty_locked": {
+            "type": "boolean",
+            "title": "Specialty Locked"
+          },
+          "dept_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dept Hint"
+          },
+          "resource_estimate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Estimate"
+          },
+          "resource_evidence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Resource Evidence",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "original",
+          "normalised",
+          "language",
+          "is_junk",
+          "context",
+          "flags",
+          "candidate_flags",
+          "level1_signs",
+          "negated",
+          "fever_days",
+          "complaint_category",
+          "specialty_locked",
+          "dept_hint",
+          "resource_estimate"
+        ],
+        "title": "TextAnalysis"
+      },
+      "TriageRequest": {
+        "properties": {
+          "visit_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visit Id"
+          },
+          "arrival_ts": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrival Ts"
+          },
+          "age_years": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 0.0,
+            "title": "Age Years"
+          },
+          "age_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Months"
+          },
+          "sex": {
+            "type": "string",
+            "enum": [
+              "M",
+              "F",
+              "Other"
+            ],
+            "title": "Sex"
+          },
+          "pregnant": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Y",
+                  "N",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pregnant"
+          },
+          "arrival_mode": {
+            "type": "string",
+            "enum": [
+              "walk-in",
+              "brought by family",
+              "ambulance-referred"
+            ],
+            "title": "Arrival Mode"
+          },
+          "bp_systolic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bp Systolic"
+          },
+          "bp_diastolic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bp Diastolic"
+          },
+          "pulse_bpm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pulse Bpm"
+          },
+          "temp_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temp C"
+          },
+          "spo2_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spo2 Pct"
+          },
+          "chief_complaint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chief Complaint"
+          },
+          "known_conditions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known Conditions"
+          },
+          "current_medications": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Medications"
+          }
+        },
+        "type": "object",
+        "required": [
+          "age_years",
+          "sex",
+          "arrival_mode"
+        ],
+        "title": "TriageRequest",
+        "description": "An ``IntakeRecord`` whose ``visit_id`` and ``arrival_ts`` are optional (the server fills them).",
+        "examples": [
+          {
+            "age_years": 66,
+            "arrival_mode": "brought by family",
+            "bp_diastolic": 104,
+            "bp_systolic": 160,
+            "chief_complaint": "mujhe subah se pet mein gas hai, thanda pasina aa raha hai, chakkar aa rahe hain",
+            "current_medications": "glimepiride 1 mg; Amlochand 5",
+            "known_conditions": "sugar; BP",
+            "pulse_bpm": 88,
+            "sex": "M",
+            "spo2_pct": 97,
+            "temp_c": 36.9
+          }
+        ]
+      },
+      "TriageResult": {
+        "properties": {
+          "visit_id": {
+            "type": "string",
+            "title": "Visit Id"
+          },
+          "level": {
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              "ABSTAIN"
+            ],
+            "title": "Level"
+          },
+          "department": {
+            "type": "string",
+            "title": "Department"
+          },
+          "red_flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Red Flags"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "vitals": {
+            "$ref": "#/components/schemas/CleanVitals"
+          },
+          "gate": {
+            "$ref": "#/components/schemas/GateResult"
+          },
+          "text": {
+            "$ref": "#/components/schemas/TextAnalysis"
+          },
+          "rule_floor": {
+            "$ref": "#/components/schemas/RuleFloor"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelOutput"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Explanation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          },
+          "versions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Versions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "visit_id",
+          "level",
+          "department",
+          "red_flags",
+          "confidence",
+          "vitals",
+          "gate",
+          "text",
+          "rule_floor",
+          "model",
+          "decision",
+          "explanation",
+          "latency_ms",
+          "versions"
+        ],
+        "title": "TriageResult"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VitalReading": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "bp_systolic",
+              "bp_diastolic",
+              "pulse_bpm",
+              "temp_c",
+              "spo2_pct"
+            ],
+            "title": "Name"
+          },
+          "raw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "recovered",
+              "implausible",
+              "missing"
+            ],
+            "title": "State"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "raw",
+          "value",
+          "state"
+        ],
+        "title": "VitalReading"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "health",
+      "description": "Liveness and versions"
+    },
+    {
+      "name": "triage",
+      "description": "Triage one intake form (clinician-assisting; the nurse decides)"
+    },
+    {
+      "name": "rules",
+      "description": "Hard-coded escalation rules for critical vitals (primer Section 8)"
+    },
+    {
+      "name": "metrics",
+      "description": "Holdout score, emergency recall, ladder and reports"
+    },
+    {
+      "name": "demo",
+      "description": "The demo cases"
+    }
+  ]
+}

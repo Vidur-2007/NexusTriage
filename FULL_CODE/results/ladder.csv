@@ -5,3 +5,4 @@ run_id,git_sha,config_hash,manifest_version,split,primary,recall,safety,dept_acc
 20261215-183042-holdout,963aec1,55208116c169,stub,holdout,0.404112,0.711628,0.347513,0.509442,0.023346,0.196096,"Phase 1: same, escalate_on_doubt=false"
 20261215-183046-holdout-baseline,963aec1,54cf209e5944,baseline,holdout,0.456895,0.539535,0.416208,0.643909,0.348718,0.013194,official baseline (ladder row 0)
 20261215-183306-holdout,9bb86e8,3f6a00afc627,stub,holdout,0.427465,0.67907,0.394878,0.523898,0.023346,0.122718,Phase 1: all primer rules + floor-conditioned cost decision (B/C stubs)
+20261215-184139-holdout,3efe8a0,97b03076a6c0,stub,holdout,0.427465,0.67907,0.394878,0.523898,0.023346,0.122718,Phase 2: routing on C categories; API Wave 1 (B/C stubs)
