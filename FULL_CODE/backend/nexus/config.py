@@ -108,9 +108,13 @@ class Rule(BaseModel):
     vital: str
     op: Literal["<", "<=", ">", ">=", "between", "in"]
     value: float | tuple[float, float] | None = None
+    value_per_year: float = 0.0  # threshold = value + value_per_year x completed years (PALS)
     age_min: float | None = None
     age_max: float | None = None
+    age_min_months: int | None = None
+    age_max_months: int | None = None
     pregnant: bool | None = None
+    requires_flag: str | None = None  # rule fires only if this RF_ code is in text.flags
     emits_flag: str | None = None
     reason: str
     primer_ref: str

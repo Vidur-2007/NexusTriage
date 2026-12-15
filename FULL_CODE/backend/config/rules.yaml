@@ -1,18 +1,29 @@
 # Owner: A. Primer Section 3 rules as data; nexus/rules.py is a generic engine over this list.
 # Schema: id, step (A=L1, B=L2, C=amber L3, D=L4 floor), max_level, vital
-#   (bp_systolic | bp_diastolic | pulse_bpm | temp_c | spo2_pct | red_flag | text_sign | doubt),
-#   op (< <= > >= between), value (number, or [lo, hi] for between, inclusive),
-#   age_min (years, inclusive), age_max (years, exclusive), pregnant (true -> only pregnant == Y),
-#   emits_flag (optional RF_ code), reason (template: {value}, {code}, {sign}), primer_ref.
-# Phase 0 holds the rules the official baseline already applies, plus the red-flag and level-1-sign
-# hooks. Phase 1 adds: A.SPO2_LT_90_RESP, A.PALS_HYPOTENSION (<10 y), A.HR_LT_60_UNDER_8,
-# B.INFANT_TEMP_LT_36, D.INFANT_NEVER_L5.
+#   (bp_systolic | bp_diastolic | pulse_bpm | temp_c | spo2_pct | red_flag | text_sign | doubt | age_only),
+#   op (< <= > >= between in), value (number, or [lo, hi] for between, inclusive),
+#   value_per_year (threshold = value + value_per_year x completed years; PALS),
+#   age_min / age_max (years; min inclusive, max exclusive), age_min_months / age_max_months (months),
+#   pregnant (true -> only pregnant == Y), requires_flag (fires only with this RF_ code in text.flags),
+#   emits_flag (optional RF_ code), reason (template: {value} {limit} {age} {code} {sign}), primer_ref.
+# Covers all of primer Section 3, Steps A-D, including the four rules the official baseline misses:
+# PALS hypotension under 10 y, HR < 60 under 8 y, infant < 3 months temp < 36.0, infant never Level 5.
 rules:
   # ---- Step A: Level 1
   - {id: A.SPO2_LT_85, step: A, max_level: 1, vital: spo2_pct, op: "<", value: 85,
      reason: "SpO2 {value} < 85 → Level 1", primer_ref: "Primer 3A"}
   - {id: A.SBP_LT_80, step: A, max_level: 1, vital: bp_systolic, op: "<", value: 80, age_min: 10,
      reason: "Systolic BP {value} < 80 at age ≥ 10 → Level 1", primer_ref: "Primer 3A"}
+  - {id: A.SPO2_LT_90_RESP, step: A, max_level: 1, vital: spo2_pct, op: "<", value: 90, requires_flag: RF_RESP_DISTRESS,
+     reason: "SpO2 {value} < 90 with severe respiratory distress → Level 1", primer_ref: "Primer 3A"}
+  - {id: A.SBP_PALS_LT_1M, step: A, max_level: 1, vital: bp_systolic, op: "<", value: 60, age_max_months: 1,
+     reason: "Systolic BP {value} < 60 under 1 month (PALS hypotension) → Level 1", primer_ref: "Primer 3A (PALS)"}
+  - {id: A.SBP_PALS_1_12M, step: A, max_level: 1, vital: bp_systolic, op: "<", value: 70, age_min_months: 1, age_max_months: 12,
+     reason: "Systolic BP {value} < 70 at 1–12 months (PALS hypotension) → Level 1", primer_ref: "Primer 3A (PALS)"}
+  - {id: A.SBP_PALS_1_10Y, step: A, max_level: 1, vital: bp_systolic, op: "<", value: 70, value_per_year: 2, age_min: 1, age_max: 10,
+     reason: "Systolic BP {value} < {limit} (70 + 2 × age) at age {age} (PALS hypotension) → Level 1", primer_ref: "Primer 3A (PALS)"}
+  - {id: A.HR_LT_60_UNDER_8, step: A, max_level: 1, vital: pulse_bpm, op: "<", value: 60, age_max: 8,
+     reason: "Heart rate {value} < 60 in a child under 8 → Level 1", primer_ref: "Primer 3A (PALS)"}
   - {id: A.LEVEL1_SIGN, step: A, max_level: 1, vital: text_sign, op: "in", value: null,
      reason: "Level-1 sign in complaint: {sign} → Level 1", primer_ref: "Primer 3A"}
   # ---- Step B: Level 2
@@ -47,6 +58,8 @@ rules:
   - {id: B.INFANT_FEVER_GE_38, step: B, max_level: 2, vital: temp_c, op: ">=", value: 38.0, age_max: 0.25,
      emits_flag: RF_HIGH_FEVER_INFANT,
      reason: "Infant under 3 months, temperature {value} °C ≥ 38.0 → at least Level 2", primer_ref: "Primer 3B / 4"}
+  - {id: B.INFANT_TEMP_LT_36, step: B, max_level: 2, vital: temp_c, op: "<", value: 36.0, age_max: 0.25,
+     reason: "Infant under 3 months, temperature {value} °C < 36.0 → at least Level 2", primer_ref: "Primer 3B"}
   - {id: B.DOUBT_ESCALATE, step: B, max_level: 2, vital: doubt, op: "in", value: null,
      reason: "Implausible reading may be critical ({sign}) → at least Level 2, re-measure", primer_ref: "Primer 8"}
   # ---- Step C: amber, at most Level 3
@@ -60,6 +73,9 @@ rules:
      reason: "Pregnant, systolic BP {value} in 140–159 → at least Level 3", primer_ref: "Primer 3C"}
   - {id: C.PREG_DBP_90_109, step: C, max_level: 3, vital: bp_diastolic, op: between, value: [90, 109], pregnant: true,
      reason: "Pregnant, diastolic BP {value} in 90–109 → at least Level 3", primer_ref: "Primer 3C"}
+  # ---- Step D: at most Level 4
+  - {id: D.INFANT_NEVER_L5, step: D, max_level: 4, vital: age_only, op: "in", value: null, age_max: 0.25,
+     reason: "Infant under 3 months ({age}) is never Level 5 → at least Level 4", primer_ref: "Primer 3D"}
 
 # The 30 allowed codes (data/red_flag_codes.csv; same order as evaluate.py).
 red_flag_codes:
