@@ -6,13 +6,15 @@ test('console → audit → rules → safety', async ({ page }) => {
   await page.goto('/console')
   await expect(page.getByRole('heading', { name: 'Nurse console' })).toBeVisible()
 
-  // Load demo case 1 (Alt+1) and triage it.
-  await page.getByLabel('Age (years)').waitFor()
-  // Demo cases arrive asynchronously; retry the shortcut until the form fills.
-  await expect(async () => {
-    await page.keyboard.press('Alt+1')
-    await expect(page.locator('#chief_complaint')).not.toHaveValue('', { timeout: 500 })
-  }).toPass()
+  // Demo case 1 typed by hand (the demo-case endpoint needs the data pack, so the test doesn't rely on it).
+  await page.getByLabel('Age (years)').fill('34')
+  await page.getByText('Female', { exact: true }).click()
+  await page.getByText('Ambulance', { exact: true }).click()
+  await page.getByLabel('BP systolic (mmHg)').fill('66')
+  await page.getByLabel('BP diastolic (mmHg)').fill('40')
+  await page.getByLabel('Pulse (bpm)').fill('128')
+  await page.getByLabel('SpO2 (%)').fill('87')
+  await page.locator('#chief_complaint').fill('bee sting, fell down, breathing problem')
   await page.getByRole('button', { name: /^Triage/ }).click()
 
   const result = page.locator('#result')

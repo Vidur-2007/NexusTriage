@@ -1,5 +1,6 @@
 import { ShieldAlert, ShieldCheck } from 'lucide-react'
 import { useAudit } from '@/api/hooks'
+import { localStamp } from '@/lib/time'
 import { LevelBadge } from '@/components/LevelBadge'
 import type { LevelOrAbstain } from '@/api/types'
 
@@ -35,7 +36,7 @@ export function Component() {
             {data?.entries.map((e) => (
               <tr key={e.id} className="border-t hairline align-top">
                 <td className="tabular px-3 py-2 text-muted">{e.id}</td>
-                <td className="tabular whitespace-nowrap px-3 py-2">{e.ts.replace('T', ' ').slice(0, 19)}</td>
+                <td className="tabular whitespace-nowrap px-3 py-2">{localStamp(e.ts)}</td>
                 <td className="tabular px-3 py-2">{e.visit_id}</td>
                 <td className="px-3 py-2 capitalize">{e.actor_role}</td>
                 <td className="px-3 py-2">{e.action}</td>

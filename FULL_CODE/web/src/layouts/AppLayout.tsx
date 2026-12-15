@@ -50,7 +50,7 @@ function TopBar() {
       </button>
       <div className="ml-auto flex items-center gap-2">
         {USE_MOCKS && (
-          <span className="hidden rounded-full bg-violet/15 px-2 py-1 text-[11px] font-medium text-violet md:inline" title="VITE_USE_MOCKS=true">
+          <span className="hidden rounded-full border border-violet/50 bg-violet/15 px-2 py-1 text-[11px] font-medium text-text md:inline" title="VITE_USE_MOCKS=true">
             mock API
           </span>
         )}

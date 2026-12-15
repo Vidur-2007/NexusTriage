@@ -36,7 +36,8 @@ Run: `cd FULL_CODE/web && npm ci && npm run dev` → http://localhost:5173 (mock
 - Bundles (gzip): console route ≈ 150 KB initial (index 88 + Console 65); landing ≈ 100 KB initial + the lazy 3D chunk 284 KB (budget 250 + 400); the 3D chunk is never requested on `/console` (checked in Chromium). Vitest 40 green, ESLint clean.
 
 ### Notes for Part A (not changed by D)
-- CORS in `nexus/api/__init__.py` allows only GET and POST, so the browser can't call `DELETE /api/queue/replay` (stop replay). Please add `"DELETE"` to `allow_methods`.
+- ~~CORS allows only GET and POST, so DELETE replay fails.~~ Solved on the frontend in Phase 4: real mode goes through the Vite `/api` proxy (same origin). Only matters if the UI is ever served from another origin without the proxy.
+- `/api/audit` `ts` is UTC with an offset; queue `arrival_ts` is naive local time. The UI handles both; consider making them consistent.
 - Every `POST /api/triage` without a `visit_id` gets a new random id, so re-submitting a form adds a second queue row. The console now sends the same `visit_id` for a loaded demo case and after Re-measure (your `record_triage` then updates the row); any other new submit is a new visit on purpose. If you'd rather the server handle this, tell me.
 - `escalate`/`override` return a `QueueItem`, not a re-run `TriageResult`, so after an action the explanation on screen is still the original suggestion's; the console labels the new level as "Escalated by you · suggested Level N". Fine for the demo, noting it in case judges ask.
 - `/safety` "missed emergencies" can only list the evaluator's first 10 ids: there is no complaint text or reason per missed case. A small `reports/missed_emergencies.json` (visit_id, complaint, predicted level, rule hits, p_emergency) from the holdout run would let the page show "why missed" as the spec asks.
@@ -58,6 +59,32 @@ Run: `cd FULL_CODE/web && npm ci && npm run dev` → http://localhost:5173 (mock
 
 ### Notes for Part B (not changed by D)
 - The Lab reads these optional keys from `GET /api/models` (shape in `web/src/api/lab.ts`): `models[]` (name, task, weight, holdout {ap, recall, brier}), `comparison[]` (method, ap, brier, ece, recall, primary, chosen), `shap_summary[]` (feature, mean_abs), `surrogate` {fidelity, depth, nodes[] (id, feature, threshold, samples, value = P(emergency), left, right)}, `ebm.shapes[]` and `pdp[]` (feature, x[], y[]), `conformal` {alpha, coverage, avg_set_size}, plus `version`, `blend_method`, `trained` (bool) and `illustrative` (bool). Please confirm or tell me your names; the page shows whatever is present.
+
+## Phase 4: real API, budgets (run 2026-12-15; main = Part A only)
+State of main when this ran: Part A merged (#1); Part C still on its branch; Part B not started (branch = skeleton). The official data pack is not on this laptop, so `/api/demo-cases`, `/api/simulation` and replay answer 503 by design. Everything below is against `python -m nexus serve` from main (models = stub; text, ml, explain and sim stubbed).
+- [x] Switch: `npm run dev:real` / `npm run build:real` (`vite --mode real`). Real mode now calls its own origin and Vite (dev and preview) proxies `/api`, WebSocket included, to `VITE_API_URL` (default http://localhost:8000). Same origin means no CORS, so DELETE replay works without a backend change, and a phone on the LAN (`--host`) reaches the API through the laptop. `VITE_API_BASE` is the opt-in for calling a backend directly.
+- [x] Every page against the real API: no frontend errors. Only the expected 503s from missing data (console demo menu, queue simulation, replay), each with its own message. 503 and 4xx are no longer retried.
+- [x] Console on the real API, typed in by hand: triage 60–80 ms; what-if (SpO2 99 → 89 turns Level 3 into Level 2); Escalate L3 → L2; Re-measure; doctor override L2 → L4 with a reason. Every action shows up in `/audit` (chain valid). The live queue updates over the socket.
+- Mismatch fixed on the frontend: audit `ts` is UTC with an offset (`…+00:00`), while queue `arrival_ts` is naive local time. `/audit` now shows local time (`src/lib/time.ts`, tested).
+- [ ] All 8 demo cases from `/api/demo-cases`: blocked (data pack). Instead, the 8 demo records from the mock fixtures were sent to the real `POST /api/triage`: 1 → L1, 3 → L2, 6 → L3, 7 → ABSTAIN match master Section 12. Cases 2, 4 and 5 (expected L2) and 8 (expected L5) differ because they depend on Part C's lexicon and Part B's models, both stubs on main (e.g. "paamu karichindi" has no red flag yet). Rerun when B and C are merged.
+- [x] Budgets (real build, gzip, JS actually requested, measured in Chromium):
+  - `/console` 244 KB initial (budget 250), no 3D. The palette is prefetched 1.5 s later (6 KB).
+  - `/` 227 KB initial + 3D chunk 275 KB (budget 250 + 400). 60 fps on this laptop.
+  - Bundle treemap: `docs/bundle-report.html`.
+  - Fixed on the way:
+    - A rolldown `advancedChunks` group for three.js had swallowed shared modules, so every route preloaded the 3D chunk. Removed; three now lives only in the lazy HeroScene chunk.
+    - zod → `zod/mini` (same messages, same tests).
+    - Lenis/StoryLayout made lazy.
+- [x] Lighthouse desktop, real build (`docs/lighthouse/console.report.html`, `docs/lighthouse/root.report.html`):
+  - `/console`: Performance 99, Accessibility 100, Best practices 96.
+  - `/`: Performance 96, Accessibility 96, Best practices 96.
+  - Best practices lose points only for the data-pack 503s in the console log. The landing's contrast items are all inside the pinned pipeline section, which fades in on scroll: Lighthouse reads them mid-fade.
+- [x] Playwright green both ways: `npm run e2e` (mocks, port 5175) and `E2E_REAL=1 npm run e2e` (real API, port 5173). The flow types case 1 by hand so it doesn't need the data pack.
+- [~] Phone and offline:
+  - What ran here: Chromium as a Pixel 7 over the LAN address (`vite preview --host`, http://<laptop-ip>:5173). Triage → Level 1, live queue connected, DELETE replay 200 through the proxy.
+  - No request leaves localhost on any page, desktop or phone (fonts and everything else are bundled), which is what "Wi-Fi off" needs.
+  - Still to do by hand: a real Android phone, and a run with Wi-Fi switched off.
+- [ ] PR to main: not opened. Part D merges last, and Parts B and C aren't on main yet.
 
 ## Wave 1 (Phases 0–2)
 - [x] tokens
@@ -90,6 +117,6 @@ Run: `cd FULL_CODE/web && npm ci && npm run dev` → http://localhost:5173 (mock
 - [ ] PWA offline shell
 
 ## Acceptance for merging
-- [ ] Against the real API: all 8 demo cases on `/console`; `/rules` test box; `/safety` recall from latest score.json; queue replay
-- [ ] Budgets met; Lighthouse report saved; Playwright green; `npm run build` clean; ESLint clean
-- [ ] Works on a phone (Chrome Android) and on the venue laptop with Wi-Fi off
+- [~] Against the real API: `/rules` test box ✓, `/safety` recall from the latest score.json ✓ (146 of 215, 67.8%), console flow and actions ✓. Still needed: all 8 demo cases from `/api/demo-cases` and the queue replay, which need the data pack and Parts B and C on main.
+- [x] Budgets met (console 244 KB, landing 227 + 275 KB); Lighthouse reports saved in `docs/lighthouse/`; Playwright green on mocks and the real API; `npm run build` / `build:real` clean; ESLint clean; Vitest 42 green.
+- [~] Phone: Pixel 7 emulation over the LAN is OK; a real Chrome Android phone is still to try. Wi-Fi off: no external requests (checked); a real run with Wi-Fi off is still to do.

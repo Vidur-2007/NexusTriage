@@ -1,14 +1,17 @@
 import { createBrowserRouter } from 'react-router'
 import { AppLayout } from './layouts/AppLayout'
 import { RootLayout } from './layouts/RootLayout'
-import { StoryLayout } from './layouts/StoryLayout'
 
 /** Every page is its own lazy chunk; the 3D scene is only ever imported by Landing. */
 export const router = createBrowserRouter([
   {
     Component: RootLayout,
     children: [
-      { Component: StoryLayout, children: [{ index: true, lazy: () => import('./pages/Landing') }] },
+      {
+        // Lazy: Lenis smooth scroll is only for the story, never on the app pages.
+        lazy: async () => ({ Component: (await import('./layouts/StoryLayout')).StoryLayout }),
+        children: [{ index: true, lazy: () => import('./pages/Landing') }],
+      },
       {
         Component: AppLayout,
         children: [

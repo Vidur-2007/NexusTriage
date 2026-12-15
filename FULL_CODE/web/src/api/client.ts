@@ -1,10 +1,12 @@
 /**
  * Fetch wrapper. Mocks are on by default (MSW, same-origin). `vite --mode real` (npm run dev:real) or
- * VITE_USE_MOCKS=false talks to the FastAPI backend at VITE_API_URL (default http://localhost:8000).
+ * VITE_USE_MOCKS=false talks to the FastAPI backend through the dev/preview server's /api proxy
+ * (target VITE_API_URL, default http://localhost:8000), so calls are same-origin. VITE_API_BASE, if set,
+ * makes the browser call that origin directly instead (a static host with no proxy; needs backend CORS).
  */
 
 export const USE_MOCKS = import.meta.env.MODE !== 'real' && import.meta.env.VITE_USE_MOCKS !== 'false'
-export const API_URL: string = USE_MOCKS ? '' : (import.meta.env.VITE_API_URL ?? 'http://localhost:8000')
+export const API_URL: string = USE_MOCKS ? '' : (import.meta.env.VITE_API_BASE ?? '')
 
 export class ApiError extends Error {
   readonly status: number
