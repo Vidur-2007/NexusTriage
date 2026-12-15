@@ -39,19 +39,35 @@ respell:
   ji: ji
   pi: pee
   kuchh: kuch
-# Marker words per language, scored on the normalised complaint (Latin letters). Highest count wins;
+# Marker words per language (second block of each list mined from the fit period, 3-22 Aug), scored on the normalised complaint (Latin letters). Highest count wins;
 # `en` counts common English words. No marker at all -> "unknown".
 markers:
   te-latn: [ledu, undi, noppi, jvaram, jwaram, karichindi, chala, ekkuva, nunchi, roju, rojulu, vachindi,
             ayindi, avutundi, raavadam, ledhu, kaduputo, kaalu, cheyyi, tagga, gantala, mundu, emaindi,
-            vaanti, vantulu, padipoyadu, padipoyindi, cheppandi, chudandi, cuoodandi, twaraga, okka, naku]
+            vaanti, vantulu, padipoyadu, padipoyindi, cheppandi, chudandi, cuoodandi, twaraga, okka, naku,
+            mandulu, kosam, vachhanu, choopinchadaniki, garu, mokalla, noppulu, choopu, mandaginchindi, intlo, godava, ayyaka, inka, vaanthulu]
   ta-latn: [illa, vali, kaichal, irukku, iruku, aagudhu, varudhu, ennaku, enakku, romba, kadichiruchu,
-            naal, naalaa, vandhuchu, sapda, mudiyala, valikkudhu, thalai, vayiru, nenju, moochu, pambu]
+            naal, naalaa, vandhuchu, sapda, mudiyala, valikkudhu, thalai, vayiru, nenju, moochu, pambu,
+            marundhu, konjam, en, irundhu, naala, kaaichal, eduthom, aagala, sari, ooru, vandhom, vandhen, parisodhanai, karpa,
+            kaatta, paarunga, paiyanukku, kuzhandhai, kuzhandhaikku, appavukku, ponnukku, vayitru, pokku, vaandhi,
+            jaladosham, adhigamaa, irkku, vaaramaa, kaadhu, sariyaa, kekkala, asaiyala, maasam, karpam, appuram, ratham,
+            prasavam, niraya, thanni, kudikkala, vizhundhuruchu]
   bn-latn: [amar, hoyechhe, hoyeche, byatha, jor, gaa, gorom, dhore, theke, korchhe, korche, khub, ache,
-            achhe, pete, matha, buke, shaap, kamreche, kamrache, hocchhe, hochhe, kichhu, khete, parchhe]
+            achhe, pete, matha, buke, shaap, kamreche, kamrache, hocchhe, hochhe, kichhu, khete, parchhe,
+            gechhe, eshechhi, oshudh, aar, nite, haat, kete, ghonta, aage, dekhate, babar, bachchar, mayer, ekhuni, ektu,
+            dekhe, nin, diye, rokto, porchhe, durbol, lagchhe, poreche, chokhe, jhapsa]
   mr-latn: [aahe, dukhta, dukhtay, taap, yetoy, yete, majha, majhi, majhya, mala, zala, jhala, nahi_ahe,
-            divsapasun, pasun, bayko, navra, chalat, khup, ghabrat, ulti_hotey, hotey, hotay, kaal, ratripasun]
+            divsapasun, pasun, bayko, navra, chalat, khup, ghabrat, ulti_hotey, hotey, hotay, kaal, ratripasun,
+            aani, tasanpurvi, jalajal, laghavila, aushadh, pahije, gavahun, aalo, garbharpanachi, tapasani, dolyat,
+            kahitari, gela, zale, varshanpasun, gudghe, dukhtat, mahinyanchi, garbhar, divsanpurvi, kutra, chavla,
+            fakt, orakhadla, jara, ekda, baghun]
   hinglish: [hai, hain, se, mein, nahi, nahin, ko, ka, ki, ke, aur, raha, rahi, rahe, ho, gaya, gayi, mujhe,
-             mereko, humko, dard, bukhar, din, sir, sahab, bahut, kal, subah, aa, wala]
+             mereko, humko, dard, bukhar, din, sir, sahab, bahut, kal, subah, aa, wala,
+             pe, ne, aaya, wali, chahiye, har, mahine, goli, kutte, kaata, kar, ek, baar, tha, thi, leni, dawai,
+             jawab, gaye, mere, ghutne, pehle, lagi, maari, jagah, ghanta, ghante, badan, poore, chot, chotein, halki]
   en: [the, and, of, with, since, pain, fever, for, days, has, have, is, in, "on", my, not, "no", from, after,
-       patient, complains, cough, breathing, chest, child, weakness, back, body, since, morning, very]
+       patient, complains, cough, breathing, chest, child, weakness, back, body, since, morning, very,
+       having, need, medicine, prescription, checkup, am, refill, report, reports, review, please, repeat, old,
+       routine, pregnancy, showing, came, new, tablets, visit, monthly, once, kindly, high, bleeding, dog, bitten,
+       wound, family, itching, weeks, advice, follow, certificate, stopped, urine, injury, deep, temperature,
+       tiredness, running, nose, headache, movements, less, pregnant, feeling, weak, itchy, rash, cannot, properly]
