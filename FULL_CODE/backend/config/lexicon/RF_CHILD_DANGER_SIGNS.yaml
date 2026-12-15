@@ -1,0 +1,25 @@
+code: RF_CHILD_DANGER_SIGNS
+definition: "Child under 5 years who is unable to drink/breastfeed, vomiting everything, lethargic/unconscious, or has had convulsions (WHO IMCI general danger signs)"
+phrases:
+  - "@not_drinking"
+  - "@vomiting_everything"
+  - "@convulsion"
+  - "@sunken_eyes"
+  - lethargic
+  - unconscious
+  - bilkul sust
+  - sust padi
+  - very dull and sleepy
+  - behosh
+excludes: [slightly sunken, eyes slightly sunken, thoda dhans]
+age_max: 5
+emit_threshold: 1.0
+example_record: {age_years: 1}   # tests/text/test_lexicon_examples.py runs the examples on a 1-year-old
+examples_positive:
+  - "mere bete ko loose motion ho rahe hain, paani bhi nahi pee raha, doodh nahi pee raha"
+  - "saans lete waqt pasliyan andar ja rahi hain, feed nahi le rahi, sukhi khansi hai, bukhar chadh raha hai"
+  - "child had fits half hour back. sleepy since the fit"
+  - "amar chheler khichuni hoyechhilo, tarpor theke ghumiye achhe"
+examples_negative:
+  - "baby has diarrhoea from 1 day, eyes slightly sunken, very thirsty + slight temperature"
+  - "baby ko 3 din se sukhi khansi hai aur saans jaldi jaldi chal rahi hai"

@@ -1,0 +1,23 @@
+code: RF_ANAPHYLAXIS
+definition: "Allergic reaction with lip/tongue/face swelling or breathing difficulty (throat closing or collapse = Level 1)"
+# Main: lip / tongue / face swelling. Route allergic_breathing: hives, rash or an allergen (sting,
+# injection) with breathlessness, giddiness or collapse. Swelling of face and feet in pregnancy is
+# eclampsia, not this flag (no lip / tongue words).
+phrases:
+  en: [lips swelling, lip swelling, swelling of lips, tongue swelling, lips swollen, throat tight, throat closing, voice changed]
+  hinglish: [hont sooj gaye, hont sooj, jeebh aur hont sooj, chehra aur hont sooj, hont aur muh sooj, muh sooj gaya]
+  mr-latn: [oth chehra sujla, oth sujla]
+routes:
+  - name: allergic_breathing
+    phrases: [pitti uchhal aayi, pitti uchhli, pitti uchhal, laal chakatte aur khujli, red itchy rashes, itchy rashes, hives,
+              chk chaka dag, udambellam thadippu, madhumakkhi ke kaatne ke baad, injection lagne ke baad, after injection,
+              bee sting, honey bee]
+    requires: [["@breathless", "@giddiness", gir gayi, gir gaye, blacked out, behosh, ankhon ke aage andhera, mayakkam]]
+emit_threshold: 1.0
+examples_positive:
+  - "1 ghante se meri jeebh aur hont sooj gaye hain, laal chakatte aur khujli!!"
+  - "madhumakkhi ke kaatne ke baad, mere bete ko 2 ghante se shareer par pitti uchhal aayi hai aur saans phool rahi hai"
+  - "doctr majhya bahinila aattach oth chehra sujla aani voice changed, throat tight, cannot breathe"
+examples_negative:
+  - "c/o head ache + blurring of vision. swelling of face and feet, pregnancy 8mo"
+  - "mujhe gol gol chakatte, khujli"

@@ -1,0 +1,18 @@
+code: RF_SNAKEBITE
+definition: "Any snakebite (even without symptoms yet)"
+phrases:
+  en: [snake bite, snakebite, bitten by snake, snake bit, snake bitten]
+  hinglish: [saanp, saanp ne kaata, saanp ne kaat liya, saap ne kata, saap ne kaata]
+  hi-deva: [साँप ने काटा, साँप ने काट लिया, सांप ने काटा]
+  te-latn: [paamu karichindi, paamu, pamu kattindi]
+  ta-latn: [pambu kadichiruchu, paambu kadi, pambu]
+  bn-latn: [shaape kamerchhe, shaape kamrechhe, shaap kamreche, sap e kamrache, shaape]
+  mr-latn: [saap chavla, sap chavla]
+emit_threshold: 1.0
+examples_positive:
+  - "5 gantala mundu paamu karichindi"
+  - "teen ghante pehle khet mein kaam karte samay saanp ne kaaata. gaon se aaye hain??"
+  - "1 gjonta aage shaape kamrechhe, bomi hochhe, ektu dekhe nin"
+  - "majhya bahinila sap chavla, papnya padtat, shws gheta yet nahi"
+examples_negative:
+  - "humko kal kutte ne kaat lia hai, bas kharonch hai"

@@ -1,0 +1,27 @@
+code: RF_ACUTE_ABDOMEN
+definition: "Severe abdominal pain with hard/distended belly, no stool or gas, stuck painful hernia, or (in a woman with a missed period) severe one-sided pain"
+phrases:
+  en: [belly hard, hard like board, belly hard like board, tummy swollen and tight, stomach pain so bad cannot even move,
+       cannot even move, abdomen hard, abdomen distended]
+  hinglish: [pet patthar jaisa, pet bahut tight, pet bohot tight, pet phool gaya hai aur sakht, pet phula hua, phula hua,
+             sakht ho gaya, pet tight aur phula, hernia andar nahi ja raha, gaanth andar nahi ja rahi, gaanth andar nhi ja rahi,
+             gaanth andar nai ja rahi, hernia andar nahi]
+  bn-latn: [pet phule shokto]
+  ta-latn: [vayiru veengi kallu maadhiri]
+routes:
+  - name: obstruction
+    phrases: [latrine aur gas band, latrine aru gas band, no motion and no gas, gas nahi nikal rahi, latrine aur gas nahi nikal,
+              no gas passing, no stool or gas, stool and gas band]
+  - name: missed_period_one_sided_pain
+    phrases: [ek taraf bahut tez dard, severe pain one side, severe pain one side of lower tummy, pain one side of lower tummy,
+              severe pain oen side]
+    requires: [["@missed_period"]]
+emit_threshold: 1.0
+examples_positive:
+  - "my wife has severe stomach pain, belly hard like board x 10 hours - unbearable, please see fast"
+  - "humko 2 din se hernia andar nahi ja raha, bahut dard"
+  - "period miss ho gaya hai, neeche pet mein ek taraf bahut tez dard aur chakkar aa rahe hain"
+  - "humko pet phool gaya hai aur sakht h, bahut dard aur kal se latrine aur gas nahi nikal rahi"
+examples_negative:
+  - "mujhe aaj subah se pet mein daayi taraf neeche dard aur hararat si hai, bhookh mar gayi hai"
+  - "10 din se pet ke upar dard gas trouble h"

@@ -1,0 +1,24 @@
+code: RF_ALTERED_SENSORIUM
+definition: "New confusion, drowsiness (including sleepiness after a fit), not recognising family, unresponsive"
+phrases:
+  en: [confused, confusion, talking irrelevant, not recognising family, not recognising family members, drowsy,
+       drowsy but answers when called, sleepy since the fit, not fully awake after fits, not fully awake, unresponsive,
+       not responding, not opening eyes, drowsy after that, unconscious]
+  hinglish: [ajeeb baatein, behki baatein, behki behki baatein, ulta seedha bol, kisi ko pehchaan nahi, neend mein hai,
+             bulane par halka jawab, tab se neend mein, uske baad se sust, tab se sust, kuch yaad nahi, hosh nahi,
+             hosh mein nahi, behosh hai, behosh ho gaye, jawab nahi de, aankh nahi khol, aankh nai khol]
+  hi-deva: [बहकी बातें, बहकी-बहकी बातें, होश नहीं]
+  te-latn: [evarini gurthu pattatledu, spruha ledu, spruha tappindi]
+  ta-latn: [mayakkamaa irukkaanga, mayakkamaa irukku]
+  bn-latn: [ghumiye achhe, gyan nei]
+  mr-latn: [tevhapasun sust, shuddh nahi]
+excludes: [kuch der, ho gaya tha, ho gayi thi, for a minute, for a mintue, fell unconscious]
+emit_threshold: 1.0
+examples_positive:
+  - "inko bukhar aa raha hai aur ajeeb baatein kar rahi hai aur jee machal raha hai, ulti"
+  - "child had fits half hour back. sleepy since the fit"
+  - "mummy ko 3 din se temperature hai kisi ko pehchaan nahi rahi"
+  - "was working in sun whole day, evarini gurthu pattatledu, spruha tappindi"
+examples_negative:
+  - "doctor sahab baby ko patle dast ho rahe aur bilkul sust padi hai, kuch bhi nahi pee rahi"
+  - "inko jhatke aaye the, sar pe chot ke baad kuch der hosh nahi tha"

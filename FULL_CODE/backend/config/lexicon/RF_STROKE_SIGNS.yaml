@@ -1,0 +1,24 @@
+code: RF_STROKE_SIGNS
+definition: "Sudden face droop, one-sided arm/leg weakness, or slurred/absent speech (FAST)"
+phrases:
+  en: [not able to talk properly, mouth tilted to one side, face drooping, face deviated to one side, one side of body weak,
+       cannot lift arm, left side paralysis, right side paralysis, left hand and leg not working, right hand and leg not working,
+       speech slurred, slurred speech, face droop]
+  hinglish: [paralysis jaisa, chehra ek taraf latak gaya, chehra ek taraf tedha, munh tedha, muh tedha, bolne mein taklif,
+             bolne mein dikkat, haath mein jaan nahi, haath pair kaam nahi kar raha, ek side ka haath pair,
+             aadhe shareer ne kaam karna band, ek taraf ka haath pair nahi chal raha]
+  hi-deva: [एक तरफ़ का हाथ-पैर नहीं चल रहा, हाथ में जान नहीं]
+  te-latn: [oka vaipu kaalu cheyyi pani cheyyatledu]
+  ta-latn: [oru pakkam kai kaal velai seyyala]
+  mr-latn: [eka bajucha haat paay chalat nahi]
+  bn-latn: [ek dik oobsh]
+excludes: ["@weeks_duration", "@injury", shoulder, shoulder pain, kandhe]
+emit_threshold: 1.0
+examples_positive:
+  - "my mother has face drooping since today morning and not able to talk properly"
+  - "dadi ko 3 ghante se left side paralysis jaisa ho gaya aur chehra ek taraf latak gaya"
+  - "behen ko 4 ghante se right haath mein jaan nahi hai"
+  - "okkasari maa akka ki oka vaipu kaalu cheyyi pani cheyyatledu"
+examples_negative:
+  - "humko 2 din se fever with shivering hai, sar bhaari hai, body mein jaan nahi, haath pair mein dard hai"
+  - "Doctor shoulder pain, cannot lift arm fully from 3 weeks"

@@ -1,0 +1,26 @@
+code: RF_DENGUE_WARNING
+definition: "Suspected dengue: an acute fever (2-7 days) with NO other obvious source (no loose motions, no burning urine, no vaginal discharge, no pain localised to the right lower or lower/pelvic abdomen, no jaundice) PLUS a warning sign: abdominal pain, persistent vomiting (vomiting everything), bleeding gums/nose, black stools, lethargy/restlessness, or giddiness (cold clammy skin with collapse = shock = Level 1)"
+# A warning sign is the trigger; fever is required; any other fever source excludes.
+phrases:
+  - "@bleeding_gums_nose"
+  - "@black_stool"
+  - "@abdominal_pain"
+  - "@vomiting_everything"
+  - "@giddiness"
+  - "@lethargy_restless"
+  - "@cold_limbs"
+requires: [["@fever"]]
+excludes: ["@diarrhoea", "@urine_burning", "@vaginal_discharge", "@lower_abdominal_pain", "@jaundice", "@cough",
+           "@convulsion", "pindliyon mein dard", "naali saaf"]
+fever_days: [2, 7]
+fever_days_unknown: true
+emit_threshold: 1.0
+examples_positive:
+  - "isko teen din se bukhar hai, masoodon se khoon aata hai aur kamzori hai, sar ghoom raha hai"
+  - "mereko 5 din se bukhar h aur latrine kaali aa rahi hai aur skin pe laal chakatte"
+  - "doctor sahab isko 4 din se bukhar hai aur pet dukh raha hai, shareer par laal daane nikle hain"
+  - "naaku 6 roojula nunchi jvaram ga undi, chigulla nunchi raktam inka mukku nunchi raktam vastundi??"
+examples_negative:
+  - "I am having gum swelling with pus x 6 days + cavity paining and low grade fever"
+  - "naaku 4 rojula nunchi moothram lo manta, koncham jwaram, potti kadupu noppi"
+  - "isko thodi der pehle daura pada tua tab se sust padi hai taap hain !!"

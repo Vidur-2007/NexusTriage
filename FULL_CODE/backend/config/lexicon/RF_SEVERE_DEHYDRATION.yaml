@@ -1,0 +1,24 @@
+code: RF_SEVERE_DEHYDRATION
+definition: "Diarrhoea/vomiting with signs of severe dehydration: lethargic, sunken eyes, unable to drink, very slow skin pinch, fainting, very little urine"
+phrases:
+  - "@sunken_eyes"
+  - "@little_urine"
+  - "@not_drinking"
+  - bilkul sust
+  - sust padi
+  - very dull
+  - lethargic
+  - very slow skin pinch
+  - chakkar khake gir gaya
+  - fainted
+requires: [["@diarrhoea"]]  # every fit-period case has diarrhoea; fever + vomiting + little urine is sepsis/dengue
+excludes: [slightly sunken, eyes slightly sunken, thoda dhans]
+emit_threshold: 1.0
+examples_positive:
+  - "my girl is having watery stools since 1 day eyes sunken vomiting"
+  - "mujhe das baarah baar dast ho chuke hain, peshab bahut kam ho raha hai, ulti"
+  - "baby ko dast lag gaye hain aur paani bhi nahi pee raha"
+  - "en ponnukku vayitru pokku appuram kann kzhi vizhundhuruchu, konjam paarunga"
+examples_negative:
+  - "baby has diarrhoea from 1 day, eyes slightly sunken, very thirsty + slight temperature"
+  - "mujhe aaj subah se patl dast ho rahe, pet mein dard hai"

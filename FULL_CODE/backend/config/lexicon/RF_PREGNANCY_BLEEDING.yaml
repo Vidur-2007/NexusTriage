@@ -1,0 +1,28 @@
+code: RF_PREGNANCY_BLEEDING
+definition: "Vaginal bleeding in pregnancy, or heavy bleeding after delivery"
+# Pregnancy may be recorded N/unknown: "pet se hoon", "6 mahine ka garbh" and postpartum words in the
+# complaint set the context too (config/text/conditions.yaml), and a missed period counts.
+phrases:
+  en: [bleeding, spotting, spotting and bleeding, bleeding per vagina, vaginal bleeding, bleeding in pregnancy, bleeding pregnant,
+       heavy bleeding]
+  hinglish: [khoon aa raha, khoon jaa raha, khoon ja raha, neeche se khoon, bahut khoon, pregnancy mein bleeding]
+  hi-deva: [खून जा रहा, नीचे से खून, बहुत खून]
+  ta-latn: [niraya ratham]
+excludes: ["@bleeding_gums_nose", "@black_stool", khoon ki ulti, balgam mein khoon, latrine mein khoon, peshab mein khoon,
+           vomiting blood, blood in sputum, cut, chot]
+context: [pregnant, postpartum]
+routes:
+  - name: missed_period
+    phrases: [neeche se khoon, khoon jaa raha, khoon aa raha, bleeding, spotting]
+    requires: [["@missed_period"]]
+    excludes: ["@bleeding_gums_nose", "@black_stool"]
+    sex: F
+emit_threshold: 1.0
+examples_positive:
+  - "pet se hoon, khoon aa raha hai"
+  - "C/O spotting and bleeding, pregnant"
+  - "prasav ke baad bahut khoon ja raha hai"
+  - "2 mahine se mahina nahi aaya, neeche pet mein ek taraf bahut tez dard, neeche se khoon jaa raha hai"
+examples_negative:
+  - "mild vomiting in morning, 3 months pregnant. came from village by bus"
+  - "mujhe 2 ghante se naak se khoon aa raha hai !!"

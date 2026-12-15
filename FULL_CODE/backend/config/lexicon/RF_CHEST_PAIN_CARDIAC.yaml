@@ -1,0 +1,43 @@
+code: RF_CHEST_PAIN_CARDIAC
+definition: "Chest pain/pressure/heaviness/tightness that may be cardiac (not pain clearly caused by an injury, cough or meals), OR new cardiac-equivalent symptoms today in a diabetic/elderly patient (sudden uneasiness 'ghabrahat' with sweating, breathlessness or epigastric 'gas' discomfort)"
+# Route main: chest pain words, unless the complaint ties the pain to coughing, meals, a fall or weeks.
+phrases:
+  en: [chest pain, pain in chest, chest heaviness, heavy feeling in chest, heavy feeling in centre of chest, pressure in chest,
+       chest pressure, chest tightness, tightness in chest, heaviness in chest, chest discomfort, heavy feeling in centre]
+  hinglish: [seene mein dard, chhati mein dard, chati mein dard, seene mein jakdan, chhati mein jakdan, chhati mein bhaaripan,
+             seene mein bhaaripan, chati par bojh, seene pe pressure, seene par pressure, chest mein dard, seene mein dabav]
+  hi-deva: [सीने में दर्द, छाती में दर्द, छाती में भारीपन, सीने में जकड़न]
+  te-latn: [gunde noppi, chaati noppi]
+  ta-latn: [nenju vali]
+  bn-latn: [buke byatha, buk bhaari, bke byatha, buk bhari]
+  mr-latn: [chhaatti jad, chhatit dukhtay, chhatit dukhte, chhaatit dukhtay]
+requires: []
+excludes: ["@cough", "@meals", "@injury", "@weeks_duration"]
+age_min: null
+age_max: null
+context: null
+emit_threshold: 1.0
+routes:
+  # Cardiac equivalent (primer 3B/4): sweating or sudden uneasiness plus another cardiac symptom, today,
+  # in a diabetic or older patient; not alcohol withdrawal, TB night sweats, palpitations, anxiety,
+  # a scorpion sting or a low sugar after insulin.
+  - name: cardiac_equivalent_sweating
+    phrases: ["@sweating"]
+    requires: [["@uneasiness", "@tiredness", "@indigestion", "@giddiness", "@vomiting", "@breathless", "@cold_limbs"]]
+    excludes: ["@alcohol", "@night_sweats", "@cough", "@palpitations", "@weeks_duration", "@scorpion", "@hypo_words", "@anxiety"]
+    context: [diabetic, "age>=50"]
+  - name: cardiac_equivalent_uneasiness
+    phrases: ["@uneasiness"]
+    requires: [["@sweating", "@tiredness", "@indigestion", "@giddiness", "@vomiting", "@breathless", "@cold_limbs"]]
+    excludes: ["@alcohol", "@night_sweats", "@cough", "@palpitations", "@weeks_duration", "@scorpion", "@hypo_words", "@anxiety"]
+    context: [diabetic, "age>=50"]
+examples_positive:
+  - "having pressure in chest x 6 hours. pain going to left arm. sweating a lot"
+  - "humko seene mein dard hai, thanda pasina aa raha h"
+  - "mayer 1 ghonta dhore buke byatha aar byatha bam haate jachhe aar bomi hochhe"
+  - "maa naanna ki 3 gantala nunchi gunde noppi ga undi, aayasam ga undi"
+examples_negative:
+  - "humko 3 din se bukhar hai, saans lene mein dikkat hai, sukhi khansi hai, khaansne pe seene mein dard"
+  - "khana khane ke baad seene mein jalan, mirch masala khane ke baad"
+  - "C/O chest pain on one side after fall 2d ago"
+  - "3 din se roz sharab peete hain, chhodni hai, subah kaanpte hain, thanda pasina aa raha hai"
