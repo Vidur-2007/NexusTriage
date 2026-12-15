@@ -1,6 +1,6 @@
 {
   "description": "Lexicon flags vs train_labels.red_flags (official labels). fit = 3-22 Aug (mined), holdout = 23-29 Aug (never mined). Flags come from analyse() alone: RF_HIGH_FEVER_INFANT counts only a reported fever (A's vital rule adds measured temperatures); B's model flags are not included.",
-  "config_hash": "728000c19886",
+  "config_hash": "8a20ad8133b9",
   "lexicon_codes": [
     "RF_ACUTE_ABDOMEN",
     "RF_ACUTE_PSYCHOSIS_AGITATION",
@@ -33,7 +33,7 @@
     "RF_THUNDERCLAP_HEADACHE",
     "RF_TRAUMA_MAJOR"
   ],
-  "analyse_mean_ms": 1.608,
+  "analyse_mean_ms": 1.6,
   "fit": {
     "n_rows": 15922,
     "n_true_flags": 762,

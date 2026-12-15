@@ -1,7 +1,7 @@
 {
   "description": "``python -m nexus.sim.report``: FCFS vs Nexus queue waits, saved to ``reports/simulation.json``.",
   "generated": "2026-12-16",
-  "config_hash": "728000c19886",
+  "config_hash": "8a20ad8133b9",
   "sim": {
     "doctors": 2,
     "opd_start": "08:00",
@@ -32,7 +32,7 @@
     ],
     "pipeline_versions": {
       "pipeline": "1.0.0",
-      "config": "728000c19886",
+      "config": "8a20ad8133b9",
       "models": "stub",
       "stubs": "explain,ml"
     },

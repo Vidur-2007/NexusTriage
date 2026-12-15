@@ -149,16 +149,64 @@ Notes for other parts:
 
 ## Wave 2 (Phase 3)
 - [x] resource estimate (`resources.py`, `config/text/resources.yaml`: work-up → resource kinds; 0.909 agreement with the level on non-amber fit L3–5 rows)
-- [ ] queue simulation + replay + `simulation.json`
-- [ ] language fairness
+- [x] queue simulation + replay + `simulation.json` (`nexus/sim/`: heap-based 2-doctor model; FCFS reproduces `fcfs_consult_start_ts` for all 30,327 visits; Nexus = non-preemptive priority, ABSTAIN between 1 and 2, FIFO within level, optional aging; `replay.replay_day` for A's replay endpoint; `python -m nexus.sim.report`)
+- [x] language fairness (`python -m nexus.text.fairness` → `reports/fairness_language.json`; language markers mined from the fit period; fit labelled-flag recall 100% in every language, so no phrase additions)
 - [x] second lexicon pass on the misses list (fit period: 70 of 72 text misses are junk text or vitals-only emergencies without a flag label; the 2 real ones fixed)
 
 ## Wave 3
-- [ ] LLM layer (translation, primer Q&A, voice)
-- [ ] Devanagari UI strings for D (JSON of translated labels)
+- [x] LLM layer: translation of reasons (hi/te) and primer Q&A with section citations (`nexus/llm/`, `config/llm.yaml`); voice (Whisper) not built
+- [x] UI label translations for D: `docs/i18n/{en,hi,te}.json` (110 keys; D's 37 existing keys plus levels, departments, queue, simulation, LLM)
+
+### Phase 3 results (16 Dec)
+Queue simulation, holdout week 23–29 Aug (5,533 visits, 215 true emergencies; 2 doctors from 08:00, the organisers'
+consult times). Waits in minutes, grouped by the TRUE level in every scenario (`reports/simulation.json`):
+
+| Scenario | Emergency median | Emergency p90 | All-patient p90 | L1 / L2 / L3 / L4 / L5 median | L5 extra median vs FCFS |
+|---|---|---|---|---|---|
+| FCFS (organisers' model) | 21.2 | 87.9 | 95.2 | 49.3 / 19.5 / 24.2 / 29.0 / 29.3 | – |
+| Nexus, true labels (upper bound) | 0.3 | 0.7 | 145.4 | 0.2 / 0.3 / 0.3 / 1.4 / 117.4 | +88.1 |
+| Nexus, true labels + aging | 0.2 | 0.6 | 96.9 | 0.3 / 0.2 / 0.6 / 22.2 / 60.1 | +30.8 |
+| Nexus, pipeline predictions | 0.3 | 0.9 | 113.6 | 0.2 / 0.3 / 0.8 / 29.1 / 30.1 | +0.8 |
+| Nexus, predictions + aging | 0.3 | 0.9 | 104.5 | 0.3 / 0.3 / 10.9 / 29.1 / 30.1 | +0.8 |
+
+Fit period FCFS check: emergency median 25.6, all-patient p90 94.1 (spec: 25 and 94). The "predictions" rows use
+B's stub, which predicts no Level 5 (4,298 of 5,533 are Level 4, 607 ABSTAIN), so mild patients barely pay; re-run
+`python -m nexus.sim.report` after B merges. Aging: rank falls by one per 30 min waited, never above Level 3.
+
+Language fairness (`reports/fairness_language.json`). Emergency recall by detected language; "labelled" = only
+emergencies whose label carries a red flag; pipeline = Level 1–2 or ABSTAIN (B stub).
+
+| Language | Fit n_E | Fit any-flag | Fit labelled | Fit pipeline | Holdout n_E | Holdout any-flag | Holdout labelled | Holdout pipeline |
+|---|---|---|---|---|---|---|---|---|
+| hinglish | 339 | 0.932 | 1.000 | 1.000 | 124 | 0.871 | 0.947 | 0.960 |
+| en | 170 | 0.924 | 1.000 | 0.988 | 46 | 0.891 | 0.953 | 0.978 |
+| hi-deva | 31 | 0.871 | 1.000 | 0.968 | 15 | 0.800 | 0.857 | 1.000 |
+| bn-latn | 29 | 0.931 | 1.000 | 0.966 | 8 | 0.500 | 0.571 | 0.625 |
+| te-latn | 20 | 0.950 | 1.000 | 1.000 | 4 | 0.250 | 0.500 | 0.750 |
+| ta-latn | 14 | 0.929 | 1.000 | 1.000 | 9 | 0.556 | 0.714 | 1.000 |
+| mr-latn | 12 | 0.917 | 1.000 | 1.000 | 4 | 0.750 | 1.000 | 1.000 |
+| junk text | 25 | 0.000 | 0.000 | 0.800 | 4 | 0.000 | 0.000 | 1.000 |
+
+- Fit period: only hi-deva any-flag is > 5 points below English (5.2): its 4 misses are vitals-only emergencies with
+  no flag label (dry cough + fever, "BP badh gaya + chakkar", breathlessness); a phrase for them would be a false
+  flag on non-emergencies, so none was added. 436 of 476 non-junk "unknown" complaints now get a language
+  (fit-mined marker words in `config/text/languages.yaml`; the language is only reported, it changes no flag).
+- Holdout: bn/te/ta are 24–64 points below English on 4–9 emergencies each. Not mined (holdout rule); the fit
+  period shows no gap, so the next step is more regional vocabulary checked by a speaker (`docs/qa-language.md`).
+- Full pipeline holdout (B stub, unchanged by Phase 3): PRIMARY **0.7030**, recall 0.9535, flag P/R 0.983/0.890.
+
+LLM layer (`nexus/llm/`, off by default; `LLM_ENABLED` in env or `backend/.env`, else `policy.yaml`):
+- `translate_reasons(reasons, "hi"|"te", cfg)` and `ask_primer(question, cfg)`; Groq → Gemini → Ollama, 1.5 s per
+  call, JSON-schema guard, in-memory cache, keys only from env/.env (headers only, never logged). Returns `None`
+  when unavailable so the UI hides the feature. Translations that change any number or code are rejected; Q&A
+  answers may cite only the primer sections that were sent. Nothing in `nexus.pipeline` imports it (tested).
+- Tested with a mock transport only: no keys or Ollama on this laptop, so no live call was made.
+- **A:** to expose it, e.g. `POST /api/llm/translate {reasons, lang}` and `POST /api/llm/ask {question}` returning
+  503 on `None`; health can report `nexus.llm.enabled(cfg)`.
+- **D:** `docs/i18n/hi.json` and `te.json` (+ `en.json` reference) use your flat keys; Telugu needs a speaker's check.
 
 ## Acceptance for merging
 - [ ] Holdout emitted-flag micro-F1 ≥ 0.70 (**0.934 ✓**); per-code precision ≥ 0.85 for codes with ≥ 10 cases (all ✓ except DENGUE_WARNING 0.83: 2 FP in 12, not tuned on the holdout)
 - [x] Full pipeline with B's stub beats A's stub-only holdout score: **0.7030** vs 0.4275 (Phase 2)
-- [ ] FCFS simulation reproduces the log exactly; `simulation.json` committed
+- [x] FCFS simulation reproduces the log exactly (test over all visits); `simulation.json` committed
 - [ ] All tests green (Part C's are; 8 of A's `tests/core/test_departments.py` cases fail, see Phase 2 notes); mypy strict clean ✓; `analyse` 1.6 ms average ✓
