@@ -1,0 +1,22 @@
+# Owner: C. ContextFlags from known_conditions (nexus/text/context.py; Part C spec, step 3).
+# Mined from every distinct value of known_conditions in intake_train + intake_test (75 atoms after
+# splitting on ; , + "and"). A flag is set when any phrase occurs (as whole tokens, after normalising)
+# in the column. "None" forms (none, nil, NA, koi nahi, 0, -, no known illness ...) set nothing.
+conditions:
+  diabetic: [dm, dm2, t2dm, diabetes, diabetic, sugar, sugar ki bimari, madhumeh]
+  hypertensive: [bp, bp high, high bp, bp patient, bp ki bimari, hypertension, htn]
+  asthma_copd: [dama, asthma, bronchial asthma, saans ki bimari, allergy wali saans, copd, chronic bronchitis,
+                purani khansi, smoker lungs weak]
+  on_chemotherapy: [on chemo, chemo, breast cancer chemo chal rahi, blood cancer treatment, cancer]
+# The same flags (plus pregnant, postpartum, heat_exposure) from words in the complaint itself.
+complaint:
+  diabetic: [sugar ki bimari, sugar patient, sugar wale, sugar wala, sugar waleee, diabetic, diabetes, sugar high,
+             sugar badhi, sugar bhot badhi, sugar 500, sugar low, sugar kam, insulin]
+  on_insulin_or_sulfonylurea: [insulin, sugar ki goli, sugar tablet, sugar tablets, sugar ki dawai]
+  on_chemotherapy: [chemotherapy, chemo, cancer ka ilaaj, on chemotherapy for cancer, cheotherapy]
+  pregnant: [pregnant, pregnancy, garbh, garbhvati, mahine ka pet, mahine ka garbh, mahine ki pregnancy,
+             months pregnant, pet se hoon, pet se hai, pet se hani, pet se h, pregnancy mein, garbh hai]
+  postpartum: [delivery ke baad, prasav ke baad, after delivery, delivery hui, prasav, prasavam, c section,
+               operation se baccha, operation se delivery, baccha hua, bachcha hua, delivered]
+  heat_exposure: [dhoop, dhoop mein, garmi, loo lag, loo lag gayi, working in sun, in the sun, hot field,
+                  sun mein, heat, khet mein dhoop, was working in sun]
