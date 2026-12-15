@@ -1,0 +1,35 @@
+# Owner: C. Optional LLM layer (Part C spec "Optional LLM layer", Wave 3). Off by default and never in the
+# decision path: it only translates explanation lines and answers questions about the primer. It cannot
+# change a level, a flag or a department.
+# Switch: LLM_ENABLED=true in the environment or backend/.env (falls back to policy.yaml: llm_enabled).
+# Keys live only in backend/.env (GROQ_API_KEY, GEMINI_API_KEY); OLLAMA_HOST is optional.
+timeout_s: 1.5             # per provider call; a slow provider is skipped
+providers: [groq, gemini, ollama]   # tried in order; the first valid JSON answer wins
+max_output_tokens: 700
+temperature: 0
+cache_max_entries: 512
+prompt_version: 1          # bump to invalidate cached answers after a prompt change
+
+groq:                      # OpenAI-compatible chat API; check the console limits page on the day
+  url: https://api.groq.com/openai/v1/chat/completions
+  model: llama-3.3-70b-versatile
+  key_env: GROQ_API_KEY
+gemini:                    # free tier content may be used by Google: send only synthetic data
+  url: https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent
+  model: gemini-2.5-flash  # pick the current Flash model in AI Studio on the day
+  key_env: GEMINI_API_KEY
+ollama:                    # local fallback, no key
+  host_env: OLLAMA_HOST
+  host: http://127.0.0.1:11434
+  model: llama3.2
+
+translate:
+  languages: {hi: Hindi, te: Telugu}
+  script: {hi: Devanagari, te: Telugu}
+  max_lines: 12
+  max_line_chars: 300
+
+qa:
+  top_sections: 3          # primer sections sent with each question
+  max_question_chars: 500
+  max_answer_chars: 1200
