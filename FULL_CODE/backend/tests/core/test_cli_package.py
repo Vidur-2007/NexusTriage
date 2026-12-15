@@ -88,3 +88,29 @@ def test_bench_writes_latency(synthetic_env: Settings, tmp_path: Path) -> None:
     assert report["n"] == 20
     assert 0 < report["p50_ms"] <= report["p95_ms"] <= report["max_ms"]
     assert report["enqueue_and_audit"] is True
+
+
+def test_ladder_markdown_and_readme_update(
+    synthetic_env: Settings, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ladder = synthetic_env.resolved_results_dir / "ladder.csv"
+    ladder.write_text(
+        ",".join(cli.LADDER_COLUMNS) + "\n"
+        + "r1,abc,cfg,stub,holdout,0.4275,0.679,0.3949,0.5239,0.0233,0.1227,note | with pipe\n",
+        encoding="utf-8",
+    )  # fmt: skip
+    assert cli.main(["ladder"]) == 0
+    out = capsys.readouterr().out
+    assert "| `r1` | holdout | 0.4275 | 0.6790 |" in out
+    assert "note / with pipe" in out
+    readme = tmp_path / "README.md"
+    readme.write_text(
+        "# T\n<!-- ladder:start -->\nPLACEHOLDER-TABLE\n<!-- ladder:end -->\ntail\n", encoding="utf-8"
+    )
+    assert cli.main(["ladder", "--update-readme", "--readme", str(readme)]) == 0
+    text = readme.read_text(encoding="utf-8")
+    assert "PLACEHOLDER-TABLE" not in text
+    assert "| `r1` |" in text
+    assert text.endswith("<!-- ladder:end -->\ntail\n")
+    readme.write_text("no markers\n", encoding="utf-8")
+    assert cli.main(["ladder", "--update-readme", "--readme", str(readme)]) == 1

@@ -7,6 +7,7 @@ row to ``results/ladder.csv``. ``run --input X --out Y`` writes a submission (va
 ``serve`` runs the API on :8000; ``openapi`` exports docs/api/openapi.json; ``train`` delegates to Part B.
 ``package --team-id ID`` builds ``ID_H1.zip`` from a fresh clone of HEAD (refuses an invalid submission).
 ``bench`` measures ``POST /api/triage`` latency over holdout records into ``results/latency.json``.
+``ladder`` prints results/ladder.csv as a markdown table (``--update-readme`` refreshes the README's copy).
 Each split run also writes ``rule_hits.json`` (rows per rule) for /api/rules.
 """
 
@@ -46,6 +47,7 @@ PACKAGE_TOP_LEVEL = ("README.md", "submission", "FULL_CODE", ".gitignore", "LICE
 SUBMISSION_FILE = Path("submission") / "H1_predictions.csv"
 NEVER_PACKAGED = ("FULL_CODE/data/", ".env")  # gitignored anyway; double-checked in the zip
 TEAM_ID = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+README_LADDER = re.compile(r"(<!-- ladder:start -->\n).*?(<!-- ladder:end -->)", re.DOTALL)
 RULE_HITS_FILE = "rule_hits.json"
 
 
@@ -302,6 +304,7 @@ def cmd_bench(args: argparse.Namespace) -> int:
     """POST holdout records to /api/triage one at a time; write p50/p95 to results/latency.json."""
     import httpx
 
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # one INFO line per request otherwise
     cfg = get_settings()
     if not cfg.data_path("intake_train").is_file():
         log.error("bench needs the data pack (holdout records) in %s", cfg.resolved_data_dir)
@@ -338,6 +341,8 @@ def cmd_bench(args: argparse.Namespace) -> int:
         "p50_ms": round(float(np.percentile(w, 50)), 2), "p95_ms": round(float(np.percentile(w, 95)), 2),
         "p99_ms": round(float(np.percentile(w, 99)), 2), "max_ms": round(float(w.max()), 2),
         "pipeline_p50_ms": round(float(np.percentile(pl, 50)), 2), "pipeline_p95_ms": round(float(np.percentile(pl, 95)), 2),
+        "note": "p*_ms: client wall time per request; pipeline_*: TriageResult.latency_ms (stages only, "
+                "without HTTP, explanation, queue and audit)",
     }  # fmt: skip
     out = Path(args.out) if args.out else cfg.resolved_results_dir / "latency.json"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -345,6 +350,40 @@ def cmd_bench(args: argparse.Namespace) -> int:
     print(
         f"{report['n']} requests: p50 {report['p50_ms']} ms, p95 {report['p95_ms']} ms, max {report['max_ms']} ms -> {out}"
     )
+    return 0
+
+
+def ladder_markdown(cfg: Settings) -> str:
+    """The score ladder as a markdown table (official evaluator, holdout unless the split says otherwise)."""
+    path = cfg.resolved_results_dir / "ladder.csv"
+    rows = list(csv.DictReader(path.open(encoding="utf-8", newline=""))) if path.is_file() else []
+    lines = [
+        "| Run | Split | Primary | Emergency recall | Safety | Dept acc | Flag F1 | ABSTAIN rate | Notes |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---|",
+    ]
+    for r in rows:
+        nums = [
+            f"{float(r[k]):.4f}"
+            for k in ("primary", "recall", "safety", "dept_acc", "flag_f1", "abstain_rate")
+        ]
+        lines.append(
+            f"| `{r['run_id']}` | {r['split']} | {' | '.join(nums)} | {r['notes'].replace('|', '/')} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def cmd_ladder(args: argparse.Namespace) -> int:
+    table = ladder_markdown(get_settings())
+    if not args.update_readme:
+        sys.stdout.write(table)
+        return 0
+    readme = Path(args.readme)
+    text = readme.read_text(encoding="utf-8")
+    if not README_LADDER.search(text):
+        log.error("%s has no <!-- ladder:start --> ... <!-- ladder:end --> block", readme)
+        return 1
+    readme.write_text(README_LADDER.sub(lambda m: m.group(1) + table + m.group(2), text), encoding="utf-8")
+    print(f"Updated the ladder table in {readme}")
     return 0
 
 
@@ -384,6 +423,10 @@ def build_parser() -> argparse.ArgumentParser:
     bench.add_argument("--no-enqueue", action="store_true", help="skip the queue + audit write")
     bench.add_argument("--out", help="default: results/latency.json")
     bench.set_defaults(func=cmd_bench)
+    ladder = sub.add_parser("ladder", help="print results/ladder.csv as markdown")
+    ladder.add_argument("--update-readme", action="store_true", help="rewrite the README's ladder block")
+    ladder.add_argument("--readme", default=str(FULL_CODE_DIR.parent / "README.md"), help=argparse.SUPPRESS)
+    ladder.set_defaults(func=cmd_ladder)
     return parser
 
 
