@@ -87,20 +87,21 @@ def _route(
     )
 
 
+def compile_routes(code: str, spec: dict[str, Any], vocab: Vocabulary, cfg: Settings) -> list[Route]:
+    """The routes of one spec: "main" from the top-level keys (if it has phrases), then ``routes:``."""
+    default_emit = float(spec.get("emit_threshold", 1.0)) >= 1.0
+    routes = [_route(code, "main", spec, default_emit, vocab, cfg)] if spec.get("phrases") else []
+    for i, extra in enumerate(spec.get("routes") or []):
+        routes.append(_route(code, str(extra.get("name", f"route{i + 1}")), extra, default_emit, vocab, cfg))
+    return routes
+
+
 def register(vocab: Vocabulary, cfg: Settings) -> list[Route]:
     """Compile every lexicon file into routes (registering their phrases in the vocabulary)."""
     routes: list[Route] = []
     for stem, spec in sorted(cfg.lexicon.items()):
-        if not isinstance(spec, dict):
-            continue
-        code = str(spec.get("code", stem))
-        default_emit = float(spec.get("emit_threshold", 1.0)) >= 1.0
-        if spec.get("phrases"):
-            routes.append(_route(code, "main", spec, default_emit, vocab, cfg))
-        for i, extra in enumerate(spec.get("routes") or []):
-            routes.append(
-                _route(code, str(extra.get("name", f"route{i + 1}")), extra, default_emit, vocab, cfg)
-            )
+        if isinstance(spec, dict):
+            routes += compile_routes(str(spec.get("code", stem)), spec, vocab, cfg)
     return routes
 
 
@@ -170,6 +171,12 @@ def _trigger_hit(route: Route, ev: Evidence) -> RawHit | None:
     return min(hits, key=lambda h: (h.tok_start, -h.tok_end)) if hits else None
 
 
+def passes(route: Route, ev: Evidence) -> RawHit | None:
+    """The trigger hit if the route passes for this complaint, else None."""
+    hit = _trigger_hit(route, ev)
+    return hit if hit is not None and _failure(route, ev) is None else None
+
+
 def apply_rules(routes: list[Route], ev: Evidence) -> tuple[list[FlagHit], list[FlagHit]]:
     """(flags, candidate_flags) for one complaint; at most one FlagHit per code in each list."""
     flags: dict[str, FlagHit] = {}
@@ -198,4 +205,4 @@ def apply_rules(routes: list[Route], ev: Evidence) -> tuple[list[FlagHit], list[
     return sorted(flags.values(), key=lambda f: f.code), sorted(candidates.values(), key=lambda f: f.code)
 
 
-__all__ = ["Evidence", "Route", "apply_rules", "register"]
+__all__ = ["Evidence", "Route", "apply_rules", "compile_routes", "passes", "register"]
