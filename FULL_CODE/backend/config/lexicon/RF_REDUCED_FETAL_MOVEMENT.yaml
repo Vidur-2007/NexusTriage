@@ -1,0 +1,18 @@
+code: RF_REDUCED_FETAL_MOVEMENT
+definition: "Third-trimester pregnancy with reduced or absent baby movements"
+phrases:
+  en: [baby not moving, baby movements less, baby movement less, reduced fetal movement, baby movements reduced]
+  hinglish: [bachcha hil nahi raha, bachcha hil nai raha, baby ka hilna kam, bachche ka hilna kam, hilna kam ho gaya]
+  ta-latn: [kuzhandhai asaiyala]
+  mr-latn: [baal halat nahi, potatla baal halat nahi]
+context: [pregnant]
+emit_threshold: 1.0
+example_record: {pregnant: "Y"}
+examples_positive:
+  - "baby movements less than b4 7 months pregnant"
+  - "POTATLA BAAL HALAT NAHI AANI 7 MAHINYANCHI GARBHAR"
+  - "vayitrula kuzhandhai asaiyala, 9 maasam karpam. marundhu eduthom, sari aagala"
+  - "pet mein bachcha hil nai raha kal se aur 8 month pregnancy hai"
+  - "baby ka hilna kam ho gaya hai, 8 mahine ki pregnancy"
+examples_negative:
+  - "came for pregnancy check up and iron tablets, pregnancy 7 months"

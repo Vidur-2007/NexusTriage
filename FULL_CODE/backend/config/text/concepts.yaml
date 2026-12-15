@@ -109,7 +109,7 @@ sweating:
   bn-latn: [ghaam hochhe, khub ghaam]
 breathless:
   en: [breathless, breathlessness, breathing difficulty, difficulty in breathing, breathing problem, shortness of breath, short of breath, difficulty breathing]
-  hinglish: [saans phool, saans phool rahi, saans lene mein taklif, saans lene mein dikkat, saans lene mein problem]
+  hinglish: [saans phool, saans phool rahi, saans bahut phool, saans lene mein taklif, saans lene mein dikkat, saans lene mein problem]
   hi-deva: [साँस फूल, साँस लेने में दिक्कत]
   te-latn: [aayasam, ayasam]
   ta-latn: [moochu thinaral]
@@ -206,3 +206,22 @@ sunken_eyes:
 heat_words:
   en: [working in sun, in the sun, hot field, working in hot field, heat, sunstroke]
   hinglish: [dhoop, dhoop mein, garmi, loo lag, loo lag gayi, khet mein dhoop]
+headache:
+  en: [headache, head ache, head pain, pain in head, severe headache]
+  hinglish: [sar mein dard, sar dard, sar bhaari, sir dard, sir mein dard, sar dukh raha, sar fat raha]
+  hi-deva: [सिर दर्द, सिर में दर्द]
+  te-latn: [tala noppi]
+  ta-latn: [thalai vali]
+  bn-latn: [matha byatha]
+  mr-latn: [doka dukhtay, doke dukhte]
+blurred_vision:
+  en: [blurring of vision, blurred vision, blurry vision, seeing flashes of light, flashes of light]
+  hinglish: [aankhon se saaf nahi dikh, aankhon se safa nahi dikh, dhundhla dikh, dhundhla dikhai]
+face_swelling:
+  en: [swelling of face, face swelling, swelling of face and feet, face and hands swollen]
+  hinglish: [munh aur pair pe sujan, chehre aur haathon par soojan, chehre pe sujan, munh pe sujan]
+  bn-latn: [mukh haat phule]
+upper_abdominal_pain:
+  en: [pain in upper stomach, upper abdominal pain, upper stomach pain, upper abdomen pain]
+  hinglish: [pet ke upar dard, pet ke upari hisse mein dard, upari hisse mein dard]
+  hi-deva: [पेट के ऊपरी हिस्से में दर्द]
