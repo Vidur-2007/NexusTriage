@@ -95,6 +95,7 @@ units:          # unit word -> days
   months: 30
   month: 30
 phrases:        # fixed expressions -> days
+  ten din se: 3   # Hinglish 'ten din' is a dropped-letter 'teen din' (ten days would be 'das din')
   kal se: 1
   kal raat se: 1
   since yesterday: 1

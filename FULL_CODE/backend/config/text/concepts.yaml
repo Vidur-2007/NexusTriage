@@ -4,13 +4,13 @@
 # ratio >= 90) or by metaphone. Mined from the fit period (3–22 Aug) with `python -m nexus.text.mine`.
 # A concept may use concepts defined above it.
 fever:
-  en: [fever, feverish, feverish feeling, temperature, high temperature, body hot, body is hot, febrile, rigors, shivering]
+  en: [fever, fvr, fver, feevr, feverish, feverish feeling, temperature, high temperature, body hot, body is hot, febrile, rigors, shivering]
   hinglish: [bukhar, bukhaar, taap, hararat, badan garam, tez bukhar, temperature hai, kapkapi, kanpkanpi, garam hai]
   hi-deva: [बुखार, ताप, हरारत, बदन गरम]
   te-latn: [jvaram, jwaram]
   ta-latn: [kaichal, kaaichal, kaaichal irukku]
   bn-latn: [jor, gaa gorom, jwor]
-  mr-latn: [taap, tap]
+  mr-latn: [taap, tap, tqap]
 weeks_duration:
   hinglish: [hafte se, hafton se, mahine se, saal se, kai mahine]
   en: [weeks, months, years, week]
