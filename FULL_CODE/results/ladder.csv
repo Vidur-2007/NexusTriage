@@ -9,3 +9,4 @@ run_id,git_sha,config_hash,manifest_version,split,primary,recall,safety,dept_acc
 20261215-190356-holdout,3e05fda,0c1eb6232520,stub,holdout,0.427465,0.67907,0.394878,0.523898,0.023346,0.122718,"Phase 2: departments, flags, API, queue/audit"
 20261215-192409-holdout,9f0c0ef,3be6dc2837fa,stub,holdout,0.427465,0.67907,0.394878,0.523898,0.023346,0.122718,"Phase 3: queue replay, batch, packaging (B/C stubs)"
 20261215-213518-holdout,fa2ab64,3be6dc2837fa,stub,holdout,0.427465,0.67907,0.394878,0.523898,0.023346,0.122718,"Phase 4: pre-merge check (B/C stubs)"
+20261216-004015-holdout,e146f7e,8a20ad8133b9,stub,holdout,0.702954,0.953488,0.538687,0.956557,0.933884,0.109705,"Part C merge: real analyse (lexicon, signs, category, resources) + B stub"

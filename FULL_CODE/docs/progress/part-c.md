@@ -205,8 +205,19 @@ LLM layer (`nexus/llm/`, off by default; `LLM_ENABLED` in env or `backend/.env`,
   503 on `None`; health can report `nexus.llm.enabled(cfg)`.
 - **D:** `docs/i18n/hi.json` and `te.json` (+ `en.json` reference) use your flat keys; Telugu needs a speaker's check.
 
-## Acceptance for merging
-- [ ] Holdout emitted-flag micro-F1 ≥ 0.70 (**0.934 ✓**); per-code precision ≥ 0.85 for codes with ≥ 10 cases (all ✓ except DENGUE_WARNING 0.83: 2 FP in 12, not tuned on the holdout)
-- [x] Full pipeline with B's stub beats A's stub-only holdout score: **0.7030** vs 0.4275 (Phase 2)
-- [x] FCFS simulation reproduces the log exactly (test over all visits); `simulation.json` committed
-- [ ] All tests green (Part C's are; 8 of A's `tests/core/test_departments.py` cases fail, see Phase 2 notes); mypy strict clean ✓; `analyse` 1.6 ms average ✓
+## Acceptance for merging (checked 16 Dec at the merge commit; `git merge main`: already up to date)
+- [x] Holdout emitted-flag micro-F1 ≥ 0.70: **0.934** (P 0.983, R 0.890; 226 TP, 4 FP, 28 FN) in `reports/lexicon_eval.json`.
+- [~] Per-code precision ≥ 0.85 for codes with ≥ 10 holdout cases: **12 of 13 codes ✓** (11 at 1.00, ALTERED_SENSORIUM
+  0.89); **DENGUE_WARNING 0.83** (10 TP, 2 FP in 12) misses by one false flag. Its fit precision is 1.00, so the fit
+  period gives nothing to tighten, and tuning on the holdout FPs is not allowed. Left open, flagged in the PR.
+- [x] Full pipeline with B's stub beats A's stub-only holdout score: **0.7030** vs **0.4275**
+  (`results/ladder.csv` rows `20261216-004015-holdout` vs `20261215-213518-holdout`; official baseline 0.4569).
+  Recall 0.9535 (was 0.6791), safety 0.5387 (0.3949), department accuracy 0.9566 (0.5239), flag F1 0.9339 (0.0233).
+  `nexus run --split holdout --check-format`: format OK.
+- [x] FCFS simulation reproduces `fcfs_consult_start_ts` for all 30,327 visits
+  (`tests/sim/test_simulate.py::test_fcfs_reproduces_organisers_start_times_for_every_visit`); `reports/simulation.json` committed.
+- [x] All tests green: 698 passed, 1 xpassed (A's demo case 5 xfail now passes); ruff ✓, ruff format ✓, mypy strict ✓.
+  The 8 `tests/core/test_departments.py` failures were fixed in the test helper only (each case starts from a neutral
+  category), as the user asked ("fix anything red"); no routing code changed.
+- [x] `analyse` < 5 ms average: **1.60 ms** per record over 21,455 rows (`lexicon_eval.json: analyse_mean_ms`);
+  `tests/text/test_analyse.py` speed test: 1,000 rows < 5 s.
