@@ -1,0 +1,306 @@
+{
+ "spo2_88": {
+  "request": {
+   "age_years": 40,
+   "spo2_pct": 88
+  },
+  "response": {
+   "vitals": {
+    "readings": {
+     "bp_systolic": {
+      "name": "bp_systolic",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": "BP not measured (blank or 0)"
+     },
+     "bp_diastolic": {
+      "name": "bp_diastolic",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": "BP not measured (blank or 0)"
+     },
+     "pulse_bpm": {
+      "name": "pulse_bpm",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": ""
+     },
+     "temp_c": {
+      "name": "temp_c",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": ""
+     },
+     "spo2_pct": {
+      "name": "spo2_pct",
+      "raw": 88.0,
+      "value": 88.0,
+      "state": "ok",
+      "note": ""
+     }
+    },
+    "usable_count": 1,
+    "escalate_on_doubt": []
+   },
+   "floor": {
+    "max_allowed_level": 2,
+    "hits": [
+     {
+      "rule_id": "B.SPO2_LT_92",
+      "max_level": 2,
+      "reason": "SpO2 88 < 92 → at least Level 2",
+      "primer_ref": "Primer 3B",
+      "inputs": {
+       "spo2_pct": 88.0,
+       "age_years": 40.0
+      }
+     }
+    ],
+    "level1_fired": false
+   }
+  }
+ },
+ "bp_0_0": {
+  "request": {
+   "age_years": 40,
+   "bp_systolic": 0,
+   "bp_diastolic": 0
+  },
+  "response": {
+   "vitals": {
+    "readings": {
+     "bp_systolic": {
+      "name": "bp_systolic",
+      "raw": 0.0,
+      "value": null,
+      "state": "missing",
+      "note": "BP not measured (blank or 0)"
+     },
+     "bp_diastolic": {
+      "name": "bp_diastolic",
+      "raw": 0.0,
+      "value": null,
+      "state": "missing",
+      "note": "BP not measured (blank or 0)"
+     },
+     "pulse_bpm": {
+      "name": "pulse_bpm",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": ""
+     },
+     "temp_c": {
+      "name": "temp_c",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": ""
+     },
+     "spo2_pct": {
+      "name": "spo2_pct",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": ""
+     }
+    },
+    "usable_count": 0,
+    "escalate_on_doubt": []
+   },
+   "floor": {
+    "max_allowed_level": 5,
+    "hits": [],
+    "level1_fired": false
+   }
+  }
+ },
+ "temp_101_3": {
+  "request": {
+   "age_years": 40,
+   "temp_c": 101.3
+  },
+  "response": {
+   "vitals": {
+    "readings": {
+     "bp_systolic": {
+      "name": "bp_systolic",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": "BP not measured (blank or 0)"
+     },
+     "bp_diastolic": {
+      "name": "bp_diastolic",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": "BP not measured (blank or 0)"
+     },
+     "pulse_bpm": {
+      "name": "pulse_bpm",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": ""
+     },
+     "temp_c": {
+      "name": "temp_c",
+      "raw": 101.3,
+      "value": 38.5,
+      "state": "recovered",
+      "note": "101.3 read as °F → 38.5 °C"
+     },
+     "spo2_pct": {
+      "name": "spo2_pct",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": ""
+     }
+    },
+    "usable_count": 1,
+    "escalate_on_doubt": []
+   },
+   "floor": {
+    "max_allowed_level": 5,
+    "hits": [],
+    "level1_fired": false
+   }
+  }
+ },
+ "infant_2m_38_4": {
+  "request": {
+   "age_years": 0,
+   "age_months": 2,
+   "temp_c": 38.4
+  },
+  "response": {
+   "vitals": {
+    "readings": {
+     "bp_systolic": {
+      "name": "bp_systolic",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": "BP not measured (blank or 0)"
+     },
+     "bp_diastolic": {
+      "name": "bp_diastolic",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": "BP not measured (blank or 0)"
+     },
+     "pulse_bpm": {
+      "name": "pulse_bpm",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": ""
+     },
+     "temp_c": {
+      "name": "temp_c",
+      "raw": 38.4,
+      "value": 38.4,
+      "state": "ok",
+      "note": ""
+     },
+     "spo2_pct": {
+      "name": "spo2_pct",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": ""
+     }
+    },
+    "usable_count": 1,
+    "escalate_on_doubt": []
+   },
+   "floor": {
+    "max_allowed_level": 2,
+    "hits": [
+     {
+      "rule_id": "B.INFANT_FEVER_GE_38",
+      "max_level": 2,
+      "reason": "Infant under 3 months, temperature 38.4 °C ≥ 38.0 → at least Level 2",
+      "primer_ref": "Primer 3B / 4",
+      "inputs": {
+       "temp_c": 38.4,
+       "age_years": 0.167,
+       "code": "RF_HIGH_FEVER_INFANT"
+      }
+     },
+     {
+      "rule_id": "D.INFANT_NEVER_L5",
+      "max_level": 4,
+      "reason": "Infant under 3 months (2 months) is never Level 5 → at least Level 4",
+      "primer_ref": "Primer 3D",
+      "inputs": {
+       "age_months": 2.0
+      }
+     }
+    ],
+    "level1_fired": false
+   }
+  }
+ },
+ "pulse_722": {
+  "request": {
+   "age_years": 40,
+   "pulse_bpm": 722
+  },
+  "response": {
+   "vitals": {
+    "readings": {
+     "bp_systolic": {
+      "name": "bp_systolic",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": "BP not measured (blank or 0)"
+     },
+     "bp_diastolic": {
+      "name": "bp_diastolic",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": "BP not measured (blank or 0)"
+     },
+     "pulse_bpm": {
+      "name": "pulse_bpm",
+      "raw": 722.0,
+      "value": null,
+      "state": "implausible",
+      "note": "722 bpm outside 25–250: re-measure"
+     },
+     "temp_c": {
+      "name": "temp_c",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": ""
+     },
+     "spo2_pct": {
+      "name": "spo2_pct",
+      "raw": null,
+      "value": null,
+      "state": "missing",
+      "note": ""
+     }
+    },
+    "usable_count": 0,
+    "escalate_on_doubt": []
+   },
+   "floor": {
+    "max_allowed_level": 5,
+    "hits": [],
+    "level1_fired": false
+   }
+  }
+ }
+}

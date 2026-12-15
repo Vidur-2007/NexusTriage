@@ -1,0 +1,11 @@
+{
+ "status": "ok",
+ "versions": {
+  "pipeline": "1.0.0",
+  "config": "3be6dc2837fa",
+  "models": "stub",
+  "stubs": "explain,ml,sim,text"
+ },
+ "models_loaded": false,
+ "llm_enabled": false
+}

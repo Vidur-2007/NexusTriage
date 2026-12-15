@@ -1,0 +1,141 @@
+{
+  "visit_id": "OPD-4SS70U83",
+  "level": 4,
+  "department": "General Medicine",
+  "red_flags": [],
+  "confidence": 0.4611,
+  "vitals": {
+    "readings": {
+      "bp_systolic": {
+        "name": "bp_systolic",
+        "raw": 160.0,
+        "value": 160.0,
+        "state": "ok",
+        "note": ""
+      },
+      "bp_diastolic": {
+        "name": "bp_diastolic",
+        "raw": 104.0,
+        "value": 104.0,
+        "state": "ok",
+        "note": ""
+      },
+      "pulse_bpm": {
+        "name": "pulse_bpm",
+        "raw": 88.0,
+        "value": 88.0,
+        "state": "ok",
+        "note": ""
+      },
+      "temp_c": {
+        "name": "temp_c",
+        "raw": 36.9,
+        "value": 36.9,
+        "state": "ok",
+        "note": ""
+      },
+      "spo2_pct": {
+        "name": "spo2_pct",
+        "raw": 97.0,
+        "value": 97.0,
+        "state": "ok",
+        "note": ""
+      }
+    },
+    "usable_count": 4,
+    "escalate_on_doubt": []
+  },
+  "gate": {
+    "assessable": true,
+    "reason": "complaint has clinical content"
+  },
+  "text": {
+    "original": "mujhe subah se pet mein gas hai, thanda pasina aa raha hai, chakkar aa rahe hain",
+    "normalised": "mujhe subah se pet mein gas hai, thanda pasina aa raha hai, chakkar aa rahe hain",
+    "language": "unknown",
+    "is_junk": false,
+    "context": {
+      "diabetic": false,
+      "on_insulin_or_sulfonylurea": false,
+      "hypertensive": false,
+      "asthma_copd": false,
+      "on_chemotherapy": false,
+      "pregnant": false,
+      "postpartum": false,
+      "heat_exposure": false,
+      "age_band": ">=16y"
+    },
+    "flags": [],
+    "candidate_flags": [],
+    "level1_signs": [],
+    "negated": [],
+    "fever_days": null,
+    "complaint_category": "",
+    "specialty_locked": false,
+    "dept_hint": null,
+    "resource_estimate": null,
+    "resource_evidence": []
+  },
+  "rule_floor": {
+    "max_allowed_level": 5,
+    "hits": [],
+    "level1_fired": false
+  },
+  "model": {
+    "p_emergency": 0.019,
+    "p_level_given_non_emergency": {
+      "3": 0.192,
+      "4": 0.47,
+      "5": 0.338
+    },
+    "dept_probs": {
+      "General Medicine": 1.0
+    },
+    "flag_probs": {},
+    "votes": [
+      {
+        "model": "stub_prior",
+        "p_emergency": 0.019,
+        "weight": 1.0
+      }
+    ],
+    "blend_method": "stub",
+    "manifest_version": "stub"
+  },
+  "decision": {
+    "level": 4,
+    "expected_costs": {
+      "2": 2.105226,
+      "3": 1.504226,
+      "4": 1.088282,
+      "5": 2.055548,
+      "ABSTAIN": 1.4715
+    },
+    "allowed_options": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "ABSTAIN"
+    ],
+    "reason": "Level 4 cheapest: 1.09 vs ABSTAIN at 1.47"
+  },
+  "explanation": {
+    "reasons": [
+      "Level 4 cheapest: 1.09 vs ABSTAIN at 1.47"
+    ],
+    "shap_top": [],
+    "counterfactuals": [],
+    "similar_cases": [],
+    "conformal_set": [],
+    "agreement": "stub: no trained models yet",
+    "confidence_band": "Low"
+  },
+  "latency_ms": 0.2,
+  "versions": {
+    "pipeline": "1.0.0",
+    "config": "3f6a00afc627",
+    "models": "stub",
+    "stubs": "explain,ml,sim,text"
+  }
+}

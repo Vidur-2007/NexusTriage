@@ -1,0 +1,281 @@
+[
+ {
+  "rule_id": "A.SPO2_LT_85",
+  "step": "A",
+  "description": "SpO2 < 85 → Level 1",
+  "condition": "spo2_pct < 85",
+  "max_level": 1,
+  "primer_ref": "Primer 3A",
+  "hits_on_holdout": 17
+ },
+ {
+  "rule_id": "A.SBP_LT_80",
+  "step": "A",
+  "description": "Systolic BP < 80 at age ≥ 10 → Level 1",
+  "condition": "bp_systolic < 80; age ≥ 10 y",
+  "max_level": 1,
+  "primer_ref": "Primer 3A",
+  "hits_on_holdout": 6
+ },
+ {
+  "rule_id": "A.SPO2_LT_90_RESP",
+  "step": "A",
+  "description": "SpO2 < 90 with severe respiratory distress → Level 1",
+  "condition": "spo2_pct < 90; RF_RESP_DISTRESS present",
+  "max_level": 1,
+  "primer_ref": "Primer 3A",
+  "hits_on_holdout": 0
+ },
+ {
+  "rule_id": "A.SBP_PALS_LT_1M",
+  "step": "A",
+  "description": "Systolic BP < 60 under 1 month (PALS hypotension) → Level 1",
+  "condition": "bp_systolic < 60; age < 1 month",
+  "max_level": 1,
+  "primer_ref": "Primer 3A (PALS)",
+  "hits_on_holdout": 0
+ },
+ {
+  "rule_id": "A.SBP_PALS_1_12M",
+  "step": "A",
+  "description": "Systolic BP < 70 at 1–12 months (PALS hypotension) → Level 1",
+  "condition": "bp_systolic < 70; age 1 month to < 12 months",
+  "max_level": 1,
+  "primer_ref": "Primer 3A (PALS)",
+  "hits_on_holdout": 0
+ },
+ {
+  "rule_id": "A.SBP_PALS_1_10Y",
+  "step": "A",
+  "description": "Systolic BP < (70 + 2 × age) (PALS hypotension) → Level 1",
+  "condition": "bp_systolic < 70 + 2 × age (years); age 1 y to < 10 y",
+  "max_level": 1,
+  "primer_ref": "Primer 3A (PALS)",
+  "hits_on_holdout": 0
+ },
+ {
+  "rule_id": "A.HR_LT_60_UNDER_8",
+  "step": "A",
+  "description": "Heart rate < 60 in a child under 8 → Level 1",
+  "condition": "pulse_bpm < 60; age < 8 y",
+  "max_level": 1,
+  "primer_ref": "Primer 3A (PALS)",
+  "hits_on_holdout": 2
+ },
+ {
+  "rule_id": "A.LEVEL1_SIGN",
+  "step": "A",
+  "description": "Level-1 sign in complaint → Level 1",
+  "condition": "any level-1 sign described in the complaint",
+  "max_level": 1,
+  "primer_ref": "Primer 3A",
+  "hits_on_holdout": 0
+ },
+ {
+  "rule_id": "B.RED_FLAG",
+  "step": "B",
+  "description": "Red flag → at least Level 2",
+  "condition": "any red flag (Section 4) found in the complaint",
+  "max_level": 2,
+  "primer_ref": "Primer 3B / 4",
+  "hits_on_holdout": 0
+ },
+ {
+  "rule_id": "B.SPO2_LT_92",
+  "step": "B",
+  "description": "SpO2 < 92 → at least Level 2",
+  "condition": "spo2_pct < 92",
+  "max_level": 2,
+  "primer_ref": "Primer 3B",
+  "hits_on_holdout": 44
+ },
+ {
+  "rule_id": "B.TEMP_LE_35",
+  "step": "B",
+  "description": "Temperature ≤ 35.0 → at least Level 2",
+  "condition": "temp_c <= 35",
+  "max_level": 2,
+  "primer_ref": "Primer 3B",
+  "hits_on_holdout": 0
+ },
+ {
+  "rule_id": "B.HR_LT3M_GT_180",
+  "step": "B",
+  "description": "Heart rate > 180 under 3 months → at least Level 2",
+  "condition": "pulse_bpm > 180; age < 3 months",
+  "max_level": 2,
+  "primer_ref": "Primer 3B",
+  "hits_on_holdout": 0
+ },
+ {
+  "rule_id": "B.HR_3M_3Y_GT_160",
+  "step": "B",
+  "description": "Heart rate > 160 at 3 months–3 years → at least Level 2",
+  "condition": "pulse_bpm > 160; age 3 months to < 3 y",
+  "max_level": 2,
+  "primer_ref": "Primer 3B",
+  "hits_on_holdout": 3
+ },
+ {
+  "rule_id": "B.HR_3_8Y_GT_140",
+  "step": "B",
+  "description": "Heart rate > 140 at 3–8 years → at least Level 2",
+  "condition": "pulse_bpm > 140; age 3 y to < 8 y",
+  "max_level": 2,
+  "primer_ref": "Primer 3B",
+  "hits_on_holdout": 2
+ },
+ {
+  "rule_id": "B.HR_8_16Y_GT_120",
+  "step": "B",
+  "description": "Heart rate > 120 at 8–16 years → at least Level 2",
+  "condition": "pulse_bpm > 120; age 8 y to < 16 y",
+  "max_level": 2,
+  "primer_ref": "Primer 3B",
+  "hits_on_holdout": 1
+ },
+ {
+  "rule_id": "B.HR_8_16Y_LE_40",
+  "step": "B",
+  "description": "Heart rate ≤ 40 at 8–16 years → at least Level 2",
+  "condition": "pulse_bpm <= 40; age 8 y to < 16 y",
+  "max_level": 2,
+  "primer_ref": "Primer 3B",
+  "hits_on_holdout": 0
+ },
+ {
+  "rule_id": "B.HR_ADULT_GE_131",
+  "step": "B",
+  "description": "Heart rate ≥ 131 (adult) → at least Level 2",
+  "condition": "pulse_bpm >= 131; age ≥ 16 y",
+  "max_level": 2,
+  "primer_ref": "Primer 3B (NEWS2)",
+  "hits_on_holdout": 20
+ },
+ {
+  "rule_id": "B.HR_ADULT_LE_40",
+  "step": "B",
+  "description": "Heart rate ≤ 40 (adult) → at least Level 2",
+  "condition": "pulse_bpm <= 40; age ≥ 16 y",
+  "max_level": 2,
+  "primer_ref": "Primer 3B (NEWS2)",
+  "hits_on_holdout": 0
+ },
+ {
+  "rule_id": "B.SBP_LE_90",
+  "step": "B",
+  "description": "Systolic BP ≤ 90 at age ≥ 10 → at least Level 2",
+  "condition": "bp_systolic <= 90; age ≥ 10 y",
+  "max_level": 2,
+  "primer_ref": "Primer 3B",
+  "hits_on_holdout": 12
+ },
+ {
+  "rule_id": "B.SBP_GE_220",
+  "step": "B",
+  "description": "Systolic BP ≥ 220 (adult) → at least Level 2",
+  "condition": "bp_systolic >= 220; age ≥ 16 y",
+  "max_level": 2,
+  "primer_ref": "Primer 3B",
+  "hits_on_holdout": 4
+ },
+ {
+  "rule_id": "B.PREG_SBP_GE_160",
+  "step": "B",
+  "description": "Pregnant, systolic BP ≥ 160 → at least Level 2",
+  "condition": "bp_systolic >= 160; pregnant = Y",
+  "max_level": 2,
+  "primer_ref": "Primer 3B",
+  "hits_on_holdout": 2
+ },
+ {
+  "rule_id": "B.PREG_DBP_GE_110",
+  "step": "B",
+  "description": "Pregnant, diastolic BP ≥ 110 → at least Level 2",
+  "condition": "bp_diastolic >= 110; pregnant = Y",
+  "max_level": 2,
+  "primer_ref": "Primer 3B",
+  "hits_on_holdout": 2
+ },
+ {
+  "rule_id": "B.INFANT_FEVER_GE_38",
+  "step": "B",
+  "description": "Infant under 3 months, temperature ≥ 38.0 → at least Level 2",
+  "condition": "temp_c >= 38; age < 3 months",
+  "max_level": 2,
+  "primer_ref": "Primer 3B / 4",
+  "hits_on_holdout": 3
+ },
+ {
+  "rule_id": "B.INFANT_TEMP_LT_36",
+  "step": "B",
+  "description": "Infant under 3 months, temperature < 36.0 → at least Level 2",
+  "condition": "temp_c < 36; age < 3 months",
+  "max_level": 2,
+  "primer_ref": "Primer 3B",
+  "hits_on_holdout": 0
+ },
+ {
+  "rule_id": "B.DOUBT_ESCALATE",
+  "step": "B",
+  "description": "Implausible reading may be critical → at least Level 2, re-measure",
+  "condition": "an implausible reading whose only sensible value is critical",
+  "max_level": 2,
+  "primer_ref": "Primer 8",
+  "hits_on_holdout": 6
+ },
+ {
+  "rule_id": "C.SPO2_92_93",
+  "step": "C",
+  "description": "SpO2 in 92–93 → at least Level 3",
+  "condition": "spo2_pct 92–93",
+  "max_level": 3,
+  "primer_ref": "Primer 3C",
+  "hits_on_holdout": 82
+ },
+ {
+  "rule_id": "C.TEMP_GE_39_1",
+  "step": "C",
+  "description": "Temperature ≥ 39.1 → at least Level 3",
+  "condition": "temp_c >= 39.1; age ≥ 3 months",
+  "max_level": 3,
+  "primer_ref": "Primer 3C",
+  "hits_on_holdout": 279
+ },
+ {
+  "rule_id": "C.HR_ADULT_111_130",
+  "step": "C",
+  "description": "Heart rate in 111–130 (adult) → at least Level 3",
+  "condition": "pulse_bpm 111–130; age ≥ 16 y",
+  "max_level": 3,
+  "primer_ref": "Primer 3C (NEWS2)",
+  "hits_on_holdout": 79
+ },
+ {
+  "rule_id": "C.PREG_SBP_140_159",
+  "step": "C",
+  "description": "Pregnant, systolic BP in 140–159 → at least Level 3",
+  "condition": "bp_systolic 140–159; pregnant = Y",
+  "max_level": 3,
+  "primer_ref": "Primer 3C",
+  "hits_on_holdout": 13
+ },
+ {
+  "rule_id": "C.PREG_DBP_90_109",
+  "step": "C",
+  "description": "Pregnant, diastolic BP in 90–109 → at least Level 3",
+  "condition": "bp_diastolic 90–109; pregnant = Y",
+  "max_level": 3,
+  "primer_ref": "Primer 3C",
+  "hits_on_holdout": 13
+ },
+ {
+  "rule_id": "D.INFANT_NEVER_L5",
+  "step": "D",
+  "description": "Infant under 3 months is never Level 5 → at least Level 4",
+  "condition": "age alone; age < 3 months",
+  "max_level": 4,
+  "primer_ref": "Primer 3D",
+  "hits_on_holdout": 36
+ }
+]
