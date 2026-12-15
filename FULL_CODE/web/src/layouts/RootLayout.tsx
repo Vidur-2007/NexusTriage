@@ -15,7 +15,7 @@ export function RootLayout() {
     <>
       <Outlet />
       <RouteWipe />
-      <Toaster theme={theme} position="bottom-right" richColors closeButton />
+      <Toaster theme={theme} position="bottom-right" richColors closeButton mobileOffset={{ bottom: 72 }} />
       <ScrollRestoration />
     </>
   )

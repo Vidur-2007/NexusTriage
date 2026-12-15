@@ -15,8 +15,20 @@ Owned by Part D. Source: `docs/specs/04-PART-D-FRONTEND-SPEC.md` ("Waves", "Acce
 
 Run: `cd FULL_CODE/web && npm ci && npm run dev` → http://localhost:5173 (mocks). Against the backend: `npm run dev:real`.
 
+## Phase 1: nurse console (on mocks)
+- [x] Intake form (react-hook-form + zod mirroring `IntakeRecord`): pack column order, keyboard-first (Tab order, Enter submits incl. from the complaint box, Shift+Enter new line, Esc clears, Alt+1..8 demo cases), months field under 2 y, pregnancy only for F 15–49, 3-way segmented arrival, live `VitalChip` per vital from `lib/vitals.ts`, quick-pick complaint chips. Vital fields have no example numbers (a grey "98" reads like a recorded SpO2): blank = not measured.
+- [x] Result card in the fixed order: `RuleBanner` → `LevelBadge` (colour + icon + number + name + target) + department + confidence band + latency → `FlagPill`s → actions → `HighlightedComplaint` (lexicon spans underlined, SHAP spans tinted by direction) → top 3 reasons → one counterfactual → "N of M similar past visits were emergencies" → Details accordion (`ModelVotes`, `CostChart` with the chosen option marked, `ConformalSet`, all `ShapBars`, vitals table with notes).
+- [x] `AbstainCard` (full-width magenta, reason, what's missing).
+- [x] Actions → `POST /api/queue/{id}/action` with the role from the top bar, sonner toasts: Accept, Escalate (one level; "To L1" shortcut), Re-measure (highlights + focuses the implausible vital), Override (dialog, reason required; de-escalation blocked for the nurse role in the UI, and the server's 403 is shown if it happens anyway).
+- [x] Demo-case menu + Alt+1..8 from `/api/demo-cases` (503 without the pack → message in the menu).
+- [x] Clinical motion only: badge springs in, rule banner slides in, badge `layout` + `layoutId` for level changes, skeleton while pending, reserved result height (`min-h-[36rem]`), `aria-live` level announcement, focus mode (form + badge + actions only).
+- [x] Vitest: LevelBadge (every level incl. ABSTAIN), RuleBanner, HighlightedComplaint (span segmentation), VitalChip (4 states), CostChart (chosen option), form schema, motion levels, vitals port: 33 tests green.
+- Checked in Chromium on mocks: all 8 demo cases give the Section 12 level (80–110 ms incl. the 40 ms fake latency); escalate, blocked nurse de-escalation, re-measure focus and audit rows work; 390 px phone layout stacks and scrolls to the result. Console route ≈ 150 KB gzip initial JS (budget 250).
+
 ### Notes for Part A (not changed by D)
 - CORS in `nexus/api/__init__.py` allows only GET and POST, so the browser can't call `DELETE /api/queue/replay` (stop replay). Please add `"DELETE"` to `allow_methods`.
+- Every `POST /api/triage` without a `visit_id` gets a new random id, so re-submitting a form adds a second queue row. The console now sends the same `visit_id` for a loaded demo case and after Re-measure (your `record_triage` then updates the row); any other new submit is a new visit on purpose. If you'd rather the server handle this, tell me.
+- `escalate`/`override` return a `QueueItem`, not a re-run `TriageResult`, so after an action the explanation on screen is still the original suggestion's; the console labels the new level as "Escalated by you · suggested Level N". Fine for the demo, noting it in case judges ask.
 - Fairness and calibration in `/api/metrics` are `{}` until Part B's reports exist; the pages show an empty state.
 
 ## Wave 1 (Phases 0–2)
@@ -25,7 +37,7 @@ Run: `cd FULL_CODE/web && npm ci && npm run dev` → http://localhost:5173 (mock
 - [x] layouts
 - [x] router transitions
 - [x] mocks
-- [ ] Console (complete)
+- [x] Console (complete; what-if sliders are Wave 2)
 - [ ] Rules page with test box
 - [ ] Safety page core (recall, score parts, cost breakdown, confusion, missed list)
 - [ ] Landing hero with 3D + 3 story sections
