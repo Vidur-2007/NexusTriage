@@ -23,6 +23,7 @@ import healthJson from './fixtures/health.json'
 import metricsJson from './fixtures/metrics.json'
 import modelsJson from './fixtures/models.json'
 import rulesJson from './fixtures/rules.json'
+import rulesTestJson from './fixtures/rules_test.json'
 import { MODEL_CARD } from './modelCard'
 
 const LATENCY = 40
@@ -121,6 +122,10 @@ export const handlers = [
   http.get(api('/rules'), async () => (await delay(LATENCY), HttpResponse.json(rulesJson))),
   http.post(api('/rules/test'), async ({ request }) => {
     const body = (await request.json()) as RulesTestRequest
+    // The five Rules-page presets: answer with the real server's captured responses.
+    const strip = (o: object) => JSON.stringify(Object.fromEntries(Object.entries(o).filter(([, v]) => v != null)))
+    const captured = Object.values(rulesTestJson).find((c) => strip(c.request) === strip(body))
+    if (captured) return (await delay(LATENCY), HttpResponse.json(captured.response))
     const result = mockTriage({ ...body, sex: body.pregnant === 'Y' ? 'F' : 'Other', arrival_mode: 'walk-in', chief_complaint: 'rules test' })
     await delay(LATENCY)
     return HttpResponse.json({ vitals: cleanVitals(body), floor: result.rule_floor })

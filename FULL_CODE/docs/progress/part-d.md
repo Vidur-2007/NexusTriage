@@ -25,10 +25,21 @@ Run: `cd FULL_CODE/web && npm ci && npm run dev` → http://localhost:5173 (mock
 - [x] Vitest: LevelBadge (every level incl. ABSTAIN), RuleBanner, HighlightedComplaint (span segmentation), VitalChip (4 states), CostChart (chosen option), form schema, motion levels, vitals port: 33 tests green.
 - Checked in Chromium on mocks: all 8 demo cases give the Section 12 level (80–110 ms incl. the 40 ms fake latency); escalate, blocked nurse de-escalation, re-measure focus and audit rows work; 390 px phone layout stacks and scrolls to the result. Console route ≈ 150 KB gzip initial JS (budget 250).
 
+## Phase 2: landing with 3D, rules, safety (on mocks)
+- [x] 3D hero "the stream sorts itself" (`src/three/`, its own lazy chunk): one `InstancedMesh` of billboard particles, positions computed in the vertex shader from `uTime` + a scroll uniform (no per-instance JS loop); fresnel triage core that pulses; five level lanes + the magenta ABSTAIN lane peeling off to a nurse marker; red L1 particles faster. Lane shares from the training label mix (normalised; ABSTAIN 13%), stratified so L1 always shows. Bloom/Noise/Vignette on the high tier only.
+  - `useGpuTier` (cores, memory, WebGL renderer string, reduced motion; `?gpu=` override) → high 6,000 / mid 3,000 / phones ≤ 1,500 instances; low tier and reduced motion get `public/hero-poster.jpg` (a frame captured from the real scene) + CSS gradient, and never download the 3D chunk.
+  - `frameloop` switches to `demand` when the hero leaves the viewport (IntersectionObserver); `PerformanceMonitor` drops post-processing and 30% of instances on decline.
+  - **fps (this laptop, Apple M5, Chromium/Metal, 1440×900, 6,000 instances + bloom): 60 fps at rest and while scrolling** (`/?fps` shows the probe).
+- [x] Landing sections 1–4 with Lenis, `useScroll`/`useTransform` reveals, word-split headlines, count-up stats, magnetic CTAs, scroll progress bar, clip-path wipe into the app: hero (copy left, core right, centring as you scroll), the problem in numbers, the pipeline as a pinned horizontal scroll over OPD-4SS70U83 (vertical on phones and with reduced motion), safety first (the six most-fired Level 1/2 rules + live recall from `/api/metrics`).
+- [x] Rules page: all 31 rules from `/api/rules`, filter by step and by vital, holdout hit counts, "Test it" panel on `/api/rules/test` with the 5 presets (mock answers are the real server's captured responses), fired rules highlighted in the table.
+- [x] Safety core: recall hero ("146 of 215 emergencies caught"), primary score with its four weighted parts, cost breakdown stacked bar, confusion heatmap incl. ABSTAIN (red frame on emergencies sent to L3–5), missed-emergency ids, nurse load per 100 patients, latency, score ladder (honest: the current B/C-stub pipeline is below the official baseline).
+- Bundles (gzip): console route ≈ 150 KB initial (index 88 + Console 65); landing ≈ 100 KB initial + the lazy 3D chunk 284 KB (budget 250 + 400); the 3D chunk is never requested on `/console` (checked in Chromium). Vitest 40 green, ESLint clean.
+
 ### Notes for Part A (not changed by D)
 - CORS in `nexus/api/__init__.py` allows only GET and POST, so the browser can't call `DELETE /api/queue/replay` (stop replay). Please add `"DELETE"` to `allow_methods`.
 - Every `POST /api/triage` without a `visit_id` gets a new random id, so re-submitting a form adds a second queue row. The console now sends the same `visit_id` for a loaded demo case and after Re-measure (your `record_triage` then updates the row); any other new submit is a new visit on purpose. If you'd rather the server handle this, tell me.
 - `escalate`/`override` return a `QueueItem`, not a re-run `TriageResult`, so after an action the explanation on screen is still the original suggestion's; the console labels the new level as "Escalated by you · suggested Level N". Fine for the demo, noting it in case judges ask.
+- `/safety` "missed emergencies" can only list the evaluator's first 10 ids: there is no complaint text or reason per missed case. A small `reports/missed_emergencies.json` (visit_id, complaint, predicted level, rule hits, p_emergency) from the holdout run would let the page show "why missed" as the spec asks.
 - Fairness and calibration in `/api/metrics` are `{}` until Part B's reports exist; the pages show an empty state.
 
 ## Wave 1 (Phases 0–2)
@@ -38,9 +49,9 @@ Run: `cd FULL_CODE/web && npm ci && npm run dev` → http://localhost:5173 (mock
 - [x] router transitions
 - [x] mocks
 - [x] Console (complete; what-if sliders are Wave 2)
-- [ ] Rules page with test box
-- [ ] Safety page core (recall, score parts, cost breakdown, confusion, missed list)
-- [ ] Landing hero with 3D + 3 story sections
+- [x] Rules page with test box
+- [x] Safety page core (recall, score parts, cost breakdown, confusion, missed list)
+- [x] Landing hero with 3D + 3 story sections
 
 ## Wave 2 (Phase 3)
 - [ ] Queue + replay + simulation
