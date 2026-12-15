@@ -1,0 +1,149 @@
+{
+  "visit_id": "OPD-JTJBNK4A",
+  "level": 3,
+  "department": "General Medicine",
+  "red_flags": [],
+  "confidence": 0.1884,
+  "vitals": {
+    "readings": {
+      "bp_systolic": {
+        "name": "bp_systolic",
+        "raw": 110.0,
+        "value": 110.0,
+        "state": "ok",
+        "note": ""
+      },
+      "bp_diastolic": {
+        "name": "bp_diastolic",
+        "raw": 64.0,
+        "value": 64.0,
+        "state": "ok",
+        "note": ""
+      },
+      "pulse_bpm": {
+        "name": "pulse_bpm",
+        "raw": 87.0,
+        "value": 87.0,
+        "state": "ok",
+        "note": ""
+      },
+      "temp_c": {
+        "name": "temp_c",
+        "raw": 102.7,
+        "value": 39.3,
+        "state": "recovered",
+        "note": "102.7 read as °F → 39.3 °C"
+      },
+      "spo2_pct": {
+        "name": "spo2_pct",
+        "raw": 99.0,
+        "value": 99.0,
+        "state": "ok",
+        "note": ""
+      }
+    },
+    "usable_count": 4,
+    "escalate_on_doubt": []
+  },
+  "gate": {
+    "assessable": true,
+    "reason": "complaint has clinical content"
+  },
+  "text": {
+    "original": "doctor sahab mujhe 4 din se kalaai aur takhne mein dard chal nahi pa rahi haath pair mein dard hai jaan nikal rahi hai",
+    "normalised": "doctor sahab mujhe 4 din se kalaai aur takhne mein dard chal nahi pa rahi haath pair mein dard hai jaan nikal rahi hai",
+    "language": "unknown",
+    "is_junk": false,
+    "context": {
+      "diabetic": false,
+      "on_insulin_or_sulfonylurea": false,
+      "hypertensive": false,
+      "asthma_copd": false,
+      "on_chemotherapy": false,
+      "pregnant": false,
+      "postpartum": false,
+      "heat_exposure": false,
+      "age_band": ">=16y"
+    },
+    "flags": [],
+    "candidate_flags": [],
+    "level1_signs": [],
+    "negated": [],
+    "fever_days": null,
+    "complaint_category": "",
+    "specialty_locked": false,
+    "dept_hint": null,
+    "resource_estimate": null,
+    "resource_evidence": []
+  },
+  "rule_floor": {
+    "max_allowed_level": 3,
+    "hits": [
+      {
+        "rule_id": "C.TEMP_GE_39_1",
+        "max_level": 3,
+        "reason": "Temperature 39.3 °C ≥ 39.1 → at least Level 3",
+        "primer_ref": "Primer 3C",
+        "inputs": {
+          "temp_c": 39.3,
+          "age_years": 44.0
+        }
+      }
+    ],
+    "level1_fired": false
+  },
+  "model": {
+    "p_emergency": 0.019,
+    "p_level_given_non_emergency": {
+      "3": 0.192,
+      "4": 0.47,
+      "5": 0.338
+    },
+    "dept_probs": {
+      "General Medicine": 1.0
+    },
+    "flag_probs": {},
+    "votes": [
+      {
+        "model": "stub_prior",
+        "p_emergency": 0.019,
+        "weight": 1.0
+      }
+    ],
+    "blend_method": "stub",
+    "manifest_version": "stub"
+  },
+  "decision": {
+    "level": 3,
+    "expected_costs": {
+      "2": 0.981,
+      "3": 0.38,
+      "ABSTAIN": 1.4715
+    },
+    "allowed_options": [
+      "2",
+      "3",
+      "ABSTAIN"
+    ],
+    "reason": "Level 3 cheapest: 0.38 vs Level 2 at 0.98"
+  },
+  "explanation": {
+    "reasons": [
+      "Temperature 39.3 °C ≥ 39.1 → at least Level 3",
+      "Level 3 cheapest: 0.38 vs Level 2 at 0.98"
+    ],
+    "shap_top": [],
+    "counterfactuals": [],
+    "similar_cases": [],
+    "conformal_set": [],
+    "agreement": "stub: no trained models yet",
+    "confidence_band": "Low"
+  },
+  "latency_ms": 0.2,
+  "versions": {
+    "pipeline": "1.0.0",
+    "config": "3f6a00afc627",
+    "models": "stub",
+    "stubs": "explain,ml,sim,text"
+  }
+}

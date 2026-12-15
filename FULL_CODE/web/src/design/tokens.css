@@ -1,0 +1,61 @@
+/* Part D design tokens (spec "Design system"). Tailwind v4 CSS-first theme. */
+@theme {
+  --color-bg: #06070a;
+  --color-surface: #0d1017;
+  --color-raised: #141923;
+  --color-hairline: rgb(255 255 255 / 0.08);
+  --color-text: #e8ecf3;
+  --color-muted: #8a93a6;
+  --color-accent: #3ee6ff;
+  --color-violet: #8b5cff;
+
+  /* Triage colours: fixed meaning everywhere; always paired with number + icon + label. */
+  --color-l1: #ff3b5c;
+  --color-l2: #ff8a3d;
+  --color-l3: #ffd23f;
+  --color-l4: #3ddc97;
+  --color-l5: #4da3ff;
+  --color-abstain: #e040fb;
+
+  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --text-display-xl: 4.5rem;
+  --text-display-xl--line-height: 1;
+  --text-display-xl--letter-spacing: -0.04em;
+  --text-display-lg: 3.5rem;
+  --text-display-lg--line-height: 1.02;
+  --text-display-lg--letter-spacing: -0.035em;
+  --text-display-md: 2.5rem;
+  --text-display-md--line-height: 1.08;
+  --text-display-md--letter-spacing: -0.03em;
+
+  --radius-card: 14px;
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+}
+
+/* Light theme for daylight wards: same token names, AA contrast on the console. */
+:root[data-theme="light"] {
+  --color-bg: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-raised: #eef1f7;
+  --color-hairline: rgb(10 20 40 / 0.12);
+  --color-text: #0d1220;
+  --color-muted: #4a5468;
+  --color-accent: #006f84;
+  --color-violet: #5b2fd6;
+  --color-l1: #c8102e;
+  --color-l2: #b54a00;
+  --color-l3: #8a6a00;
+  --color-l4: #0b7a4b;
+  --color-l5: #1257b0;
+  --color-abstain: #9c1bb0;
+}

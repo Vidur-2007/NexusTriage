@@ -1,0 +1,181 @@
+{
+ "config_hash": "3be6dc2837fa",
+ "costs": {
+  "missed_emergency": 20.0,
+  "under_per_level": 2.0,
+  "over_per_level": 1.0,
+  "over_cap": 4.0,
+  "abstain_assessable": 1.5,
+  "abstain_ok": 0.0,
+  "reference_level": 4,
+  "missing_prediction_level": 5,
+  "weights": {
+   "safety": 0.6,
+   "recall": 0.2,
+   "department": 0.1,
+   "red_flag_f1": 0.1
+  }
+ },
+ "cost_matrix": {
+  "1": {
+   "E": 0.0,
+   "3": 2.0,
+   "4": 3.0,
+   "5": 4.0
+  },
+  "ABSTAIN": {
+   "E": 0.0,
+   "3": 1.5,
+   "4": 1.5,
+   "5": 1.5
+  },
+  "2": {
+   "E": 0.0,
+   "3": 1.0,
+   "4": 2.0,
+   "5": 3.0
+  },
+  "3": {
+   "E": 20.0,
+   "3": 0.0,
+   "4": 1.0,
+   "5": 2.0
+  },
+  "4": {
+   "E": 20.0,
+   "3": 2.0,
+   "4": 0.0,
+   "5": 1.0
+  },
+  "5": {
+   "E": 20.0,
+   "3": 4.0,
+   "4": 2.0,
+   "5": 0.0
+  }
+ },
+ "policy": {
+  "abstain_min_floor": 3,
+  "condition_on_floor": true,
+  "drop_flags_when_level_ge_3": true,
+  "escalate_on_doubt": true,
+  "default_flag_threshold": 0.5,
+  "llm_enabled": false,
+  "roles": [
+   "nurse",
+   "doctor"
+  ],
+  "deescalation_requires_role": "doctor",
+  "override_requires_reason": true,
+  "pipeline_version": "1.0.0",
+  "cors_origins": [
+   "http://localhost:5173",
+   "http://127.0.0.1:5173"
+  ],
+  "queue_target_minutes": {
+   "1": 1.0,
+   "ABSTAIN": 5.0,
+   "2": 15.0,
+   "3": 60.0,
+   "4": 120.0,
+   "5": null
+  },
+  "batch_max_mb": 20.0
+ },
+ "vitals": {
+  "bp": {
+   "plausible": [
+    20.0,
+    260.0
+   ],
+   "zero_is_missing": true,
+   "swap_if_systolic_lt_diastolic": true
+  },
+  "pulse_bpm": {
+   "plausible": [
+    25.0,
+    250.0
+   ]
+  },
+  "temp_c": {
+   "plausible": [
+    30.0,
+    45.0
+   ],
+   "fahrenheit": [
+    86.0,
+    113.0
+   ],
+   "decimal_slip_x10": [
+    3.0,
+    4.6
+   ],
+   "decimal_slip_div10": [
+    300.0,
+    460.0
+   ]
+  },
+  "spo2_pct": {
+   "plausible": [
+    50.0,
+    100.0
+   ]
+  },
+  "escalate_on_doubt": [
+   {
+    "vital": "spo2_pct",
+    "raw_range": [
+     5.0,
+     9.99
+    ],
+    "factor": 10.0,
+    "critical_below": 92.0,
+    "note": "SpO2 {raw} looks like {value:.0f} % (decimal slip) -> re-measure"
+   }
+  ]
+ },
+ "departments": {
+  "departments": [
+   "General Medicine",
+   "Paediatrics",
+   "Obstetrics & Gynaecology",
+   "General Surgery",
+   "Orthopaedics",
+   "ENT",
+   "Ophthalmology",
+   "Dermatology",
+   "Psychiatry",
+   "Dental",
+   "Cardiology",
+   "Pulmonology/Chest & TB",
+   "Emergency/Casualty"
+  ],
+  "emergency_department": "Emergency/Casualty",
+  "default_department": "General Medicine",
+  "paediatric_age_cutoff": 12.0,
+  "infant_paediatrics_below_years": 0.25,
+  "paediatrics_department": "Paediatrics",
+  "medical_departments": [
+   "General Medicine",
+   "Pulmonology/Chest & TB"
+  ],
+  "medical_categories": [
+   "medical",
+   "chest_tb"
+  ],
+  "obg_categories": [
+   "obg"
+  ],
+  "specialty_locked_categories": [
+   "eye",
+   "ent",
+   "dental",
+   "skin",
+   "injury",
+   "surgical"
+  ],
+  "obg_department": "Obstetrics & Gynaecology"
+ },
+ "models": {},
+ "sim": {}
+}

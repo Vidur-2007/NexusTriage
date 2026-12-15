@@ -1,0 +1,178 @@
+{
+  "visit_id": "OPD-NQZ6G5N3",
+  "level": 1,
+  "department": "Emergency/Casualty",
+  "red_flags": [],
+  "confidence": 0.3,
+  "vitals": {
+    "readings": {
+      "bp_systolic": {
+        "name": "bp_systolic",
+        "raw": 66.0,
+        "value": 66.0,
+        "state": "ok",
+        "note": ""
+      },
+      "bp_diastolic": {
+        "name": "bp_diastolic",
+        "raw": 40.0,
+        "value": 40.0,
+        "state": "ok",
+        "note": ""
+      },
+      "pulse_bpm": {
+        "name": "pulse_bpm",
+        "raw": 132.0,
+        "value": 132.0,
+        "state": "ok",
+        "note": ""
+      },
+      "temp_c": {
+        "name": "temp_c",
+        "raw": 36.8,
+        "value": 36.8,
+        "state": "ok",
+        "note": ""
+      },
+      "spo2_pct": {
+        "name": "spo2_pct",
+        "raw": 87.0,
+        "value": 87.0,
+        "state": "ok",
+        "note": ""
+      }
+    },
+    "usable_count": 4,
+    "escalate_on_doubt": []
+  },
+  "gate": {
+    "assessable": true,
+    "reason": "complaint has clinical content"
+  },
+  "text": {
+    "original": "madam madhumakkhi ke kaatne ke baad, isko aadha ghanta pshle laal chakatte aur khujli, achanak gir gayi, ankhon ke aage andhera aur breathing problem hai",
+    "normalised": "madam madhumakkhi ke kaatne ke baad, isko aadha ghanta pshle laal chakatte aur khujli, achanak gir gayi, ankhon ke aage andhera aur breathing problem hai",
+    "language": "unknown",
+    "is_junk": false,
+    "context": {
+      "diabetic": false,
+      "on_insulin_or_sulfonylurea": false,
+      "hypertensive": false,
+      "asthma_copd": false,
+      "on_chemotherapy": false,
+      "pregnant": false,
+      "postpartum": false,
+      "heat_exposure": false,
+      "age_band": ">=16y"
+    },
+    "flags": [],
+    "candidate_flags": [],
+    "level1_signs": [],
+    "negated": [],
+    "fever_days": null,
+    "complaint_category": "",
+    "specialty_locked": false,
+    "dept_hint": null,
+    "resource_estimate": null,
+    "resource_evidence": []
+  },
+  "rule_floor": {
+    "max_allowed_level": 1,
+    "hits": [
+      {
+        "rule_id": "A.SBP_LT_80",
+        "max_level": 1,
+        "reason": "Systolic BP 66 < 80 at age ≥ 10 → Level 1",
+        "primer_ref": "Primer 3A",
+        "inputs": {
+          "bp_systolic": 66.0,
+          "age_years": 19.0
+        }
+      },
+      {
+        "rule_id": "B.SPO2_LT_92",
+        "max_level": 2,
+        "reason": "SpO2 87 < 92 → at least Level 2",
+        "primer_ref": "Primer 3B",
+        "inputs": {
+          "spo2_pct": 87.0,
+          "age_years": 19.0
+        }
+      },
+      {
+        "rule_id": "B.HR_ADULT_GE_131",
+        "max_level": 2,
+        "reason": "Heart rate 132 ≥ 131 (adult) → at least Level 2",
+        "primer_ref": "Primer 3B (NEWS2)",
+        "inputs": {
+          "pulse_bpm": 132.0,
+          "age_years": 19.0
+        }
+      },
+      {
+        "rule_id": "B.SBP_LE_90",
+        "max_level": 2,
+        "reason": "Systolic BP 66 ≤ 90 at age ≥ 10 → at least Level 2",
+        "primer_ref": "Primer 3B",
+        "inputs": {
+          "bp_systolic": 66.0,
+          "age_years": 19.0
+        }
+      }
+    ],
+    "level1_fired": true
+  },
+  "model": {
+    "p_emergency": 0.3,
+    "p_level_given_non_emergency": {
+      "3": 0.192,
+      "4": 0.47,
+      "5": 0.338
+    },
+    "dept_probs": {
+      "General Medicine": 1.0
+    },
+    "flag_probs": {},
+    "votes": [
+      {
+        "model": "stub_prior",
+        "p_emergency": 0.3,
+        "weight": 1.0
+      }
+    ],
+    "blend_method": "stub",
+    "manifest_version": "stub"
+  },
+  "decision": {
+    "level": 1,
+    "expected_costs": {
+      "1": 2.2022
+    },
+    "allowed_options": [
+      "1"
+    ],
+    "reason": "Level-1 rule fired"
+  },
+  "explanation": {
+    "reasons": [
+      "Systolic BP 66 < 80 at age ≥ 10 → Level 1",
+      "SpO2 87 < 92 → at least Level 2",
+      "Heart rate 132 ≥ 131 (adult) → at least Level 2",
+      "Systolic BP 66 ≤ 90 at age ≥ 10 → at least Level 2",
+      "Level-1 rule fired"
+    ],
+    "shap_top": [],
+    "counterfactuals": [],
+    "similar_cases": [],
+    "conformal_set": [],
+    "agreement": "stub: no trained models yet",
+    "confidence_band": "Low"
+  },
+  "latency_ms": 0.4,
+  "versions": {
+    "pipeline": "1.0.0",
+    "config": "3f6a00afc627",
+    "models": "stub",
+    "stubs": "explain,ml,sim,text"
+  }
+}

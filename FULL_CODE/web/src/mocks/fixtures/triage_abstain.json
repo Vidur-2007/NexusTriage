@@ -1,0 +1,131 @@
+{
+  "visit_id": "OPD-K0VZAJJD",
+  "level": "ABSTAIN",
+  "department": "",
+  "red_flags": [],
+  "confidence": null,
+  "vitals": {
+    "readings": {
+      "bp_systolic": {
+        "name": "bp_systolic",
+        "raw": null,
+        "value": null,
+        "state": "missing",
+        "note": "BP not measured (blank or 0)"
+      },
+      "bp_diastolic": {
+        "name": "bp_diastolic",
+        "raw": null,
+        "value": null,
+        "state": "missing",
+        "note": "BP not measured (blank or 0)"
+      },
+      "pulse_bpm": {
+        "name": "pulse_bpm",
+        "raw": null,
+        "value": null,
+        "state": "missing",
+        "note": ""
+      },
+      "temp_c": {
+        "name": "temp_c",
+        "raw": null,
+        "value": null,
+        "state": "missing",
+        "note": ""
+      },
+      "spo2_pct": {
+        "name": "spo2_pct",
+        "raw": null,
+        "value": null,
+        "state": "missing",
+        "note": ""
+      }
+    },
+    "usable_count": 0,
+    "escalate_on_doubt": []
+  },
+  "gate": {
+    "assessable": false,
+    "reason": "Cannot assess: no usable complaint and 0 usable vital(s)"
+  },
+  "text": {
+    "original": "OPD",
+    "normalised": "opd",
+    "language": "unknown",
+    "is_junk": true,
+    "context": {
+      "diabetic": false,
+      "on_insulin_or_sulfonylurea": false,
+      "hypertensive": false,
+      "asthma_copd": false,
+      "on_chemotherapy": false,
+      "pregnant": false,
+      "postpartum": false,
+      "heat_exposure": false,
+      "age_band": ">=16y"
+    },
+    "flags": [],
+    "candidate_flags": [],
+    "level1_signs": [],
+    "negated": [],
+    "fever_days": null,
+    "complaint_category": "",
+    "specialty_locked": false,
+    "dept_hint": null,
+    "resource_estimate": null,
+    "resource_evidence": []
+  },
+  "rule_floor": {
+    "max_allowed_level": 5,
+    "hits": [],
+    "level1_fired": false
+  },
+  "model": {
+    "p_emergency": 0.019,
+    "p_level_given_non_emergency": {
+      "3": 0.192,
+      "4": 0.47,
+      "5": 0.338
+    },
+    "dept_probs": {
+      "General Medicine": 1.0
+    },
+    "flag_probs": {},
+    "votes": [
+      {
+        "model": "stub_prior",
+        "p_emergency": 0.019,
+        "weight": 1.0
+      }
+    ],
+    "blend_method": "stub",
+    "manifest_version": "stub"
+  },
+  "decision": {
+    "level": "ABSTAIN",
+    "expected_costs": {},
+    "allowed_options": [
+      "ABSTAIN"
+    ],
+    "reason": "Cannot assess: no usable complaint and 0 usable vital(s)"
+  },
+  "explanation": {
+    "reasons": [
+      "Cannot assess: no usable complaint and 0 usable vital(s)"
+    ],
+    "shap_top": [],
+    "counterfactuals": [],
+    "similar_cases": [],
+    "conformal_set": [],
+    "agreement": "stub: no trained models yet",
+    "confidence_band": "Low"
+  },
+  "latency_ms": 1.4,
+  "versions": {
+    "pipeline": "1.0.0",
+    "config": "3f6a00afc627",
+    "models": "stub",
+    "stubs": "explain,ml,sim,text"
+  }
+}

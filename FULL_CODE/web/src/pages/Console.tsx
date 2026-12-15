@@ -1,0 +1,194 @@
+import { ClipboardPlus } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
+import { ApiError } from '@/api/client'
+import { useDemoCases, useTriage } from '@/api/hooks'
+import type { DemoCase, LevelOrAbstain, QueueAction, QueueItem, TriageRequest, TriageResult, VitalName } from '@/api/types'
+import { FocusModeToggle } from '@/components/FocusModeToggle'
+import { levelMeta } from '@/design/levels'
+import { cn } from '@/lib/cn'
+import { useT } from '@/i18n'
+import { useUi } from '@/store/ui'
+import { DemoMenu } from './console/DemoMenu'
+import { DemoStrip } from './console/DemoStrip'
+import { MiniBar } from './console/MiniBar'
+import { IntakeForm, type IntakeFormHandle } from './console/IntakeForm'
+import { ResultCard, type ActionNote } from './console/ResultCard'
+import { toFormValues } from './console/schema'
+
+function Skeleton() {
+  return (
+    <div aria-hidden className="space-y-4">
+      <div className="skeleton h-24 w-full" />
+      <div className="skeleton h-28 w-2/3" />
+      <div className="skeleton h-5 w-1/2" />
+      <div className="skeleton h-16 w-full" />
+      <div className="skeleton h-5 w-3/4" />
+    </div>
+  )
+}
+
+function Empty() {
+  const t = useT()
+  return (
+    <div className="grid h-full min-h-[28rem] place-items-center rounded-[14px] border border-dashed hairline p-8 text-center">
+      <div>
+        <ClipboardPlus aria-hidden className="mx-auto size-8 text-muted" />
+        <p className="mt-3 font-medium">{t('console.empty')}</p>
+        <p className="mt-1 text-sm text-muted">{t('console.emptyHint')}</p>
+      </div>
+    </div>
+  )
+}
+
+export function Component() {
+  const t = useT()
+  const formRef = useRef<IntakeFormHandle>(null)
+  const triage = useTriage()
+  const demo = useDemoCases()
+  const focusMode = useUi((s) => s.focusMode)
+  const demoMode = useUi((s) => s.demoMode)
+  const [result, setResult] = useState<TriageResult | null>(null)
+  const [record, setRecord] = useState<TriageRequest | null>(null)
+  const [level, setLevel] = useState<LevelOrAbstain | null>(null)
+  const [note, setNote] = useState<ActionNote>()
+  const [highlight, setHighlight] = useState<VitalName[]>([])
+  const [announce, setAnnounce] = useState('')
+  /** Same visit for a loaded demo case or a re-measure: the server updates that queue row instead of adding one. */
+  const visitId = useRef<string | null>(null)
+
+  const submit = (req: TriageRequest) => {
+    setHighlight([])
+    const sent = visitId.current ? { ...req, visit_id: visitId.current } : req
+    triage.mutate(sent, {
+      onSuccess: (r) => {
+        setResult(r)
+        setRecord({ ...sent, visit_id: r.visit_id })
+        setLevel(r.level)
+        setNote(undefined)
+        // Never reuse an id by default: the next form may be a different patient.
+        visitId.current = null
+        const m = levelMeta(r.level)
+        setAnnounce(r.level === 'ABSTAIN' ? 'Cannot assess. Send to nurse now.' : `Level ${r.level}, ${m.name}. ${r.department}.`)
+        // Bring the level badge into view if it isn't (stacked layout on phones; a scrolled page on a 768 px projector).
+        requestAnimationFrame(() => {
+          const el = document.getElementById('result')
+          const top = el?.getBoundingClientRect().top ?? 0
+          if (el && (top < 56 || top > window.innerHeight * 0.6)) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        })
+      },
+      onError: (e) => toast.error(e instanceof ApiError ? `Triage failed: ${String(e.detail)}` : 'Could not reach the triage server'),
+    })
+  }
+
+  const loadCase = useCallback((c: DemoCase) => {
+    formRef.current?.load(toFormValues(c.record))
+    visitId.current = c.record.visit_id
+    setResult(null)
+    setLevel(null)
+    setHighlight([])
+    useUi.getState().setDemoCase(c.id)
+    // In demo mode the strip already says which case this is.
+    if (!useUi.getState().demoMode) toast.message(`Demo case ${c.id} loaded`, { description: `${c.title} · press Enter to triage` })
+    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('form[aria-label="Intake form"] button[type="submit"]')?.focus())
+  }, [])
+
+  const clear = useCallback(() => {
+    formRef.current?.clear()
+    useUi.getState().setDemoCase(null)
+    visitId.current = null
+    setResult(null)
+    setLevel(null)
+    setHighlight([])
+    triage.reset()
+  }, [triage])
+
+  // A demo case picked in the command palette from another page.
+  const pendingDemo = useUi((s) => s.pendingDemo)
+  useEffect(() => {
+    if (pendingDemo == null || !demo.data) return
+    const c = demo.data.find((d) => d.id === pendingDemo)
+    // Next frame: the form has mounted after the route transition. Clearing the request inside the
+    // callback (not before it) keeps this effect's cleanup from cancelling the load.
+    const id = requestAnimationFrame(() => {
+      useUi.getState().setPendingDemo(null)
+      if (c) loadCase(c)
+    })
+    return () => cancelAnimationFrame(id)
+  }, [pendingDemo, demo.data, loadCase])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const { demoMode, demoCase } = useUi.getState()
+      if (demoMode && e.altKey && (e.code === 'KeyN' || e.code === 'KeyP')) {
+        // Step through the cases in order (e.code: Alt+N types "˜" on a Mac keyboard).
+        const step = e.code === 'KeyN' ? 1 : -1
+        const i = (demo.data?.findIndex((d) => d.id === demoCase) ?? -1) + step
+        const c = demo.data?.[demoCase == null ? 0 : i]
+        if (c) {
+          e.preventDefault()
+          loadCase(c)
+        }
+      } else if (e.altKey && /^Digit[1-8]$/.test(e.code)) {
+        const c = demo.data?.[Number(e.code.slice(5)) - 1]
+        if (c) {
+          e.preventDefault()
+          loadCase(c)
+        }
+      } else if (e.key === 'Enter' && !e.altKey && (document.activeElement === document.body || document.activeElement == null)) {
+        // "Press Enter to triage" must work even when focus was lost (e.g. the palette closing restores it elsewhere).
+        const form = document.querySelector<HTMLFormElement>('form[aria-label="Intake form"]')
+        if (form && !document.querySelector('[role="dialog"]')) {
+          e.preventDefault()
+          form.requestSubmit()
+        }
+      } else if (e.key === 'Escape' && !document.querySelector('[role="dialog"]')) {
+        clear()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [demo.data, loadCase, clear])
+
+  const onChanged = (item: QueueItem, action: QueueAction) => {
+    if (!result) return
+    setNote({ action, from: result.level, to: item.level })
+    setLevel(item.level)
+    if (item.level !== level) setAnnounce(`Now level ${item.level === 'ABSTAIN' ? 'nurse' : item.level}.`)
+  }
+
+  const onRemeasure = (vitals: VitalName[]) => {
+    // Re-measured vitals belong to the same visit: the next submit updates that queue row.
+    if (result) visitId.current = result.visit_id
+    const targets: VitalName[] = vitals.length ? vitals : ['spo2_pct']
+    setHighlight(targets)
+    formRef.current?.focusVital(targets[0]!)
+  }
+
+  const demoError = demo.isError ? (demo.error instanceof ApiError && demo.error.status === 503 ? 'Demo cases need the data pack on the server.' : 'Could not load demo cases.') : undefined
+
+  return (
+    <div className="mx-auto min-h-[calc(100dvh-4rem)] max-w-[1440px]">
+      <header className="mb-6 flex flex-wrap items-center gap-3">
+        <h1 className="mr-auto font-display text-3xl font-semibold tracking-tight">{t('console.title')}</h1>
+        <DemoMenu cases={demo.data} onPick={loadCase} error={demoError} />
+        <FocusModeToggle />
+      </header>
+      <div className={cn('grid gap-8', focusMode ? 'lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)]')}>
+        <section aria-label="Intake" className="rounded-[14px] border hairline bg-surface/50 p-5">
+          <IntakeForm ref={formRef} onSubmit={submit} pending={triage.isPending} highlight={highlight} />
+        </section>
+        <section id="result" aria-label="Result" aria-busy={triage.isPending} className="min-h-[36rem] scroll-mt-20 lg:sticky lg:top-20 lg:self-start">
+          <p aria-live="polite" className="sr-only">{announce}</p>
+          {triage.isPending ? <Skeleton /> : result && record && level != null ? (
+            <ResultCard result={result} record={record} level={level} note={note} focusMode={focusMode} onChanged={onChanged} onRemeasure={onRemeasure} />
+          ) : (
+            <Empty />
+          )}
+        </section>
+      </div>
+      {demoMode ? <DemoStrip cases={demo.data} level={result ? level : null} onPick={loadCase} /> : <MiniBar level={triage.isPending ? null : level} targetId="result" />}
+      {demoMode && <div aria-hidden className="h-28" />}
+    </div>
+  )
+}
