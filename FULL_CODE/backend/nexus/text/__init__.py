@@ -21,7 +21,7 @@ from dataclasses import dataclass
 
 from nexus.config import Settings
 from nexus.contracts import IntakeRecord, TextAnalysis
-from nexus.text import category, context, context_rules, signs
+from nexus.text import category, context, context_rules, resources, signs
 from nexus.text._cache import compiled
 from nexus.text.category import Categories, categorise
 from nexus.text.context import age_band, context_flags
@@ -29,6 +29,7 @@ from nexus.text.context_rules import Evidence, Route, apply_rules
 from nexus.text.duration import fever_days
 from nexus.text.lexicon import RawHit, Vocabulary, make_doc, new_vocabulary
 from nexus.text.negation import negate
+from nexus.text.resources import Resources, estimate
 from nexus.text.script import detect_language
 from nexus.text.signs import SignRoute, level1_signs
 
@@ -66,6 +67,7 @@ class _Engine:
     routes: list[Route]
     sign_routes: list[SignRoute]
     categories: Categories
+    resource_kinds: Resources
     context_pids: dict[str, frozenset[int]]
     fever_pids: frozenset[int]
 
@@ -75,10 +77,17 @@ def _build(cfg: Settings) -> _Engine:
     routes = context_rules.register(vocab, cfg)
     sign_routes = signs.register(vocab, cfg)
     categories = category.register(vocab, cfg)
+    resource_kinds = resources.register(vocab, cfg)
     context_pids = context.register(vocab, cfg)
     vocab.freeze()
     return _Engine(
-        vocab, routes, sign_routes, categories, context_pids, vocab.concepts.get("fever", frozenset())
+        vocab,
+        routes,
+        sign_routes,
+        categories,
+        resource_kinds,
+        context_pids,
+        vocab.concepts.get("fever", frozenset()),
     )
 
 
@@ -97,6 +106,7 @@ def analyse(rec: IntakeRecord, cfg: Settings) -> TextAnalysis:
     ev = Evidence(doc=doc, hits=dict(hits), age=rec.age, sex=rec.sex, context=ctx, fever_days=days)
     flags, candidates = apply_rules(eng.routes, ev)
     cat, locked, hint = categorise(eng.categories, ev)
+    n_resources, resource_evidence = estimate(eng.resource_kinds, ev)
     return TextAnalysis(
         original=original,
         normalised=doc.normalised,
@@ -111,8 +121,8 @@ def analyse(rec: IntakeRecord, cfg: Settings) -> TextAnalysis:
         complaint_category=cat,
         specialty_locked=locked,
         dept_hint=hint,
-        resource_estimate=None,
-        resource_evidence=[],
+        resource_estimate=n_resources,
+        resource_evidence=resource_evidence,
     )
 
 
