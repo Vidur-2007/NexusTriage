@@ -67,6 +67,7 @@ def test_replay_fills_queue_in_priority_order(client: TestClient, monkeypatch: p
     resp = client.post("/api/queue/replay", json={"date": DAY, "speed": 3600})
     assert resp.status_code == 202
     assert (resp.json()["status"], resp.json()["n_total"]) == ("running", 3)
+    assert resp.json()["queue_time"].startswith(f"{DAY}T08:0")  # clock anchored at 08:00 on start
     done = _wait_for(client, "done")
     assert done["n_done"] == 3
     assert done["queue_time"].startswith(DAY)  # the queue clock follows the replayed day

@@ -106,15 +106,15 @@ class Replayer:
     async def start(self, req: ReplayRequest, items: list[tuple[float, IntakeRecord]]) -> None:
         await self.cancel()
         self.state = ReplayStatus(status="running", date=req.date, speed=req.speed, n_total=len(items))
-        self._task = asyncio.create_task(self._run(req, items), name=f"replay-{req.date}")
+        # Anchor the queue clock and the schedule at the same instant, before the response is built.
+        self.app.state.clock.follow(dt.datetime.combine(req.date, dt.time(OPD_START_HOUR)), req.speed)
+        t0 = asyncio.get_running_loop().time()
+        self._task = asyncio.create_task(self._run(req, items, t0), name=f"replay-{req.date}")
 
-    async def _run(self, req: ReplayRequest, items: list[tuple[float, IntakeRecord]]) -> None:
+    async def _run(self, req: ReplayRequest, items: list[tuple[float, IntakeRecord]], t0: float) -> None:
         app, loop = self.app, asyncio.get_running_loop()
         db, hub, clock = app.state.db, app.state.hub, app.state.clock
         policy = get_settings().policy
-        start = dt.datetime.combine(req.date, dt.time(OPD_START_HOUR))
-        clock.follow(start, req.speed)
-        t0 = loop.time()
         try:
             for sim_min, rec in items:
                 delay = t0 + sim_min * 60.0 / req.speed - loop.time()
