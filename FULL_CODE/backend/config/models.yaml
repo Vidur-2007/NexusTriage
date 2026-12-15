@@ -1,0 +1,29 @@
+# Part B. Calibration is fitted inside the training period, never on the holdout.
+seed: 42
+folds: 5
+threads: 4
+blend_method: weighted_average
+# Selected by official full-pipeline development score; reference models remain visible.
+blend_weights: {logreg: 0.0, lightgbm: 0.0, catboost: 1.0}
+features:
+  char_max_features: 120000
+  word_max_features: 40000
+  history_max_features: 20000
+  min_df: 3
+models:
+  logreg:
+    enabled: true
+    C: 2.0
+    max_iter: 500
+  lightgbm:
+    enabled: true
+    n_estimators: 180
+    learning_rate: 0.05
+    num_leaves: 23
+    min_child_samples: 35
+  catboost:
+    enabled: true
+    iterations: 220
+    depth: 6
+    learning_rate: 0.05
+flag_thresholds: {}

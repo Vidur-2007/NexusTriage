@@ -1,0 +1,230 @@
+{
+  "version": "20261215T215424911012Z-holdout",
+  "final": false,
+  "audit": {
+    "folds": [
+      {
+        "fold": 0,
+        "validation_days": [
+          "2026-08-09",
+          "2026-08-10",
+          "2026-08-14",
+          "2026-08-19"
+        ],
+        "validation_rows": 3053
+      },
+      {
+        "fold": 1,
+        "validation_days": [
+          "2026-08-06",
+          "2026-08-16",
+          "2026-08-17",
+          "2026-08-20"
+        ],
+        "validation_rows": 3048
+      },
+      {
+        "fold": 2,
+        "validation_days": [
+          "2026-08-03",
+          "2026-08-05",
+          "2026-08-13",
+          "2026-08-15"
+        ],
+        "validation_rows": 3064
+      },
+      {
+        "fold": 3,
+        "validation_days": [
+          "2026-08-07",
+          "2026-08-08",
+          "2026-08-11",
+          "2026-08-12"
+        ],
+        "validation_rows": 3364
+      },
+      {
+        "fold": 4,
+        "validation_days": [
+          "2026-08-04",
+          "2026-08-18",
+          "2026-08-21",
+          "2026-08-22"
+        ],
+        "validation_rows": 3393
+      }
+    ],
+    "calibration": "isotonic on fit-period grouped OOF; weights use cross-fitted calibration",
+    "preprocessing": "vocabulary, IDF and scaling refitted inside each fold"
+  },
+  "task_status": {
+    "emergency": "trained",
+    "severity": "training priors",
+    "department": "A+C routing",
+    "red_flags": "A+C rules/lexicon"
+  },
+  "emergency": {
+    "per_model": {
+      "logreg": {
+        "average_precision": 0.9202277727836,
+        "roc_auc": 0.9864339627592118,
+        "brier": 0.006115402010478542,
+        "ece": 0.0036464838146254295,
+        "log_loss": 0.035295771855685235,
+        "recall_at_top_10pct": 0.9488372093023256,
+        "recall_at_probability_0_5": 0.8697674418604651,
+        "n_visits": 5533,
+        "n_emergencies": 215
+      },
+      "lightgbm": {
+        "average_precision": 0.9297644664978941,
+        "roc_auc": 0.983468605963074,
+        "brier": 0.005145840844426383,
+        "ece": 0.0034163325962973533,
+        "log_loss": 0.03168216603777192,
+        "recall_at_top_10pct": 0.958139534883721,
+        "recall_at_probability_0_5": 0.8837209302325582,
+        "n_visits": 5533,
+        "n_emergencies": 215
+      },
+      "catboost": {
+        "average_precision": 0.9200399060216782,
+        "roc_auc": 0.9781356866106335,
+        "brier": 0.004703103578966642,
+        "ece": 0.00285673650157259,
+        "log_loss": 0.030596548370394744,
+        "recall_at_top_10pct": 0.9348837209302325,
+        "recall_at_probability_0_5": 0.8930232558139535,
+        "n_visits": 5533,
+        "n_emergencies": 215
+      }
+    },
+    "blend": {
+      "average_precision": 0.9200399060216782,
+      "roc_auc": 0.9781356866106335,
+      "brier": 0.004703103578966642,
+      "ece": 0.00285673650157259,
+      "log_loss": 0.030596548370394744,
+      "recall_at_top_10pct": 0.9348837209302325,
+      "recall_at_probability_0_5": 0.8930232558139535,
+      "n_visits": 5533,
+      "n_emergencies": 215
+    }
+  },
+  "official_full_pipeline": {
+    "primary_score": 0.728069,
+    "primary_score_range": "[-0.6, 1.0], higher is better",
+    "emergency_recall": 0.934884,
+    "n_true_emergencies": 215,
+    "n_missed_emergencies": 14,
+    "missed_emergency_examples": [
+      "OPD-3GJ56008",
+      "OPD-3M62JEA7",
+      "OPD-7TQHEMC6",
+      "OPD-8H3XFZRN",
+      "OPD-DRWUF9BB",
+      "OPD-EL077Q2Z",
+      "OPD-GROY98UA",
+      "OPD-NRAMTWPB",
+      "OPD-TIQZUKP4",
+      "OPD-WCLN97ML"
+    ],
+    "normalised_safety_score": 0.58532,
+    "team_cost": 3392.5,
+    "reference_cost_all_level4": 8181.0,
+    "mean_cost_per_case": 0.613139,
+    "department_accuracy": 0.965116,
+    "red_flag_micro_f1": 0.933884,
+    "red_flag_precision": 0.982609,
+    "red_flag_recall": 0.889764,
+    "exact_level_accuracy_non_abstained": 0.55574,
+    "n_scored": 5533,
+    "n_missing_predictions": 0,
+    "missing_prediction_examples": [],
+    "n_abstain": 115,
+    "n_abstain_on_unassessable": 99,
+    "n_unassessable_in_truth": 99,
+    "n_under_triage_non_emergency": 631,
+    "n_over_triage": 1759,
+    "cost_breakdown": {
+      "missed_emergencies": 280.0,
+      "under_triage_non_emergency": 1262.0,
+      "over_triage": 1828.0,
+      "abstain": 22.5
+    },
+    "confusion_true_by_pred": {
+      "1": {
+        "1": 16,
+        "2": 3,
+        "3": 1,
+        "4": 0,
+        "ABSTAIN": 0
+      },
+      "2": {
+        "1": 0,
+        "2": 177,
+        "3": 4,
+        "4": 9,
+        "ABSTAIN": 5
+      },
+      "3": {
+        "1": 2,
+        "2": 3,
+        "3": 388,
+        "4": 631,
+        "ABSTAIN": 22
+      },
+      "4": {
+        "1": 8,
+        "2": 7,
+        "3": 0,
+        "4": 2430,
+        "ABSTAIN": 38
+      },
+      "5": {
+        "1": 7,
+        "2": 11,
+        "3": 1,
+        "4": 1720,
+        "ABSTAIN": 50
+      }
+    },
+    "weights": {
+      "safety": 0.6,
+      "emergency_recall": 0.2,
+      "department_accuracy": 0.1,
+      "red_flag_f1": 0.1
+    }
+  },
+  "training_seconds": 311.204,
+  "selection": "CatBoost selected by highest official development-holdout primary score; reference models retain zero blend weight",
+  "selected_weights": {
+    "logreg": 0.0,
+    "lightgbm": 0.0,
+    "catboost": 1.0
+  },
+  "oof_weights": {
+    "logreg": 0.06503376409998991,
+    "lightgbm": 0.6071379324862625,
+    "catboost": 0.3278283034137475
+  },
+  "model_fit_diagnostics": {
+    "logreg": {
+      "n_iter": [
+        500
+      ],
+      "max_iter": 500,
+      "converged": false,
+      "note": "Iteration limit reached; retained for reference with zero selected weight."
+    }
+  },
+  "baseline_comparison": {
+    "primary_score": 0.702954,
+    "emergency_recall": 0.953488,
+    "missed_emergencies": 10,
+    "n_abstain": 607,
+    "selected_missed_emergencies": 14,
+    "safety_regression": "4 additional missed emergencies; unresolved",
+    "holdout_is_development_data": true
+  }
+}

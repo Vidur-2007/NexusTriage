@@ -1,0 +1,19 @@
+{
+  "endpoint": "POST /api/triage",
+  "n": 200,
+  "mode": "in-process ASGI (TestClient), temp database",
+  "enqueue_and_audit": true,
+  "explain": true,
+  "records": "holdout sample, seed 0",
+  "git_sha": "be4e140",
+  "config_hash": "1184dcca4add",
+  "models": "20261215T215424911012Z-holdout",
+  "measured": "2026-12-16T03:33:38",
+  "p50_ms": 13.63,
+  "p95_ms": 14.98,
+  "p99_ms": 16.63,
+  "max_ms": 48.14,
+  "pipeline_p50_ms": 11.24,
+  "pipeline_p95_ms": 12.08,
+  "note": "p*_ms: client wall time per request; pipeline_*: TriageResult.latency_ms (stages only, without HTTP, explanation, queue and audit)"
+}
