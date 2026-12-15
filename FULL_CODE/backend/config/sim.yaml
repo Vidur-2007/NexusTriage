@@ -1,0 +1,21 @@
+# Owner: C. OPD queue simulation (Part C spec "Queue simulation"; primer Section 2 for the levels).
+doctors: 2                 # consulting doctors working in parallel from opd_start
+opd_start: "08:00"         # the organisers' FCFS model starts both doctors at 08:00
+policy: nexus              # default policy of nexus.sim.simulate: fcfs | nexus (the API passes it explicitly)
+
+# Non-preemptive priority: lower rank is seen first; FIFO (arrival time, then token) within a rank.
+# ABSTAIN is the "nurse now" lane between Level 1 and Level 2.
+priority_rank: {"1": 0, "ABSTAIN": 1, "2": 2, "3": 3, "4": 4, "5": 5}
+missing_level_rank: 3      # a visit with no level in the input is queued as Level 3
+emergency_levels: ["1", "2"]
+
+# Optional aging so a mild patient's wait is bounded: the rank drops by one for every
+# `minutes_per_rank` waited, but never below `floor_rank` (aged patients never overtake emergencies).
+aging:
+  enabled: false
+  minutes_per_rank: 30
+  floor_rank: 3
+
+timeline:
+  date: null               # null = first day of the log; otherwise "YYYY-MM-DD"
+  max_rows: 1000           # one OPD day is about 800 arrivals
