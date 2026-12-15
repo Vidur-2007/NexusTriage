@@ -15,6 +15,7 @@ from nexus.ml.conformal import Conformal, joint
 from nexus.ml.evaluation import outcomes, score_results
 from nexus.ml.fairness import fairness_report
 from nexus.ml.model_card import write_card
+from nexus.ml.registry import enabled_names
 from nexus.ml.reports import reliability
 from nexus.ml.tasks import aligned, normalise, prepare
 
@@ -244,13 +245,54 @@ def complete_reports(
     manifest["surrogate"] = surrogate_report(bundle, fit, frame, cfg)
     manifest["ebm"], manifest["pdp"] = _shape_reports(bundle, fit, frame)
     manifest["shap_summary"] = _shap_summary(bundle, frame, cfg)
+    from nexus.decide import choose
+
+    names = enabled_names(cfg.models)
+    emergency_indices = np.flatnonzero(valid.true_emergency.to_numpy(dtype=int))
+    component_recalls: dict[str, float | None] = dict.fromkeys(names)
+    if len(emergency_indices):
+        probabilities = bundle.probabilities(frame.take(emergency_indices), names)
+        for col, name in enumerate(names):
+            caught = 0
+            for row, index in enumerate(emergency_indices):
+                case = results[int(index)]
+                model = case.model.model_copy(update={"p_emergency": float(probabilities[row, col])})
+                caught += choose(case.rule_floor, model, case.gate, cfg).level in (1, 2, "ABSTAIN")
+            component_recalls[name] = caught / len(emergency_indices)
     for model in manifest["models"]:
         metrics = report["emergency"]["per_model"][model["name"]]
         model["holdout"] = {
             "ap": metrics["average_precision"],
             "brier": metrics["brier"],
-            "recall": next((r["recall"] for r in comparison if r["method"] == model["name"]), None),
+            "recall": component_recalls[model["name"]],
+            "recall_definition": "Full reporting-week pipeline recall using this emergency component, with the same rules and task heads",
         }
+    method = cfg.models.get("blend_method", "weighted_average")
+    if method == "safety_max":
+        for model in manifest["models"]:
+            model["weight"] = 1.0
+            model["weight_role"] = "Eligible for the probability maximum; not an additive weight"
+    if method == "stacking":
+        for model in manifest["models"]:
+            model["weight"] = 0.0
+        blend = report["emergency"]["blend"]
+        manifest["models"].append(
+            {
+                "name": "stacker",
+                "task": "emergency",
+                "weight": 1.0,
+                "holdout": {
+                    "ap": blend["average_precision"],
+                    "brier": blend["brier"],
+                    "recall": score["emergency_recall"],
+                },
+            }
+        )
+    manifest["weight_semantics"] = {
+        "weighted_average": "Nonnegative mixture weights",
+        "safety_max": "Per-model markers identify eligibility for max; request-level votes identify its actual maximizer",
+        "stacking": "Base probabilities feed the stacker; its meta-feature coefficients are not constant probability-mixture weights",
+    }[method]
     report["missed_emergencies"] = [
         {
             "visit_id": r.visit_id,

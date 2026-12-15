@@ -47,6 +47,8 @@ The first two days of the later reporting week calibrate conformal sets; they ar
 excluded from model selection and from reported conformal coverage. That avoids
 calling C's lexicon-mining days independent calibration data. The remaining later days
 measure coverage. Temporal exchangeability remains unproven.
+OOF refits Part B's learned encoders and models, while C's lexicon stays fixed;
+it is not fully cross-fitted validation of upstream lexicon development.
 
 The official scorer reports the full August 23–29 week. Earlier project iterations
 already inspected this week, so it remains development evidence. The hidden test
@@ -110,3 +112,11 @@ integration commit `7f94f0f`. This is a one-line type-check cleanup for A to rev
    not accuracy against patients' true urgency. The depth-four tree does not reproduce
    the safety floor or expected-cost decision. Native model SHAP explains an identified
    raw-margin model; it is not falsely relabelled as SHAP of a calibrated probability blend.
+
+## Frontend integration notes for Phase 4
+
+The model-zoo metrics use the full reporting week. Candidate-comparison rows carry
+their own internal-selection `period` and visit count. Native `shap_summary` values
+are raw log-odds contributions; the Lab chart caption should use that unit rather
+than label them probability contributions. PDP curves are probabilities. The
+manifest's `weight_semantics` distinguishes probability mixtures, maxima and stacking.

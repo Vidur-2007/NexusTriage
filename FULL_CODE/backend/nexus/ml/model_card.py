@@ -50,6 +50,8 @@ model, text vocabulary, SVD, calibrator and stacker. Development evaluation uses
 Five folds grouped by day within the fitting portion produce OOF probabilities.
 Preprocessing is fitted separately within every fold. Isotonic calibrators fit OOF
 scores. Cross-fitted calibration feeds nonnegative weighted blending and the stacker.
+These OOF estimates condition on C's previously developed fixed lexicon; they are not
+fully cross-fitted validation of that upstream feature-engineering process.
 Severity and department heads use calibrated multiclass models; red flags use LR/LGBM
 where at least the configured minimum positives exist. Rarer flags retain lexicon rules.
 Costs are applied by Part A's explicit decision module, after its hard safety floor.
