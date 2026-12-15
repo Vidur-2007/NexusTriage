@@ -18,6 +18,8 @@ default_department: General Medicine
 paediatric_age_cutoff: 12                  # children < 12 y with medical complaints -> Paediatrics
 infant_paediatrics_below_years: 0.25       # infants < 3 months -> Paediatrics
 paediatrics_department: Paediatrics
-medical_departments: [General Medicine, Pulmonology/Chest & TB]
+medical_departments: [General Medicine, Pulmonology/Chest & TB]   # used when text has no category yet
+medical_categories: [medical, chest_tb]     # C's complaint categories that send children < 12 to Paediatrics
+obg_categories: [obg]                      # with pregnant == Y -> Obstetrics & Gynaecology
 specialty_locked_categories: [eye, ent, dental, skin, injury, surgical]
 obg_department: Obstetrics & Gynaecology

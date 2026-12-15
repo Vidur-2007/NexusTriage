@@ -133,6 +133,8 @@ class DepartmentsConfig(BaseModel):
     infant_paediatrics_below_years: float
     paediatrics_department: str
     medical_departments: list[str]
+    medical_categories: list[str] = Field(default_factory=lambda: ["medical", "chest_tb"])
+    obg_categories: list[str] = Field(default_factory=lambda: ["obg"])
     specialty_locked_categories: list[str]
     obg_department: str
 
