@@ -12,8 +12,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from nexus.config import DemoExpected
-from nexus.contracts import CleanVitals, IntakeRecord, Level, RuleFloor
+from nexus.config import CostsConfig, DemoExpected, DepartmentsConfig, PolicyConfig, VitalsConfig
+from nexus.contracts import CleanVitals, IntakeRecord, Level, LevelOrAbstain, RuleFloor, SimResult
 
 _ID_ALPHABET = string.ascii_uppercase + string.digits
 
@@ -102,3 +102,76 @@ class DemoCase(BaseModel):
     shows: str
     record: IntakeRecord
     expected: DemoExpected
+
+
+class WhatIfRequest(BaseModel):
+    """A record plus field changes (console sliders); the result is not queued or audited."""
+
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"record": INTAKE_EXAMPLE, "changes": {"spo2_pct": 88}}]}
+    )
+
+    record: TriageRequest
+    changes: dict[str, Any] = Field(default_factory=dict)
+
+
+class ActionRequest(BaseModel):
+    """A nurse/doctor action on a queue item. ``role`` is self-declared (demo; no authentication)."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"action": "escalate", "reason": "looks worse than the form says", "role": "nurse"},
+                {"action": "override", "new_level": 4, "reason": "known chronic pain", "role": "doctor"},
+            ]
+        }
+    )
+
+    action: Literal["accept", "escalate", "override", "remeasure"]
+    new_level: LevelOrAbstain | None = None
+    reason: str = Field(default="", max_length=1000)
+    role: Literal["nurse", "doctor"] = "nurse"
+
+
+class SimulationResponse(BaseModel):
+    date: str
+    fcfs: SimResult
+    nexus: SimResult
+
+
+class ConfigResponse(BaseModel):
+    config_hash: str
+    costs: CostsConfig
+    cost_matrix: dict[str, dict[str, float]]
+    policy: PolicyConfig
+    vitals: VitalsConfig
+    departments: DepartmentsConfig
+    models: dict[str, Any]
+    sim: dict[str, Any]
+
+
+class ReloadResponse(BaseModel):
+    previous_hash: str
+    config_hash: str
+    changed: bool
+
+
+class AuditEntry(BaseModel):
+    id: int
+    ts: str
+    visit_id: str
+    actor_role: str
+    action: str
+    before_level: str
+    after_level: str
+    reason: str
+    config_hash: str
+    manifest_version: str
+    prev_hash: str
+    hash: str
+
+
+class AuditResponse(BaseModel):
+    n_entries: int
+    chain_valid: bool
+    entries: list[AuditEntry]

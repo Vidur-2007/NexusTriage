@@ -1,7 +1,9 @@
-"""API smoke tests (TestClient; owner A). Runs offline; the demo-case listing needs the pack."""
+"""API tests for every endpoint (TestClient; owner A). Each client gets its own temp SQLite database.
+Runs offline; the demo-case listing with records needs the pack."""
 
 from __future__ import annotations
 
+import shutil
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -12,14 +14,24 @@ from fastapi.testclient import TestClient
 from nexus import cli
 from nexus.api import create_app
 from nexus.api.schemas import INTAKE_EXAMPLE
-from nexus.config import Settings
+from nexus.config import Settings, reload_settings
 from nexus.contracts import TriageResult
 
 
 @pytest.fixture
-def client() -> Iterator[TestClient]:
-    with TestClient(create_app()) as c:
+def client(tmp_path: Path) -> Iterator[TestClient]:
+    with TestClient(create_app(db_path=tmp_path / "api.db")) as c:
         yield c
+
+
+L1_VITALS = {"bp_systolic": 66, "bp_diastolic": 40, "spo2_pct": 87}
+
+
+def _post_triage(client: TestClient, visit_id: str, **fields: object) -> dict[str, object]:
+    resp = client.post("/api/triage", json={**INTAKE_EXAMPLE, "visit_id": visit_id, **fields})
+    assert resp.status_code == 200, resp.text
+    body: dict[str, object] = resp.json()
+    return body
 
 
 def test_health(client: TestClient, base_settings: Settings) -> None:
@@ -139,3 +151,182 @@ def test_cors_allows_web_origin(client: TestClient) -> None:
         "/api/health", headers={"Origin": "http://evil.example", "Access-Control-Request-Method": "GET"}
     )
     assert "access-control-allow-origin" not in other.headers
+
+
+# --- queue, actions, WebSocket ---------------------------------------------------------------------
+
+
+def test_triage_enqueues_and_audits(client: TestClient) -> None:
+    result = _post_triage(client, "OPD-API00002", **L1_VITALS)
+    queue = client.get("/api/queue").json()
+    assert [(i["visit_id"], i["level"], i["status"]) for i in queue] == [("OPD-API00002", 1, "waiting")]
+    assert queue[0]["department"] == result["department"]
+    audit = client.get("/api/audit").json()
+    assert audit["chain_valid"] is True
+    assert [(e["action"], e["visit_id"], e["after_level"]) for e in audit["entries"]] == [
+        ("triage", "OPD-API00002", "1")
+    ]
+
+
+def test_triage_without_enqueue(client: TestClient) -> None:
+    assert client.post("/api/triage?enqueue=false", json=INTAKE_EXAMPLE).status_code == 200
+    assert client.get("/api/queue").json() == []
+    assert client.get("/api/audit").json()["n_entries"] == 0
+
+
+def test_queue_priority_order(client: TestClient) -> None:
+    _post_triage(client, "OPD-API00003", arrival_ts="2026-08-25T09:00:00")
+    _post_triage(client, "OPD-API00004", arrival_ts="2026-08-25T09:05:00", **L1_VITALS)
+    order = [i["visit_id"] for i in client.get("/api/queue").json()]
+    assert order == ["OPD-API00004", "OPD-API00003"]
+
+
+def test_override_policy_over_http(client: TestClient) -> None:
+    _post_triage(client, "OPD-API00005", **L1_VITALS)
+    url = "/api/queue/OPD-API00005/action"
+    nurse_down = client.post(
+        url, json={"action": "override", "new_level": 4, "reason": "fine", "role": "nurse"}
+    )
+    assert nurse_down.status_code == 403
+    doctor_no_reason = client.post(url, json={"action": "override", "new_level": 4, "role": "doctor"})
+    assert doctor_no_reason.status_code == 403
+    doctor = client.post(
+        url, json={"action": "override", "new_level": 4, "reason": "probe artefact", "role": "doctor"}
+    )
+    assert doctor.status_code == 200
+    assert (doctor.json()["level"], doctor.json()["triaged_level"], doctor.json()["status"]) == (
+        4,
+        1,
+        "overridden",
+    )
+    nurse_up = client.post(url, json={"action": "escalate"})
+    assert nurse_up.status_code == 200
+    assert nurse_up.json()["level"] == 3
+    assert client.post(url, json={"action": "override", "role": "doctor", "reason": "x"}).status_code == 422
+    assert client.post(url, json={"action": "discharge"}).status_code == 422
+    assert client.post("/api/queue/OPD-NOPE0000/action", json={"action": "accept"}).status_code == 404
+    audit = client.get("/api/audit").json()
+    assert audit["chain_valid"] is True
+    assert [e["action"] for e in audit["entries"]] == ["escalate", "override", "triage"]  # newest first
+    assert audit["entries"][1]["actor_role"] == "doctor"
+    assert audit["entries"][1]["reason"] == "probe artefact"
+
+
+def test_queue_stream(client: TestClient) -> None:
+    _post_triage(client, "OPD-API00006")
+    with client.websocket_connect("/api/queue/stream") as ws:
+        snapshot = ws.receive_json()
+        assert (snapshot["type"], snapshot["item"]["visit_id"]) == ("upsert", "OPD-API00006")
+        _post_triage(client, "OPD-API00007", **L1_VITALS)
+        event = ws.receive_json()
+        assert (event["type"], event["item"]["visit_id"], event["item"]["level"]) == (
+            "upsert",
+            "OPD-API00007",
+            1,
+        )
+        client.post("/api/queue/OPD-API00006/action", json={"action": "accept"})
+        accepted = ws.receive_json()
+        assert (accepted["item"]["visit_id"], accepted["item"]["status"]) == ("OPD-API00006", "accepted")
+
+
+def test_audit_limit(client: TestClient) -> None:
+    for i in range(3):
+        _post_triage(client, f"OPD-API0001{i}")
+    body = client.get("/api/audit?limit=2").json()
+    assert body["n_entries"] == 3
+    assert [e["visit_id"] for e in body["entries"]] == ["OPD-API00012", "OPD-API00011"]
+    assert body["entries"][0]["prev_hash"] == body["entries"][1]["hash"]
+    assert client.get("/api/audit?limit=0").status_code == 422
+
+
+# --- what-if, models, simulation, config -------------------------------------------------------------
+
+
+def test_whatif(client: TestClient) -> None:
+    base = {**INTAKE_EXAMPLE, "visit_id": "OPD-API00020"}
+    same = client.post("/api/whatif", json={"record": base, "changes": {}}).json()
+    worse = client.post("/api/whatif", json={"record": base, "changes": L1_VITALS})
+    assert worse.status_code == 200
+    assert worse.json()["level"] == 1
+    assert worse.json()["visit_id"] == "OPD-API00020"
+    assert same["level"] != 1
+    assert client.get("/api/queue").json() == []  # what-if never queues
+    bad_field = client.post("/api/whatif", json={"record": base, "changes": {"blood_group": "O+"}})
+    assert bad_field.status_code == 422
+    bad_value = client.post("/api/whatif", json={"record": base, "changes": {"sex": "X"}})
+    assert bad_value.status_code == 422
+
+
+def test_models_and_model_card(client: TestClient) -> None:
+    manifest = client.get("/api/models").json()
+    assert isinstance(manifest, dict)
+    assert manifest
+    card = client.get("/api/model-card")
+    assert card.status_code == 200
+    assert card.headers["content-type"].startswith("text/markdown")
+    assert card.text.startswith("#")
+
+
+def test_simulation_on_synthetic_pack(synthetic_env: Settings, tmp_path: Path) -> None:
+    with TestClient(create_app(db_path=tmp_path / "sim.db")) as c:
+        body = c.get("/api/simulation", params={"date": "2026-08-25"}).json()
+        assert body["date"] == "2026-08-25"
+        assert body["fcfs"]["n_patients"] == body["nexus"]["n_patients"] > 0
+        assert c.get("/api/simulation").json() == body  # default date, cached
+        assert c.get("/api/simulation", params={"date": "2026-01-01"}).status_code == 404
+        assert c.get("/api/simulation", params={"date": "not-a-date"}).status_code == 422
+
+
+def test_simulation_without_pack(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("NEXUS_DATA_DIR", str(tmp_path / "empty"))
+    reload_settings()
+    try:
+        with TestClient(create_app(db_path=tmp_path / "sim.db")) as c:
+            assert c.get("/api/simulation").status_code == 503
+            assert c.get("/api/demo-cases").status_code == 503
+    finally:
+        monkeypatch.undo()
+        reload_settings()
+
+
+def test_config(client: TestClient, base_settings: Settings) -> None:
+    body = client.get("/api/config").json()
+    assert body["config_hash"] == base_settings.config_hash
+    assert body["cost_matrix"]["5"]["E"] == base_settings.costs.missed_emergency
+    assert body["policy"]["deescalation_requires_role"] == "doctor"
+    assert set(body) >= {"costs", "policy", "vitals", "departments", "models", "sim"}
+
+
+@pytest.fixture
+def config_copy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, base_settings: Settings) -> Iterator[Path]:
+    """A writable copy of config/ that the app reads (NEXUS_CONFIG_DIR)."""
+    cdir = tmp_path / "config"
+    shutil.copytree(base_settings.config_dir, cdir)
+    monkeypatch.setenv("NEXUS_CONFIG_DIR", str(cdir))
+    reload_settings()
+    yield cdir
+    monkeypatch.undo()
+    reload_settings()
+
+
+def test_config_reload(config_copy: Path, tmp_path: Path) -> None:
+    with TestClient(create_app(db_path=tmp_path / "cfg.db")) as c:
+        before = c.get("/api/config").json()["config_hash"]
+        unchanged = c.post("/api/config/reload").json()
+        assert unchanged == {"previous_hash": before, "config_hash": before, "changed": False}
+        costs = config_copy / "costs.yaml"
+        costs.write_text(costs.read_text(encoding="utf-8") + "\n# surprise round edit\n", encoding="utf-8")
+        changed = c.post("/api/config/reload").json()
+        assert changed["changed"] is False  # comments do not change the parsed config
+        text = costs.read_text(encoding="utf-8")
+        costs.write_text(text.replace("missed_emergency: 20.0", "missed_emergency: 25.0"), encoding="utf-8")
+        changed = c.post("/api/config/reload").json()
+        assert changed["changed"] is True
+        assert c.get("/api/config").json()["costs"]["missed_emergency"] == 25
+        assert c.get("/api/health").json()["versions"]["config"] == changed["config_hash"]
+        costs.write_text("missed_emergency: [unclosed", encoding="utf-8")
+        assert c.post("/api/config/reload").status_code == 422
+        assert c.get("/api/config").json()["config_hash"] == changed["config_hash"]  # old config kept
+        audit = c.get("/api/audit").json()
+        assert [e["action"] for e in audit["entries"]] == ["config_reload"] * 3
+        assert audit["chain_valid"] is True

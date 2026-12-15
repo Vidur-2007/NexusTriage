@@ -1,12 +1,19 @@
-"""``GET /api/metrics``: safety dashboard data from files written by the CLI and Parts B/C."""
+"""``GET /api/metrics`` (safety dashboard), ``GET /api/models`` (manifest) and ``GET /api/model-card``.
+
+All read files written by the CLI and Parts B/C; nothing heavy runs per request.
+"""
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from typing import Any
+
+import yaml
+from fastapi import APIRouter, Request
+from fastapi.responses import PlainTextResponse
 
 from nexus.api import store
 from nexus.api.schemas import MetricsResponse
-from nexus.config import get_settings
+from nexus.config import FULL_CODE_DIR, get_settings
 
 router = APIRouter(tags=["metrics"])
 
@@ -31,3 +38,29 @@ def metrics() -> MetricsResponse:
         abstain_rate=abstain_rate,
         calibration=store.read_report("calibration.json"),
     )
+
+
+@router.get("/models", summary="Model manifest: models, weights, blend method, holdout metrics")
+def models(request: Request) -> dict[str, Any]:
+    path = get_settings().resolved_models_dir / "manifest.yaml"
+    if path.is_file():
+        manifest: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        return manifest
+    version = str(getattr(request.app.state, "manifest_version", "stub"))
+    return {"version": version, "models": [], "blend_method": "stub", "holdout_metrics": {}, "trained": False}
+
+
+@router.get(
+    "/model-card",
+    response_class=PlainTextResponse,
+    summary="Model card (markdown)",
+    responses={200: {"content": {"text/markdown": {}}}},
+)
+def model_card() -> PlainTextResponse:
+    path = FULL_CODE_DIR / "docs" / "model-card.md"
+    text = (
+        path.read_text(encoding="utf-8")
+        if path.is_file()
+        else ("# Nexus Triage model card\n\nNot written yet: Part B publishes it with the trained models.\n")
+    )
+    return PlainTextResponse(text, media_type="text/markdown")
