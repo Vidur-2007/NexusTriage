@@ -1,0 +1,14 @@
+code: RF_TESTICULAR_TORSION
+definition: "Sudden severe testicular pain"
+phrases:
+  en: [sudden testicular pain, severe testicular pain, sudden pain in testis, sudden scrotal pain, testicle pain sudden]
+  hinglish: [andkosh mein achanak, andkosh mein tez dard, andkosh mein bahut tez dard, andkosh mein achanak tez dard]
+sex: M
+emit_threshold: 1.0
+example_record: {sex: "M", age_years: 15}
+examples_positive:
+  - "6 ghante se andkosh mein achanak bahut tez dard, door gaon se aaye hain"
+  - "isko andkosh mein achanakkkk bahut tez dard, tension ho rahi thi isliye aaye"
+  - "inko chhe ghante se andkosh mein achanak tez dard air pet dukh raha hai, gaon se aaye hain"
+examples_negative:
+  - "humko urine mein burning hai aur neeche pet mein dard"

@@ -1,0 +1,15 @@
+code: RF_HIGH_FEVER_INFANT
+definition: "Infant younger than 3 months with temperature >= 38.0 C"
+# The vitals rule (Part A) flags a measured temperature; this route covers a reported fever in an infant < 3 months.
+phrases: ["@fever"]
+age_max: 0.25
+emit_threshold: 1.0
+example_record: {age_years: 0, age_months: 1}
+examples_positive:
+  - "baby ko kal se bukhar chadh raha hai, kuch bhi nahi pee raha"
+  - "maa paapa ki ninna raatri nunchi jvaram ga undi"
+  - "amar meyer kal rat theke gaa gorom, jor, oshudh kheyechhi, kaj hoyni"
+  - "Doctor my son has feverish feeling sice last night"
+examples_negative:
+  - "baby has cold for 1 day, feeding well"
+  - "bachchi ko 1 din seeee zukaam hai, doodh theek se pee rahi hai. gaoon se bus mein aaye hain"

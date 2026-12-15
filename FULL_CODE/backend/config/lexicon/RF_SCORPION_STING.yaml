@@ -1,0 +1,15 @@
+code: RF_SCORPION_STING
+definition: "Scorpion sting with sweating, vomiting, cold limbs or breathlessness, or any sting in a child"
+phrases: ["@scorpion", bichhu ne dank, bichhoo ne kaata, scorpion bite]
+requires: [["@sweating", "@vomiting", "@cold_limbs", "@breathless", pasina, thanda pasina]]
+routes:
+  - name: any_sting_child
+    phrases: ["@scorpion", bichhu ne dank, bichhoo ne kaata, scorpion bite]
+    age_max: 12
+emit_threshold: 1.0
+examples_positive:
+  - "humko 2 ghante pehle bichhu ne dank mara h aur ulti ho rahi hai, haath pair thande pad gaye hain, sahan nahi ho raha"
+  - "humko 2 ghante pehle bichhhoo ne kaata, haath pair thande, pasina pasina, thanda pasina aa raha hai"
+  - "mereko bichhu ne dank mara hai aur haath pair thande pad gaye hain"
+examples_negative:
+  - "humko kal kutte ne kaat lia hai, bas kharonch hai"

@@ -16,6 +16,8 @@ for stem, spec in sorted(CFG.lexicon.items()):
     record = spec.get("example_record") or {}
     for i, text in enumerate(spec.get("examples_positive") or []):
         CASES.append(pytest.param(spec["code"], text, record, True, id=f"{stem}-pos{i}"))
+    for i, text in enumerate(spec.get("examples_constructed_positive") or []):
+        CASES.append(pytest.param(spec["code"], text, record, True, id=f"{stem}-built{i}"))
     for i, text in enumerate(spec.get("examples_negative") or []):
         CASES.append(pytest.param(spec["code"], text, record, False, id=f"{stem}-neg{i}"))
 
@@ -24,7 +26,10 @@ def test_every_lexicon_file_has_examples() -> None:
     for stem, spec in CFG.lexicon.items():
         assert spec.get("code") == stem
         assert spec.get("definition")
-        assert len(spec.get("examples_positive") or []) >= 2, stem
+        real = spec.get("examples_positive") or []
+        built = spec.get("examples_constructed_positive") or []
+        assert real, stem  # at least one positive taken from the fit-period data
+        assert len(real) + len(built) >= 2, stem
         assert spec.get("examples_negative"), stem
 
 

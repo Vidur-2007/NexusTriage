@@ -1,0 +1,16 @@
+code: RF_THUNDERCLAP_HEADACHE
+definition: "Sudden, severe 'worst-ever' headache"
+phrases:
+  en: [sudden severe headache, worst headache, worst of life, worst headache of life, thunderclap headache]
+  hinglish: [sar phat raha, sar phat rha, sir phat raha, achanak sar mein bahut tez dard, achanak sar mein tez dard]
+  bn-latn: [hothat matha bhishon byatha, matha bhishon byatha]
+excludes: ["@weeks_duration"]
+emit_threshold: 1.0
+examples_positive:
+  - "bahu ko 1 ghante se sar phat raha hai achanak shuru hua"
+  - "amar 3 ghonta dhore hothat matha bhishon byatha"
+  - "i am having sudden severe headache, worst of life for 5 hours. took tablet, still not ok"
+  - "humko achanak sar mein bahut tez dard, sar phat raha hai"
+examples_negative:
+  - "bhaiya paanch mahine se hamara sar dukh raha hai, gardan aur kandhe mein dard"
+  - "humko 3 din se 104 fever hai, sar mein dard hai, badan dard hai. bohot serious hai sir??"
