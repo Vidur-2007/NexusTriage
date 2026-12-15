@@ -22,7 +22,7 @@ import yaml
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from nexus.contracts import Level
+from nexus.contracts import Level, LevelOrAbstain
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 FULL_CODE_DIR = BACKEND_DIR.parent
@@ -30,7 +30,7 @@ DEFAULT_CONFIG_DIR = BACKEND_DIR / "config"
 TOOLS_DIR = BACKEND_DIR / "tools"
 
 # Top-level YAML files with a typed section here (owner A). Everything else is kept as a dict.
-_TYPED_FILES = {"paths", "costs", "vitals", "rules", "departments", "policy"}
+_TYPED_FILES = {"paths", "costs", "vitals", "rules", "departments", "policy", "demo"}
 # Other known top-level files (owners B and C); missing files default to {}.
 _DICT_FILES = {"models", "sim", "llm"}
 # Sub-directories loaded as {file stem: content} (owner C).
@@ -150,6 +150,25 @@ class PolicyConfig(BaseModel):
     deescalation_requires_role: str = "doctor"
     override_requires_reason: bool = True
     pipeline_version: str = "1.0.0"
+    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
+
+
+class DemoExpected(BaseModel):
+    level: LevelOrAbstain
+    department: str | None = None
+    red_flags: list[str] | None = None
+
+
+class DemoCaseConfig(BaseModel):
+    id: int
+    visit_id: str
+    title: str
+    shows: str
+    expected: DemoExpected
+
+
+class DemoConfig(BaseModel):
+    cases: list[DemoCaseConfig] = Field(default_factory=list)
 
 
 class Settings(BaseSettings):
@@ -168,6 +187,7 @@ class Settings(BaseSettings):
     rules: RulesConfig
     departments: DepartmentsConfig
     policy: PolicyConfig
+    demo: DemoConfig = Field(default_factory=DemoConfig)
     models: dict[str, Any] = Field(default_factory=dict)
     sim: dict[str, Any] = Field(default_factory=dict)
     llm: dict[str, Any] = Field(default_factory=dict)

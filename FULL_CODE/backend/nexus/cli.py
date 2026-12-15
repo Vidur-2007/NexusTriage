@@ -4,7 +4,8 @@
 them with the unchanged official ``tools/evaluate_official.py``, saves ``score.json`` and appends a
 row to ``results/ladder.csv``. ``run --input X --out Y`` writes a submission (validated, not scored).
 ``baseline`` scores the official baseline on the same split as ladder row 0.
-``train``, ``serve`` and ``package`` delegate to code that lands in later phases.
+``serve`` runs the API on :8000; ``openapi`` exports docs/api/openapi.json; ``train`` delegates to Part B;
+``package`` lands in Phase 3. Each split run also writes ``rule_hits.json`` (rows per rule) for /api/rules.
 """
 
 from __future__ import annotations
@@ -16,13 +17,15 @@ import logging
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
-from nexus.config import TOOLS_DIR, Settings, get_settings
+from nexus.config import FULL_CODE_DIR, TOOLS_DIR, Settings, get_settings
+from nexus.contracts import TriageResult
 from nexus.output import validate_submission, write_submission
 from nexus.pipeline import read_intake_csv, triage_frame
 
@@ -33,6 +36,7 @@ LADDER_COLUMNS = [
     "safety", "dept_acc", "flag_f1", "abstain_rate", "notes",
 ]  # fmt: skip
 SPLITS = ("holdout", "all-train")
+RULE_HITS_FILE = "rule_hits.json"
 
 
 def _git_sha() -> str:
@@ -98,6 +102,13 @@ def _new_run_dir(cfg: Settings, tag: str) -> tuple[str, Path]:
     return run_id, run_dir
 
 
+def _write_rule_hits(results: list[TriageResult], run_dir: Path) -> None:
+    """Rows each rule fires on (read by GET /api/rules as hits_on_holdout)."""
+    counts = Counter(rule_id for r in results for rule_id in {h.rule_id for h in r.rule_floor.hits})
+    payload = {"n_rows": len(results), "hits": dict(sorted(counts.items()))}
+    (run_dir / RULE_HITS_FILE).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     cfg = get_settings()
     if args.input:
@@ -114,6 +125,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     run_id, run_dir = _new_run_dir(cfg, args.split)
     results = triage_frame(intake)
     pred = write_submission(results, run_dir / "predictions.csv")
+    _write_rule_hits(results, run_dir)
     problems = validate_submission(pred, None, cfg)
     if problems:
         for p in problems:
@@ -162,6 +174,24 @@ def cmd_train(args: argparse.Namespace) -> int:
     return result
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    uvicorn.run("nexus.api:create_app", factory=True, host=args.host, port=args.port, reload=args.reload)
+    return 0
+
+
+def cmd_openapi(args: argparse.Namespace) -> int:
+    from nexus.api import create_app
+
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    spec = create_app().openapi()
+    out.write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"Wrote {out} ({len(spec['paths'])} paths)")
+    return 0
+
+
 def cmd_not_ready(args: argparse.Namespace) -> int:
     log.error("'%s' lands in a later phase of part-a/safety-core.", args.command)
     return 1
@@ -183,8 +213,15 @@ def build_parser() -> argparse.ArgumentParser:
     train = sub.add_parser("train", help="train the model ensemble (Part B)")
     train.add_argument("--final", action="store_true")
     train.set_defaults(func=cmd_train)
-    for name in ("serve", "package", "openapi"):
-        sub.add_parser(name, help="later phase").set_defaults(func=cmd_not_ready)
+    serve = sub.add_parser("serve", help="run the API (uvicorn)")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--reload", action="store_true")
+    serve.set_defaults(func=cmd_serve)
+    openapi = sub.add_parser("openapi", help="export the OpenAPI schema")
+    openapi.add_argument("--out", default=str(FULL_CODE_DIR / "docs" / "api" / "openapi.json"))
+    openapi.set_defaults(func=cmd_openapi)
+    sub.add_parser("package", help="later phase").set_defaults(func=cmd_not_ready)
     return parser
 
 

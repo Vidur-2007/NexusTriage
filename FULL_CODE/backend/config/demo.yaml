@@ -1,0 +1,28 @@
+# Owner: A. The 8 demo cases (master spec Section 12), served by GET /api/demo-cases.
+# Only ids and expectations live here; records are read from the (gitignored) pack at runtime.
+# expected: level (1-5 or ABSTAIN), and department / red_flags where the demo script states them.
+cases:
+  - {id: 1, visit_id: OPD-NQZ6G5N3, title: "Bee sting, BP 66/40, SpO2 87",
+     shows: "Rule-L1 banner: hard-coded escalation for critical vitals",
+     expected: {level: 1, department: Emergency/Casualty, red_flags: [RF_ANAPHYLAXIS]}}
+  - {id: 2, visit_id: OPD-4SS70U83, title: "'Pet mein gas, thanda pasina' in a 66-year-old diabetic",
+     shows: "Atypical chest pain caught by lexicon + model, SHAP highlights",
+     expected: {level: 2, department: Emergency/Casualty, red_flags: [RF_CHEST_PAIN_CARDIAC]}}
+  - {id: 3, visit_id: OPD-V8J0EPC7, title: "2-month-old with fever, not drinking, pulse 181",
+     shows: "Infant rules the baseline misses",
+     expected: {level: 2, department: Emergency/Casualty, red_flags: [RF_CHILD_DANGER_SIGNS, RF_HIGH_FEVER_INFANT]}}
+  - {id: 4, visit_id: OPD-Q8K71VHX, title: "'Paamu karichindi' (Telugu, Latin script)",
+     shows: "Multilingual lexicon",
+     expected: {level: 2, department: Emergency/Casualty, red_flags: [RF_SNAKEBITE]}}
+  - {id: 5, visit_id: OPD-209AAQYY, title: "Snakebite with SpO2 recorded as 999",
+     shows: "Vital cleaning: 999 is implausible, nurse asked to re-measure",
+     expected: {level: 2}}
+  - {id: 6, visit_id: OPD-JTJBNK4A, title: "Temperature 102.7 in the °C box",
+     shows: "°F -> 39.3 °C, amber -> Level 3, counterfactual",
+     expected: {level: 3}}
+  - {id: 7, visit_id: OPD-K0VZAJJD, title: "Complaint 'OPD', no vitals",
+     shows: "Unassessable -> ABSTAIN red card",
+     expected: {level: ABSTAIN, department: ""}}
+  - {id: 8, visit_id: OPD-SBTCTQO1, title: "'Aankh aayii hai'",
+     shows: "Mild case -> Level 5 Ophthalmology; cost chart shows why",
+     expected: {level: 5, department: Ophthalmology}}
