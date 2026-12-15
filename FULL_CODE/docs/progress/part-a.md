@@ -16,13 +16,13 @@ Owned by Part A. Source: `docs/specs/01-PART-A-SAFETY-CORE-SPEC.md` ("Waves", "A
 - [x] gate (0 mismatches on all 21,455 training rows + edge cases)
 - [x] rules (31 rules, primer 3A–D incl. the 4 the baseline misses; inside/outside test per rule)
 - [x] decide (+ Hypothesis invariants, also with missed cost 30; `policy.condition_on_floor`)
-- [ ] departments
-- [ ] flags
+- [x] departments (C's categories drive Paediatrics/OBG; specialty lock; 17 routing cases)
+- [x] flags (lexicon ∪ vital ∪ model ≥ threshold; dropped on L3–5, kept on ABSTAIN)
 - [x] pipeline (+ Hypothesis pipeline invariants)
 - [x] CLI run/holdout, baseline
 - [x] validator
-- [ ] API: triage, rules, rules-test, metrics, demo-cases, health
-- [ ] tests (tests/core per spec)
+- [x] API: triage, rules, rules-test, metrics, demo-cases, health (`python -m nexus serve`; `docs/api/openapi.json`)
+- [x] tests (tests/core per spec; `test_audit.py` comes with the Wave 2 audit chain)
 - [ ] README draft
 
 ### Phase 1 results (holdout 23–29 Aug, official evaluator, B/C stubs)
@@ -36,6 +36,12 @@ Gap to 0.48 is text: the unconditioned pipeline + the baseline's keyword flags s
 Demo cases with stubs: 1 ✓, 3 ✓, 6 ✓, 7 ✓; 5 gives ABSTAIN (caught, but L2 needs C's RF_SNAKEBITE).
 API examples: `docs/api/examples/triage_{abstain,rule_l1,fahrenheit,chest_pain_pipeline}.json` from the
 pipeline; `triage_chest_pain.json` stays the master-spec example D's mocks use.
+
+### Phase 2 notes
+- API (stubs): `POST /api/triage` with explanation p50 2.8 ms, p95 3.8 ms over 200 calls (budget 300 ms).
+- `/api/rules` reads `hits_on_holdout` from `results/<run>/rule_hits.json` (written by every split run).
+- `/api/demo-cases` reads the 8 records from the pack at runtime (ids in `config/demo.yaml`); 503 without the pack.
+- Holdout unchanged at 0.4275 (routing changes only bite once C's categories exist).
 
 ## Wave 2 (Phase 3)
 - [ ] queue + WebSocket + replay
