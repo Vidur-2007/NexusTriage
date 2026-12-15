@@ -35,16 +35,63 @@ The 13 codes with ≥ 10 holdout cases (precision ≥ 0.85 required) are marked 
 Emergencies: 640 in the fit period (591 carry a red flag), 215 in the holdout.
 
 ## Wave 1 (Phases 1–2)
-- [ ] normaliser with offsets
-- [ ] script/language
-- [ ] shorthand
-- [ ] context map
-- [ ] negation
-- [ ] duration
-- [ ] all 30 lexicon files with context rules
-- [ ] level-1 signs
-- [ ] category + dept hint
-- [ ] `lexicon_eval.json`
+- [x] normaliser with offsets (`nexus/text/normalise.py`; Hypothesis: every offset valid, sorted, same character class)
+- [x] script/language (`script.py`: ITRANS + schwa deletion + respelling; markers in `config/text/languages.yaml`)
+- [x] shorthand (`config/text/shorthand.yaml`: c/o, k/c/o, h/o, sob, loc, pt, x3d, 2hrs, 3wk, 8mo; emoji map)
+- [x] context map (`context.py`; `conditions.yaml` / `medicines.yaml` list every distinct value in the pack, plus complaint words)
+- [x] negation (`negation.py`, `config/text/negation.yaml`: pre/post cues, clause breaks, terminators, pseudo-negations)
+- [x] duration (`duration.py`, `config/text/duration.yaml`: 21 phrasings tested, 5 languages)
+- [ ] all 30 lexicon files with context rules: **12 of 30** (the ten the baseline misses most + SNAKEBITE, ANAPHYLAXIS)
+- [ ] level-1 signs (`level1_signs` is still `[]`)
+- [ ] category + dept hint (`complaint_category` is still `""`, so A routes as before)
+- [x] `lexicon_eval.json` (`python -m nexus.text.evaluate` -> `reports/lexicon_eval.json`)
+- [x] mining script (`python -m nexus.text.mine RF_X [--misses] [--false]`, fit period only; refuses frames reaching the holdout)
+
+### Phase 1 results (15 Dec)
+Engine: one vocabulary of every phrase (lexicon triggers, `config/text/concepts.yaml`, context words), matched
+exactly, with doubled letters squeezed, fuzzily (window ratio ≥ 90 for ≥ 6 chars) and by metaphone; fuzzy and
+metaphone windows also need a token-by-token check (same first letter, close spelling). Spans are in the
+original complaint (Devanagari included). Each `RF_*.yaml` has routes (trigger, requires, excludes, age, sex,
+context, fever days). A trigger whose routes all fail becomes a candidate flag with the reason (a feature for B).
+Tuned on the fit period only; the holdout was first scored after the last change.
+
+Holdout (23–29 Aug, `reports/lexicon_eval.json`, flags from `analyse` alone):
+
+| Code | support | TP | FP | FN | P | R | F1 |
+|---|---|---|---|---|---|---|---|
+| CHEST_PAIN_CARDIAC | 31 | 27 | 0 | 4 | 1.00 | 0.87 | 0.93 |
+| CHILD_DANGER_SIGNS | 25 | 22 | 0 | 3 | 1.00 | 0.88 | 0.94 |
+| ALTERED_SENSORIUM | 18 | 17 | 2 | 1 | 0.89 | 0.94 | 0.92 |
+| SUICIDAL | 15 | 14 | 0 | 1 | 1.00 | 0.93 | 0.97 |
+| DENGUE_WARNING | 12 | 10 | 2 | 2 | **0.83** | 0.83 | 0.83 |
+| SEVERE_DEHYDRATION | 12 | 10 | 0 | 2 | 1.00 | 0.83 | 0.91 |
+| ACUTE_ABDOMEN | 11 | 11 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| PREGNANCY_BLEEDING | 10 | 8 | 0 | 2 | 1.00 | 0.80 | 0.89 |
+| STROKE_SIGNS | 10 | 9 | 0 | 1 | 1.00 | 0.90 | 0.95 |
+| SEPSIS_SIGNS | 9 | 9 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| SNAKEBITE | 9 | 8 | 0 | 1 | 1.00 | 0.89 | 0.94 |
+| ANAPHYLAXIS | 5 | 5 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| **12 lexicon codes (micro)** | 167 | 150 | 4 | 17 | 0.97 | 0.90 | **0.93** |
+| **All 30 codes (micro)** | 254 | 150 | 4 | 104 | 0.97 | 0.59 | **0.735** |
+
+Fit period: all-codes micro F1 0.746 (P 1.00), 12 codes F1 0.978. "Any emitted flag" recall on true
+emergencies: 0.595 holdout (0.608 fit), and 98.5 % of flagged rows are emergencies. `analyse`: ~1 ms/record.
+Codes with ≥ 10 holdout cases and no lexicon yet: TRAUMA_MAJOR (14), POISONING (14), SEIZURE (19), RESP_DISTRESS (11).
+
+Full pipeline, holdout, official evaluator, real `analyse` + B's stub (A's `python -m nexus run --split holdout`,
+results written outside `results/`, which A owns):
+
+| Run | Primary | Recall | Safety | Dept acc | Flag F1 | Missed emergencies |
+|---|---|---|---|---|---|---|
+| Official baseline | 0.4569 | 0.540 | 0.416 | 0.644 | 0.349 | 99 |
+| A, B/C stubs (bar to beat) | 0.4275 | 0.679 | 0.395 | 0.524 | 0.023 | 69 |
+| **C Phase 1, B stub** | **0.6134** | **0.898** | 0.509 | 0.538 | 0.745 | **22** |
+
+Notes for other parts:
+- **A:** demo case 5 (OPD-209AAQYY) now gives RF_SNAKEBITE → L2: `tests/core/test_demo_cases.py` case 5 XPASSes;
+  the xfail mark can go. Department accuracy is still the stub's (no categories yet).
+- **B:** `TextAnalysis` is real now: `flags`, `candidate_flags` (score 0.5, `context_rule` says why it failed),
+  `context`, `fever_days`, `language`, `negated`. `normalise_with_offsets(text, cfg)` is in `nexus/text/normalise.py`.
 
 ## Wave 2 (Phase 3)
 - [ ] resource estimate
@@ -57,7 +104,7 @@ Emergencies: 640 in the fit period (591 carry a red flag), 215 in the holdout.
 - [ ] Devanagari UI strings for D (JSON of translated labels)
 
 ## Acceptance for merging
-- [ ] Holdout emitted-flag micro-F1 ≥ 0.70; per-code precision ≥ 0.85 (codes with ≥ 10 cases)
-- [ ] Full pipeline with B's stub beats A's stub-only holdout score (both in the PR)
+- [ ] Holdout emitted-flag micro-F1 ≥ 0.70 (**0.735 ✓**); per-code precision ≥ 0.85 for codes with ≥ 10 cases (DENGUE 0.83; TRAUMA_MAJOR, POISONING, SEIZURE, RESP_DISTRESS have no lexicon yet)
+- [x] Full pipeline with B's stub beats A's stub-only holdout score: 0.6134 vs 0.4275 (Phase 1; record again in the PR)
 - [ ] FCFS simulation reproduces the log exactly; `simulation.json` committed
 - [ ] All tests green; mypy strict clean; `analyse` < 5 ms average
