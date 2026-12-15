@@ -2,7 +2,7 @@
 
 Inputs: the YAML files (A's typed sections plus B's and C's files, kept as plain dicts) and
 ``NEXUS_*`` environment variables (``NEXUS_CONFIG_DIR``, ``NEXUS_DATA_DIR``, ``NEXUS_MODELS_DIR``,
-``NEXUS_RESULTS_DIR``).
+``NEXUS_RESULTS_DIR``, ``NEXUS_DB_PATH``).
 Output: one immutable-by-convention ``Settings`` object with a short SHA-256 ``config_hash`` over the
 YAML content, so every result and score can name the exact configuration that produced it.
 ``get_settings()`` is cached; ``reload_settings()`` clears the cache (``POST /api/config/reload``).
@@ -151,6 +151,7 @@ class PolicyConfig(BaseModel):
     override_requires_reason: bool = True
     pipeline_version: str = "1.0.0"
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
+    queue_target_minutes: dict[str, float | None] = Field(default_factory=dict)
 
 
 class DemoExpected(BaseModel):
@@ -180,6 +181,7 @@ class Settings(BaseSettings):
     data_dir: Path | None = None
     models_dir: Path | None = None
     results_dir: Path | None = None
+    db_path: Path | None = None
 
     paths: PathsConfig
     costs: CostsConfig
@@ -211,6 +213,11 @@ class Settings(BaseSettings):
     @property
     def resolved_results_dir(self) -> Path:
         return self.results_dir or (FULL_CODE_DIR / self.paths.results_dir).resolve()
+
+    @property
+    def resolved_db_path(self) -> Path:
+        """SQLite file for the queue and audit log (``NEXUS_DB_PATH``; default backend/nexus.db)."""
+        return self.db_path or BACKEND_DIR / "nexus.db"
 
     @property
     def submission_path(self) -> Path:

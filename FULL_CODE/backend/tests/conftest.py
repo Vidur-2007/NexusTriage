@@ -4,10 +4,12 @@
 spanning the train and holdout weeks, junk complaints, typo vitals) so every test runs in CI and on a
 fresh clone with no data. ``synthetic_env`` points ``NEXUS_DATA_DIR``/``NEXUS_RESULTS_DIR`` at it.
 ``real_data``: skips the test unless the official pack is in ``FULL_CODE/data/``.
+``NEXUS_DB_PATH`` points at a temp file for the whole session, so no test writes ``backend/nexus.db``.
 """
 
 from __future__ import annotations
 
+import os
 from collections.abc import Iterator
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -94,6 +96,20 @@ def _reference_tables(settings: Settings) -> dict[str, pd.DataFrame]:
     codes = pd.DataFrame({"code": settings.rules.red_flag_codes, "definition": "synthetic"})
     depts = pd.DataFrame({"department": settings.departments.departments, "typical_complaints": "synthetic"})
     return {"red_flag_codes": codes, "departments": depts}
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _isolated_db(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
+    """Safety net: any app built without an explicit db_path uses a session temp database."""
+    old = os.environ.get("NEXUS_DB_PATH")
+    os.environ["NEXUS_DB_PATH"] = str(tmp_path_factory.mktemp("db") / "nexus.db")
+    reload_settings()
+    yield
+    if old is None:
+        os.environ.pop("NEXUS_DB_PATH", None)
+    else:
+        os.environ["NEXUS_DB_PATH"] = old
+    reload_settings()
 
 
 @pytest.fixture(scope="session")

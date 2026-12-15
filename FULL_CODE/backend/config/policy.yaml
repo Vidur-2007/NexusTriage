@@ -10,3 +10,6 @@ deescalation_requires_role: doctor
 override_requires_reason: true
 pipeline_version: "1.0.0"
 cors_origins: ["http://localhost:5173", "http://127.0.0.1:5173"]   # the Vite dev server (Part D)
+# Queue: target time to doctor per level (primer Section 2); waiting longer marks the item overdue.
+# ABSTAIN sits in its own "nurse now" lane between Level 1 and Level 2. null = routine, never overdue.
+queue_target_minutes: {"1": 1, "ABSTAIN": 5, "2": 15, "3": 60, "4": 120, "5": null}
