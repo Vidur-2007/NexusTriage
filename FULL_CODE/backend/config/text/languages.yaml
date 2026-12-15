@@ -1,0 +1,57 @@
+# Owner: C. Script and language settings for nexus/text/script.py (Part C spec, step 2).
+# Devanagari is transliterated with indic-transliteration (ITRANS), the word-final inherent "a" is
+# dropped (bukhAra -> bukhar), long vowels and retroflex letters are flattened, then `respell`
+# fixes common words so they match the Hinglish spelling used in the rest of the data.
+devanagari_min_share: 0.3      # share of letters in Devanagari for language = hi-deva
+respell:
+  men: mein
+  mem: mein
+  nahin: nahi
+  nahim: nahi
+  hain: hain
+  han: haan
+  dktar: doctor
+  daktar: doctor
+  doktar: doctor
+  sahab: sahab
+  sans: saans
+  sanp: saanp
+  sap: saap
+  khansi: khansi
+  ulti: ulti
+  pasina: pasina
+  dard: dard
+  pet: pet
+  sine: seene
+  sar: sar
+  sir: sir
+  chakkar: chakkar
+  behosh: behosh
+  kide: keede
+  kire: keede
+  a: aa
+  hath: haath
+  pair: pair
+  pani: paani
+  dudh: doodh
+  bachcha: bachcha
+  bachchi: bachchi
+  ji: ji
+  pi: pee
+  kuchh: kuch
+# Marker words per language, scored on the normalised complaint (Latin letters). Highest count wins;
+# `en` counts common English words. No marker at all -> "unknown".
+markers:
+  te-latn: [ledu, undi, noppi, jvaram, jwaram, karichindi, chala, ekkuva, nunchi, roju, rojulu, vachindi,
+            ayindi, avutundi, raavadam, ledhu, kaduputo, kaalu, cheyyi, tagga, gantala, mundu, emaindi,
+            vaanti, vantulu, padipoyadu, padipoyindi, cheppandi, chudandi, cuoodandi, twaraga, okka, naku]
+  ta-latn: [illa, vali, kaichal, irukku, iruku, aagudhu, varudhu, ennaku, enakku, romba, kadichiruchu,
+            naal, naalaa, vandhuchu, sapda, mudiyala, valikkudhu, thalai, vayiru, nenju, moochu, pambu]
+  bn-latn: [amar, hoyechhe, hoyeche, byatha, jor, gaa, gorom, dhore, theke, korchhe, korche, khub, ache,
+            achhe, pete, matha, buke, shaap, kamreche, kamrache, hocchhe, hochhe, kichhu, khete, parchhe]
+  mr-latn: [aahe, dukhta, dukhtay, taap, yetoy, yete, majha, majhi, majhya, mala, zala, jhala, nahi_ahe,
+            divsapasun, pasun, bayko, navra, chalat, khup, ghabrat, ulti_hotey, hotey, hotay, kaal, ratripasun]
+  hinglish: [hai, hain, se, mein, nahi, nahin, ko, ka, ki, ke, aur, raha, rahi, rahe, ho, gaya, gayi, mujhe,
+             mereko, humko, dard, bukhar, din, sir, sahab, bahut, kal, subah, aa, wala]
+  en: [the, and, of, with, since, pain, fever, for, days, has, have, is, in, "on", my, not, "no", from, after,
+       patient, complains, cough, breathing, chest, child, weakness, back, body, since, morning, very]
