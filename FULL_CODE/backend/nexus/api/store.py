@@ -48,8 +48,8 @@ def latest_score(cfg: Settings) -> tuple[str | None, dict[str, Any] | None]:
 
 
 def rule_hits(cfg: Settings) -> dict[str, int] | None:
-    """Rows per rule from the newest holdout run that recorded them."""
-    runs = _holdout_runs(cfg, "rule_hits.json")
+    """Rows per rule from the newest scored holdout run that recorded them (not --check-format runs)."""
+    runs = [r for r in _holdout_runs(cfg, "rule_hits.json") if (r / "score.json").exists()]
     data = read_json(runs[-1] / "rule_hits.json") if runs else None
     return {str(k): int(v) for k, v in data["hits"].items()} if data else None
 
