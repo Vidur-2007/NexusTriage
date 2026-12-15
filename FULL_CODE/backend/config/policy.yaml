@@ -1,5 +1,6 @@
 # Owner: A. Decision policy switches.
 abstain_min_floor: 3              # ABSTAIN is an option only when the rule floor allows Level 3 or less urgent
+condition_on_floor: true         # renormalise P(level | not emergency) over levels the rule floor allows
 drop_flags_when_level_ge_3: true  # labels never carry red flags on L3-5
 escalate_on_doubt: true           # implausible-but-critical readings fire B.DOUBT_ESCALATE
 default_flag_threshold: 0.5       # used when models.yaml has no per-code threshold

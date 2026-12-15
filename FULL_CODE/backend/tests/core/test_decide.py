@@ -59,8 +59,8 @@ def test_cost_matrix_rows(base_settings: Settings) -> None:
         (0.019, 5, 4, 1.08838),  # walk-in prior: 0.38 + 0.981 x (0.192 x 2 + 0.338 x 1)
         (0.16, 5, "ABSTAIN", 1.26),  # brought by family: 1.5 x 0.84
         (0.30, 5, "ABSTAIN", 1.05),  # ambulance
-        (0.019, 3, "ABSTAIN", 1.4715),  # floor 3: L3 = 0.38 + 0.981 x 1.146 = 1.504 > ABSTAIN
-        (0.0, 4, 4, 0.722),
+        (0.019, 3, 3, 0.38),  # floor 3: non-emergency mass renormalised onto L3, so L3 costs only 0.019 x 20
+        (0.0, 4, 4, 0.58006),  # floor 4: P(3) = 0.192 / 0.662, L4 costs 2 x that
         (0.019, 2, 2, None),  # Level-2 floor returns directly
         (0.019, 1, 1, None),  # Level-1 rule returns directly
     ],
@@ -129,3 +129,14 @@ def test_raising_p_emergency_never_less_urgent(
     d_low = choose(floor(max_level), model(low, *c), OK, cfg)
     d_high = choose(floor(max_level), model(high, *c), OK, cfg)
     assert urgency(d_high.level) <= urgency(d_low.level)
+
+
+def test_condition_on_floor_toggle(base_settings: Settings) -> None:
+    off = base_settings.model_copy(
+        update={"policy": base_settings.policy.model_copy(update={"condition_on_floor": False})}
+    )
+    assert choose(floor(3), model(0.019), OK, base_settings).level == 3
+    assert choose(floor(3), model(0.019), OK, off).level == "ABSTAIN"  # 1.47 vs L3 1.50 on raw priors
+    infant = choose(floor(4), model(0.019), OK, base_settings)
+    assert infant.level in (3, 4)
+    assert "5" not in infant.allowed_options

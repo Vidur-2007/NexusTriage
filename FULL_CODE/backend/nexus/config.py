@@ -139,6 +139,7 @@ class DepartmentsConfig(BaseModel):
 
 class PolicyConfig(BaseModel):
     abstain_min_floor: int = 3
+    condition_on_floor: bool = True
     drop_flags_when_level_ge_3: bool = True
     escalate_on_doubt: bool = True
     default_flag_threshold: float = 0.5
