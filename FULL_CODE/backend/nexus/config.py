@@ -152,6 +152,7 @@ class PolicyConfig(BaseModel):
     pipeline_version: str = "1.0.0"
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
     queue_target_minutes: dict[str, float | None] = Field(default_factory=dict)
+    batch_max_mb: float = 20.0
 
 
 class DemoExpected(BaseModel):

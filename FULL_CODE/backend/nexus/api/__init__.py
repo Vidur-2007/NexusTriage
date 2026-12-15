@@ -1,6 +1,6 @@
 """FastAPI backend (master spec Section 8): ``create_app()`` builds the app; every route is under ``/api``.
 
-Every Section 8 route except ``queue/replay`` and ``triage/batch`` (Phase 3). At startup the lifespan
+Every Section 8 route (plus replay status/stop, batch download and the printable slip). At startup the lifespan
 loads the models (a warm-up triage), opens the SQLite queue/audit database (WAL) and reads the demo-case
 records from intake_train.csv. CORS is limited to the web origins in ``policy.yaml``.
 Run with ``python -m nexus serve``; export the schema with ``python -m nexus openapi``.
@@ -17,8 +17,23 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from nexus import __version__
-from nexus.api import audit, config, demo, health, metrics, queue, rules, sim, store, triage
-from nexus.api.deps import QueueHub
+from nexus.api import (
+    audit,
+    batch,
+    config,
+    demo,
+    health,
+    metrics,
+    queue,
+    replay,
+    rules,
+    sim,
+    slip,
+    store,
+    triage,
+)
+from nexus.api.deps import QueueClock, QueueHub
+from nexus.api.replay import Replayer
 from nexus.config import get_settings
 from nexus.contracts import IntakeRecord
 from nexus.db import open_database
@@ -37,7 +52,7 @@ TAGS = [
     {"name": "config", "description": "Effective config, its hash, hot reload"},
     {"name": "audit", "description": "Tamper-evident audit log (SHA-256 hash chain)"},
 ]
-ROUTERS = (health, triage, rules, metrics, demo, queue, sim, config, audit)
+ROUTERS = (health, triage, batch, rules, metrics, demo, queue, replay, slip, sim, config, audit)
 
 _WARMUP = IntakeRecord(
     visit_id="WARMUP",
@@ -57,6 +72,8 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.manifest_version = result.versions["models"]
     app.state.db = open_database(app.state.db_path or cfg.resolved_db_path)
     app.state.hub = QueueHub()
+    app.state.clock = QueueClock()
+    app.state.replayer = Replayer(app)
     app.state.demo_records = store.records_by_id(cfg, tuple(c.visit_id for c in cfg.demo.cases))
     log.info(
         "Nexus API ready: config %s, models %s, db %s, %d demo records",
@@ -65,6 +82,7 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     try:
         yield
     finally:
+        await app.state.replayer.cancel()
         app.state.db.dispose()
 
 

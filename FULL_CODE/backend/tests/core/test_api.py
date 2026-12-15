@@ -330,3 +330,25 @@ def test_config_reload(config_copy: Path, tmp_path: Path) -> None:
         audit = c.get("/api/audit").json()
         assert [e["action"] for e in audit["entries"]] == ["config_reload"] * 3
         assert audit["chain_valid"] is True
+
+
+# --- printable slip ----------------------------------------------------------------------------------
+
+
+def test_slip(client: TestClient) -> None:
+    _post_triage(client, "OPD-SLIP0001", chief_complaint="<script>alert(1)</script> chakkar", **L1_VITALS)
+    resp = client.get("/api/queue/OPD-SLIP0001/slip")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("text/html")
+    html = resp.text
+    assert "OPD-SLIP0001" in html
+    assert "Level 1" in html
+    assert "<script>alert" not in html  # form text is escaped
+    assert "&lt;script&gt;" in html
+    assert "the triage nurse decides" in html
+    client.post(
+        "/api/queue/OPD-SLIP0001/action",
+        json={"action": "override", "new_level": 3, "reason": "re-measured", "role": "doctor"},
+    )
+    assert "Changed by staff: triaged 1, now 3" in client.get("/api/queue/OPD-SLIP0001/slip").text
+    assert client.get("/api/queue/OPD-NOPE0000/slip").status_code == 404

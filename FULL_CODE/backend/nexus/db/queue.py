@@ -14,13 +14,13 @@ from datetime import datetime
 from typing import Literal, cast
 
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from nexus.audit import append_entry
 from nexus.config import PolicyConfig, Settings
 from nexus.contracts import LevelOrAbstain, TriageResult
 from nexus.db import Database
-from nexus.db.models import ActionRow, QueueItemRow
+from nexus.db.models import ActionRow, QueueItemRow, TriageResultRow
 from nexus.decide import ABSTAIN, URGENCY_ORDER
 
 ActionName = Literal["accept", "escalate", "override", "remeasure"]
@@ -97,6 +97,9 @@ def record_triage(db: Database, result: TriageResult, arrival_ts: datetime, acto
             s.add(row)
         row.level, row.triaged_level, row.status, row.updated_at = level, level, "waiting", now
         row.department, row.red_flags = result.department, ";".join(result.red_flags)
+        s.merge(
+            TriageResultRow(visit_id=result.visit_id, result_json=result.model_dump_json(), created_at=now)
+        )
         append_entry(
             s, action="triage", actor_role=actor.role, visit_id=result.visit_id, before_level=before,
             after_level=level, reason=result.decision.reason, config_hash=actor.config_hash,
@@ -172,3 +175,32 @@ def apply_action(
             reason=reason, config_hash=actor.config_hash, manifest_version=actor.manifest_version,
         )  # fmt: skip
     return row
+
+
+def get_result(db: Database, visit_id: str) -> TriageResult | None:
+    """The stored ``TriageResult`` of a queued visit (None when it was never triaged here)."""
+    with db.sessions() as s:
+        row = s.get(TriageResultRow, visit_id)
+    return TriageResult.model_validate_json(row.result_json) if row else None
+
+
+def clear_queue(
+    db: Database, policy: PolicyConfig, now: datetime, actor: Actor, reason: str
+) -> list[QueueItem]:
+    """Empty the queue (e.g. before a replay); returns the removed items. Audited as one entry."""
+    with db.write_lock, db.sessions() as s, s.begin():
+        removed = [to_item(r, policy, now) for r in s.scalars(select(QueueItemRow))]
+        s.execute(delete(QueueItemRow))
+        s.execute(delete(TriageResultRow))
+        append_entry(
+            s, action="queue_clear", actor_role=actor.role, reason=f"{reason} ({len(removed)} items removed)",
+            config_hash=actor.config_hash, manifest_version=actor.manifest_version,
+        )  # fmt: skip
+    return removed
+
+
+def get_item(db: Database, visit_id: str, policy: PolicyConfig, now: datetime) -> QueueItem | None:
+    """One queue item, or None."""
+    with db.sessions() as s:
+        row = s.get(QueueItemRow, visit_id)
+        return to_item(row, policy, now) if row else None

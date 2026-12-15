@@ -7,8 +7,6 @@ as ``{"type": "upsert", "item": QueueItem}``; a new client first receives one up
 
 from __future__ import annotations
 
-from datetime import datetime
-
 from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 
@@ -22,7 +20,7 @@ router = APIRouter(tags=["queue"])
 
 @router.get("/queue", response_model=list[QueueItem], summary="Live queue in priority order")
 def get_queue(request: Request) -> list[QueueItem]:
-    return list_queue(deps.database(request), get_settings().policy, datetime.now())
+    return list_queue(deps.database(request), get_settings().policy, deps.now(request))
 
 
 @router.post(
@@ -43,7 +41,7 @@ async def act(visit_id: str, req: ActionRequest, request: Request) -> QueueItem:
         )
     except QueueError as exc:
         raise HTTPException(status_code=exc.status, detail=exc.detail) from exc
-    item = to_item(row, cfg.policy, datetime.now())
+    item = to_item(row, cfg.policy, deps.now(request))
     deps.hub(request).publish({"type": "upsert", "item": item.model_dump(mode="json")})
     return item
 
@@ -56,7 +54,7 @@ async def stream(websocket: WebSocket) -> None:
     events = hub.subscribe()
     try:
         items = await run_in_threadpool(
-            list_queue, deps.database(websocket), get_settings().policy, datetime.now()
+            list_queue, deps.database(websocket), get_settings().policy, deps.now(websocket)
         )
         for item in items:
             await websocket.send_json({"type": "upsert", "item": item.model_dump(mode="json")})

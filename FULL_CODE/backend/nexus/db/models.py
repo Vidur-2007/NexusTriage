@@ -1,10 +1,11 @@
-"""SQLAlchemy 2 tables: ``queue_items``, ``actions``, ``audit_log`` (Part A spec, "DB and audit")."""
+"""SQLAlchemy 2 tables: ``queue_items``, ``actions``, ``audit_log`` (Part A spec, "DB and audit") and
+``triage_results`` (the full latest ``TriageResult`` per queued visit, for the printable slip)."""
 
 from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import String
+from sqlalchemy import String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -59,3 +60,13 @@ class AuditRow(Base):
     manifest_version: Mapped[str] = mapped_column(String(64))
     prev_hash: Mapped[str] = mapped_column(String(64))
     hash: Mapped[str] = mapped_column(String(64), unique=True)
+
+
+class TriageResultRow(Base):
+    """The latest full ``TriageResult`` (JSON) of a queued visit."""
+
+    __tablename__ = "triage_results"
+
+    visit_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    result_json: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime]

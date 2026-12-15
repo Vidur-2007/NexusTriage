@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-
 from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
@@ -33,7 +31,7 @@ async def triage_one(req: TriageRequest, request: Request, enqueue: bool = True)
     if enqueue:
         actor = deps.actor(request, "system")
         row = await run_in_threadpool(record_triage, deps.database(request), result, record.arrival_ts, actor)
-        item = to_item(row, get_settings().policy, datetime.now())
+        item = to_item(row, get_settings().policy, deps.now(request))
         deps.hub(request).publish({"type": "upsert", "item": item.model_dump(mode="json")})
     return result
 
