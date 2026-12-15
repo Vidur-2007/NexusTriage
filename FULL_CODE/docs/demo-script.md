@@ -1,0 +1,73 @@
+# Demo script (about 5 minutes)
+
+Source: master spec Section 12. All eight cases are real rows from `intake_train.csv`. The data is
+synthetic, so it is safe to show on screen. The API serves them at `GET /api/demo-cases` (ids in
+`backend/config/demo.yaml`), and the console has a "Demo cases" picker.
+
+The two items the brief requires us to show are **marked ★**:
+1. the hard-coded escalation rules for critical vitals;
+2. emergency recall.
+
+## Before the judges arrive (10 minutes)
+
+1. The data pack is in `FULL_CODE/data/` and the trained models are in `FULL_CODE/models/` (check
+   `GET /api/health`: `models_loaded: true`).
+2. Score the holdout so the dashboard is current: from `FULL_CODE/backend`, run
+   `python -m nexus run --split holdout --notes "demo"` (about 3 s).
+3. Start the app: `docker compose up` or `.\start.ps1` / `./start.sh` (README, "Start the app").
+4. Check the setup:
+   - `http://localhost:5173` opens;
+   - `http://localhost:8000/docs` lists every endpoint;
+   - `GET /api/audit` shows `chain_valid: true`.
+5. Reset the config: `costs.yaml` has `missed_emergency: 20.0`, then `POST /api/config/reload`.
+6. Have a terminal open in `FULL_CODE/backend` and an editor open on `config/costs.yaml` for the live config
+   change.
+7. Go offline (Wi-Fi off) for one rehearsal. Everything runs locally.
+
+## The run
+
+| Time | Where | Do | Say |
+|---|---|---|---|
+| 0:00 | Landing page | Scroll once | "A district OPD sees hundreds of walk-ins a morning and one nurse. Nexus reads the intake form and says who must be seen first, and says so when it cannot tell." |
+| 0:30 | Console, case 1 | Load **OPD-NQZ6G5N3** (bee sting, BP 66/40, SpO2 87) | ★ "The red banner is a hard-coded rule from primer Section 8, not a model. BP < 80 and SpO2 < 85 mean Level 1, and no model can override that." Expect **L1, Emergency/Casualty, RF_ANAPHYLAXIS**. |
+| 1:00 | Console, case 2 | **OPD-4SS70U83**: "pet mein gas, thanda pasina", diabetic, 66 | "No chest pain in the words. The lexicon reads gas plus cold sweat in a 66-year-old diabetic as a cardiac equivalent, and the SHAP bars light up those words." Expect **L2, RF_CHEST_PAIN_CARDIAC**. |
+| 1:30 | Console, case 3 | **OPD-V8J0EPC7**: 2-month-old, fever, not drinking, pulse 181 | "Infant rules the official baseline misses: heart rate over 180 under 3 months." Expect **L2, RF_CHILD_DANGER_SIGNS, RF_HIGH_FEVER_INFANT**. |
+| 1:50 | Console, case 4 | **OPD-Q8K71VHX**: "paamu karichindi" | "Telugu written in Latin script: snakebite." Expect **L2, RF_SNAKEBITE**. |
+| 2:05 | Console, case 5 | **OPD-209AAQYY**: snakebite, SpO2 999 | "999 is not a reading. We mark it implausible and ask the nurse to re-measure; we never use it silently." Expect **L2**. |
+| 2:20 | Console, case 6 | **OPD-JTJBNK4A**: temp 102.7 | "102.7 is Fahrenheit: 39.3 °C, an amber sign, so Level 3. The counterfactual shows what would change the level." Expect **L3**. |
+| 2:35 | Console, case 7 | **OPD-K0VZAJJD**: "OPD", no vitals | "Nothing to assess, so it doesn't guess. The red card says send to nurse now." Expect **ABSTAIN**, no department. |
+| 2:50 | Console, case 8 | **OPD-SBTCTQO1**: "aankh aayii hai" | "A mild case: Level 5, Ophthalmology. The cost chart shows why waiting is safe here." Expect **L5, Ophthalmology**. |
+| 3:05 | Console | Press **Escalate** on case 8, then try **Override → 5** as nurse | "A nurse can always make a case more urgent. Making it less urgent needs a doctor and a reason; the API refuses otherwise. Every action lands in a hash-chained audit log." |
+| 3:20 | `/rules` | Type SpO2 **88** in the test box | ★ "Here are all 31 rules, each with how many holdout patients it caught. SpO2 88 means at least Level 2, live." |
+| 3:45 | `/safety` | Point at the first number | ★ "Emergency recall comes first: the share of true emergencies we sent to Level 1/2. Then the misses, one by one, then fairness by language and age." |
+| 4:10 | `/queue` | **Replay 25 Aug** at 60×, open the simulation panel | "That Monday, replayed. The ABSTAIN lane is on top, overdue patients glow. FCFS vs Nexus: emergency median wait drops; mild cases wait a little longer, and we show that cost too." |
+| 4:35 | Editor + terminal | Set `missed_emergency: 30.0` in `costs.yaml`, then **Reload config** (or `POST /api/config/reload`), then rerun `python -m nexus run --split holdout --notes "missed cost 30"` | "Policy lives in config, not code. The hash changes, the reload is audited, and the dashboard's ABSTAIN rate moves." Refresh `/safety`. |
+| 5:00 | | | "Clinician-assisting, synthetic data, limits written down in `docs/limitations.md`." |
+
+After the demo, set `missed_emergency` back to `20.0` and reload.
+
+## If something breaks
+
+- **The web app won't start:** use `http://localhost:8000/docs` and run the same calls (`/api/demo-cases`,
+  `/api/triage`, `/api/rules/test`, `/api/metrics`). Every screen above has an endpoint behind it.
+- **The API won't start:** run the web app with `VITE_USE_MOCKS=true`; it plays recorded responses.
+- **The replay is too slow:** stop it with `DELETE /api/queue/replay` and restart it at speed 120.
+- **The printer is asked for:** open `GET /api/queue/{visit_id}/slip` and press Print.
+
+## Status check (rerun before each rehearsal)
+
+Last checked 15 Dec on `part-a/safety-core`, with Part B and C stubs in place (no lexicon, no trained
+models):
+
+| Case | Expected | Now | Waiting on |
+|---|---|---|---|
+| 1 | L1, RF_ANAPHYLAXIS | L1 ✓, no flag | Part C lexicon (flag) |
+| 2 | L2, RF_CHEST_PAIN_CARDIAC | L4 | Part C lexicon + Part B models |
+| 3 | L2, RF_CHILD_DANGER_SIGNS, RF_HIGH_FEVER_INFANT | L2 ✓, no flags | Part C lexicon (temperature is missing on the form, so both flags come from the text) |
+| 4 | L2, RF_SNAKEBITE | ABSTAIN | Part C lexicon |
+| 5 | L2 | ABSTAIN | Part C lexicon (snakebite) |
+| 6 | L3 | L3 ✓ | |
+| 7 | ABSTAIN | ABSTAIN ✓ | |
+| 8 | L5, Ophthalmology | L4, General Medicine | Part C specialty lock + Part B models |
+
+`tests/core/test_demo_cases.py` checks the cases that rules and cleaning alone can decide.

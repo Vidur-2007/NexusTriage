@@ -123,6 +123,82 @@
         }
       }
     },
+    "/api/triage/batch": {
+      "post": {
+        "tags": [
+          "triage"
+        ],
+        "summary": "Triage a whole CSV (pack columns) and get the predictions file",
+        "description": "multipart/form-data with field `file`. Output columns are the submission format. Rows that fail validation are skipped and listed in `summary.rejected`.",
+        "operationId": "batch_api_triage_batch_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_batch_api_triage_batch_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "file too large"
+          },
+          "422": {
+            "description": "unreadable CSV or no valid rows"
+          }
+        }
+      }
+    },
+    "/api/triage/batch/{batch_id}.csv": {
+      "get": {
+        "tags": [
+          "triage"
+        ],
+        "summary": "Download a batch's predictions CSV",
+        "operationId": "download_api_triage_batch__batch_id__csv_get",
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "unknown batch"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/rules": {
       "get": {
         "tags": [
@@ -350,6 +426,137 @@
           },
           "404": {
             "description": "not queued"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/queue/replay": {
+      "get": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Progress of the current replay",
+        "operationId": "replay_status_api_queue_replay_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayStatus"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Replay one day of arrivals into the live queue (background)",
+        "description": "Each arrival is triaged, queued and audited at its historical time divided by `speed`. Starting a replay cancels a running one. With `clear` (default) the queue is emptied first and WebSocket clients get one `remove` event per item.",
+        "operationId": "start_replay_api_queue_replay_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayStatus"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "no arrivals that day"
+          },
+          "503": {
+            "description": "data pack missing"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Stop the replay and return the queue clock to wall time",
+        "operationId": "stop_replay_api_queue_replay_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/queue/{visit_id}/slip": {
+      "get": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Printable triage slip (HTML) for a queued visit",
+        "operationId": "slip_api_queue__visit_id__slip_get",
+        "parameters": [
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Visit Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "visit not triaged through the queue"
           },
           "422": {
             "description": "Validation Error",
@@ -670,6 +877,113 @@
           "entries"
         ],
         "title": "AuditResponse"
+      },
+      "BatchResponse": {
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "title": "Batch Id"
+          },
+          "rows": {
+            "type": "integer",
+            "title": "Rows"
+          },
+          "download_url": {
+            "type": "string",
+            "title": "Download Url"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/BatchSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "batch_id",
+          "rows",
+          "download_url",
+          "summary"
+        ],
+        "title": "BatchResponse"
+      },
+      "BatchSummary": {
+        "properties": {
+          "n_uploaded": {
+            "type": "integer",
+            "title": "N Uploaded"
+          },
+          "n_rejected": {
+            "type": "integer",
+            "title": "N Rejected"
+          },
+          "levels": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Levels"
+          },
+          "abstain_rate": {
+            "type": "number",
+            "title": "Abstain Rate"
+          },
+          "n_emergency": {
+            "type": "integer",
+            "title": "N Emergency"
+          },
+          "departments": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Departments"
+          },
+          "red_flags": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Red Flags"
+          },
+          "elapsed_ms": {
+            "type": "number",
+            "title": "Elapsed Ms"
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/RejectedRow"
+            },
+            "type": "array",
+            "title": "Rejected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n_uploaded",
+          "n_rejected",
+          "levels",
+          "abstain_rate",
+          "n_emergency",
+          "departments",
+          "red_flags",
+          "elapsed_ms",
+          "rejected"
+        ],
+        "title": "BatchSummary"
+      },
+      "Body_batch_api_triage_batch_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_batch_api_triage_batch_post"
       },
       "BpConfig": {
         "properties": {
@@ -1807,6 +2121,11 @@
             },
             "type": "object",
             "title": "Queue Target Minutes"
+          },
+          "batch_max_mb": {
+            "type": "number",
+            "title": "Batch Max Mb",
+            "default": 20.0
           }
         },
         "type": "object",
@@ -1915,6 +2234,29 @@
         ],
         "title": "RangeConfig"
       },
+      "RejectedRow": {
+        "properties": {
+          "row": {
+            "type": "integer",
+            "title": "Row"
+          },
+          "visit_id": {
+            "type": "string",
+            "title": "Visit Id"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row",
+          "visit_id",
+          "error"
+        ],
+        "title": "RejectedRow"
+      },
       "ReloadResponse": {
         "properties": {
           "previous_hash": {
@@ -1937,6 +2279,123 @@
           "changed"
         ],
         "title": "ReloadResponse"
+      },
+      "ReplayRequest": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "speed": {
+            "type": "number",
+            "maximum": 3600.0,
+            "minimum": 1.0,
+            "title": "Speed",
+            "description": "time compression; 60 = 1 h per minute",
+            "default": 60
+          },
+          "clear": {
+            "type": "boolean",
+            "title": "Clear",
+            "description": "empty the queue first",
+            "default": true
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit",
+            "description": "replay only the first N arrivals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date"
+        ],
+        "title": "ReplayRequest",
+        "examples": [
+          {
+            "date": "2026-08-25",
+            "speed": 60
+          }
+        ]
+      },
+      "ReplayStatus": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "running",
+              "done",
+              "cancelled",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed"
+          },
+          "n_total": {
+            "type": "integer",
+            "title": "N Total",
+            "default": 0
+          },
+          "n_done": {
+            "type": "integer",
+            "title": "N Done",
+            "default": 0
+          },
+          "queue_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queue Time"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ReplayStatus"
       },
       "RuleFloor": {
         "properties": {
