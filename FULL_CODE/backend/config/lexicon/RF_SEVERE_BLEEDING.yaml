@@ -1,0 +1,26 @@
+code: RF_SEVERE_BLEEDING
+definition: "Vomiting blood, black tarry stools, coughing up large amounts of blood (a wound bleeding that will not stop is uncontrolled major bleeding = Level 1)"
+phrases:
+  en: [vomiting blood, blood in vomit, blood vomiting, coughing out lot of blood, coughing up lot of blood,
+       fresh blood coming with cough, bleeding not stopping, bleeding a lot, "@black_stool"]
+  hinglish: [khoon ki ulti, khoon ki ultee, khaansi ke saath bahut khoon, khaansi ke saath bohot khoon,
+             khaansi ke saath bhot khoon, khaansi ke saath munh se khoon, khoon ruk nahi raha, khoon ruk nhi raha,
+             khoon band nahi ho raha, bahut khoon beh raha]
+  hi-deva: [खाँसी के साथ बहुत खून, खून की उल्टी]
+  te-latn: [raktam vaanthi]
+  ta-latn: [irumalla nraya ratham]
+  bn-latn: [rokto bomi]
+emit_threshold: 1.0
+examples_positive:
+  - "having vomiting blood since yesterday night"
+  - "raat se kaali tatti ho rahi hain aur chakkar aa raha hai, kamzori lag rahi hai"
+  - "humko subah se khaansi ke saath bohot khoon aaya aur vajan ghat gaya h"
+  - "amar bou-er kal rat theke rokto bomi hoyechhe, matha ghurchhe, oshudh kheyechhi, kaj hoyni"
+  - "ye ek ghanta pehle motorcycle se gir gaya, khoon ruk nahi raha"
+  - "enakku 4 mani neramaa konjam irumalla nraya ratham"
+  - "ninna raatri nunchi raktam vaanthi ayyindi, kallu tirugutunnayi"
+examples_negative:
+  - "humko bahut dnon se khaansiii hai aur balgam mein khoon ki lakeer aur raat ko pasina"
+  - "mujhe 2 ghante se naak se khoon aa raha hai !!"
+  - "mujhe kutte ne kaat liya, gehra ghaav, khoon nikla"
+  - "latrine ke time khoon ki boondein aur jalan kabz hai"

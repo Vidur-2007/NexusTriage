@@ -1,0 +1,48 @@
+# Owner: C. Level-1 signs in the complaint (primer Section 3). Each one forces Level 1 in A's rules, so
+# every route is conservative: in the fit period (3-22 Aug) it fired on Level-1 cases only.
+# Grammar = lexicon routes (phrases/requires/excludes/age/context) + with_flags (one of these red flags emitted).
+signs:
+  unresponsive:
+    phrases:
+      en: [unresponsive, not responding, no response, not opening eyes, unconscious now]
+      hinglish: [behosh hai, hosh nahi hai, hosh mein nahi hai, hosh mein nahi, jawab nahi de rahe, jawab nahi de rahi,
+                 jawab nahi de raha, aankh nahi khol raha, aankh nahi khol rahi, aankh nai khol raha]
+      hi-deva: [होश नहीं है]
+      te-latn: [spruha ledu]
+      bn-latn: [gyan nei]
+      mr-latn: [shuddh nahi]
+  convulsing_now:
+    phrases:
+      en: [convulsing now, still fitting, fits going on, not stopping fits, seizure not stopping]
+      hinglish: [abhi bhi jhatke, jhatke chal rahe, jhatke aa rahe hain]
+      te-latn: [ippudu kuda fits]
+  gasping_blue:
+    phrases:
+      en: [bluish lips, blue lips, lips blue, lips and fingers blue]
+      hinglish: [hont neele, hont neeli, hont aur ungliyan neeli, ungliyan neeli, hont aur ungliyan nli]
+  massive_bleeding:
+    phrases:
+      en: [bleeding not stopping, bleeding a lot not stopping]
+      hinglish: [khoon ruk nahi raha, khoon ruk nhi raha, khoon band nahi ho raha, bahut khoon beh raha]
+  shock:
+    # cold limbs with a cardiac, sepsis/dengue or bleeding flag (collapse with cold clammy skin)
+    phrases: ["@cold_limbs"]
+    with_flags: [RF_CHEST_PAIN_CARDIAC, RF_SEPSIS_SIGNS, RF_DENGUE_WARNING, RF_PREGNANCY_BLEEDING, RF_SEVERE_BLEEDING]
+  anaphylaxis_severe:
+    phrases:
+      en: [blacked out, throat tight, fainted, collapsed]
+      hinglish: [achanak gir gayi, achanak gir gaye, achanak gir gaya, behosh ho gaya, behosh ho gayi, ankhon ke aage andhera]
+      ta-latn: [mayakkam vandhuduchu]
+    with_flags: [RF_ANAPHYLAXIS]
+  needs_drug_now:
+    phrases:
+      en: [frothing, froth from mouth, lot of saliva, lit of saliva, pupils small]
+      hinglish: [munh se jhaag, jhaag aur laar, laar bahut beh rahi]
+    with_flags: [RF_POISONING]
+    routes:
+      - name: neurotoxic_snakebite
+        phrases: [cannot open eyes, aankhen band ho rahi, papnya padtat, chokher pata pore, do do dikh raha]
+        with_flags: [RF_SNAKEBITE]
+      - name: hypoglycaemia_confused
+        phrases: ["@confusion"]
+        with_flags: [RF_HYPOGLYCAEMIA]

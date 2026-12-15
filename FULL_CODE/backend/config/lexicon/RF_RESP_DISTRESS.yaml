@@ -1,0 +1,34 @@
+code: RF_RESP_DISTRESS
+definition: "Severe breathlessness: cannot breathe or speak in sentences, blue lips/fingers, chest indrawing in a child, or choking on a swallowed object"
+phrases:
+  en: [cannot breathe, cannot breathe properly, not able to breathe, unable to breathe, struggling to breathe,
+       cannot speak full sentence, cannot speak full sentences, bluish lips, blue lips, lips blue,
+       chest going in with every breath, chest going in, lower chest sucking in, chest indrawing,
+       choking and coughing, swallowed a coin]
+  hinglish: [saans bilkul nahi aa rahi, saans bilkul nahi, saans nahi le pa rahe, saans nahi le pa rahi,
+             saans nahi le pa raha, saans ukhad rahi, saans ukhad, hont neele, hont neeli, ungliyan neeli,
+             hont aur ungliyan neeli, pasliyan andar ja rahi, pasliyan andar dhans rahi, chhati andar dhans rahi,
+             gale mein kuch atak gaya, khaate hue atak gayi, khaate hue atak gaya, atak gayi, atak gaya]
+  hi-deva: [साँस नहीं ले पा, साँस बिल्कुल नहीं आ रही, होंठ नीले]
+  te-latn: [asalu shwasa aadatledu, shwasa aadatledu]
+  ta-latn: [nenju ulla pogudhu, nenju ulla poguudhu]
+  bn-latn: [shash nite khub koshto, buk bhetore dhuke jachhe]
+  mr-latn: [shws gheta yet nahi, shwas gheta yet nahi]
+routes:
+  - name: cannot_speak_breathless
+    phrases: [bol nahi pa rahe, bol nahi pa rahi, bol nahi pa raha, bol bhi nahi pa rahe, bol bhi nahi pa rahi,
+              bol bhi nahi pa raha, bol bhi nai pa rahi]
+    requires: [["@breathless"]]
+emit_threshold: 1.0
+examples_positive:
+  - "saans bahut phool rahi hai, bol nahi pa rahe, hont aur ungliyan neeli"
+  - "breathing fast since 3 days chest going in with every breath not taking feeds and coughing and high temperature"
+  - "asalu shwasa aadatledu inka daggu undi, wheezing !!"
+  - "abhi abhi moongphali khaate hue atak gayi, cough hai"
+  - "4 naala moochu vidumbodhu nenju ulla pogudhu, paal kudikkala, irumal irukku"
+  - "cannot speak full sentence due to breathlessness and whistling sound in chest and coughing !!"
+  - "saans ukhad rahi hai, khaansi aa rahi hai, dawai li par aaram nahi mila"
+examples_negative:
+  - "raat se saans mein seeti jaisi awaaz, cough hai"
+  - "humko 3 din se saans lene mein taklif hai, seene se seeti ki awaaz aati hai"
+  - "Sir my girl is having shortness of breath since last night. wheezing"

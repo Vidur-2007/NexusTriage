@@ -1,0 +1,14 @@
+code: RF_SEIZURE
+definition: "Convulsion now or in the last hours (fits, jerking, daura), at any age"
+phrases: ["@convulsion", jhatke aa rahe, jhatke chal rahe, mirgi ka daura pada, convulsing now, seizure attack,
+          jerking of hands and legs, fits going on, ippudu kuda fits]
+emit_threshold: 1.0
+examples_positive:
+  - "mere bete ko jhatke aaye the aur tab se neend mein hai"
+  - "inko mirgi ka daura pada. tension ho rahi thi isliye aaye"
+  - "pillavaadiki ippudu kuda fits vastunnayi, spruha ledu"
+  - "amar chheler khichuni hoyechhilo, tarpor theke ghumiye achhe"
+  - "C/O my girl convulsing now, not stopping"
+  - "c/o jerking of hadns and legs 2hrs back. nt fully awwake after fits, high temperature"
+examples_negative:
+  - "bachcha bathroom mein gir gaya aur haath ke bal grne se kalai mein dard hai"

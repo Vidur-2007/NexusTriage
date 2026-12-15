@@ -1,0 +1,15 @@
+# Owner: C. ContextFlags from current_medications (nexus/text/context.py; Part C spec, step 3).
+# Mined from every distinct value of current_medications in intake_train + intake_test (74 atoms).
+# Fictional brands: Glucochand 500 (metformin), Glucochand-G1 (metformin + glimepiride), Insuchand 30/70
+# (insulin), Telmichand-40, Amlochand 5 (BP), Thyrochand 75, Asthachand / Respichand (inhalers),
+# Cardichand 75 (clopidogrel). In train, RF_HYPOGLYCAEMIA cases are diabetics on any sugar medicine
+# (insulin, glimepiride or metformin), matching the primer's "on insulin/sugar tablets".
+medicines:
+  diabetic: [metformin, glimepiride, glucochand, glucochand 500, glucochand g1, sugar ki goli, insulin,
+             insulin injection, insulin pen, insuchand, gliclazide, glibenclamide]
+  on_insulin_or_sulfonylurea: [insulin, insulin injection, insulin pen, insuchand, glimepiride, gliclazide,
+                               glibenclamide, glucochand, glucochand g1, glucochand 500, sugar ki goli, metformin]
+  hypertensive: [amlodipine, telmisartan, losartan, telmichand, amlochand, bp ki goli, bp tablet, bp tablet subah]
+  asthma_copd: [salbutamol, salbutamol inhaler, inhaler, pump, saans wala pump, budesonide, asthachand,
+                respichand, rotacap, tiotropium, nebuliser]
+  on_chemotherapy: [chemo, chemo cycle]

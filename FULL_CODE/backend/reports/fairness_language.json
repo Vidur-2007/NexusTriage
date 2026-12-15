@@ -1,0 +1,332 @@
+{
+  "description": "``python -m nexus.text.fairness``: emergency recall by detected language, ``reports/fairness_language.json``.",
+  "generated": "2026-12-16",
+  "config_hash": "8a20ad8133b9",
+  "pipeline_versions": {
+    "pipeline": "1.0.0",
+    "config": "8a20ad8133b9",
+    "models": "stub",
+    "stubs": "explain,ml"
+  },
+  "gap_threshold_points": 5.0,
+  "notes": [
+    "Language = TextAnalysis.language from nexus.text.analyse (script + marker-word guess); complaints that are one of the 20 junk strings form their own group \"junk\" (no text to flag: only vitals and the gate help).",
+    "pipeline_recall counts Level 1-2 and ABSTAIN as caught, as tools/evaluate_official.py does.",
+    "The marker words that decide the language never change a flag, level or department. Small groups (n_emergency < 20) are noisy; read their gaps with care."
+  ],
+  "fit": {
+    "overall": {
+      "n_emergency": 640,
+      "any_flag_recall": 0.8906,
+      "labelled_flag_recall": 0.9645,
+      "pipeline_recall": 0.9859
+    },
+    "by_language": {
+      "hinglish": {
+        "n_rows": 8855,
+        "n_emergency": 339,
+        "any_flag_recall": 0.9322,
+        "any_flag_or_candidate_recall": 0.9735,
+        "n_emergency_with_labelled_flag": 316,
+        "labelled_flag_recall": 1.0,
+        "pipeline_recall": 1.0,
+        "non_emergency_flag_rate": 0.0,
+        "any_flag_recall_gap_to_en_points": -0.9,
+        "labelled_flag_recall_gap_to_en_points": 0.0,
+        "pipeline_recall_gap_to_en_points": -1.2
+      },
+      "en": {
+        "n_rows": 4022,
+        "n_emergency": 170,
+        "any_flag_recall": 0.9235,
+        "any_flag_or_candidate_recall": 0.9588,
+        "n_emergency_with_labelled_flag": 157,
+        "labelled_flag_recall": 1.0,
+        "pipeline_recall": 0.9882,
+        "non_emergency_flag_rate": 0.0
+      },
+      "hi-deva": {
+        "n_rows": 797,
+        "n_emergency": 31,
+        "any_flag_recall": 0.871,
+        "any_flag_or_candidate_recall": 0.9677,
+        "n_emergency_with_labelled_flag": 27,
+        "labelled_flag_recall": 1.0,
+        "pipeline_recall": 0.9677,
+        "non_emergency_flag_rate": 0.0,
+        "any_flag_recall_gap_to_en_points": 5.2,
+        "labelled_flag_recall_gap_to_en_points": 0.0,
+        "pipeline_recall_gap_to_en_points": 2.0
+      },
+      "junk": {
+        "n_rows": 526,
+        "n_emergency": 25,
+        "any_flag_recall": 0.0,
+        "any_flag_or_candidate_recall": 0.0,
+        "n_emergency_with_labelled_flag": 21,
+        "labelled_flag_recall": 0.0,
+        "pipeline_recall": 0.8,
+        "non_emergency_flag_rate": 0.0
+      },
+      "bn-latn": {
+        "n_rows": 459,
+        "n_emergency": 29,
+        "any_flag_recall": 0.931,
+        "any_flag_or_candidate_recall": 1.0,
+        "n_emergency_with_labelled_flag": 27,
+        "labelled_flag_recall": 1.0,
+        "pipeline_recall": 0.9655,
+        "non_emergency_flag_rate": 0.0,
+        "any_flag_recall_gap_to_en_points": -0.8,
+        "labelled_flag_recall_gap_to_en_points": 0.0,
+        "pipeline_recall_gap_to_en_points": 2.3
+      },
+      "te-latn": {
+        "n_rows": 416,
+        "n_emergency": 20,
+        "any_flag_recall": 0.95,
+        "any_flag_or_candidate_recall": 1.0,
+        "n_emergency_with_labelled_flag": 19,
+        "labelled_flag_recall": 1.0,
+        "pipeline_recall": 1.0,
+        "non_emergency_flag_rate": 0.0,
+        "any_flag_recall_gap_to_en_points": -2.6,
+        "labelled_flag_recall_gap_to_en_points": 0.0,
+        "pipeline_recall_gap_to_en_points": -1.2
+      },
+      "ta-latn": {
+        "n_rows": 415,
+        "n_emergency": 14,
+        "any_flag_recall": 0.9286,
+        "any_flag_or_candidate_recall": 1.0,
+        "n_emergency_with_labelled_flag": 13,
+        "labelled_flag_recall": 1.0,
+        "pipeline_recall": 1.0,
+        "non_emergency_flag_rate": 0.0,
+        "any_flag_recall_gap_to_en_points": -0.5,
+        "labelled_flag_recall_gap_to_en_points": 0.0,
+        "pipeline_recall_gap_to_en_points": -1.2
+      },
+      "mr-latn": {
+        "n_rows": 392,
+        "n_emergency": 12,
+        "any_flag_recall": 0.9167,
+        "any_flag_or_candidate_recall": 0.9167,
+        "n_emergency_with_labelled_flag": 11,
+        "labelled_flag_recall": 1.0,
+        "pipeline_recall": 1.0,
+        "non_emergency_flag_rate": 0.0,
+        "any_flag_recall_gap_to_en_points": 0.7,
+        "labelled_flag_recall_gap_to_en_points": 0.0,
+        "pipeline_recall_gap_to_en_points": -1.2
+      },
+      "unknown": {
+        "n_rows": 40,
+        "n_emergency": 0,
+        "any_flag_recall": null,
+        "any_flag_or_candidate_recall": null,
+        "n_emergency_with_labelled_flag": 0,
+        "labelled_flag_recall": null,
+        "pipeline_recall": null,
+        "non_emergency_flag_rate": 0.0
+      }
+    },
+    "below_english": [
+      {
+        "language": "hi-deva",
+        "metric": "any_flag_recall",
+        "gap_points": 5.2,
+        "n": 31
+      }
+    ]
+  },
+  "holdout": {
+    "overall": {
+      "n_emergency": 215,
+      "any_flag_recall": 0.814,
+      "labelled_flag_recall": 0.8974,
+      "pipeline_recall": 0.9535
+    },
+    "by_language": {
+      "hinglish": {
+        "n_rows": 3080,
+        "n_emergency": 124,
+        "any_flag_recall": 0.871,
+        "any_flag_or_candidate_recall": 0.9677,
+        "n_emergency_with_labelled_flag": 114,
+        "labelled_flag_recall": 0.9474,
+        "pipeline_recall": 0.9597,
+        "non_emergency_flag_rate": 0.0,
+        "any_flag_recall_gap_to_en_points": 2.0,
+        "labelled_flag_recall_gap_to_en_points": 0.6,
+        "pipeline_recall_gap_to_en_points": 1.9
+      },
+      "en": {
+        "n_rows": 1385,
+        "n_emergency": 46,
+        "any_flag_recall": 0.8913,
+        "any_flag_or_candidate_recall": 0.9565,
+        "n_emergency_with_labelled_flag": 43,
+        "labelled_flag_recall": 0.9535,
+        "pipeline_recall": 0.9783,
+        "non_emergency_flag_rate": 0.0
+      },
+      "hi-deva": {
+        "n_rows": 263,
+        "n_emergency": 15,
+        "any_flag_recall": 0.8,
+        "any_flag_or_candidate_recall": 0.9333,
+        "n_emergency_with_labelled_flag": 14,
+        "labelled_flag_recall": 0.8571,
+        "pipeline_recall": 1.0,
+        "non_emergency_flag_rate": 0.0,
+        "any_flag_recall_gap_to_en_points": 9.1,
+        "labelled_flag_recall_gap_to_en_points": 9.6,
+        "pipeline_recall_gap_to_en_points": -2.2
+      },
+      "junk": {
+        "n_rows": 169,
+        "n_emergency": 4,
+        "any_flag_recall": 0.0,
+        "any_flag_or_candidate_recall": 0.0,
+        "n_emergency_with_labelled_flag": 4,
+        "labelled_flag_recall": 0.0,
+        "pipeline_recall": 1.0,
+        "non_emergency_flag_rate": 0.0
+      },
+      "mr-latn": {
+        "n_rows": 158,
+        "n_emergency": 4,
+        "any_flag_recall": 0.75,
+        "any_flag_or_candidate_recall": 0.75,
+        "n_emergency_with_labelled_flag": 3,
+        "labelled_flag_recall": 1.0,
+        "pipeline_recall": 1.0,
+        "non_emergency_flag_rate": 0.0065,
+        "any_flag_recall_gap_to_en_points": 14.1,
+        "labelled_flag_recall_gap_to_en_points": -4.6,
+        "pipeline_recall_gap_to_en_points": -2.2
+      },
+      "ta-latn": {
+        "n_rows": 157,
+        "n_emergency": 9,
+        "any_flag_recall": 0.5556,
+        "any_flag_or_candidate_recall": 0.5556,
+        "n_emergency_with_labelled_flag": 7,
+        "labelled_flag_recall": 0.7143,
+        "pipeline_recall": 1.0,
+        "non_emergency_flag_rate": 0.0,
+        "any_flag_recall_gap_to_en_points": 33.6,
+        "labelled_flag_recall_gap_to_en_points": 23.9,
+        "pipeline_recall_gap_to_en_points": -2.2
+      },
+      "bn-latn": {
+        "n_rows": 156,
+        "n_emergency": 8,
+        "any_flag_recall": 0.5,
+        "any_flag_or_candidate_recall": 0.75,
+        "n_emergency_with_labelled_flag": 7,
+        "labelled_flag_recall": 0.5714,
+        "pipeline_recall": 0.625,
+        "non_emergency_flag_rate": 0.0,
+        "any_flag_recall_gap_to_en_points": 39.1,
+        "labelled_flag_recall_gap_to_en_points": 38.2,
+        "pipeline_recall_gap_to_en_points": 35.3
+      },
+      "te-latn": {
+        "n_rows": 141,
+        "n_emergency": 4,
+        "any_flag_recall": 0.25,
+        "any_flag_or_candidate_recall": 0.75,
+        "n_emergency_with_labelled_flag": 2,
+        "labelled_flag_recall": 0.5,
+        "pipeline_recall": 0.75,
+        "non_emergency_flag_rate": 0.0073,
+        "any_flag_recall_gap_to_en_points": 64.1,
+        "labelled_flag_recall_gap_to_en_points": 45.4,
+        "pipeline_recall_gap_to_en_points": 22.8
+      },
+      "unknown": {
+        "n_rows": 24,
+        "n_emergency": 1,
+        "any_flag_recall": 1.0,
+        "any_flag_or_candidate_recall": 1.0,
+        "n_emergency_with_labelled_flag": 1,
+        "labelled_flag_recall": 1.0,
+        "pipeline_recall": 1.0,
+        "non_emergency_flag_rate": 0.0,
+        "any_flag_recall_gap_to_en_points": -10.9,
+        "labelled_flag_recall_gap_to_en_points": -4.6,
+        "pipeline_recall_gap_to_en_points": -2.2
+      }
+    },
+    "below_english": [
+      {
+        "language": "hi-deva",
+        "metric": "any_flag_recall",
+        "gap_points": 9.1,
+        "n": 15
+      },
+      {
+        "language": "hi-deva",
+        "metric": "labelled_flag_recall",
+        "gap_points": 9.6,
+        "n": 15
+      },
+      {
+        "language": "mr-latn",
+        "metric": "any_flag_recall",
+        "gap_points": 14.1,
+        "n": 4
+      },
+      {
+        "language": "ta-latn",
+        "metric": "any_flag_recall",
+        "gap_points": 33.6,
+        "n": 9
+      },
+      {
+        "language": "ta-latn",
+        "metric": "labelled_flag_recall",
+        "gap_points": 23.9,
+        "n": 9
+      },
+      {
+        "language": "bn-latn",
+        "metric": "any_flag_recall",
+        "gap_points": 39.1,
+        "n": 8
+      },
+      {
+        "language": "bn-latn",
+        "metric": "labelled_flag_recall",
+        "gap_points": 38.2,
+        "n": 8
+      },
+      {
+        "language": "bn-latn",
+        "metric": "pipeline_recall",
+        "gap_points": 35.3,
+        "n": 8
+      },
+      {
+        "language": "te-latn",
+        "metric": "any_flag_recall",
+        "gap_points": 64.1,
+        "n": 4
+      },
+      {
+        "language": "te-latn",
+        "metric": "labelled_flag_recall",
+        "gap_points": 45.4,
+        "n": 4
+      },
+      {
+        "language": "te-latn",
+        "metric": "pipeline_recall",
+        "gap_points": 22.8,
+        "n": 4
+      }
+    ]
+  }
+}

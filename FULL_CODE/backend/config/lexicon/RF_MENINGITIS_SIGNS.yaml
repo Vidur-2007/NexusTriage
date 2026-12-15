@@ -1,0 +1,27 @@
+code: RF_MENINGITIS_SIGNS
+definition: "Fever with neck stiffness (any age), or fever with confusion/unresponsiveness in a child under 15 (meningitis/encephalitis/AES). A fit with fever in a child 6 months-5 years who is only sleepy afterwards is a febrile seizure (RF_SEIZURE), not this flag"
+phrases: ["@neck_stiffness"]
+requires: [["@fever"]]
+routes:
+  - name: fever_confusion_child
+    phrases: ["@confusion"]
+    requires: [["@fever"]]
+    excludes: ["@heat_words"]
+    age_min: 5
+    age_max: 15
+  - name: fever_confusion_under5
+    phrases: [talking irrelevant, behki baatein, behki behki baatein, ajeeb baatein, pehchaan nahi, kisi ko pehchaan nahi,
+              not recognising, evarini gurthu pattatledu, unconscious, बहकी बातें]
+    requires: [["@fever"]]
+    excludes: ["@heat_words"]
+    age_max: 5
+emit_threshold: 1.0
+example_record: {age_years: 8}
+examples_positive:
+  - "meri beti ko 2 din se bukhar hai, gardan akad gayi hai, ulti ho rahi hai"
+  - "complains of child has feverish feeling. cannot bend neck"
+  - "doctor garu ammayi ki jwaram undi, evarini gurthu pattatledu inka tala noppi inka vaanthulu"
+  - "bachche ko 1 din se temperature hai fits aaye d aur neend mein hai bulane par halka jawab"
+examples_negative:
+  - "mereko chaar mahine se gardan aur kandhe mein dard, isliye dikhane aaye hain"
+  - "humko 4 din se peeth dard aur gardan aur kandhe meinnnn dard"

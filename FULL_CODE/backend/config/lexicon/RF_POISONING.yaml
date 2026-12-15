@@ -1,0 +1,19 @@
+code: RF_POISONING
+definition: "Swallowed pesticide/insecticide, rat poison, kerosene or an overdose of tablets, or pesticide exposure while spraying with symptoms"
+phrases: ["@poison_taken", kerosene, drank kerosene, mitti ka tel pee, mitti ka tel, phosphate wali dawai,
+          neend ki goliyan kha li, dher saari goliyan kha li, bahut saari goliyan, keede maarne ki dawai pee li]
+routes:
+  - name: spraying_exposure
+    phrases: [spray karte hue, while spraying, spraying pesticide]
+    requires: [["@vomiting", "@sweating", "@breathless", "@giddiness", dawai munh pe]]
+emit_threshold: 1.0
+examples_positive:
+  - "after a fight at home, my son drank pesticide 1 hour ago + nausea and vomiting"
+  - "1 ghanta pehle baby ne galti se mitti ka tel pee liya aur cough hai aur ultiyan ho rahi hain"
+  - "bete ne neend ki goliyan kha li, ulti ho rzhi hai"
+  - "4 ghante pehle inhone phosphate wali dawai pee li, laar bahut beh rahi hai, saans bilkul nahi aa rahi"
+  - "sprya karte hue dawai munh pe pad gayi, isko ultiyan ho rahi hain, door gaon se aaye hain"
+  - "complains of child drank kerosene by mistake + dry cough"
+examples_negative:
+  - "बहुत दिनों से खाँसी है और रात को पसीना आता है"
+  - "goli khayi par theek nahi hua"

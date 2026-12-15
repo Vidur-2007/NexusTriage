@@ -1,0 +1,227 @@
+# Owner: C. Shared symptom concepts, referenced as "@name" from config/lexicon/RF_*.yaml (requires /
+# excludes / triggers), signs.yaml and categories.yaml. Phrases go through the same normaliser as the
+# complaint (Devanagari is transliterated, shorthand expanded), and match exactly, fuzzily (>= 6 chars,
+# ratio >= 90) or by metaphone. Mined from the fit period (3–22 Aug) with `python -m nexus.text.mine`.
+# A concept may use concepts defined above it.
+fever:
+  en: [fever, fvr, fver, feevr, feverish, feverish feeling, temperature, high temperature, body hot, body is hot, febrile, rigors, shivering]
+  hinglish: [bukhar, bukhaar, taap, hararat, badan garam, tez bukhar, temperature hai, kapkapi, kanpkanpi, garam hai]
+  hi-deva: [बुखार, ताप, हरारत, बदन गरम]
+  te-latn: [jvaram, jwaram]
+  ta-latn: [kaichal, kaaichal, kaaichal irukku]
+  bn-latn: [jor, gaa gorom, jwor]
+  mr-latn: [taap, tap, tqap]
+weeks_duration:
+  hinglish: [hafte se, hafton se, mahine se, saal se, kai mahine]
+  en: [weeks, months, years, week]
+  mr-latn: [aathavdyanpasun, mahinyanpasun, varshanpasun]
+vomiting:
+  en: [vomiting, vomitings, vomit, vomits, nausea, nausea and vomiting]
+  hinglish: [ulti, ultiyan, ultiyaan, ulti ho rahi, jee machal, ji machal]
+  hi-deva: [उल्टी]
+  te-latn: [vaanti, vaanthulu, vantulu, vaanthi]
+  ta-latn: [vaandhi, vandhi, vaanthi]
+  bn-latn: [bomi]
+  mr-latn: [ulti hotey]
+vomiting_everything:
+  en: [vomiting everything, not able to keep anything down, cannot keep anything down, vomits everything, vomiting after everything]
+  hinglish: [jo bhi khaye ulti, jo bhi khaye ulti ho jaati, kuch bhi khaye ulti, baar baar ulti, bar bar ulti]
+  hi-deva: [बार-बार उल्टी, बार बार उल्टी]
+  bn-latn: [ja khachhe sob bomi]
+abdominal_pain:
+  en: [stomach pain, belly pain, abdominal pain, abdomen pain, pain in abdomen, pain in stomach, tummy pain, pain in tummy]
+  hinglish: [pet mein dard, pet dukh raha, pet dard, pet mein dard ho raha]
+  hi-deva: [पेट में दर्द, पेट दर्द]
+  te-latn: [kadupu noppi, kadupulo noppi]
+  ta-latn: [vayiru vali, vayitru vali]
+  bn-latn: [pet byatha, pete byatha]
+  mr-latn: [pot dukhtay, pot dukhte]
+bleeding_gums_nose:
+  en: [bleeding from gums, gums bleeding, gum bleeding, gums bledeing, bleeding gums, nose bleeding, bleeding from nose, nose bleed]
+  hinglish: [masoodon se khoon, masoode se khoon, gums se bleeding, gums se khoon, naak se khoon]
+  hi-deva: [मसूड़ों से खून, नाक से खून]
+  te-latn: [chigulla nunchi raktam, mukku nunchi raktam]
+black_stool:
+  en: [black stool, black stools, black motion, black tarry stool, tarry stools]
+  hinglish: [latrine kaali, kaali latrine, kaali tatti, kala latrine, kaala potty, latrine kali]
+  te-latn: [nalla motion]
+lethargy_restless:
+  en: [lethargic, restless, very dull, dull and sleepy]
+  hinglish: [sust, bilkul sust, bechain]
+giddiness:
+  en: [giddy, giddiness, dizzy, dizziness, head spinning, feeling giddy, fainted, fainting]
+  hinglish: [chakkar, chakkar aa raha, chakkar aa rahe, sar ghoom raha, sar ghoom]
+  hi-deva: [चक्कर]
+  te-latn: [kallu tirugutunnayi, kallu tirugutundi]
+  bn-latn: [matha ghurchhe]
+cold_limbs:
+  en: [hands and feet cold, cold hands and feet, cold limbs, cold clammy, clammy, body cold]
+  hinglish: [haath pair thande, haath pair thande pad gaye, badan thanda, badan thanda pad raha, thande pad gaye]
+  ta-latn: [kai kaal jillunu]
+  te-latn: [kaallu chetulu challabaddayi]
+  bn-latn: [haat pa thanda]
+  mr-latn: [haat paay thand padle]
+little_urine:
+  en: [very little urine, passing very little urine, no urine, little urine, urine less, not passed urine]
+  hinglish: [peshab bahut kam, peshab kam, peshab nahi kiya, peshab nahi, peshab bhot kam, subah se peshab nahi]
+  hi-deva: [पेशाब बहुत कम]
+  bn-latn: [proshrab kom]
+diarrhoea:
+  en: [loose motion, loose motions, watery stools, diarrhoea, diarrhea, loose stools]
+  hinglish: [dast, patle dast, dast ho rahe, dast lag gaye, chawal ke paani jaise dast, motion ho rahe]
+  hi-deva: [दस्त]
+  ta-latn: [vayitru pokku]
+  bn-latn: [patla paikhana]
+urine_burning:
+  en: [burning urine, burning micturition, burning while passing urine, urine burning, burning in urine]
+  hinglish: [peshab mein jalan, peshab karte samay jalan, urine mein burning, urine mein jalan, peshab mein jalan hai]
+  hi-deva: [पेशाब में जलन]
+  te-latn: [moothram lo manta, moothram manta]
+vaginal_discharge:
+  en: [white discharge, vaginal discharge, discharge]
+  hinglish: [safed paani, safed pani, safed paaji]
+  te-latn: [tellabatta]
+lower_abdominal_pain:
+  en: [right lower abdomen, right lower, lower abdomen, lower tummy, pelvic pain, lower belly]
+  hinglish: [daayi taraf neeche, neeche pet mein, pedu mein dard, pedu]
+  te-latn: [potti kadupu noppi, potti kadupu]
+jaundice:
+  en: [jaundice, yellow eyes, eyes yellow, yellow urine]
+  hinglish: [peeliya, aankhen peeli, peela peshab, aankhein peeli]
+cough:
+  en: [cough, coughing, dry cough, when coughing, on deep breath, deep breath, on coughing]
+  hinglish: [khansi, khaansi, khaansne, khaansne pe, khaansi aane par, khasi, sukhi khansi]
+  hi-deva: [खाँसी, खाँसने]
+  ta-latn: [irumal, irumum, irumbodhu, irumum boddhu]
+  bn-latn: [kashi, kashle, kashi hochhe]
+  mr-latn: [khokla, khoklyavar]
+meals:
+  en: [after food, after meals, after eating, spicy food, oily food, after spicy food, after oily food]
+  hinglish: [khana khane ke baad, khane ke baad, masaledar, mirch masala, tali cheez, khana kgane ke baad]
+injury:
+  en: [after fall, fell, fall, slipped, injury, accident, hit by]
+  hinglish: [gir gaya, gir gayi, girne ke baad, chot, chot lagi]
+sweating:
+  en: [sweating, sweating a lot, profuse sweating, cold sweat, sweaty]
+  hinglish: [pasina, thanda pasina, pasina aa raha, pasina pasina, thanda pasina chhoot raha, bahut pasina, bohot pasina]
+  hi-deva: [पसीना, ठंडा पसीना]
+  ta-latn: [viyarvai, viyarvi, romba viyarvai]
+  bn-latn: [ghaam hochhe, khub ghaam]
+breathless:
+  en: [breathless, breathlessness, breathing difficulty, difficulty in breathing, breathing problem, shortness of breath, short of breath, difficulty breathing]
+  hinglish: [saans phool, saans phool rahi, saans bahut phool, saans lene mein taklif, saans lene mein dikkat, saans lene mein problem]
+  hi-deva: [साँस फूल, साँस लेने में दिक्कत]
+  te-latn: [aayasam, ayasam]
+  ta-latn: [moochu thinaral]
+  bn-latn: [shash koshto]
+  mr-latn: [dham lagtoy, dham lagto]
+confusion:
+  en: [confused, confusion, talking irrelevant, not recognising, not recognising family, drowsy, not fully awake, unconscious]
+  hinglish: [ajeeb baatein, behki baatein, behki behki baatein, ulta seedha bol, kisi ko pehchaan nahi, pehchaan nahi, neend mein hai, bulane par halka jawab, hosh nahi, behosh]
+  hi-deva: [बहकी बातें, होश नहीं]
+  te-latn: [evarini gurthu pattatledu]
+  ta-latn: [mayakkamaa]
+neck_stiffness:
+  en: [neck stiffness, stiff neck, neck stiff, neck is stiff, cannot bend neck]
+  hinglish: [gardan akad, gardan akadi, gardan mein akdan, gardan nahi mud rahi]
+chemo:
+  en: [chemotherapy, chemo, on chemotherapy, cancer]
+  hinglish: [cancer ka ilaaj, chemo chal rahi]
+uneasiness:
+  en: [uneasiness, uneasy, uneasy feeling, restless uneasy feeling, restlessness]
+  hinglish: [ghabrahat, bechaini, ghabrahat ho rahi, bechaini hai]
+  hi-deva: [घबराहट, बेचैनी]
+  te-latn: [kangaru ga undi, kangaru]
+tiredness:
+  en: [tiredness, tired, weakness, very weak, no energy, fatigue]
+  hinglish: [thakan, thakan rehti, kamzori, shareer mein jaan nahi, body mein jaan nahi, badan mein jaan nahi]
+  hi-deva: [थकान, कमजोरी]
+  ta-latn: [sorvaa, sorva]
+  bn-latn: [durbol, durbol lagchhe]
+  te-latn: [neerasam]
+indigestion:
+  en: [indigestion, sour belching, gas problem, gas, acidity, burning in stomach, heartburn]
+  hinglish: [khatti dakar, khatti dakaar, khatti dakaarein, pet mein gas, gas ban rahi, gas trouble, seene mein jalan, chhati mein jalan]
+  hi-deva: [सीने में जलन, खट्टी डकार]
+cardiac_assoc:  # symptoms that make sweating or uneasiness a cardiac equivalent (primer RF_CHEST_PAIN_CARDIAC)
+  - "@uneasiness"
+  - "@tiredness"
+  - "@indigestion"
+  - "@giddiness"
+  - "@vomiting"
+  - "@breathless"
+  - "@cold_limbs"
+alcohol:
+  en: [alcohol, drinks daily, stopping alcohol, after stopping alcohol, wants to quit]
+  hinglish: [sharab, daru, sharab chhodne, daru chhodne, sharab peete]
+  hi-deva: [शराब]
+palpitations:
+  en: [palpitations, fast heartbeat, heart racing, episodes of fast heartbeat]
+  hinglish: [dil tez dhadakta, dhadkan tez, dil ki dhadkan]
+night_sweats:
+  en: [night sweats, sweating at night, nightt sweats]
+  hinglish: [raat ko pasina, raat ko pasina aata]
+anxiety:
+  en: [tension, worry, not able to sleep, no sleep]
+  hinglish: [neend nahi aati, chinta, dar laga rehta, dar lagta, tension rehti]
+scorpion:
+  en: [scorpion, scorpion sting]
+  hinglish: [bichhoo, bichhu, bichhhoo, dank maara]
+hypo_words:
+  en: [after insulin, sugar low, sugar seems low]
+  hinglish: [insulin ke baad, sugar low, sugar kam ho gayi, sugar ki goli li]
+missed_period:
+  en: [period missed, missed period, no periods, periods missed]
+  hinglish: [period miss, mahina nahi aaya, mahwari ruki, mahwari nahi aayi]
+quarrel:
+  en: [after a fight, after a quarrel, after a qurrel, fight at home, quarrel]
+  hinglish: [jhagda, jhagde ke baad, ghar mein jhagda, kalah ke baad, ghar mein kalah, gusse mein]
+  te-latn: [intlo godava, godava ayyaka]
+  hi-deva: [घर में झगड़े के बाद, झगड़े के बाद]
+poison_taken:
+  en: [pesticide, insecticide, rat poison, rat killer, poison, took poison, drank pesticide, consumed insecticide, overdose]
+  hinglish: [zeher kha liya, zeher, keede maarne ki dawai, goliyan kha li, bahut saari goliyan kha li]
+  hi-deva: [ज़हर खा लिया, ज़हर]
+not_drinking:
+  en: [not taking feeds, not able to drink, not able to drink or breastfeed, not drinking, not drinking water at all,
+       not breastfeeding, unable to drink, not able to breastfeed]
+  hinglish: [nahi pee raha, nahi pee rahi, kuch bhi nahi pee raha, kuch bhi nahi pee rahi, paani bhi nahi pee raha,
+             paani bhi nahi pee rahi, doodh nahi pee raha, doodh nahi pee rahi, maa ka doodh nahi pee, feed nahi le raha,
+             feed nahi le rahi, feed nhi le rahi, feed nhi le raha, pan bhi nahi pee]
+  hi-deva: [दूध नहीं पी रहा, दूध नहीं पी रही, पानी भी नहीं पी रहा]
+  ta-latn: [paal kudikkala, thanni kudikkala]
+  bn-latn: [dudh khachhe na]
+convulsion:
+  en: [fits, convulsions, convulsing, seizure, seizure attack, jerking of hands and legs, had fits, fit]
+  hinglish: [jhatke aaye, jhatke, mirgi ka daura, daura pada, fits aaye]
+  hi-deva: [झटके]
+  te-latn: [fits vastunnayi]
+  bn-latn: [khichuni, khichuni hoyechhilo]
+  mr-latn: [jhatke aale]
+sunken_eyes:
+  en: [eyes sunken, sunken eyes]
+  hinglish: [aankhen dhans gayi, aankhen andar dhans, aankhen dhans gwyi, aankhen andar dhans gayi]
+  hi-deva: [आँखें धँस गई]
+  ta-latn: [kann kzhi vizhundhuruchu, kann kuzhi vizhundhuruchu]
+heat_words:
+  en: [working in sun, in the sun, hot field, working in hot field, heat, sunstroke]
+  hinglish: [dhoop, dhoop mein, garmi, loo lag, loo lag gayi, khet mein dhoop]
+headache:
+  en: [headache, head ache, head pain, pain in head, severe headache]
+  hinglish: [sar mein dard, sar dard, sar bhaari, sir dard, sir mein dard, sar dukh raha, sar fat raha]
+  hi-deva: [सिर दर्द, सिर में दर्द]
+  te-latn: [tala noppi]
+  ta-latn: [thalai vali]
+  bn-latn: [matha byatha]
+  mr-latn: [doka dukhtay, doke dukhte]
+blurred_vision:
+  en: [blurring of vision, blurred vision, blurry vision, seeing flashes of light, flashes of light]
+  hinglish: [aankhon se saaf nahi dikh, aankhon se safa nahi dikh, dhundhla dikh, dhundhla dikhai]
+face_swelling:
+  en: [swelling of face, face swelling, swelling of face and feet, face and hands swollen]
+  hinglish: [munh aur pair pe sujan, chehre aur haathon par soojan, chehre pe sujan, munh pe sujan]
+  bn-latn: [mukh haat phule]
+upper_abdominal_pain:
+  en: [pain in upper stomach, upper abdominal pain, upper stomach pain, upper abdomen pain]
+  hinglish: [pet ke upar dard, pet ke upari hisse mein dard, upari hisse mein dard]
+  hi-deva: [पेट के ऊपरी हिस्से में दर्द]

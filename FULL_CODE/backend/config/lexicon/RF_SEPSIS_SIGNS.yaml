@@ -1,0 +1,22 @@
+code: RF_SEPSIS_SIGNS
+definition: "Fever with cold limbs/cold clammy skin or very little urine (any age); fever with confusion in a patient aged 15+ (without neck stiffness); or ANY fever in a patient on cancer chemotherapy"
+phrases: ["@cold_limbs", "@little_urine"]
+requires: [["@fever"]]
+routes:
+  - name: fever_confusion_adult
+    phrases: ["@confusion"]
+    requires: [["@fever"]]
+    excludes: ["@neck_stiffness", "@heat_words"]
+    age_min: 15
+  - name: fever_on_chemotherapy
+    phrases: ["@fever"]
+    context: [on_chemotherapy]
+emit_threshold: 1.0
+examples_positive:
+  - "inko bukhar h, kamzori hai aur peshab bahut kam ho raha hai"
+  - "MERI PATNI KO 4 DIN SE BUKHAR HAIN, HAATH PAIR THANDE PAD GAYE HAIN, PET DUKH RAHA HAI"
+  - "I have mild temperature fro 1 day + on cheotherapy for cancer"
+  - "dadaji ko fever hai ar confused hai, ulta seedha bol rahe hai, saans phool rahi hai"
+examples_negative:
+  - "2 din se peshab karte samay jalan hoti hai, baar bwar peshab jaana padta h, 7 mahine ka garbh hai"
+  - "kal raat se tez bukhar utar nahi raha badan dard hai gaon se bus mein aye hain"

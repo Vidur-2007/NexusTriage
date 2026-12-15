@@ -1,0 +1,18 @@
+code: RF_BURNS_MAJOR
+definition: "Large burns, burns of face/chest, or burns with breathing problems"
+phrases:
+  en: [face and chest burnt, face burnt, chest burnt, burns on face, burns on chest, burnt face, large burns,
+       whole body burnt, body burnt, burns all over]
+  hinglish: [chehra jal gaya, chehra jhulas gaya, seena jal gaya, poora badan jal gaya, aag se jal gaya, aag se jal gayi,
+             aag lag gayi]
+emit_threshold: 1.0
+examples_positive:
+  - "Doctor face and chest burnt 2 hours ago. please check once"
+examples_negative:
+  - "suddenly having loin pain coming in waves, burning micturition. nausea and vomiting, pain 10/10"
+  - "I have burning in stomach"
+  - "burning behind breastbone after meals + after eaging spicy food"
+# Only one fit-period case exists; these are written from the definition, not taken from the data.
+examples_constructed_positive:
+  - "garam tel se chehra jal gaya, 1 ghanta pehle"
+  - "whole body burnt in kitchen fire, breathing difficulty"

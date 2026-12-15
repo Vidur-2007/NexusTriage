@@ -1,0 +1,17 @@
+code: RF_HYPOGLYCAEMIA
+definition: "Diabetic on insulin/sugar tablets with sweating, shaking, odd behaviour or confusion"
+phrases: ["@hypo_words", shaking and sweating after insulin, insulin ke baad kaanp, skipped food, took sugar tablet and skipped food,
+          khana nahi khaya sugar ki goli li, sugar ki goli li aur thanda pasina, sugar low ho gayi]
+excludes: ["@alcohol"]
+context: [on_insulin_or_sulfonylurea]
+emit_threshold: 1.0
+example_record: {known_conditions: "diabetes", current_medications: "insulin injection"}
+examples_positive:
+  - "didi 3 ghante se insulin ke baad kaanp rahi hai, pasina"
+  - "DO GHANTE SE SUGAR KAM HO GAYI LAGTI HAI, KAANP RAHI HAI. BAHUT TAKLEEF HAI, JALDI DEKHIYE"
+  - "khana nahi khaya sugar ki goli li"
+  - "shaking and sweating after insulin from morning. kindly see"
+  - "sugar seems low, trembling - khub koshto, taratari dekhun"
+examples_negative:
+  - "sharab chhodne ke baad haaath kaanpte hain, thanda pasina chhoot raha hai, gaon se aayeeee hain"
+  - "Sir hands shaking after stopping alcohol from 1 day"

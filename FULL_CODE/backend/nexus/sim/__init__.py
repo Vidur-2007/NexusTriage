@@ -1,8 +1,9 @@
-"""STUB owned by Part C. Replace on branch part-c/language-sim.
+"""OPD queue simulation, FCFS vs Nexus priority (Part C spec "Queue simulation"; primer Section 2).
 
 Public function: ``simulate(arrival_log, levels, cfg) -> SimResult`` (master spec Sections 4 and 7).
-Stub behaviour: FCFS only, waits read straight from ``fcfs_consult_start_ts`` in arrival_log.csv.
-``levels`` maps visit_id -> "1".."5" or "ABSTAIN"; "1"/"2" count as emergencies.
+``levels`` maps visit_id -> "1".."5" or "ABSTAIN"; ``sim.yaml: emergency_levels`` ("1", "2") count as
+emergencies. The policy is ``cfg.sim["policy"]`` (the API passes "fcfs" and "nexus" in turn); aging is
+``cfg.sim["aging"]["enabled"]``. The event loop lives in ``queue_model``.
 """
 
 from __future__ import annotations
@@ -13,44 +14,52 @@ import pandas as pd
 
 from nexus.config import Settings
 from nexus.contracts import SimResult
-
-_OPD_START_HOUR = 8
-_TIMELINE_ROWS = 200
+from nexus.sim.queue_model import Policy, QueueConfig, run_queue
 
 
 def simulate(arrival_log: pd.DataFrame, levels: dict[str, str], cfg: Settings) -> SimResult:
-    """Stub FCFS result: wait = fcfs_consult_start_ts - arrival_ts, in minutes."""
-    log = arrival_log.copy()
-    arrival = pd.to_datetime(log["arrival_ts"])
-    start = pd.to_datetime(log["fcfs_consult_start_ts"])
-    log["wait_min"] = (start - arrival).dt.total_seconds() / 60.0
-    log["level"] = log["visit_id"].map(levels).fillna("unknown").astype(str)
-    emerg = log.loc[log["level"].isin(["1", "2"]), "wait_min"]
-    by_level = {str(k): float(v) for k, v in log.groupby("level")["wait_min"].median().items()}
+    """Simulate the consulting room for every day in ``arrival_log`` under ``cfg.sim["policy"]``."""
+    policy: Policy = "fcfs" if str(cfg.sim.get("policy", "nexus")) == "fcfs" else "nexus"
+    served = run_queue(arrival_log, levels, QueueConfig.from_sim(cfg.sim), policy)
+    emergency = {str(x) for x in cfg.sim.get("emergency_levels", ["1", "2"])}
+    return summarise(served, served["level"].isin(emergency), policy, cfg)
+
+
+def summarise(served: pd.DataFrame, emergency: pd.Series, policy: Policy, cfg: Settings) -> SimResult:
+    """SimResult of a ``run_queue`` frame; ``emergency`` marks the rows whose waits count as emergencies."""
+    waits = served["wait_min"]
+    emerg = waits[emergency.to_numpy()]
+    level = served["level"].replace("", "unknown")
+    by_level = {str(k): round(float(v), 2) for k, v in waits.groupby(level).median().items()}
     return SimResult(
-        policy="fcfs",
-        n_patients=len(log),
-        emergency_wait_median_min=float(emerg.median()) if len(emerg) else 0.0,
-        emergency_wait_p90_min=float(emerg.quantile(0.9)) if len(emerg) else 0.0,
-        all_wait_p90_min=float(log["wait_min"].quantile(0.9)) if len(log) else 0.0,
+        policy=policy,
+        n_patients=len(served),
+        emergency_wait_median_min=_q(emerg, 0.5),
+        emergency_wait_p90_min=_q(emerg, 0.9),
+        all_wait_p90_min=_q(waits, 0.9),
         wait_by_level_median_min=by_level,
-        timeline_sample=_timeline(log, arrival, start),
+        timeline_sample=_timeline(served, level, cfg.sim.get("timeline") or {}),
     )
 
 
-def _timeline(log: pd.DataFrame, arrival: pd.Series, start: pd.Series) -> list[dict[str, Any]]:
-    """First day of the log, minutes since 08:00, for the replay animation."""
-    if log.empty:
+def _q(values: pd.Series, q: float) -> float:
+    return round(float(values.quantile(q)), 2) if len(values) else 0.0
+
+
+def _timeline(served: pd.DataFrame, level: pd.Series, spec: dict[str, Any]) -> list[dict[str, Any]]:
+    """One day for D's replay animation: minutes since opd_start, in arrival order."""
+    if served.empty:
         return []
-    day = arrival.dt.normalize() + pd.Timedelta(hours=_OPD_START_HOUR)
-    first_day = arrival.dt.date == arrival.dt.date.min()
-    rows = log.loc[first_day].head(_TIMELINE_ROWS).index
+    day = str(spec.get("date") or served["opd_date"].astype(str).min())
+    rows = served.index[served["opd_date"].astype(str) == day][: int(spec.get("max_rows", 1000))]
+    base = served["day_start"]
     return [
         {
-            "visit_id": str(log.at[i, "visit_id"]),
-            "arrival_min": round(float((arrival[i] - day[i]).total_seconds() / 60.0), 2),
-            "start_min": round(float((start[i] - day[i]).total_seconds() / 60.0), 2),
-            "level": str(log.at[i, "level"]),
+            "visit_id": str(served.at[i, "visit_id"]),
+            "arrival_min": round((served.at[i, "arrival"] - base[i]).total_seconds() / 60.0, 2),
+            "start_min": round((served.at[i, "start_ts"] - base[i]).total_seconds() / 60.0, 2),
+            "consult_min": round(float(served["consult_minutes"].iloc[i]), 2),
+            "level": str(level[i]),
         }
         for i in rows
     ]

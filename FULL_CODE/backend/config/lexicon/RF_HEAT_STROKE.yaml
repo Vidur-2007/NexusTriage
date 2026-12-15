@@ -1,0 +1,11 @@
+code: RF_HEAT_STROKE
+definition: "Very hot body after heat exposure with confusion or collapse (heat stroke, not counted as sepsis/meningitis; Level 2 for new confusion unless a Level-1 sign or vital is present)"
+phrases: ["@heat_words", was working in sun, working in sun whole day, dhoop mein kaam]
+requires: [["@confusion", fainted, collapsed, behosh, spruha tappindi, gir gaya, gir gayi, ajeeb baatein]]
+emit_threshold: 1.0
+examples_positive:
+  - "was working in sun whole day, evarini gurthu pattatledu, spruha tappindi"
+  - "complains of after working in hot field x 3hrs, not recognising family members and fainted"
+  - "dhoop mein kaam kaar rahi thi aur ajeeb baatein kar rahi hai"
+examples_negative:
+  - "mereko raat se fever hai, badan dard hai aur sar bhaari hai"

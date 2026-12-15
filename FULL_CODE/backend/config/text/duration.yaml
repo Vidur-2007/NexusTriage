@@ -1,0 +1,113 @@
+# Owner: C. Fever duration (nexus/text/duration.py; Part C spec, step 5). TextAnalysis.fever_days is the
+# duration nearest to a fever word (concept @fever), in days; None without a fever word or a duration.
+numbers:
+  # English
+  one: 1
+  two: 2
+  three: 3
+  four: 4
+  five: 5
+  six: 6
+  seven: 7
+  eight: 8
+  nine: 9
+  ten: 10
+  eleven: 11
+  twelve: 12
+  thirteen: 13
+  fourteen: 14
+  fifteen: 15
+  # Hindi / Hinglish
+  ek: 1
+  do: 2
+  teen: 3
+  tin: 3
+  char: 4
+  chaar: 4
+  paanch: 5
+  panch: 5
+  chhe: 6
+  chhah: 6
+  che: 6
+  saat: 7
+  aath: 8
+  nau: 9
+  das: 10
+  gyarah: 11
+  barah: 12
+  baarah: 12
+  terah: 13
+  chaudah: 14
+  pandrah: 15
+  # Telugu
+  okati: 1
+  oka: 1
+  rendu: 2
+  moodu: 3
+  mudu: 3
+  naalugu: 4
+  nalugu: 4
+  aidu: 5
+  aaru: 6
+  edu: 7
+  # Tamil
+  onnu: 1
+  moonu: 3
+  naalu: 4
+  anju: 5
+  ezhu: 7
+  # Bengali / Marathi
+  dui: 2
+  pach: 5
+  chhoy: 6
+  don: 2
+  paach: 5
+units:          # unit word -> days
+  din: 1
+  dino: 1
+  dinon: 1
+  dni: 1
+  days: 1
+  day: 1
+  roju: 1
+  rojulu: 1
+  rojula: 1
+  roojula: 1
+  rpjula: 1
+  naal: 1
+  naala: 1
+  naalaa: 1
+  divas: 1
+  divasapasun: 1
+  divsapasun: 1
+  dibosh: 1
+  hafte: 7
+  hafta: 7
+  week: 7
+  weeks: 7
+  ghante: 0.0417
+  ghanta: 0.0417
+  ghonta: 0.0417
+  hours: 0.0417
+  hour: 0.0417
+  gantala: 0.0417
+  mahine: 30
+  months: 30
+  month: 30
+phrases:        # fixed expressions -> days
+  ten din se: 3   # Hinglish 'ten din' is a dropped-letter 'teen din' (ten days would be 'das din')
+  kal se: 1
+  kal raat se: 1
+  since yesterday: 1
+  from yesterday: 1
+  parso se: 2
+  since morning: 0.5
+  from morning: 0.5
+  subah se: 0.5
+  aaj subah se: 0.5
+  today morning: 0.5
+  raat se: 0.5
+  ek hafte: 7
+  ek hafta: 7
+  kaal ratripasun: 1
+  kaal pasun: 1

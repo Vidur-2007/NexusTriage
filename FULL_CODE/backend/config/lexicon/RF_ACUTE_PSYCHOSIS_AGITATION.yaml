@@ -1,0 +1,14 @@
+code: RF_ACUTE_PSYCHOSIS_AGITATION
+definition: "Acutely agitated/violent behaviour, danger to others"
+phrases:
+  en: [hearing voices, aggressive, threatening family, violent, breaking things, attacking people]
+  hinglish: [awaazein sunai deti, awaazein sunai, maarne daud, maarne daudta, tod phod, todphod, cheekh raha, cheekh rahi]
+emit_threshold: 1.0
+examples_positive:
+  - "Sir hearing voices, aggressive, threatening family x 3 days"
+  - "shouting, breaking things, not slept for days for 6 days + no sleep at night"
+  - "doctor sahab awaazein sunai deti hain maarne daud rahi hai aur nnd nahi aati"
+  - "tod-phod kar rahi hai, kai raaton se neend nahi aur neend nahi aati"
+examples_negative:
+  - "raat se saans mein seeti jaisi awaaz, cough hai"
+  - "seene se seeti ki awaaz aati hai, khaansi aa rahi hai"

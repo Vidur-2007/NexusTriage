@@ -1,0 +1,32 @@
+code: RF_TRAUMA_MAJOR
+definition: "High-risk injury: high-energy road accident (hit by truck/bus, thrown off a vehicle, injuries at many places, cannot get up) or any road accident with a head injury or bleeding that will not stop; fall from height (roof, tree, first floor); head injury with blackout/vomiting/confusion. A simple slip or fall with one swollen/bent limb is a suspected fracture (Level 3), not this flag"
+phrases:
+  en: [hit by truck, hit by bus, hit by a truck, hit by car, bus accident, multiple injuries, injuries at many places,
+       fell from roof, fell from tree, fall from height, fell from height, thrown off bike]
+  hinglish: [gaadi ne takkar maari, gaadi ne takkar maar di, takkar maari, takkar maar di, tez raftaar gaadi,
+             kai jagah chot, poore badan pe chotein, chhat se gir, ped se gir, uchhal ke gir, bike se uchhal]
+  hi-deva: [छत से गिर, पेड़ से गिर, गाड़ी ने टक्कर]
+  te-latn: [pedda accident, chala chotla debbalu]
+routes:
+  - name: road_accident_head_or_bleeding
+    phrases: [road accident, accident, motorcycle se gir, bike se gir, accident aagiduchu]
+    requires: [[sar pe chot, sar mein chot, sir mein chot, sir pe chot, head injury, cut on head, thalaiyila adi,
+                khoon ruk nahi, khoon band nahi, bleeding not stopping, bleeding a lot, bahut khoon]]
+  - name: head_injury_blackout_vomiting
+    phrases: [sar pe chot, sar mein chot, sir mein chot, sir pe chot, head injury, injury to head, thalaiyila adi,
+              सिर में चोट]
+    requires: [["@vomiting", "@confusion", behosh, kuch yaad nahi, hosh nahi, hosh nhi, behki baatein, blackout,
+                fainted, unconscious]]
+emit_threshold: 1.0
+examples_positive:
+  - "do ghante pehle tez raftaar gaadi ne takkar maari, kai jagah chot lagi"
+  - "ye teen ghante pehle chhat se gir gaye"
+  - "1 din pehle sar pe chot lagi, behosh ho gaya tha"
+  - "road accident 2 hours back and bleeding a lot, not stopping and fainted"
+  - "sir 1 ganta mundu highway lo pedda accident, chala chotla debbalu, emuka virigindi anipistundi, peddaga emi ledu"
+  - "4 mani neram munnaafi accident aagiduchu appuram thalaiyila adi, vaandhi, cut on head, bleeding less after pressing"
+  - "ye ek ghanta pehle motorcycle se gir gaya, khoon ruk nahi raha"
+examples_negative:
+  - "main kal bathroom mein gir gayi, haddi toot gayi lagti hai"
+  - "fell in bathroom 6 hours back. hand looks bent, swelling, cannot move"
+  - "humko seene mein chot lagi, saans lene pe paasli dukhti"

@@ -1,0 +1,24 @@
+code: RF_ECLAMPSIA_SIGNS
+definition: "Pregnant (>20 weeks) or recently delivered with severe headache, blurred vision, upper-abdominal pain, face/hand swelling, or fits"
+phrases: ["@blurred_vision", "@face_swelling", "@upper_abdominal_pain", "@vomiting"]
+requires: [["@headache"]]
+context: [pregnant, postpartum]
+routes:
+  - name: fits_in_pregnancy
+    phrases: ["@convulsion"]
+    context: [pregnant, postpartum]
+  - name: vision_and_swelling
+    phrases: ["@blurred_vision"]
+    requires: [["@face_swelling", "@upper_abdominal_pain"]]
+    context: [pregnant, postpartum]
+emit_threshold: 1.0
+example_record: {pregnant: "Y"}
+examples_positive:
+  - "having headache since morning, blurring of vision and swelling of face and feet"
+  - "sar bhaari hai, aankhon se saaf nahi dikh raha aru ultiyan ho rahi hain"
+  - "didi shokal theke mukh haat phule gechhe, matha byatha, bomi hochhe - khub koshto, taratari dekhun"
+  - "meri patni ko abhi bhi jhatke aa rahe hain, 7 mahine ki pregnancy"
+  - "Sir pls head pain since morning + pain in upper stomach. seeing flashes of light and pregnancy 7 months"
+examples_negative:
+  - "mujhe 4 din se sukhi khansi hai aur headache h, badan dard hai - brdasht nai ho raha"
+  - "7 mahine se door ka dhundhla dikhta hai"

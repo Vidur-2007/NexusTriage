@@ -1,0 +1,162 @@
+# Owner: C. Expected hospital resources (primer Section 3, Step D; ESI resource definitions).
+# A work-up maps a complaint type to the resource KINDS it needs. Kinds are counted once however
+# many work-ups need them (three blood tests = one "lab"); resource_estimate = min(2, sum of kind
+# counts); resource_evidence lists "kind (work-up): 'trigger words'".
+# Not resources: history/exam, bedside sugar, oral medicines, ORS at home, refills, tetanus shot,
+# simple dressing, referral to an OPD department, routine screening at check-ups.
+kind_count: {complex_procedure: 2}   # reduction of a fracture under sedation; every other kind counts 1
+workups:
+  fever_bloods:
+    kinds: [lab]
+    phrases: ["@fever"]
+    excludes: [halka, halki, halk, hala, haka, mkld, koncham, konjam, thoda, ektu, slight, mild, low grade, hararat, feverish feeling, "@cough", zukaam, sardi, cold, naak beh, running nose, chheenkein,
+               sneezing]
+  fever_with_cough:
+    # chest infection: blood tests + chest X-ray
+    kinds: [lab, xray]
+    phrases: ["@fever"]
+    requires: [["@cough", balgam, sputum]]
+    excludes: [halka, halki, halk, hala, haka, mkld, koncham, konjam, thoda, ektu, slight, mild, low grade, hararat, feverish feeling, zukaam, sardi, naak beh, running nose, chheenkein, sneezing]
+  prolonged_fever:
+    # fever for a week or more (duration parser), or "many days" / "on and off for over a week"
+    kinds: [lab, xray]
+    phrases: [onek din dhore jor, kai dinon se bukhar, kai din ho gaye, fever for many days, more than a week, on and off since]
+    routes:
+      - name: fever_a_week_or_more
+        phrases: ["@fever"]
+        fever_days: [7, 365]
+        fever_days_unknown: false
+        excludes: [halka, halki, halk, hala, haka, mkld, koncham, konjam, thoda, ektu, slight, mild, low grade, hararat, feverish feeling, phoda, boil, pus, mawaad, phora, gadda]
+  urine_infection:
+    kinds: [lab]
+    phrases: ["@urine_burning", burning micturition, baar baar peshab, pain in urine]
+  jaundice:
+    kinds: [lab, ultrasound_ct]
+    phrases: [urine dark yellow, peshab peela, "@jaundice", yellow eyes, aankhen peeli, peeliya, chokh holud]
+  sugar_or_anaemia_bloods:
+    kinds: [lab]
+    phrases: [jodon mein bahut dard, joint pains, severe joint pains, lab mein sugar, bp bahut badh, sharab peete hain, chhodni hai, sugar badhi, sugar high, sugar control nahi, sugar 350, very thirsty, pyaas bahut, passing urine a lot,
+              khoon ki kami, looks pale, body white no blood, shareer peela safed, sugar vadhli, शुगर बढ़ी, sugar ekkuva,
+              sugar beshi, periods going on, mahwari mein bahut khoon,
+              periods mein bahut bleeding, mahina chal raha, bp badha, bp high, blood pressure high, bp 210, bp vadhla,
+              bp adhigamaa, sharab chhod, daru chhod, stopping alcohol, wants to quit, drinks daily]
+    excludes: ["@diarrhoea", slightly high on checking, prescription, dawai khatam, medicine over, tablets over, refill,
+               no medicine, dawai nahi le, monthly medicine, har mahine wali goli, har mahine wali goil, dawai continue,
+               mandulu kosam, oshudh nite]
+  tb_workup:
+    # sputum test + chest X-ray
+    kinds: [lab, xray]
+    phrases: [khansi theek nahi, lambi khansi, bahut dinon se khaansi, khaansi jaati hi nahi, khansi rukti hi nahi, khansi jaa hi nahi,
+              cough more than 2 weeks, cough for long, cough not going since weeks, romba naala irumal, chaala rojula nunchi daggu,
+              khup divsanpasun khokla, raat ko pasina, night sweats]
+    routes:
+      - name: cough_with_weight_loss
+        phrases: [wazan kam, weight loss, losing weight, vajan ghat, vajan kami, edai kuranjiduchu, baruvu taggindi]
+        requires: [["@cough", khansi, khaansi]]
+  sprain_xray:
+    kinds: [xray]
+    phrases: [sprain, ankle sprain, twisted ankle, moch, kalai mein dard, wrist pain after fall, hand pain after fall,
+              pair mud gaya, kaalu benkindi, kaal sulukku, paay murgala, girne ke baad]
+  suspected_fracture:
+    # X-ray + IM analgesia
+    kinds: [xray, injection]
+    phrases: [haddi toot, fracture, bone broken, bone seems broken, cannot stand, khadi nahi ho pa, khada nahi ho pa,
+              emuka virigindi]
+  deformed_limb:
+    kinds: [xray, complex_procedure]
+    phrases: [leg bent after fall, hand looks bent, haath tedha ho gaya, pair tedha, leg bent]
+  appendicitis_type:
+    kinds: [lab, ultrasound_ct]
+    phrases: [pet ke right side neeche dard, rght side neeche dard, पेट में दाईं तरफ़ नीचे दर्द, pain started near navel, right side lower, naabhi se shuru hoke right side, daayi taraf neeche dard,
+              valadhu pakkam keezha vali, valadhu vilaa kizha vali, kudi vaipu kinda noppi, ujvya baajula khali dukhtay]
+  gall_bladder_type:
+    kinds: [lab, ultrasound_ct]
+    phrases: [pain below right ribs, right upper stomach after oily food, right pasli ke neeche dard, daayi pasli ke neeche,
+              pet ke upar right side dard, dan pajorer niche byatha]
+  kidney_stone_type:
+    # lab + imaging + IM analgesia
+    kinds: [lab, ultrasound_ct, injection]
+    phrases: [pathri ka dard, pathri, stone pain, कमर के बग़ल में तेज़ दर्द, pain in side of back going to front, loin pain, coming in waves, kamar ke side mein bahut tez dard, aage tak jaata,
+              pasli ke neeche peeth mein, kambrechya baajula dukhtay, kambrechya baajula, mudhugu pakkam vali]
+  urine_retention:
+    kinds: [procedure, lab]
+    phrases: [peshab ruk gaya, pet phool gaya, urine stopped, not able to pass urine, lower belly full, peshab band, peshab nahi utar raha]
+  pelvic_infection:
+    kinds: [lab, ultrasound_ct]
+    phrases: ["@lower_abdominal_pain", pedu mein dard, lower tummy pain]
+    requires: [["@fever"]]
+    excludes: ["@urine_burning", burning while passing urine, urine mein burning, peshab karte samay jalan]
+  cellulitis:
+    kinds: [lab, injection]
+    phrases: [pair mein zakhm, zakhm hai, foot ulcer, ulcer with pus, badbu aa rahi, wound on foot not healing, pair laal aur garam, pair laal garam, laali upar badh rahi, redness spreading, paa lal, ghaav nahi bhar raha,
+              ghawv nahi bhar raha]
+  adult_diarrhoea_iv:
+    kinds: [iv_fluids, lab]
+    phrases: [rice water like stools, chawal ke paai jaise dast, loose motions 10 12 times, 10 12 times, das baarah baar dast, baarah baar dast, 10 12 baar dast, dast ho chuke, loose motions many times,
+              10 thadava vayitru pokku]
+    age_min: 12
+  persistent_vomiting:
+    kinds: [iv_fluids, lab]
+    phrases: [vomiting everything, jo bhi khaye, sab ulti ho, baar baar ulti, not able to keep anything down, emi tinna vaanthi]
+    age_min: 12
+  heart_failure:
+    kinds: [lab, xray, ecg]
+    phrases: [sleeps sitting up, baith ke sona padta, letne par saans nahi, lete hue saans nahi, cannot lie flat]
+    routes:
+      - name: exertional_breathless_leg_swelling
+        phrases: [breathing difficulty on exertion, kaam karne par saans chadh, chalne par saans phoolti, "@breathless"]
+        requires: [[pairon mein sujan, pairon mein soojan, pair sooje, pair sooj gaye, swelling in legs, feet swollen, legs swollen]]
+  breathless_nebuliser:
+    kinds: [injection]
+    phrases: ["@breathless"]
+    requires: [["@cough", balgam, sputum]]
+    excludes: ["@fever"]
+  rib_or_chest_wall_injury:
+    kinds: [xray]
+    phrases: [seene mein chot, chot ke baad pasli, pasli mein dard, paasli dukhti, rib pain after injury, chest wall injury]
+  child_some_dehydration:
+    # supervised ORS in the ORS corner (WHO Plan B)
+    kinds: [ors_plan_b]
+    phrases: [eyes slightly sunken, very thirsty, paani maang maang ke pee, paani jaldi jaldi pee, bechain hai paani, very thirsty drinking a lot, drinking eagerly,
+              thanni niraya kudikkudhu, neellu ekkuva taagutundi, paani khup pito, jol khachhe, aankhen thodi andar, bahut pyaas]
+    age_max: 12
+  child_chest_infection:
+    kinds: [xray, lab]
+    phrases: [breathing very fast, breathing fast, saans tez chal rahi, saans jaldi jaldi chal, breathing fast, shwasa vegamga, taratari shash]
+    age_max: 12
+  wheeze_nebuliser:
+    kinds: [injection]
+    phrases: [wheezing, whistling sound in chest, seeti jaisi awaaz, seeti ki awaaz, chhati mein ghar ghar, buke shnai]
+  dog_scratch_vaccine:
+    kinds: [injection]
+    phrases: [kutte ne kaat, kutte ne kaata, kutte ne, dog bite, dog bit, bitten by dog, bitten by street dog, kukka karichindi,
+              naai kadichiduchu, kukure kamrechhe, kukurre kamrechhe, kutra chavla]
+  deep_dog_bite:
+    # rabies vaccine + immunoglobulin infiltrated into the wound
+    kinds: [injection, procedure]
+    phrases: [daant gade, teeth marks deep, gehra ghaav, deep wound, aazhamaana kaayam, khol jakham]
+    requires: [[kutte, dog, kukka, naai, kukur, kutra, kadichiduchu, karichindi]]
+  cut_or_boil:
+    kinds: [procedure]
+    phrases: [kat gaya, cut, deep cut, needs stitches, boil, abscess, phoda, phunsi mein pus, phunsi mein mawaad, mawaad,
+              cheyyi tegindi, gadda, vettiduchu, painful swelling with pus, swelling wid pus, ghaav ho gaya, tanke,
+              gum swelling with pus, masoode mein sujan aur pus, gaal daant ki wajah se sooj, face swollen due to tooth,
+              face swollen dueee to tooth, katti vandhirukku, phora, kete, haat kaapla, phod aala]
+  foreign_body:
+    kinds: [procedure]
+    phrases: [something fell in eye, something in eye, bead in nose, something in ear, insect in ear, ear wax, kaan band,
+              dust in eye, seed in ear, in ear while playing, in nose while playing, kam sunai, kaadhu sariyaa kekkala,
+              aankh mein kuch, kaan mein kuch, naak mein kuch daal, kaan mein kuch daal, chokhe kichhu porechhe,
+              dolyat kahitari]
+    excludes: [kaan behta, kaan se paani, pus from ear, discharge]
+  palpitations_workup:
+    kinds: [ecg, lab]
+    phrases: [dil tez dhadakta, fast heartbeat, palpitations on and off, episodes of fast heartbeat, bjk dhorphor, buk dhorphor]
+  chest_burning_ecg:
+    kinds: [ecg]
+    phrases: [seene mein jalan, burning in chest, burning behind breastbone, nenju erichal, chhati mein jalan]
+  active_nose_bleed:
+    # nasal packing
+    kinds: [procedure]
+    phrases: [nakseer, naak se khoon, nose bleeding, nak diye rokto, mukku nunchi raktam, mookula ratham]
+    excludes: [ab band, ruk gaya, apne aap ruk, aaya tha, kabhi kabhi, ekhon bondho, porechhilo]

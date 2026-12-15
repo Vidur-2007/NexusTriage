@@ -1,0 +1,37 @@
+# Owner: C. NegEx-style negation (nexus/text/negation.py; Part C spec, step 4).
+# A lexicon hit is negated when a cue sits within `window` tokens of it, on the cue's side, in the same
+# clause (no , . ; ! ? between them in the original text and no `terminators` token in between), and
+# the cue is not part of the hit itself or of a `pseudo` phrase ("bukhar utar nahi raha" is not a
+# negation of fever). Negated hits are dropped and listed in TextAnalysis.negated.
+window: 3
+pre: ["no", not, without, denies, denied, never]        # English cue before the term: "no chest pain"
+post: [nahi, nahin, nai, na, ledu, ledhu, illa, nathi]  # post-position cue after it: "bukhar nahi hai"
+terminators: [hai, hain, h, aur, and, but, par, lekin, tha, thi, the, ho, raha, rahi, rahe, se]
+pseudo:
+  - utar nahi
+  - ruk nahi
+  - ruk nahi raha
+  - band nahi
+  - kam nahi
+  - theek nahi
+  - aaram nahi
+  - fark nahi
+  - fark nai
+  - koi fark nahi
+  - no relief
+  - no use
+  - not stopping
+  - not able
+  - nott able
+  - nothing serious
+  - not much
+  - no interest
+  - no improvement
+  - not improving
+  - not going
+  - andar nahi
+  - andar nai
+  - sahan nahi
+  - bardasht nahi
+  - neend nahi
+  - nahi mila

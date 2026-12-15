@@ -1,0 +1,16 @@
+code: RF_EYE_EMERGENCY
+definition: "Chemical/lime splash into the eye or sudden loss of vision"
+phrases:
+  en: [lime in eye, lime fell in eye, chemical in eye, chemical splash, acid in eye, sudden loss of vision,
+       suddenly cannot see, suddenly lost vision]
+  hinglish: [aankh mein chuna, aankh mein choona, chuna chala gaya, chuna pad gaya, aankh se dikhna band,
+             achanak dikhna band, ek aankh se dikhna band]
+  bn-latn: [chokhe chun]
+emit_threshold: 1.0
+examples_positive:
+  - "6 ghante pehle aankh mein chuna chala gaya"
+  - "didi ekhuni chokhe chun porechhe, tamon kichhu na"
+  - "humko thodi der pehle achanak ek aankh se dikhna band ho gaya aur eye flu ho gaya, tension ho rahi thi isliye aaye"
+examples_negative:
+  - "something fell in eye 3 hours back"
+  - "Sir patient cannot see far clearly for 1 year"

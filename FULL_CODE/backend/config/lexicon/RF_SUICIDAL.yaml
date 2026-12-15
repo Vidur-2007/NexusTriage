@@ -1,0 +1,21 @@
+code: RF_SUICIDAL
+definition: "Thoughts of self-harm or suicide, or a self-harm attempt (including a poisoning where the complaint mentions intent, e.g. after a quarrel / 'does not want to live')"
+phrases:
+  en: [thoughts of ending life, ending life, wants to die, does not want to live, want to die, suicide, suicidal, self harm,
+       cut own wrist, cut own wrist with blade]
+  hinglish: [jeene ki ichha nahi, jeene ki ichha nai, marne ke khayal, jeena nahi, jeena nahi chahta, khudkushi,
+             blade se haath ki nas kaat, nas kaat li, kalai kaat li, kalai kaat]
+  hi-deva: [मरने के ख़याल, ब्लेड से कलाई काट ली, कलाई काट ली]
+routes:
+  - name: poisoning_after_quarrel
+    phrases: ["@poison_taken"]
+    requires: [["@quarrel"]]
+emit_threshold: 1.0
+examples_positive:
+  - "I have thoughts of ending life, no interest in anything. not able to sleep"
+  - "sir hum blade se haath ki nas kaat li, raat bhar neend nai aati..."
+  - "ghar mein jhagda hua tha uske baad, inhone bahut saari goliyan kha li"
+  - "intlo godava ayyaka, consumed insecticide inka vaanthulu"
+examples_negative:
+  - "5 hafte se raat bhar neend nahi aati"
+  - "humko kal kutte ne kaat lia hai, bas kharonch hai"

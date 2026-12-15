@@ -1,0 +1,18 @@
+code: RF_DKA_SIGNS
+definition: "Diabetic with very high sugar plus vomiting, abdominal pain, deep fast breathing or drowsiness"
+phrases:
+  en: [sugar very high, very high sugar, sugar 500, sugar 400, diabetic, sugar high]
+  hinglish: [sugar bhot badhi, sugar bahut badhi, sugar badhi, sugar wale, sugar waleee, sugar 500 aa rahi]
+requires: [["@vomiting", "@abdominal_pain", stomach pain, tez saans, deep fast breathing, fast breathing, drowsy]]
+excludes: ["@weeks_duration"]
+context: [diabetic]
+emit_threshold: 1.0
+example_record: {known_conditions: "diabetes"}
+examples_positive:
+  - "1 din se sugar bhot badhi hai, ulti aur tez saans, thakan rehti hain"
+  - "kal se sugar wale hain, pet dard aur bahut kamzori, kamzori lag rahi hain, ultiyan ho rahi hain"
+  - "diabwtic, stomach pain and very weak from 2 days"
+  - "sugar 500 aa rahi hai, ulti aur tez saans, ultiyan ho rahi hain aur kamzori lag rabi hai"
+examples_negative:
+  - "mereko sugar badhi hui hai, pyaas bahut lagti hai"
+  - "Sir pls I have sugar high, tiredness and losing weight"

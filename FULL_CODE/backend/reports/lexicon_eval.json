@@ -1,0 +1,1075 @@
+{
+  "description": "Lexicon flags vs train_labels.red_flags (official labels). fit = 3-22 Aug (mined), holdout = 23-29 Aug (never mined). Flags come from analyse() alone: RF_HIGH_FEVER_INFANT counts only a reported fever (A's vital rule adds measured temperatures); B's model flags are not included.",
+  "config_hash": "8a20ad8133b9",
+  "lexicon_codes": [
+    "RF_ACUTE_ABDOMEN",
+    "RF_ACUTE_PSYCHOSIS_AGITATION",
+    "RF_ALTERED_SENSORIUM",
+    "RF_ANAPHYLAXIS",
+    "RF_BURNS_MAJOR",
+    "RF_CHEST_PAIN_CARDIAC",
+    "RF_CHILD_DANGER_SIGNS",
+    "RF_DENGUE_WARNING",
+    "RF_DKA_SIGNS",
+    "RF_ECLAMPSIA_SIGNS",
+    "RF_EYE_EMERGENCY",
+    "RF_HEAT_STROKE",
+    "RF_HIGH_FEVER_INFANT",
+    "RF_HYPOGLYCAEMIA",
+    "RF_MENINGITIS_SIGNS",
+    "RF_POISONING",
+    "RF_PREGNANCY_BLEEDING",
+    "RF_REDUCED_FETAL_MOVEMENT",
+    "RF_RESP_DISTRESS",
+    "RF_SCORPION_STING",
+    "RF_SEIZURE",
+    "RF_SEPSIS_SIGNS",
+    "RF_SEVERE_BLEEDING",
+    "RF_SEVERE_DEHYDRATION",
+    "RF_SNAKEBITE",
+    "RF_STROKE_SIGNS",
+    "RF_SUICIDAL",
+    "RF_TESTICULAR_TORSION",
+    "RF_THUNDERCLAP_HEADACHE",
+    "RF_TRAUMA_MAJOR"
+  ],
+  "analyse_mean_ms": 1.6,
+  "fit": {
+    "n_rows": 15922,
+    "n_true_flags": 762,
+    "micro_all_codes": {
+      "precision": 0.9986,
+      "recall": 0.9633,
+      "f1": 0.9806,
+      "tp": 734,
+      "fp": 1,
+      "fn": 28
+    },
+    "micro_lexicon_codes": {
+      "precision": 0.9986,
+      "recall": 0.9633,
+      "f1": 0.9806,
+      "tp": 734,
+      "fp": 1,
+      "fn": 28
+    },
+    "micro_all_codes_with_candidates": {
+      "precision": 0.0593,
+      "recall": 0.9633,
+      "f1": 0.1118,
+      "tp": 734,
+      "fp": 11636,
+      "fn": 28
+    },
+    "emergency_recall_any_flag": 0.8906,
+    "any_flag_precision_for_emergency": 1.0,
+    "per_code": {
+      "RF_ACUTE_ABDOMEN": {
+        "support": 25,
+        "tp": 25,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "RF_ACUTE_PSYCHOSIS_AGITATION": {
+        "support": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "RF_ALTERED_SENSORIUM": {
+        "support": 51,
+        "tp": 48,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.9412,
+        "f1": 0.9697,
+        "with_candidates": {
+          "precision": 0.8727,
+          "recall": 0.9412,
+          "f1": 0.9057
+        }
+      },
+      "RF_ANAPHYLAXIS": {
+        "support": 14,
+        "tp": 14,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 0.1867,
+          "recall": 1.0,
+          "f1": 0.3146
+        }
+      },
+      "RF_BURNS_MAJOR": {
+        "support": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "RF_CHEST_PAIN_CARDIAC": {
+        "support": 100,
+        "tp": 98,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.98,
+        "f1": 0.9899,
+        "with_candidates": {
+          "precision": 0.2874,
+          "recall": 0.98,
+          "f1": 0.4444
+        }
+      },
+      "RF_CHILD_DANGER_SIGNS": {
+        "support": 69,
+        "tp": 67,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.971,
+        "f1": 0.9853,
+        "with_candidates": {
+          "precision": 0.4718,
+          "recall": 0.971,
+          "f1": 0.6351
+        }
+      },
+      "RF_DENGUE_WARNING": {
+        "support": 37,
+        "tp": 36,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.973,
+        "f1": 0.9863,
+        "with_candidates": {
+          "precision": 0.0472,
+          "recall": 0.973,
+          "f1": 0.09
+        }
+      },
+      "RF_DKA_SIGNS": {
+        "support": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 0.0435,
+          "recall": 1.0,
+          "f1": 0.0833
+        }
+      },
+      "RF_ECLAMPSIA_SIGNS": {
+        "support": 13,
+        "tp": 13,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 0.0144,
+          "recall": 1.0,
+          "f1": 0.0284
+        }
+      },
+      "RF_EYE_EMERGENCY": {
+        "support": 6,
+        "tp": 5,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.8333,
+        "f1": 0.9091,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 0.8333,
+          "f1": 0.9091
+        }
+      },
+      "RF_HEAT_STROKE": {
+        "support": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "RF_HIGH_FEVER_INFANT": {
+        "support": 20,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 0.0043,
+          "recall": 1.0,
+          "f1": 0.0086
+        }
+      },
+      "RF_HYPOGLYCAEMIA": {
+        "support": 9,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "RF_MENINGITIS_SIGNS": {
+        "support": 9,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 0.2045,
+          "recall": 1.0,
+          "f1": 0.3396
+        }
+      },
+      "RF_POISONING": {
+        "support": 25,
+        "tp": 23,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.92,
+        "f1": 0.9583,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 0.92,
+          "f1": 0.9583
+        }
+      },
+      "RF_PREGNANCY_BLEEDING": {
+        "support": 27,
+        "tp": 23,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.8519,
+        "f1": 0.92,
+        "with_candidates": {
+          "precision": 0.105,
+          "recall": 0.8519,
+          "f1": 0.187
+        }
+      },
+      "RF_REDUCED_FETAL_MOVEMENT": {
+        "support": 10,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "RF_RESP_DISTRESS": {
+        "support": 60,
+        "tp": 59,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.9833,
+        "recall": 0.9833,
+        "f1": 0.9833,
+        "with_candidates": {
+          "precision": 0.9833,
+          "recall": 0.9833,
+          "f1": 0.9833
+        }
+      },
+      "RF_SCORPION_STING": {
+        "support": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "RF_SEIZURE": {
+        "support": 40,
+        "tp": 38,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.95,
+        "f1": 0.9744,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 0.95,
+          "f1": 0.9744
+        }
+      },
+      "RF_SEPSIS_SIGNS": {
+        "support": 28,
+        "tp": 25,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.8929,
+        "f1": 0.9434,
+        "with_candidates": {
+          "precision": 0.0054,
+          "recall": 0.8929,
+          "f1": 0.0107
+        }
+      },
+      "RF_SEVERE_BLEEDING": {
+        "support": 32,
+        "tp": 31,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9688,
+        "f1": 0.9841,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 0.9688,
+          "f1": 0.9841
+        }
+      },
+      "RF_SEVERE_DEHYDRATION": {
+        "support": 34,
+        "tp": 34,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 0.4198,
+          "recall": 1.0,
+          "f1": 0.5913
+        }
+      },
+      "RF_SNAKEBITE": {
+        "support": 28,
+        "tp": 28,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "RF_STROKE_SIGNS": {
+        "support": 33,
+        "tp": 30,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.9091,
+        "f1": 0.9524,
+        "with_candidates": {
+          "precision": 0.6383,
+          "recall": 0.9091,
+          "f1": 0.75
+        }
+      },
+      "RF_SUICIDAL": {
+        "support": 27,
+        "tp": 27,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.9474
+        }
+      },
+      "RF_TESTICULAR_TORSION": {
+        "support": 4,
+        "tp": 3,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571
+        }
+      },
+      "RF_THUNDERCLAP_HEADACHE": {
+        "support": 9,
+        "tp": 8,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.8889,
+        "f1": 0.9412,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 0.8889,
+          "f1": 0.9412
+        }
+      },
+      "RF_TRAUMA_MAJOR": {
+        "support": 32,
+        "tp": 31,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9688,
+        "f1": 0.9841,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 0.9688,
+          "f1": 0.9841
+        }
+      }
+    }
+  },
+  "holdout": {
+    "n_rows": 5533,
+    "n_true_flags": 254,
+    "micro_all_codes": {
+      "precision": 0.9826,
+      "recall": 0.8898,
+      "f1": 0.9339,
+      "tp": 226,
+      "fp": 4,
+      "fn": 28
+    },
+    "micro_lexicon_codes": {
+      "precision": 0.9826,
+      "recall": 0.8898,
+      "f1": 0.9339,
+      "tp": 226,
+      "fp": 4,
+      "fn": 28
+    },
+    "micro_all_codes_with_candidates": {
+      "precision": 0.0511,
+      "recall": 0.8898,
+      "f1": 0.0967,
+      "tp": 226,
+      "fp": 4195,
+      "fn": 28
+    },
+    "emergency_recall_any_flag": 0.814,
+    "any_flag_precision_for_emergency": 0.9887,
+    "per_code": {
+      "RF_ACUTE_ABDOMEN": {
+        "support": 11,
+        "tp": 11,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "RF_ACUTE_PSYCHOSIS_AGITATION": {
+        "support": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "RF_ALTERED_SENSORIUM": {
+        "support": 18,
+        "tp": 17,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.8947,
+        "recall": 0.9444,
+        "f1": 0.9189,
+        "with_candidates": {
+          "precision": 0.7391,
+          "recall": 0.9444,
+          "f1": 0.8293
+        }
+      },
+      "RF_ANAPHYLAXIS": {
+        "support": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 0.1613,
+          "recall": 1.0,
+          "f1": 0.2778
+        }
+      },
+      "RF_BURNS_MAJOR": {
+        "support": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "with_candidates": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "RF_CHEST_PAIN_CARDIAC": {
+        "support": 31,
+        "tp": 27,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.871,
+        "f1": 0.931,
+        "with_candidates": {
+          "precision": 0.2348,
+          "recall": 0.871,
+          "f1": 0.3699
+        }
+      },
+      "RF_CHILD_DANGER_SIGNS": {
+        "support": 25,
+        "tp": 22,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.88,
+        "f1": 0.9362,
+        "with_candidates": {
+          "precision": 0.5,
+          "recall": 0.88,
+          "f1": 0.6377
+        }
+      },
+      "RF_DENGUE_WARNING": {
+        "support": 12,
+        "tp": 10,
+        "fp": 2,
+        "fn": 2,
+        "precision": 0.8333,
+        "recall": 0.8333,
+        "f1": 0.8333,
+        "with_candidates": {
+          "precision": 0.0379,
+          "recall": 0.8333,
+          "f1": 0.0725
+        }
+      },
+      "RF_DKA_SIGNS": {
+        "support": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 0.0968,
+          "recall": 1.0,
+          "f1": 0.1765
+        }
+      },
+      "RF_ECLAMPSIA_SIGNS": {
+        "support": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 0.0066,
+          "recall": 1.0,
+          "f1": 0.0131
+        }
+      },
+      "RF_EYE_EMERGENCY": {
+        "support": 3,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 0.6667,
+          "f1": 0.8
+        }
+      },
+      "RF_HEAT_STROKE": {
+        "support": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "RF_HIGH_FEVER_INFANT": {
+        "support": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 0.003,
+          "recall": 1.0,
+          "f1": 0.0059
+        }
+      },
+      "RF_HYPOGLYCAEMIA": {
+        "support": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "RF_MENINGITIS_SIGNS": {
+        "support": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 0.0625,
+          "recall": 1.0,
+          "f1": 0.1176
+        }
+      },
+      "RF_POISONING": {
+        "support": 14,
+        "tp": 9,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1.0,
+        "recall": 0.6429,
+        "f1": 0.7826,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 0.6429,
+          "f1": 0.7826
+        }
+      },
+      "RF_PREGNANCY_BLEEDING": {
+        "support": 10,
+        "tp": 8,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "with_candidates": {
+          "precision": 0.1039,
+          "recall": 0.8,
+          "f1": 0.1839
+        }
+      },
+      "RF_REDUCED_FETAL_MOVEMENT": {
+        "support": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "with_candidates": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "RF_RESP_DISTRESS": {
+        "support": 11,
+        "tp": 11,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 0.9167,
+          "recall": 1.0,
+          "f1": 0.9565
+        }
+      },
+      "RF_SCORPION_STING": {
+        "support": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "RF_SEIZURE": {
+        "support": 19,
+        "tp": 17,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.8947,
+        "f1": 0.9444,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 0.8947,
+          "f1": 0.9444
+        }
+      },
+      "RF_SEPSIS_SIGNS": {
+        "support": 9,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 0.0053,
+          "recall": 1.0,
+          "f1": 0.0105
+        }
+      },
+      "RF_SEVERE_BLEEDING": {
+        "support": 3,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 0.6667,
+          "f1": 0.8
+        }
+      },
+      "RF_SEVERE_DEHYDRATION": {
+        "support": 12,
+        "tp": 10,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.8333,
+        "f1": 0.9091,
+        "with_candidates": {
+          "precision": 0.4167,
+          "recall": 0.8333,
+          "f1": 0.5556
+        }
+      },
+      "RF_SNAKEBITE": {
+        "support": 9,
+        "tp": 8,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.8889,
+        "f1": 0.9412,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 0.8889,
+          "f1": 0.9412
+        }
+      },
+      "RF_STROKE_SIGNS": {
+        "support": 10,
+        "tp": 9,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9,
+        "f1": 0.9474,
+        "with_candidates": {
+          "precision": 0.6923,
+          "recall": 0.9,
+          "f1": 0.7826
+        }
+      },
+      "RF_SUICIDAL": {
+        "support": 15,
+        "tp": 14,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9333,
+        "f1": 0.9655,
+        "with_candidates": {
+          "precision": 0.7778,
+          "recall": 0.9333,
+          "f1": 0.8485
+        }
+      },
+      "RF_TESTICULAR_TORSION": {
+        "support": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "RF_THUNDERCLAP_HEADACHE": {
+        "support": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "RF_TRAUMA_MAJOR": {
+        "support": 14,
+        "tp": 14,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "with_candidates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      }
+    }
+  },
+  "targets": {
+    "holdout_micro_f1": 0.9339,
+    "micro_f1_target": 0.7,
+    "micro_f1_met": true,
+    "precision_target": 0.85,
+    "precision_min_support": 10,
+    "codes_below_precision_target": {
+      "RF_DENGUE_WARNING": 0.8333
+    },
+    "codes_not_emitted": [],
+    "precision_met": false
+  },
+  "fit_missed_emergency_complaints": [
+    {
+      "complaint": "dikhana hai",
+      "count": 4
+    },
+    {
+      "complaint": "na",
+      "count": 3
+    },
+    {
+      "complaint": "??",
+      "count": 3
+    },
+    {
+      "complaint": "check",
+      "count": 2
+    },
+    {
+      "complaint": "patient not able to explain",
+      "count": 2
+    },
+    {
+      "complaint": "OPD",
+      "count": 2
+    },
+    {
+      "complaint": "merreko 2 din se BP high hai, chakkar aa rahe hain",
+      "count": 1
+    },
+    {
+      "complaint": "mujhe aaj subah se dhadkan tez hai, saans phool rahi hai",
+      "count": 1
+    },
+    {
+      "complaint": "4 ghante se heartbeat fsat hai, breathing problem hai, chakkar aa rahe hain",
+      "count": 1
+    },
+    {
+      "complaint": "I have BP very high, feeling giddy",
+      "count": 1
+    },
+    {
+      "complaint": "my father has difficulty in breahting for 3 days. cough",
+      "count": 1
+    },
+    {
+      "complaint": "muihe saans lene mein taklif hai aur shareer m",
+      "count": 1
+    },
+    {
+      "complaint": "mujhe paanch djn se saans phool rahi hai aur shareer mein jaan nahi aur badan garam hai, bukhar hai",
+      "count": 1
+    },
+    {
+      "complaint": "majhya aaila 2 divsapasun dham lagtoy, ashaktpana aahe aani khokla aahe",
+      "count": 1
+    },
+    {
+      "complaint": "medical store pe bp 210 aaya tha aur chakkar aa rahe hain...",
+      "count": 1
+    },
+    {
+      "complaint": "breathlessness from 4 days + no energy, coughing",
+      "count": 1
+    },
+    {
+      "complaint": "inko 2 din se khansi hai, bukhar chadh raha hai",
+      "count": 1
+    },
+    {
+      "complaint": "mujhe 4 din se saans lene mein dikkqt hain bukhar hai",
+      "count": 1
+    },
+    {
+      "complaint": "en ammavukku 3 naala irumal irukku, kaaichal irukku appuram sorvaa irukku",
+      "count": 1
+    },
+    {
+      "complaint": "heartbeat fast hai, breathing problem hai",
+      "count": 1
+    },
+    {
+      "complaint": "C/O blacked ouut x 6d, kindly see, just give medicine",
+      "count": 1
+    },
+    {
+      "complaint": "mujhe dhak dhak ho rahi hai. medical store se dawai li, aaram nahi mila",
+      "count": 1
+    },
+    {
+      "complaint": "saans phool rahhi h, kamzori hai, sukhi khaansi hai",
+      "count": 1
+    },
+    {
+      "complaint": "mereko subah se dhak dhak ho rahi hai aur breathing problem hai, chakkar aa raha h",
+      "count": 1
+    },
+    {
+      "complaint": "doctor sahab mujhe chaar din se saans lene mein taklif hain aur badan garam hai, bukhar hai, gaon se aaye hain",
+      "count": 1
+    },
+    {
+      "complaint": "BP was 210 at medical store x 3 days. head pain",
+      "count": 1
+    },
+    {
+      "complaint": "asdf",
+      "count": 1
+    },
+    {
+      "complaint": "mereko 5 din se breathing problem hai aur weakness hai, zyada kuch nahi hai",
+      "count": 1
+    },
+    {
+      "complaint": "papa ko subah se heartbeat fast hai. gaon se bus mein aaye hain. kaam pe jaaja hai jaldi",
+      "count": 1
+    },
+    {
+      "complaint": "mereko sukhi khansi h, fever aa rha h, thakan hai",
+      "count": 1
+    }
+  ]
+}
