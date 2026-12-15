@@ -92,30 +92,33 @@ def test_contract_fields() -> None:
     assert a.flags == []
 
 
-# Master spec Section 12: the demo cases whose flags come from the complaint.
-DEMO_FLAGS = [
-    ("OPD-NQZ6G5N3", "RF_ANAPHYLAXIS"),
-    ("OPD-4SS70U83", "RF_CHEST_PAIN_CARDIAC"),
-    ("OPD-V8J0EPC7", "RF_CHILD_DANGER_SIGNS"),
-    ("OPD-Q8K71VHX", "RF_SNAKEBITE"),
-    ("OPD-209AAQYY", "RF_SNAKEBITE"),
+# Master spec Section 12: the text part of all eight demo cases (exact flag sets from the complaint).
+DEMO_TEXT = [
+    ("OPD-NQZ6G5N3", {"RF_ANAPHYLAXIS"}),
+    ("OPD-4SS70U83", {"RF_CHEST_PAIN_CARDIAC"}),
+    ("OPD-V8J0EPC7", {"RF_CHILD_DANGER_SIGNS", "RF_HIGH_FEVER_INFANT"}),
+    ("OPD-Q8K71VHX", {"RF_SNAKEBITE"}),
+    ("OPD-209AAQYY", {"RF_SNAKEBITE"}),
+    ("OPD-JTJBNK4A", set()),
+    ("OPD-K0VZAJJD", set()),
+    ("OPD-SBTCTQO1", set()),
 ]
 
 
 @pytest.mark.data
-@pytest.mark.parametrize(("visit_id", "code"), DEMO_FLAGS)
-def test_demo_case_flags(real_data: Path, visit_id: str, code: str) -> None:
+@pytest.mark.parametrize(("visit_id", "codes"), DEMO_TEXT)
+def test_demo_case_flags(real_data: Path, visit_id: str, codes: set[str]) -> None:
     df = read_intake_csv(real_data / "intake_train.csv")
     rec = records_from_frame(df[df["visit_id"] == visit_id])[0]
-    assert code in {f.code for f in analyse(rec, CFG).flags}
+    assert {f.code for f in analyse(rec, CFG).flags} == codes
 
 
 @pytest.mark.data
-def test_demo_cases_without_text_flags(real_data: Path) -> None:
+def test_demo_case_8_is_a_locked_eye_complaint(real_data: Path) -> None:
     df = read_intake_csv(real_data / "intake_train.csv")
-    for visit_id in ("OPD-JTJBNK4A", "OPD-K0VZAJJD", "OPD-SBTCTQO1"):
-        rec = records_from_frame(df[df["visit_id"] == visit_id])[0]
-        assert analyse(rec, CFG).flags == []
+    a = analyse(records_from_frame(df[df["visit_id"] == "OPD-SBTCTQO1"])[0], CFG)
+    assert (a.complaint_category, a.specialty_locked, a.dept_hint) == ("eye", True, "Ophthalmology")
+    assert a.level1_signs == []
 
 
 @pytest.mark.data
