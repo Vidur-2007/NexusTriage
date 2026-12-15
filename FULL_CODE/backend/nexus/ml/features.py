@@ -11,7 +11,9 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 from scipy import sparse
+from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction import DictVectorizer
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.preprocessing import StandardScaler
@@ -21,6 +23,8 @@ from nexus.contracts import CleanVitals, IntakeRecord, RuleFloor, TextAnalysis
 from nexus.rules import rule_floor
 from nexus.text import analyse
 from nexus.vitals import clean_vitals
+
+FloatArray = NDArray[np.float64]
 
 
 @dataclass
@@ -123,6 +127,8 @@ class FeatureEncoder:
         )
         self.structured = DictVectorizer(sparse=True)
         self.scaler = StandardScaler(with_mean=False)
+        self.svd_components = int(options.get("svd_components", 0))
+        self.svd: Any = None
 
     @staticmethod
     def _structured(table: pd.DataFrame) -> list[dict[str, Any]]:
@@ -136,7 +142,38 @@ class FeatureEncoder:
         self.word.fit(table["complaint"])
         self.history.fit(table["history"])
         self.scaler.fit(self.structured.fit_transform(self._structured(table)))
+        if self.svd_components:
+            matrix = self.char.transform(table["complaint"])
+            count = min(self.svd_components, matrix.shape[0] - 1, matrix.shape[1] - 1)
+            if count > 0:
+                self.svd = TruncatedSVD(n_components=count, n_iter=3, random_state=42).fit(matrix)
         return self
+
+    def dense(self, frame: FeatureFrame, *, text: bool = False) -> FloatArray:
+        """Unscaled structured features for EBM; optional text SVD for the XGBoost challenger."""
+        values = self.structured.transform(self._structured(frame.table)).toarray()
+        if text and self.svd is not None:
+            values = np.column_stack(
+                [values, self.svd.transform(self.char.transform(frame.table["complaint"]))]
+            )
+        return np.asarray(values, dtype=float)
+
+    def names(self, *, dense: bool = False, text: bool = False) -> list[str]:
+        """Names match each matrix exactly; SVD components are labelled as aggregate text."""
+        structured = list(self.structured.get_feature_names_out())
+        if dense:
+            extra = (
+                [f"text_svd_{i}" for i in range(self.svd.n_components)]
+                if text and self.svd is not None
+                else []
+            )
+            return structured + extra
+        return (
+            [f"char:{x}" for x in self.char.get_feature_names_out()]
+            + [f"word:{x}" for x in self.word.get_feature_names_out()]
+            + [f"history:{x}" for x in self.history.get_feature_names_out()]
+            + structured
+        )
 
     def transform(self, frame: FeatureFrame) -> Any:
         """Return CSR features with exactly the fitted vocabulary and column order."""

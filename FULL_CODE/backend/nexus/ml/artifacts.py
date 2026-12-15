@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +18,8 @@ from nexus.config import BACKEND_DIR, Settings
 from nexus.ml.blend import combine
 from nexus.ml.calibrate import Calibrator
 from nexus.ml.features import FeatureEncoder, FeatureFrame, build_features
-from nexus.ml.registry import FloatArray, Model, cat_frame, emergency_probability
+from nexus.ml.registry import FloatArray, Model, emergency_probability
+from nexus.ml.tasks import TaskHead, prepare
 
 
 def feature_signature(cfg: Settings) -> str:
@@ -62,16 +63,26 @@ class Bundle:
     cat_columns: list[str]
     signature: str
     severity_priors: dict[str, float]
+    heads: dict[str, TaskHead] = field(default_factory=dict)
+    stacker: Any = None
+    stacker_names: list[str] = field(default_factory=list)
+    conformal: Any = None
+    neighbors: Any = None
+    fit_samples: list[dict[str, Any]] = field(default_factory=list)
+    conformal_records: Any = None
+    audit: dict[str, Any] = field(default_factory=dict)
 
-    def probabilities(self, frame: FeatureFrame, names: list[str]) -> FloatArray:
+    def probabilities(
+        self, frame: FeatureFrame, names: list[str], inputs: dict[str, Any] | None = None
+    ) -> FloatArray:
         """Calibrated emergency probabilities for each enabled, trained estimator."""
         unknown = set(names) - self.models.keys()
         if unknown:
             raise ValueError(f"Models not present in artifact; retrain first: {sorted(unknown)}")
-        matrix = self.encoder.transform(frame) if any(n != "catboost" for n in names) else None
+        prepared = inputs or prepare(frame, self.encoder, self.cat_columns)
         result = []
         for name in names:
-            values = cat_frame(frame, self.cat_columns) if name == "catboost" else matrix
+            values = prepared[name]
             raw = emergency_probability(self.models[name], values)
             result.append(self.calibrators[name].predict(raw))
         return np.asarray(np.column_stack(result), dtype=float)
@@ -82,13 +93,24 @@ class Bundle:
         names: list[str],
         method: str,
         weights_override: dict[str, float] | None = None,
+        inputs: dict[str, Any] | None = None,
     ) -> tuple[FloatArray, FloatArray, FloatArray]:
         """Return blend, individual scores and weights; renormalise disabled votes."""
-        probabilities = self.probabilities(frame, names)
+        probabilities = self.probabilities(frame, names, inputs)
         weights = np.asarray([(weights_override or self.weights)[n] for n in names], dtype=float)
         if not np.isfinite(weights).all() or np.any(weights < 0):
             raise ValueError("Model weights must be finite and nonnegative")
         weights = weights / weights.sum() if weights.sum() else np.full(len(names), 1 / len(names))
+        if method == "stacking":
+            from nexus.ml.stacking import meta_features
+
+            if self.stacker is None or names != self.stacker_names:
+                raise ValueError("Stacker model list changed; retrain or select weighted_average")
+            return (
+                emergency_probability(self.stacker, meta_features(probabilities, frame)),
+                probabilities,
+                weights,
+            )
         return combine(probabilities, weights, method), probabilities, weights
 
 

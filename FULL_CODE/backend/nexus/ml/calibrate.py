@@ -21,6 +21,7 @@ class Calibrator:
     def fit(self, probabilities: FloatArray, truth: Any) -> Calibrator:
         """Fit only on out-of-fold scores from the fitting period."""
         self.prior = float(np.mean(truth))
+        self.estimator = None
         if len(np.unique(probabilities)) > 1 and len(np.unique(truth)) > 1:
             self.estimator = IsotonicRegression(out_of_bounds="clip", y_min=0, y_max=1)
             self.estimator.fit(probabilities, truth)

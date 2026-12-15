@@ -1,29 +1,53 @@
-# Part B. Calibration is fitted inside the training period, never on the holdout.
+# Part B: only trained model outputs participate in the cost-based decision.
 seed: 42
 folds: 5
 threads: 4
+tasks_enabled: true
+min_flag_positives: 10
 blend_method: weighted_average
-# Selected by official full-pipeline development score; reference models remain visible.
-blend_weights: {logreg: 0.0, lightgbm: 0.0, catboost: 1.0}
+calibration_days: 3
+conformal_alpha: 0.10
+min_selection_recall: 0.953488
+counterfactual_budget_ms: 100
+counterfactual_max: 3
+similar_cases: 5
 features:
-  char_max_features: 120000
-  word_max_features: 40000
-  history_max_features: 20000
+  char_max_features: 80000
+  word_max_features: 30000
+  history_max_features: 12000
   min_df: 3
+  svd_components: 256
 models:
   logreg:
     enabled: true
+    solver: lbfgs
     C: 2.0
-    max_iter: 500
+    max_iter: 600
+    tol: 0.001
   lightgbm:
     enabled: true
-    n_estimators: 180
+    n_estimators: 160
     learning_rate: 0.05
     num_leaves: 23
     min_child_samples: 35
   catboost:
     enabled: true
-    iterations: 220
+    iterations: 180
     depth: 6
     learning_rate: 0.05
+  xgboost:
+    enabled: true
+    n_estimators: 140
+    max_depth: 5
+    learning_rate: 0.05
+  ebm:
+    enabled: true
+    interactions: 0
+    outer_bags: 4
+    max_rounds: 350
+    early_stopping_rounds: 30
+    smoothing_rounds: 20
+    max_bins: 128
 flag_thresholds: {}
+experiments:
+  cost_weighted: true

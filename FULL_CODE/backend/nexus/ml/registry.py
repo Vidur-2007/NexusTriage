@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Protocol, cast
+import inspect
+from typing import Any, Protocol
 
 import numpy as np
 import pandas as pd
@@ -17,15 +18,17 @@ class Model(Protocol):
     """Common estimator surface; model-specific input preparation is handled outside."""
 
     classes_: Any
+    name: str
 
     def fit(self, X: Any, y: Any) -> Any: ...  # noqa: N803
     def predict_proba(self, X: Any) -> Any: ...  # noqa: N803
+    def explain(self, X: Any) -> Any: ...  # noqa: N803
 
 
 def enabled_names(options: dict[str, Any]) -> list[str]:
     """Reject unknown enabled models instead of silently pretending they were trained."""
     names = [name for name, item in options.get("models", {}).items() if item.get("enabled", False)]
-    unknown = set(names) - {"logreg", "lightgbm", "catboost"}
+    unknown = set(names) - {"logreg", "lightgbm", "catboost", "xgboost", "ebm"}
     if unknown:
         raise ValueError(f"Unsupported enabled models: {sorted(unknown)}")
     if not names:
@@ -33,22 +36,24 @@ def enabled_names(options: dict[str, Any]) -> list[str]:
     return names
 
 
-def create(name: str, options: dict[str, Any]) -> Model:
-    """Construct an unweighted, seeded estimator; costs belong to A's decision module."""
+def create(name: str, options: dict[str, Any]) -> Any:
+    """Construct the native learner; the named Estimator adapter supplies the Model protocol."""
     params = {k: v for k, v in options["models"][name].items() if k != "enabled"}
     seed, threads = int(options.get("seed", 42)), int(options.get("threads", 4))
     if name == "logreg":
         from sklearn.linear_model import LogisticRegression
 
-        return cast(Model, LogisticRegression(solver="saga", random_state=seed, **params))
+        if "C" in params and "alpha" in inspect.signature(LogisticRegression).parameters:
+            params["alpha"] = 1 / params.pop("C")
+        return LogisticRegression(random_state=seed, **params)
     if name == "lightgbm":
         from lightgbm import LGBMClassifier
 
-        return cast(Model, LGBMClassifier(random_state=seed, n_jobs=threads, verbosity=-1, **params))
+        return LGBMClassifier(random_state=seed, n_jobs=threads, verbosity=-1, **params)
     if name == "catboost":
         from catboost import CatBoostClassifier
 
-        model: Model = CatBoostClassifier(
+        model = CatBoostClassifier(
             random_seed=seed,
             thread_count=threads,
             verbose=False,
@@ -57,6 +62,14 @@ def create(name: str, options: dict[str, Any]) -> Model:
             **params,
         )
         return model
+    if name == "xgboost":
+        from xgboost import XGBClassifier
+
+        return XGBClassifier(tree_method="hist", random_state=seed, n_jobs=threads, **params)
+    if name == "ebm":
+        from interpret.glassbox import ExplainableBoostingClassifier
+
+        return ExplainableBoostingClassifier(random_state=seed, n_jobs=threads, **params)
     raise ValueError(f"Unknown model: {name}")
 
 

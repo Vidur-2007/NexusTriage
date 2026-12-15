@@ -24,6 +24,8 @@ from nexus.contracts import CleanVitals, IntakeRecord, ModelOutput, ModelVote, R
 from nexus.ml.artifacts import Bundle, feature_signature
 from nexus.ml.features import FeatureFrame, build_features
 from nexus.ml.registry import enabled_names
+from nexus.ml.request_context import remember
+from nexus.ml.tasks import prepare
 
 log = logging.getLogger(__name__)
 
@@ -56,7 +58,9 @@ def predict(rec: IntakeRecord, vitals: CleanVitals, text: TextAnalysis, floor: R
     if bundle is None:
         return _stub_output(rec.arrival_mode)
     frame = build_features(pd.DataFrame(), [text], [vitals], cfg=cfg, records=[rec], floors=[floor])
-    return _outputs(frame, bundle, cfg)[0]
+    output = _outputs(frame, bundle, cfg)[0]
+    remember([rec], [output])
+    return output
 
 
 def predict_frame(df: pd.DataFrame) -> list[ModelOutput]:
@@ -67,7 +71,11 @@ def predict_frame(df: pd.DataFrame) -> list[ModelOutput]:
     bundle = _bundle(cfg)
     if bundle is None:
         return [_stub_output(str(mode)) for mode in df["arrival_mode"]]
-    return _outputs(build_features(df, cfg=cfg), bundle, cfg)
+    from nexus.pipeline import records_from_frame
+
+    outputs = _outputs(build_features(df, cfg=cfg), bundle, cfg)
+    remember(records_from_frame(df), outputs)
+    return outputs
 
 
 @lru_cache(maxsize=2)
@@ -102,23 +110,51 @@ def _bundle(cfg: Settings) -> Bundle | None:
 def _outputs(frame: FeatureFrame, bundle: Bundle, cfg: Settings) -> list[ModelOutput]:
     names = enabled_names(cfg.models)
     method = str(cfg.models.get("blend_method", "weighted_average"))
-    probabilities, per_model, weights = bundle.predict(frame, names, method, cfg.models.get("blend_weights"))
+    inputs = prepare(frame, bundle.encoder, bundle.cat_columns)
+    probabilities, per_model, weights = bundle.predict(
+        frame, names, method, cfg.models.get("blend_weights"), inputs
+    )
+    active_names = set(names)
+    head_values = {
+        name: head.predict(inputs, active_names)
+        for name, head in bundle.heads.items()
+        if active_names.intersection(head.models)
+    }
     outputs = []
     for row, p in enumerate(probabilities):
         active_weights = weights
         if method == "safety_max":
             active_weights = np.asarray(per_model[row] == per_model[row].max(), dtype=float)
             active_weights /= active_weights.sum()
+        severity = {k: bundle.severity_priors[k] for k in ("3", "4", "5")}
+        if "severity" in head_values:
+            severity = dict.fromkeys(("3", "4", "5"), 0.0)
+            for col, label in enumerate(bundle.heads["severity"].classes):
+                severity[label] = float(head_values["severity"][row, col])
+        departments = {"General Medicine": 1.0}
+        if "department" in head_values:
+            departments = {
+                label: float(head_values["department"][row, col])
+                for col, label in enumerate(bundle.heads["department"].classes)
+            }
+        votes = [
+            ModelVote(model=n, p_emergency=float(per_model[row, i]), weight=float(active_weights[i]))
+            for i, n in enumerate(names)
+        ]
+        if method == "stacking":
+            votes = [v.model_copy(update={"weight": 0.0}) for v in votes]
+            votes.append(ModelVote(model="stacker", p_emergency=float(p), weight=1.0))
         outputs.append(
             ModelOutput(
                 p_emergency=float(p),
-                p_level_given_non_emergency={k: bundle.severity_priors[k] for k in ("3", "4", "5")},
-                dept_probs={"General Medicine": 1.0},
-                flag_probs={},
-                votes=[
-                    ModelVote(model=n, p_emergency=float(per_model[row, i]), weight=float(active_weights[i]))
-                    for i, n in enumerate(names)
-                ],
+                p_level_given_non_emergency=severity,
+                dept_probs=departments,
+                flag_probs={
+                    name.split(":", 1)[1]: float(values[row, 1])
+                    for name, values in head_values.items()
+                    if name.startswith("flag:")
+                },
+                votes=votes,
                 blend_method=method,
                 manifest_version=bundle.version,
             )
