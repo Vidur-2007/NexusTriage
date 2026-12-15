@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Eraser, Send } from 'lucide-react'
+import { Eraser, Loader2, Send } from 'lucide-react'
 import { useEffect, useImperativeHandle, type Ref } from 'react'
 import { useForm, useWatch, type UseFormReturn } from 'react-hook-form'
 import type { TriageRequest, VitalName } from '@/api/types'
@@ -86,20 +86,24 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
           <label htmlFor="age_years" className={labelCls}>{t('form.age')}</label>
           <input id="age_years" inputMode="numeric" autoComplete="off" className={cn(field, 'tabular')} aria-invalid={!!formState.errors.age_years} {...register('age_years')} />
         </div>
-        <div className={cn(!showMonths && 'invisible')} aria-hidden={!showMonths}>
-          <label htmlFor="age_months" className={labelCls}>{t('form.ageMonths')}</label>
-          <input id="age_months" inputMode="numeric" autoComplete="off" tabIndex={showMonths ? 0 : -1} className={cn(field, 'tabular')} {...register('age_months')} />
+        {/* One slot for months (under 2 y) or pregnancy (F 15–49): never both, and the form never changes height. */}
+        <div className="min-h-[4.75rem]">
+          {showPregnant ? (
+            <>
+              <span className={labelCls}>{t('form.pregnant')}</span>
+              <Segmented form={form} name="pregnant" options={['Y', 'N', 'unknown'] as const} labels={{ Y: 'Yes', N: 'No', unknown: 'Unsure' }} />
+            </>
+          ) : (
+            <div className={cn(!showMonths && 'invisible')} aria-hidden={!showMonths}>
+              <label htmlFor="age_months" className={labelCls}>{t('form.ageMonths')}</label>
+              <input id="age_months" inputMode="numeric" autoComplete="off" tabIndex={showMonths ? 0 : -1} className={cn(field, 'tabular')} {...register('age_months')} />
+            </div>
+          )}
         </div>
         <div className="col-span-2">
           <span className={labelCls}>{t('form.sex')}</span>
           <Segmented form={form} name="sex" options={['M', 'F', 'Other'] as const} labels={{ M: 'Male', F: 'Female', Other: 'Other' }} />
         </div>
-        {showPregnant && (
-          <div className="col-span-2">
-            <span className={labelCls}>{t('form.pregnant')}</span>
-            <Segmented form={form} name="pregnant" options={['Y', 'N', 'unknown'] as const} labels={{ Y: 'Yes', N: 'No', unknown: 'Unknown' }} />
-          </div>
-        )}
         <div className="col-span-2">
           <span className={labelCls}>{t('form.arrival')}</span>
           <Segmented form={form} name="arrival_mode" options={ARRIVAL_MODES} labels={{ 'walk-in': 'Walk-in', 'brought by family': 'Family', 'ambulance-referred': 'Ambulance' }} />
@@ -182,7 +186,8 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
 
       <div className="flex items-center gap-2">
         <Button type="submit" variant="primary" size="lg" disabled={pending} className="flex-1">
-          <Send aria-hidden className="size-4" /> {pending ? t('form.triaging') : t('form.triage')}
+          {pending ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Send aria-hidden className="size-4" />} {t('form.triage')}
+          {pending && <span className="sr-only">{t('form.triaging')}</span>}
           <kbd className="tabular ml-1 rounded bg-bg/15 px-1.5 text-[11px]">Enter</kbd>
         </Button>
         <Button variant="ghost" size="lg" onClick={() => { reset(EMPTY_FORM); setFocus('age_years') }} aria-label="Clear form (Esc)">

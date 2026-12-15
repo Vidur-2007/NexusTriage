@@ -1,5 +1,5 @@
 import { Command } from 'cmdk'
-import { Contrast, Focus, Gauge, Languages, ListChecks, Moon, Stethoscope, Sun, UserRound } from 'lucide-react'
+import { Contrast, Presentation, Focus, Gauge, Languages, ListChecks, Moon, Stethoscope, Sun, UserRound } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { useDemoCases } from '@/api/hooks'
 import type { MotionLevel } from '@/design/motion'
@@ -74,6 +74,22 @@ export default function CommandPalette() {
           </Command.Group>
         )}
         <Command.Group heading="Settings" className={group}>
+          <Command.Item
+            value="demo mode presentation judges"
+            onSelect={() =>
+              run(() => {
+                const on = !ui.demoMode
+                ui.setDemoMode(on)
+                if (on) {
+                  navigate('/console')
+                  ui.setPendingDemo(1)
+                }
+              })
+            }
+            className={item}
+          >
+            <Presentation aria-hidden className="size-4" /> {ui.demoMode ? 'Leave demo mode' : 'Start demo mode (8 cases in order)'}
+          </Command.Item>
           <Command.Item value="toggle focus mode" onSelect={() => run(ui.toggleFocus)} className={item}><Focus aria-hidden className="size-4" /> {ui.focusMode ? 'Leave' : 'Enter'} focus mode</Command.Item>
           {(['nurse', 'doctor'] as const).map((r) => (
             <Command.Item key={r} value={`role ${r}`} onSelect={() => run(() => ui.setRole(r))} className={item}>

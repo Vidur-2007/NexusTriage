@@ -10,6 +10,7 @@ import { cn } from '@/lib/cn'
 import { useT } from '@/i18n'
 import { useUi } from '@/store/ui'
 import { DemoMenu } from './console/DemoMenu'
+import { DemoStrip } from './console/DemoStrip'
 import { MiniBar } from './console/MiniBar'
 import { IntakeForm, type IntakeFormHandle } from './console/IntakeForm'
 import { ResultCard, type ActionNote } from './console/ResultCard'
@@ -46,6 +47,7 @@ export function Component() {
   const triage = useTriage()
   const demo = useDemoCases()
   const focusMode = useUi((s) => s.focusMode)
+  const demoMode = useUi((s) => s.demoMode)
   const [result, setResult] = useState<TriageResult | null>(null)
   const [record, setRecord] = useState<TriageRequest | null>(null)
   const [level, setLevel] = useState<LevelOrAbstain | null>(null)
@@ -68,9 +70,12 @@ export function Component() {
         visitId.current = null
         const m = levelMeta(r.level)
         setAnnounce(r.level === 'ABSTAIN' ? 'Cannot assess. Send to nurse now.' : `Level ${r.level}, ${m.name}. ${r.department}.`)
-        // Stacked layout (phones, small tablets): bring the result into view.
-        if (window.matchMedia('(max-width: 1023px)').matches)
-          requestAnimationFrame(() => document.getElementById('result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+        // Bring the level badge into view if it isn't (stacked layout on phones; a scrolled page on a 768 px projector).
+        requestAnimationFrame(() => {
+          const el = document.getElementById('result')
+          const top = el?.getBoundingClientRect().top ?? 0
+          if (el && (top < 56 || top > window.innerHeight * 0.6)) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        })
       },
       onError: (e) => toast.error(e instanceof ApiError ? `Triage failed: ${String(e.detail)}` : 'Could not reach the triage server'),
     })
@@ -82,12 +87,15 @@ export function Component() {
     setResult(null)
     setLevel(null)
     setHighlight([])
-    toast.message(`Demo case ${c.id} loaded`, { description: `${c.title} · press Enter to triage` })
+    useUi.getState().setDemoCase(c.id)
+    // In demo mode the strip already says which case this is.
+    if (!useUi.getState().demoMode) toast.message(`Demo case ${c.id} loaded`, { description: `${c.title} · press Enter to triage` })
     requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('form[aria-label="Intake form"] button[type="submit"]')?.focus())
   }, [])
 
   const clear = useCallback(() => {
     formRef.current?.clear()
+    useUi.getState().setDemoCase(null)
     visitId.current = null
     setResult(null)
     setLevel(null)
@@ -111,11 +119,28 @@ export function Component() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.altKey && /^Digit[1-8]$/.test(e.code)) {
+      const { demoMode, demoCase } = useUi.getState()
+      if (demoMode && e.altKey && (e.code === 'KeyN' || e.code === 'KeyP')) {
+        // Step through the cases in order (e.code: Alt+N types "˜" on a Mac keyboard).
+        const step = e.code === 'KeyN' ? 1 : -1
+        const i = (demo.data?.findIndex((d) => d.id === demoCase) ?? -1) + step
+        const c = demo.data?.[demoCase == null ? 0 : i]
+        if (c) {
+          e.preventDefault()
+          loadCase(c)
+        }
+      } else if (e.altKey && /^Digit[1-8]$/.test(e.code)) {
         const c = demo.data?.[Number(e.code.slice(5)) - 1]
         if (c) {
           e.preventDefault()
           loadCase(c)
+        }
+      } else if (e.key === 'Enter' && !e.altKey && (document.activeElement === document.body || document.activeElement == null)) {
+        // "Press Enter to triage" must work even when focus was lost (e.g. the palette closing restores it elsewhere).
+        const form = document.querySelector<HTMLFormElement>('form[aria-label="Intake form"]')
+        if (form && !document.querySelector('[role="dialog"]')) {
+          e.preventDefault()
+          form.requestSubmit()
         }
       } else if (e.key === 'Escape' && !document.querySelector('[role="dialog"]')) {
         clear()
@@ -143,7 +168,7 @@ export function Component() {
   const demoError = demo.isError ? (demo.error instanceof ApiError && demo.error.status === 503 ? 'Demo cases need the data pack on the server.' : 'Could not load demo cases.') : undefined
 
   return (
-    <div className="mx-auto max-w-[1440px]">
+    <div className="mx-auto min-h-[calc(100dvh-4rem)] max-w-[1440px]">
       <header className="mb-6 flex flex-wrap items-center gap-3">
         <h1 className="mr-auto font-display text-3xl font-semibold tracking-tight">{t('console.title')}</h1>
         <DemoMenu cases={demo.data} onPick={loadCase} error={demoError} />
@@ -162,7 +187,8 @@ export function Component() {
           )}
         </section>
       </div>
-      <MiniBar level={triage.isPending ? null : level} targetId="result" />
+      {demoMode ? <DemoStrip cases={demo.data} level={result ? level : null} onPick={loadCase} /> : <MiniBar level={triage.isPending ? null : level} targetId="result" />}
+      {demoMode && <div aria-hidden className="h-28" />}
     </div>
   )
 }

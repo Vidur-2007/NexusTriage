@@ -86,6 +86,31 @@ State of main when this ran: Part A merged (#1); Part C still on its branch; Par
   - Still to do by hand: a real Android phone, and a run with Wi-Fi switched off.
 - [ ] PR to main: not opened. Part D merges last, and Parts B and C aren't on main yet.
 
+## Phase 5: demo polish (partial; run 2026-12-15 on part-d/frontend)
+Phase 5 assumes Part A is integrating on main; it isn't yet (main = Part A only). So this ran on this branch with the mocks, which carry the Section 12 cases, and the fixes go in with the Part D PR instead of separate `fix/d-*` PRs.
+- [x] Demo mode. Ctrl/⌘+K → "Start demo mode" opens the console with case 1 loaded.
+  - A strip shows "Demo n / 8", the case title, what it shows, and the expected level, with a ✓ when the result matches.
+  - Keys: Alt+N / Alt+P step through the cases in order; Alt+1…8 jumps; Enter triages; Esc clears. Prev/next/exit buttons too.
+  - Demo mode survives a reload; turn it off from the palette or the ✕.
+  - On desktop the strip sits over the result column, so the form and its Triage button stay visible.
+- [x] Demo script timed in Chromium at 1920×1080 and 1366×768 (projector sizes):
+  - All 8 cases land at the expected level.
+  - Each step: load a case 11–30 ms; triage 80–92 ms; open a page 23–136 ms; rules "SpO2 88" 0.5 s; replay start 0.24 s. Nothing over 1 s.
+  - No console errors and no horizontal overflow on console, rules, safety or queue.
+  - The ≈5-minute talk time depends on the presenter, so it isn't measured here.
+- Fixes found by the walkthrough:
+  - Enter didn't triage after the palette closed: closing it put focus back where it was opened from. Enter now submits the form whenever nothing has focus.
+  - At 1366×768 the page ended up scrolled past the level badge and rule banner. After a triage the result's top is scrolled into view whenever it's off screen, at any width.
+  - Layout shift:
+    - The Pregnant row appearing (F 15–49) pushed the whole form down; it now shares the months slot, since the two never apply together.
+    - The Triage button keeps its label and shows a spinner instead of "Triaging…".
+    - The console page is at least one screen tall.
+    - Console CLS is 0.005 at 1920×1080 and 0.048 at 1366×768 (the footer moving below a growing result, not the card).
+  - Mock highlight spans for cases 1 and 6 were one character off. They're now computed from the text, with a test (`src/mocks/fixtures/demo.test.ts`).
+- [x] Backup recording: 63 s at 1920×1080, landing scroll then demo mode through all 8 cases and the safety page. Saved outside the repo at `build-specs/demo-backup/nexus-triage-demo-backup.webm` (WebM; plays in Chrome/VLC). It's recorded on mocks, so the "mock API" badge shows. Re-record on the real API once demo cases are served.
+- [ ] Still needs main: walking the demo on integrated main with the real API (demo cases, replay, live config change of the missed-emergency cost → ABSTAIN rate).
+- Budgets after Phase 5: `/console` 245 KB, `/` 227 KB + 3D 275 KB (gzip). Vitest 43 green; Playwright green on mocks and the real API.
+
 ## Wave 1 (Phases 0–2)
 - [x] tokens
 - [x] motion system

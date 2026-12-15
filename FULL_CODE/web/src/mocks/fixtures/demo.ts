@@ -5,7 +5,7 @@
  * until the console runs against the real API (the real rows live in the gitignored data pack).
  */
 import type { DemoCase, IntakeRecord, TriageResult } from '@/api/types'
-import { buildResult, lexiconFlag, redFlagRule, vitalsFor } from './build'
+import { buildResult, lexiconFlag, redFlagRule, spanOf, vitalsFor } from './build'
 import abstainJson from './triage_abstain.json'
 import chestPainJson from './triage_chest_pain.json'
 import fahrenheitJson from './triage_fahrenheit.json'
@@ -76,8 +76,8 @@ const r1: TriageResult = {
     shap_top: [
       { feature: 'SpO2 87', value: 1.21, span: null },
       { feature: 'systolic BP 66', value: 1.08, span: null },
-      { feature: "word: 'breathing problem'", value: 0.64, span: [130, 147] },
-      { feature: "word: 'gir gayi'", value: 0.37, span: [96, 104] },
+      { feature: "word: 'breathing problem'", value: 0.64, span: spanOf(rec(0).chief_complaint!, 'breathing problem') },
+      { feature: "word: 'gir gayi'", value: 0.37, span: spanOf(rec(0).chief_complaint!, 'gir gayi') },
     ],
     counterfactuals: [{ change: 'SBP 66 → 95, SpO2 87 → 95', new_level: 2, note: 'anaphylaxis flag still forces Level 2' }],
     similar_cases: [
@@ -189,7 +189,7 @@ const r6: TriageResult = {
     reasons: ['102.7 in the °C box read as °F → 39.3 °C', ...fahr.explanation!.reasons],
     shap_top: [
       { feature: 'temperature 39.3 °C', value: 0.34, span: null },
-      { feature: "word: 'chal nahi pa rahi'", value: 0.22, span: [52, 69] },
+      { feature: "word: 'chal nahi pa rahi'", value: 0.22, span: spanOf(rec(5).chief_complaint!, 'chal nahi pa rahi') },
       { feature: 'walk-in', value: -0.41, span: null },
     ],
     counterfactuals: [{ change: 'Temp 39.3 → 38.5 °C', new_level: 4, note: 'amber temperature rule no longer fires' }],
