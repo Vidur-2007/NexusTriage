@@ -27,7 +27,10 @@ def model(**dept_probs: float) -> ModelOutput:
 
 def analysis(cfg: Settings, rec_kw: dict[str, Any], **update: Any) -> tuple[Any, TextAnalysis]:
     rec = make_record(**rec_kw)
-    return rec, text_stage.analyse(rec, cfg).model_copy(update=update)
+    # Start from a neutral category so each case sets only what it tests (Part C's real analyse() now
+    # puts the fixture complaint "knee pain for 2 months" in the locked injury category -> Orthopaedics).
+    base = {"complaint_category": "", "specialty_locked": False, "dept_hint": None}
+    return rec, text_stage.analyse(rec, cfg).model_copy(update={**base, **update})
 
 
 GM = {"General Medicine": 0.7, "Dermatology": 0.3}
