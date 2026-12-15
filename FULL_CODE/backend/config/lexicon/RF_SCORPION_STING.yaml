@@ -5,7 +5,7 @@ requires: [["@sweating", "@vomiting", "@cold_limbs", "@breathless", pasina, than
 routes:
   - name: any_sting_child
     phrases: ["@scorpion", bichhu ne dank, bichhoo ne kaata, scorpion bite]
-    age_max: 12
+    age_max: 15
 emit_threshold: 1.0
 examples_positive:
   - "humko 2 ghante pehle bichhu ne dank mara h aur ulti ho rahi hai, haath pair thande pad gaye hain, sahan nahi ho raha"

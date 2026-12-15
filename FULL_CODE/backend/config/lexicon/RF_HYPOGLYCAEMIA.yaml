@@ -3,7 +3,7 @@ definition: "Diabetic on insulin/sugar tablets with sweating, shaking, odd behav
 phrases: ["@hypo_words", shaking and sweating after insulin, insulin ke baad kaanp, skipped food, took sugar tablet and skipped food,
           khana nahi khaya sugar ki goli li, sugar ki goli li aur thanda pasina, sugar low ho gayi]
 excludes: ["@alcohol"]
-context: [on_insulin_or_sulfonylurea, diabetic]
+context: [on_insulin_or_sulfonylurea]
 emit_threshold: 1.0
 example_record: {known_conditions: "diabetes", current_medications: "insulin injection"}
 examples_positive:
