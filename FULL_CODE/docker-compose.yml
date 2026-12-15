@@ -1,0 +1,40 @@
+# Nexus Triage: API + web (owner A). From FULL_CODE/:  docker compose up --build
+# API http://localhost:8000/api (docs /docs), web http://localhost:5173.
+# The data pack must be in FULL_CODE/data/ first (README: "Where the data goes"); it is mounted read-only.
+# No Docker? See README "Run without Docker" (start.ps1 / start.sh).
+name: nexus-triage
+
+services:
+  api:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/FULL_CODE/data:ro
+      - ./models:/app/FULL_CODE/models:ro
+      - ./docs:/app/FULL_CODE/docs:ro
+      - ./results:/app/FULL_CODE/results     # holdout scores for /api/metrics; batch outputs land here
+      - api-state:/app/state                 # SQLite queue + audit log (nexus.db)
+    environment:
+      NEXUS_DB_PATH: /app/state/nexus.db
+    restart: unless-stopped
+
+  web:
+    image: node:22-alpine
+    working_dir: /web
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./web:/web
+      - web-node-modules:/web/node_modules
+    environment:
+      VITE_API_URL: http://localhost:8000    # the browser calls the API on the host port
+      VITE_USE_MOCKS: "false"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  api-state:
+  web-node-modules:

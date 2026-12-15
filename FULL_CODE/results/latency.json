@@ -1,0 +1,19 @@
+{
+  "endpoint": "POST /api/triage",
+  "n": 1000,
+  "mode": "HTTP server at http://127.0.0.1:8766",
+  "enqueue_and_audit": true,
+  "explain": true,
+  "records": "holdout sample, seed 0",
+  "git_sha": "9f0c0ef",
+  "config_hash": "3be6dc2837fa",
+  "models": "stub",
+  "measured": "2026-12-15T19:23:25",
+  "p50_ms": 4.7,
+  "p95_ms": 6.39,
+  "p99_ms": 13.06,
+  "max_ms": 39.3,
+  "pipeline_p50_ms": 0.23,
+  "pipeline_p95_ms": 0.35,
+  "note": "p*_ms: client wall time per request; pipeline_*: TriageResult.latency_ms (stages only, without HTTP, explanation, queue and audit)"
+}

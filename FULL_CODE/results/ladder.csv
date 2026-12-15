@@ -1,3 +1,11 @@
 run_id,git_sha,config_hash,manifest_version,split,primary,recall,safety,dept_acc,flag_f1,abstain_rate,notes
 20261215-173846-holdout,nogit,7e50461b63fa,stub,holdout,0.403771,0.711628,0.346962,0.509332,0.023346,0.196277,"stubs: explain,ml,sim,text"
 20261215-173850-holdout-baseline,nogit,7e50461b63fa,baseline,holdout,0.456895,0.539535,0.416208,0.643909,0.348718,0.013194,official baseline (ladder row 0)
+20261215-183038-holdout,963aec1,54cf209e5944,stub,holdout,0.403407,0.711628,0.346412,0.508993,0.023346,0.196096,"Phase 1: full primer rules + cost decision (B/C stubs), escalate_on_doubt=true"
+20261215-183042-holdout,963aec1,55208116c169,stub,holdout,0.404112,0.711628,0.347513,0.509442,0.023346,0.196096,"Phase 1: same, escalate_on_doubt=false"
+20261215-183046-holdout-baseline,963aec1,54cf209e5944,baseline,holdout,0.456895,0.539535,0.416208,0.643909,0.348718,0.013194,official baseline (ladder row 0)
+20261215-183306-holdout,9bb86e8,3f6a00afc627,stub,holdout,0.427465,0.67907,0.394878,0.523898,0.023346,0.122718,Phase 1: all primer rules + floor-conditioned cost decision (B/C stubs)
+20261215-184139-holdout,3efe8a0,97b03076a6c0,stub,holdout,0.427465,0.67907,0.394878,0.523898,0.023346,0.122718,Phase 2: routing on C categories; API Wave 1 (B/C stubs)
+20261215-190356-holdout,3e05fda,0c1eb6232520,stub,holdout,0.427465,0.67907,0.394878,0.523898,0.023346,0.122718,"Phase 2: departments, flags, API, queue/audit"
+20261215-192409-holdout,9f0c0ef,3be6dc2837fa,stub,holdout,0.427465,0.67907,0.394878,0.523898,0.023346,0.122718,"Phase 3: queue replay, batch, packaging (B/C stubs)"
+20261215-213518-holdout,fa2ab64,3be6dc2837fa,stub,holdout,0.427465,0.67907,0.394878,0.523898,0.023346,0.122718,"Phase 4: pre-merge check (B/C stubs)"

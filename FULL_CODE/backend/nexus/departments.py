@@ -1,17 +1,34 @@
 """Department routing (primer Section 5; ``departments.yaml``).
 
 Input: record, ``TextAnalysis``, ``ModelOutput`` and the final level.
-Output: one of the 13 department names, or "" for ABSTAIN.
-Level 1/2 -> Emergency/Casualty. Level 3-5: the model's most likely non-emergency department,
-overridden by a specialty-locked complaint (eye/ENT/dental/skin/injury/surgical at any age), then
-infants < 3 months and children < 12 with a medical complaint -> Paediatrics, then pregnancy with
-an obstetric complaint -> Obstetrics & Gynaecology.
+Output: one of the 13 department names in ``departments.yaml`` (= ``data/departments.csv``), or ""
+for ABSTAIN.
+
+Order of precedence:
+1. ABSTAIN -> ""; Level 1/2 -> Emergency/Casualty (every L1/L2, whatever the complaint).
+2. A specialty-locked complaint (eye/ENT/dental/skin/injury/surgical) -> ``text.dept_hint`` at any age.
+3. Infant < 3 months -> Paediatrics.
+4. Child < 12 with a medical complaint (C's category ``medical``/``chest_tb``; without a category,
+   a medical department from the model) -> Paediatrics.
+5. Pregnant (Y) with an obstetric complaint -> Obstetrics & Gynaecology.
+6. Otherwise the model's most likely department (never Emergency/Casualty), else the default.
 """
 
 from __future__ import annotations
 
-from nexus.config import Settings
+from nexus.config import DepartmentsConfig, Settings
 from nexus.contracts import IntakeRecord, LevelOrAbstain, ModelOutput, TextAnalysis
+
+
+def _model_choice(model: ModelOutput, valid: set[str], dc: DepartmentsConfig) -> str:
+    probs = {d: p for d, p in model.dept_probs.items() if d in valid}
+    return max(probs, key=lambda d: (probs[d], d)) if probs else dc.default_department
+
+
+def _is_medical(text: TextAnalysis, dept: str, dc: DepartmentsConfig) -> bool:
+    if text.complaint_category:
+        return text.complaint_category in dc.medical_categories
+    return dept in dc.medical_departments
 
 
 def route(
@@ -24,14 +41,14 @@ def route(
     if level in (1, 2):
         return dc.emergency_department
     valid = {d for d in dc.departments if d != dc.emergency_department}
-    probs = {d: p for d, p in model.dept_probs.items() if d in valid}
-    dept = max(probs, key=lambda d: probs[d]) if probs else dc.default_department
-    if text.specialty_locked and text.dept_hint in valid:
+    locked = text.specialty_locked or text.complaint_category in dc.specialty_locked_categories
+    if locked and text.dept_hint in valid:
         return str(text.dept_hint)
+    dept = _model_choice(model, valid, dc)
     if rec.age < dc.infant_paediatrics_below_years:
         return dc.paediatrics_department
-    if rec.age < dc.paediatric_age_cutoff and dept in dc.medical_departments:
+    if rec.age < dc.paediatric_age_cutoff and _is_medical(text, dept, dc):
         return dc.paediatrics_department
-    if rec.pregnant == "Y" and text.complaint_category == "obg":
+    if rec.pregnant == "Y" and text.complaint_category in dc.obg_categories:
         return dc.obg_department
     return dept

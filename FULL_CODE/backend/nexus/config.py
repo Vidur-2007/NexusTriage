@@ -2,7 +2,7 @@
 
 Inputs: the YAML files (A's typed sections plus B's and C's files, kept as plain dicts) and
 ``NEXUS_*`` environment variables (``NEXUS_CONFIG_DIR``, ``NEXUS_DATA_DIR``, ``NEXUS_MODELS_DIR``,
-``NEXUS_RESULTS_DIR``).
+``NEXUS_RESULTS_DIR``, ``NEXUS_DB_PATH``).
 Output: one immutable-by-convention ``Settings`` object with a short SHA-256 ``config_hash`` over the
 YAML content, so every result and score can name the exact configuration that produced it.
 ``get_settings()`` is cached; ``reload_settings()`` clears the cache (``POST /api/config/reload``).
@@ -22,7 +22,7 @@ import yaml
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from nexus.contracts import Level
+from nexus.contracts import Level, LevelOrAbstain
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 FULL_CODE_DIR = BACKEND_DIR.parent
@@ -30,7 +30,7 @@ DEFAULT_CONFIG_DIR = BACKEND_DIR / "config"
 TOOLS_DIR = BACKEND_DIR / "tools"
 
 # Top-level YAML files with a typed section here (owner A). Everything else is kept as a dict.
-_TYPED_FILES = {"paths", "costs", "vitals", "rules", "departments", "policy"}
+_TYPED_FILES = {"paths", "costs", "vitals", "rules", "departments", "policy", "demo"}
 # Other known top-level files (owners B and C); missing files default to {}.
 _DICT_FILES = {"models", "sim", "llm"}
 # Sub-directories loaded as {file stem: content} (owner C).
@@ -108,9 +108,13 @@ class Rule(BaseModel):
     vital: str
     op: Literal["<", "<=", ">", ">=", "between", "in"]
     value: float | tuple[float, float] | None = None
+    value_per_year: float = 0.0  # threshold = value + value_per_year x completed years (PALS)
     age_min: float | None = None
     age_max: float | None = None
+    age_min_months: int | None = None
+    age_max_months: int | None = None
     pregnant: bool | None = None
+    requires_flag: str | None = None  # rule fires only if this RF_ code is in text.flags
     emits_flag: str | None = None
     reason: str
     primer_ref: str
@@ -129,12 +133,15 @@ class DepartmentsConfig(BaseModel):
     infant_paediatrics_below_years: float
     paediatrics_department: str
     medical_departments: list[str]
+    medical_categories: list[str] = Field(default_factory=lambda: ["medical", "chest_tb"])
+    obg_categories: list[str] = Field(default_factory=lambda: ["obg"])
     specialty_locked_categories: list[str]
     obg_department: str
 
 
 class PolicyConfig(BaseModel):
     abstain_min_floor: int = 3
+    condition_on_floor: bool = True
     drop_flags_when_level_ge_3: bool = True
     escalate_on_doubt: bool = True
     default_flag_threshold: float = 0.5
@@ -143,6 +150,27 @@ class PolicyConfig(BaseModel):
     deescalation_requires_role: str = "doctor"
     override_requires_reason: bool = True
     pipeline_version: str = "1.0.0"
+    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
+    queue_target_minutes: dict[str, float | None] = Field(default_factory=dict)
+    batch_max_mb: float = 20.0
+
+
+class DemoExpected(BaseModel):
+    level: LevelOrAbstain
+    department: str | None = None
+    red_flags: list[str] | None = None
+
+
+class DemoCaseConfig(BaseModel):
+    id: int
+    visit_id: str
+    title: str
+    shows: str
+    expected: DemoExpected
+
+
+class DemoConfig(BaseModel):
+    cases: list[DemoCaseConfig] = Field(default_factory=list)
 
 
 class Settings(BaseSettings):
@@ -154,6 +182,7 @@ class Settings(BaseSettings):
     data_dir: Path | None = None
     models_dir: Path | None = None
     results_dir: Path | None = None
+    db_path: Path | None = None
 
     paths: PathsConfig
     costs: CostsConfig
@@ -161,6 +190,7 @@ class Settings(BaseSettings):
     rules: RulesConfig
     departments: DepartmentsConfig
     policy: PolicyConfig
+    demo: DemoConfig = Field(default_factory=DemoConfig)
     models: dict[str, Any] = Field(default_factory=dict)
     sim: dict[str, Any] = Field(default_factory=dict)
     llm: dict[str, Any] = Field(default_factory=dict)
@@ -184,6 +214,11 @@ class Settings(BaseSettings):
     @property
     def resolved_results_dir(self) -> Path:
         return self.results_dir or (FULL_CODE_DIR / self.paths.results_dir).resolve()
+
+    @property
+    def resolved_db_path(self) -> Path:
+        """SQLite file for the queue and audit log (``NEXUS_DB_PATH``; default backend/nexus.db)."""
+        return self.db_path or BACKEND_DIR / "nexus.db"
 
     @property
     def submission_path(self) -> Path:

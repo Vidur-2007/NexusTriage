@@ -1,0 +1,96 @@
+"""Per-request helpers shared by the routers: database, audit actor, queue hub and the queue clock."""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from datetime import datetime, timedelta
+from typing import Any
+
+from fastapi import FastAPI
+from starlette.requests import HTTPConnection
+
+from nexus.config import get_settings
+from nexus.db import Database
+from nexus.db.queue import Actor
+
+
+class QueueHub:
+    """Fan-out of queue events to every connected WebSocket (all on the server's event loop)."""
+
+    def __init__(self) -> None:
+        self._clients: set[asyncio.Queue[dict[str, Any]]] = set()
+
+    def subscribe(self) -> asyncio.Queue[dict[str, Any]]:
+        q: asyncio.Queue[dict[str, Any]] = asyncio.Queue()
+        self._clients.add(q)
+        return q
+
+    def unsubscribe(self, q: asyncio.Queue[dict[str, Any]]) -> None:
+        self._clients.discard(q)
+
+    def publish(self, event: dict[str, Any]) -> None:
+        for q in list(self._clients):
+            q.put_nowait(event)
+
+
+class QueueClock:
+    """The time the queue measures waits against.
+
+    Wall-clock time normally. While a replay runs (and after it, until stopped) it is the replayed
+    day's time, advancing ``speed`` times faster than the wall clock, so waits and overdue flags in a
+    replay look like that day's.
+    """
+
+    def __init__(self) -> None:
+        self._anchor: tuple[datetime, float, float] | None = None  # (sim start, wall start, speed)
+
+    def now(self) -> datetime:
+        if self._anchor is None:
+            return datetime.now()
+        start, wall, speed = self._anchor
+        return start + timedelta(seconds=(time.monotonic() - wall) * speed)
+
+    def follow(self, start: datetime, speed: float) -> None:
+        self._anchor = (start, time.monotonic(), speed)
+
+    def reset(self) -> None:
+        self._anchor = None
+
+    @property
+    def replaying(self) -> bool:
+        return self._anchor is not None
+
+
+def database(conn: HTTPConnection) -> Database:
+    db: Database = conn.app.state.db
+    return db
+
+
+def hub(conn: HTTPConnection) -> QueueHub:
+    h: QueueHub = conn.app.state.hub
+    return h
+
+
+def clock(conn: HTTPConnection) -> QueueClock:
+    c: QueueClock = conn.app.state.clock
+    return c
+
+
+def now(conn: HTTPConnection) -> datetime:
+    """Current queue time (wall clock, or the replayed day's clock)."""
+    return clock(conn).now()
+
+
+def manifest_version(conn: HTTPConnection) -> str:
+    return str(getattr(conn.app.state, "manifest_version", "unknown"))
+
+
+def actor_for_app(app: FastAPI, role: str) -> Actor:
+    """Who did it, under which config and models (for the audit log)."""
+    manifest = str(getattr(app.state, "manifest_version", "unknown"))
+    return Actor(role=role, config_hash=get_settings().config_hash, manifest_version=manifest)
+
+
+def actor(conn: HTTPConnection, role: str) -> Actor:
+    return actor_for_app(conn.app, role)

@@ -44,21 +44,28 @@ def cost_matrix(costs: CostsConfig) -> dict[str, dict[TruthClass, float]]:
     return {opt: {t: case_cost(opt, t, costs) for t in truths} for opt in URGENCY_ORDER}
 
 
-def truth_probabilities(model: ModelOutput) -> dict[TruthClass, float]:
-    """P(E) and P(t) = (1 - P(E)) * P(t | not E), renormalised over 3/4/5."""
+def truth_probabilities(model: ModelOutput, max_level: int = 5) -> dict[TruthClass, float]:
+    """P(E) and P(t) = (1 - P(E)) * P(t | not E) for t in 3/4/5.
+
+    With ``max_level`` < 5 (``policy.condition_on_floor``), non-emergency mass is renormalised over the
+    levels the rule floor allows (t <= max_level): a reading that caps the floor at Level 3 says the true
+    level is not 4 or 5. Falls back to all three levels when the model puts no mass there.
+    """
     p_e = min(max(model.p_emergency, 0.0), 1.0)
-    cond = model.p_level_given_non_emergency
-    total = sum(cond.get(k, 0.0) for k in ("3", "4", "5")) or 1.0
-    return {
-        "E": p_e,
-        "3": (1 - p_e) * cond.get("3", 0.0) / total,
-        "4": (1 - p_e) * cond.get("4", 0.0) / total,
-        "5": (1 - p_e) * cond.get("5", 0.0) / total,
-    }
+    cond = {str(k): max(v, 0.0) for k, v in model.p_level_given_non_emergency.items()}
+    keys = [k for k in ("3", "4", "5") if int(k) <= max_level and cond.get(k, 0.0) > 0]
+    if not keys:
+        keys = ["3", "4", "5"]
+    total = sum(cond.get(k, 0.0) for k in keys) or 1.0
+    probs: dict[TruthClass, float] = {"E": p_e, "3": 0.0, "4": 0.0, "5": 0.0}
+    for k in keys:
+        probs[k] = (1 - p_e) * cond.get(k, 0.0) / total  # type: ignore[index]
+    return probs
 
 
-def _expected_costs(options: list[str], model: ModelOutput, costs: CostsConfig) -> dict[str, float]:
-    probs = truth_probabilities(model)
+def _expected_costs(
+    options: list[str], probs: dict[TruthClass, float], costs: CostsConfig
+) -> dict[str, float]:
     return {opt: round(sum(p * case_cost(opt, t, costs) for t, p in probs.items()), 6) for opt in options}
 
 
@@ -86,7 +93,8 @@ def choose(floor: RuleFloor, model: ModelOutput, gate: GateResult, cfg: Settings
     if not gate.assessable:
         return Decision(level=ABSTAIN, expected_costs={}, allowed_options=[ABSTAIN], reason=gate.reason)
     options = _allowed_options(floor, cfg)
-    costs = _expected_costs(options, model, cfg.costs)
+    cap = floor.max_allowed_level if cfg.policy.condition_on_floor else 5
+    costs = _expected_costs(options, truth_probabilities(model, cap), cfg.costs)
     if floor.level1_fired:
         return Decision(level=1, expected_costs=costs, allowed_options=options, reason="Level-1 rule fired")
     if floor.max_allowed_level <= 2:

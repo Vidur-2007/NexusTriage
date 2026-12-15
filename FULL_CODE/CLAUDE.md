@@ -27,6 +27,7 @@ Checks (CI runs the same):
 Run:
     python -m nexus run --split holdout          # writes results/<run_id>/score.json + ladder row
     python -m nexus baseline                     # official baseline on the holdout (ladder row 0)
+    python -m nexus serve                        # API on http://127.0.0.1:8000/api (docs at /docs)
     python -m nexus run --input ../data/intake_test.csv --out ../../submission/H1_predictions.csv
 
 ## Code rules
