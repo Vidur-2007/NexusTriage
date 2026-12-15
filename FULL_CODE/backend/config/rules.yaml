@@ -1,0 +1,95 @@
+# Owner: A. Primer Section 3 rules as data; nexus/rules.py is a generic engine over this list.
+# Schema: id, step (A=L1, B=L2, C=amber L3, D=L4 floor), max_level, vital
+#   (bp_systolic | bp_diastolic | pulse_bpm | temp_c | spo2_pct | red_flag | text_sign | doubt),
+#   op (< <= > >= between), value (number, or [lo, hi] for between, inclusive),
+#   age_min (years, inclusive), age_max (years, exclusive), pregnant (true -> only pregnant == Y),
+#   emits_flag (optional RF_ code), reason (template: {value}, {code}, {sign}), primer_ref.
+# Phase 0 holds the rules the official baseline already applies, plus the red-flag and level-1-sign
+# hooks. Phase 1 adds: A.SPO2_LT_90_RESP, A.PALS_HYPOTENSION (<10 y), A.HR_LT_60_UNDER_8,
+# B.INFANT_TEMP_LT_36, D.INFANT_NEVER_L5.
+rules:
+  # ---- Step A: Level 1
+  - {id: A.SPO2_LT_85, step: A, max_level: 1, vital: spo2_pct, op: "<", value: 85,
+     reason: "SpO2 {value} < 85 → Level 1", primer_ref: "Primer 3A"}
+  - {id: A.SBP_LT_80, step: A, max_level: 1, vital: bp_systolic, op: "<", value: 80, age_min: 10,
+     reason: "Systolic BP {value} < 80 at age ≥ 10 → Level 1", primer_ref: "Primer 3A"}
+  - {id: A.LEVEL1_SIGN, step: A, max_level: 1, vital: text_sign, op: "in", value: null,
+     reason: "Level-1 sign in complaint: {sign} → Level 1", primer_ref: "Primer 3A"}
+  # ---- Step B: Level 2
+  - {id: B.RED_FLAG, step: B, max_level: 2, vital: red_flag, op: "in", value: null,
+     reason: "Red flag {code} → at least Level 2", primer_ref: "Primer 3B / 4"}
+  - {id: B.SPO2_LT_92, step: B, max_level: 2, vital: spo2_pct, op: "<", value: 92,
+     reason: "SpO2 {value} < 92 → at least Level 2", primer_ref: "Primer 3B"}
+  - {id: B.TEMP_LE_35, step: B, max_level: 2, vital: temp_c, op: "<=", value: 35.0,
+     reason: "Temperature {value} °C ≤ 35.0 → at least Level 2", primer_ref: "Primer 3B"}
+  - {id: B.HR_LT3M_GT_180, step: B, max_level: 2, vital: pulse_bpm, op: ">", value: 180, age_max: 0.25,
+     reason: "Heart rate {value} > 180 under 3 months → at least Level 2", primer_ref: "Primer 3B"}
+  - {id: B.HR_3M_3Y_GT_160, step: B, max_level: 2, vital: pulse_bpm, op: ">", value: 160, age_min: 0.25, age_max: 3,
+     reason: "Heart rate {value} > 160 at 3 months–3 years → at least Level 2", primer_ref: "Primer 3B"}
+  - {id: B.HR_3_8Y_GT_140, step: B, max_level: 2, vital: pulse_bpm, op: ">", value: 140, age_min: 3, age_max: 8,
+     reason: "Heart rate {value} > 140 at 3–8 years → at least Level 2", primer_ref: "Primer 3B"}
+  - {id: B.HR_8_16Y_GT_120, step: B, max_level: 2, vital: pulse_bpm, op: ">", value: 120, age_min: 8, age_max: 16,
+     reason: "Heart rate {value} > 120 at 8–16 years → at least Level 2", primer_ref: "Primer 3B"}
+  - {id: B.HR_8_16Y_LE_40, step: B, max_level: 2, vital: pulse_bpm, op: "<=", value: 40, age_min: 8, age_max: 16,
+     reason: "Heart rate {value} ≤ 40 at 8–16 years → at least Level 2", primer_ref: "Primer 3B"}
+  - {id: B.HR_ADULT_GE_131, step: B, max_level: 2, vital: pulse_bpm, op: ">=", value: 131, age_min: 16,
+     reason: "Heart rate {value} ≥ 131 (adult) → at least Level 2", primer_ref: "Primer 3B (NEWS2)"}
+  - {id: B.HR_ADULT_LE_40, step: B, max_level: 2, vital: pulse_bpm, op: "<=", value: 40, age_min: 16,
+     reason: "Heart rate {value} ≤ 40 (adult) → at least Level 2", primer_ref: "Primer 3B (NEWS2)"}
+  - {id: B.SBP_LE_90, step: B, max_level: 2, vital: bp_systolic, op: "<=", value: 90, age_min: 10,
+     reason: "Systolic BP {value} ≤ 90 at age ≥ 10 → at least Level 2", primer_ref: "Primer 3B"}
+  - {id: B.SBP_GE_220, step: B, max_level: 2, vital: bp_systolic, op: ">=", value: 220, age_min: 16,
+     reason: "Systolic BP {value} ≥ 220 (adult) → at least Level 2", primer_ref: "Primer 3B"}
+  - {id: B.PREG_SBP_GE_160, step: B, max_level: 2, vital: bp_systolic, op: ">=", value: 160, pregnant: true,
+     reason: "Pregnant, systolic BP {value} ≥ 160 → at least Level 2", primer_ref: "Primer 3B"}
+  - {id: B.PREG_DBP_GE_110, step: B, max_level: 2, vital: bp_diastolic, op: ">=", value: 110, pregnant: true,
+     reason: "Pregnant, diastolic BP {value} ≥ 110 → at least Level 2", primer_ref: "Primer 3B"}
+  - {id: B.INFANT_FEVER_GE_38, step: B, max_level: 2, vital: temp_c, op: ">=", value: 38.0, age_max: 0.25,
+     emits_flag: RF_HIGH_FEVER_INFANT,
+     reason: "Infant under 3 months, temperature {value} °C ≥ 38.0 → at least Level 2", primer_ref: "Primer 3B / 4"}
+  - {id: B.DOUBT_ESCALATE, step: B, max_level: 2, vital: doubt, op: "in", value: null,
+     reason: "Implausible reading may be critical ({sign}) → at least Level 2, re-measure", primer_ref: "Primer 8"}
+  # ---- Step C: amber, at most Level 3
+  - {id: C.SPO2_92_93, step: C, max_level: 3, vital: spo2_pct, op: between, value: [92, 93],
+     reason: "SpO2 {value} in 92–93 → at least Level 3", primer_ref: "Primer 3C"}
+  - {id: C.TEMP_GE_39_1, step: C, max_level: 3, vital: temp_c, op: ">=", value: 39.1, age_min: 0.25,
+     reason: "Temperature {value} °C ≥ 39.1 → at least Level 3", primer_ref: "Primer 3C"}
+  - {id: C.HR_ADULT_111_130, step: C, max_level: 3, vital: pulse_bpm, op: between, value: [111, 130], age_min: 16,
+     reason: "Heart rate {value} in 111–130 (adult) → at least Level 3", primer_ref: "Primer 3C (NEWS2)"}
+  - {id: C.PREG_SBP_140_159, step: C, max_level: 3, vital: bp_systolic, op: between, value: [140, 159], pregnant: true,
+     reason: "Pregnant, systolic BP {value} in 140–159 → at least Level 3", primer_ref: "Primer 3C"}
+  - {id: C.PREG_DBP_90_109, step: C, max_level: 3, vital: bp_diastolic, op: between, value: [90, 109], pregnant: true,
+     reason: "Pregnant, diastolic BP {value} in 90–109 → at least Level 3", primer_ref: "Primer 3C"}
+
+# The 30 allowed codes (data/red_flag_codes.csv; same order as evaluate.py).
+red_flag_codes:
+  - RF_CHEST_PAIN_CARDIAC
+  - RF_STROKE_SIGNS
+  - RF_RESP_DISTRESS
+  - RF_ALTERED_SENSORIUM
+  - RF_SEIZURE
+  - RF_SEVERE_BLEEDING
+  - RF_PREGNANCY_BLEEDING
+  - RF_ECLAMPSIA_SIGNS
+  - RF_REDUCED_FETAL_MOVEMENT
+  - RF_POISONING
+  - RF_SNAKEBITE
+  - RF_SCORPION_STING
+  - RF_SEVERE_DEHYDRATION
+  - RF_HIGH_FEVER_INFANT
+  - RF_CHILD_DANGER_SIGNS
+  - RF_SEPSIS_SIGNS
+  - RF_MENINGITIS_SIGNS
+  - RF_DENGUE_WARNING
+  - RF_SUICIDAL
+  - RF_ACUTE_PSYCHOSIS_AGITATION
+  - RF_TRAUMA_MAJOR
+  - RF_ANAPHYLAXIS
+  - RF_DKA_SIGNS
+  - RF_HYPOGLYCAEMIA
+  - RF_HEAT_STROKE
+  - RF_ACUTE_ABDOMEN
+  - RF_THUNDERCLAP_HEADACHE
+  - RF_TESTICULAR_TORSION
+  - RF_EYE_EMERGENCY
+  - RF_BURNS_MAJOR

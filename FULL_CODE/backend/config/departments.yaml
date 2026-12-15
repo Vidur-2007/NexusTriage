@@ -1,0 +1,23 @@
+# Owner: A. The 13 departments of data/departments.csv (validator compares case-insensitively).
+departments:
+  - General Medicine
+  - Paediatrics
+  - Obstetrics & Gynaecology
+  - General Surgery
+  - Orthopaedics
+  - ENT
+  - Ophthalmology
+  - Dermatology
+  - Psychiatry
+  - Dental
+  - Cardiology
+  - Pulmonology/Chest & TB
+  - Emergency/Casualty
+emergency_department: Emergency/Casualty   # every L1/L2 (primer Sec 5)
+default_department: General Medicine
+paediatric_age_cutoff: 12                  # children < 12 y with medical complaints -> Paediatrics
+infant_paediatrics_below_years: 0.25       # infants < 3 months -> Paediatrics
+paediatrics_department: Paediatrics
+medical_departments: [General Medicine, Pulmonology/Chest & TB]
+specialty_locked_categories: [eye, ent, dental, skin, injury, surgical]
+obg_department: Obstetrics & Gynaecology

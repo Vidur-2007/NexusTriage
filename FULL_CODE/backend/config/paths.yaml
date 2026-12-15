@@ -1,0 +1,18 @@
+# Owner: A (shared contract file: change via contract PR).
+# Directories are relative to FULL_CODE/. Override with NEXUS_DATA_DIR / NEXUS_MODELS_DIR / NEXUS_RESULTS_DIR.
+data_dir: data
+models_dir: models
+results_dir: results
+submission_path: ../submission/H1_predictions.csv
+files:
+  intake_train: intake_train.csv
+  train_labels: train_labels.csv
+  intake_test: intake_test.csv
+  arrival_log: arrival_log.csv
+  red_flag_codes: red_flag_codes.csv
+  departments: departments.csv
+  primer: triage_primer.md
+# Fixed validation split for every part (master spec Section 3). Dates inclusive, by arrival_ts.
+splits:
+  train: {start: "2026-08-03", end: "2026-08-22"}
+  holdout: {start: "2026-08-23", end: "2026-08-29"}

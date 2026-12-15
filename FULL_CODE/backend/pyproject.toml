@@ -1,0 +1,105 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nexus-triage"
+version = "1.0.0"
+description = "Nexus Triage: clinician-assisting OPD triage (Zenith '26, HC-01). Synthetic data only, not for clinical use."
+license = { text = "MIT" }
+requires-python = ">=3.12"
+# Every backend dependency from master spec Section 4. B and C request additions via a contract PR.
+dependencies = [
+    # API and core
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "PyYAML>=6.0",
+    "SQLAlchemy>=2.0",
+    "python-multipart>=0.0.9",
+    "httpx>=0.27",
+    # ML
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "scipy>=1.13",
+    "scikit-learn>=1.5",
+    "lightgbm>=4.3",
+    "catboost>=1.2.5",
+    "xgboost>=2.0",
+    "shap>=0.45",
+    "mapie>=1.0",
+    "interpret-core>=0.6",
+    "joblib>=1.4",
+    # Text
+    "indic-transliteration>=2.3",
+    "rapidfuzz>=3.9",
+    "jellyfish>=1.0",
+    # Simulation
+    "simpy>=4.1",
+]
+
+[project.optional-dependencies]
+# Optional, off by default (pulls in PyTorch): intfloat/multilingual-e5-small embeddings.
+embeddings = ["sentence-transformers>=3.0"]
+dev = [
+    "pytest>=8.2",
+    "hypothesis>=6.100",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pre-commit>=3.7",
+    "types-PyYAML>=6.0",
+    "pandas-stubs>=2.2",
+]
+
+[project.scripts]
+nexus = "nexus.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["nexus*"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+# Official pack files are kept byte-for-byte unchanged.
+extend-exclude = ["tools/evaluate_official.py", "tools/baseline_official.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N", "C4", "PT"]
+ignore = ["RUF001", "RUF002", "RUF003", "E501"]  # clinical text uses °, ×, –; line length is left to ruff format
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["N802", "N803"]
+"nexus/contracts.py" = ["I001", "E501"]  # verbatim copy of master spec Section 7
+
+[tool.ruff.format]
+# contracts.py is copied verbatim from master spec Section 7; only a contract PR changes it.
+exclude = ["nexus/contracts.py"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+strict = true
+files = ["nexus"]
+exclude = ["^tools/"]
+
+[[tool.mypy.overrides]]
+# Verbatim contract file: SimResult.timeline_sample is a bare `list[dict]`.
+module = "nexus.contracts"
+disallow_any_generics = false
+
+[[tool.mypy.overrides]]
+module = ["lightgbm.*", "catboost.*", "xgboost.*", "shap.*", "mapie.*", "interpret.*", "simpy.*",
+          "sklearn.*", "joblib.*", "scipy.*", "indic_transliteration.*", "jellyfish.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = ["data: needs the official pack in FULL_CODE/data (skipped when absent)"]
+filterwarnings = ["ignore::DeprecationWarning"]

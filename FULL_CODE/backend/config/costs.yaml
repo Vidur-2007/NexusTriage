@@ -1,0 +1,15 @@
+# Owner: A. The constants at the top of the official evaluate.py. The decision step builds its
+# cost matrix from these numbers, so changing them here changes decisions with no code change.
+missed_emergency: 20.0        # COST_MISSED_EMERGENCY: true L1/2 predicted 3, 4 or 5
+under_per_level: 2.0          # COST_UNDER_PER_LEVEL: non-emergency, p > t: 2 x (p - t)
+over_per_level: 1.0           # COST_OVER_PER_LEVEL: p < t: 1 x (t - p) ...
+over_cap: 4.0                 # COST_OVER_CAP: ... capped at 4
+abstain_assessable: 1.5       # COST_ABSTAIN_ASSESSABLE: ABSTAIN on an assessable non-emergency
+abstain_ok: 0.0               # COST_ABSTAIN_OK: ABSTAIN on unassessable or true emergency
+reference_level: 4            # REFERENCE_LEVEL: reference system predicts L4 for everyone
+missing_prediction_level: 5   # MISSING_PREDICTION_LEVEL
+weights:                      # W_SAFETY, W_RECALL, W_DEPT, W_RF
+  safety: 0.6
+  recall: 0.2
+  department: 0.1
+  red_flag_f1: 0.1

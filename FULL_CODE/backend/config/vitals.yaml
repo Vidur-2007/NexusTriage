@@ -1,0 +1,22 @@
+# Owner: A. Vital-sign cleaning (Part A spec, vitals.py table; primer Sections 7 and 8).
+bp:
+  zero_is_missing: true          # BP 0, or either value 0/blank -> both missing
+  swap_if_systolic_lt_diastolic: true
+  plausible: [20, 260]           # primer Sec 7: BP pair 20-260 mmHg
+pulse_bpm:
+  plausible: [25, 250]           # outside -> implausible (never guess 722 -> 72)
+temp_c:
+  plausible: [30.0, 45.0]
+  fahrenheit: [86.0, 113.0]      # (t - 32) * 5/9
+  decimal_slip_x10: [3.0, 4.6]   # 3.63 -> 36.3
+  decimal_slip_div10: [300.0, 460.0]  # 364 -> 36.4
+spo2_pct:
+  plausible: [50, 100]
+# Implausible readings whose only sensible reading is critical: the UI asks to re-measure, and
+# rules fire B.DOUBT_ESCALATE when policy.escalate_on_doubt is true. Keep this list short.
+escalate_on_doubt:
+  - vital: spo2_pct
+    raw_range: [5.0, 9.99]       # 8.8 -> 88 %
+    factor: 10
+    critical_below: 92
+    note: "SpO2 {raw} looks like {value:.0f} % (decimal slip) -> re-measure"

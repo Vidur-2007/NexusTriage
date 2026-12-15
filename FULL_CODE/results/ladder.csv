@@ -1,0 +1,3 @@
+run_id,git_sha,config_hash,manifest_version,split,primary,recall,safety,dept_acc,flag_f1,abstain_rate,notes
+20261215-173846-holdout,nogit,7e50461b63fa,stub,holdout,0.403771,0.711628,0.346962,0.509332,0.023346,0.196277,"stubs: explain,ml,sim,text"
+20261215-173850-holdout-baseline,nogit,7e50461b63fa,baseline,holdout,0.456895,0.539535,0.416208,0.643909,0.348718,0.013194,official baseline (ladder row 0)
