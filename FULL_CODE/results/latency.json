@@ -1,0 +1,11 @@
+{
+  "endpoint": "POST /api/triage",
+  "n": 200,
+  "records": "200 holdout records (23-29 Aug, random_state=0)",
+  "server": "uvicorn, 1 worker, enqueue+audit, explain=true, stub models",
+  "measured": "2026-12-15",
+  "p50_ms": 4.2,
+  "p95_ms": 6.0,
+  "p99_ms": 7.3,
+  "max_ms": 14.7
+}

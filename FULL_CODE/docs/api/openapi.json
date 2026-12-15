@@ -33,13 +33,67 @@
           "triage"
         ],
         "summary": "Triage one intake form",
-        "description": "visit_id and arrival_ts are optional; the server fills them. The level is never less urgent than the rule floor; ABSTAIN means 'cannot assess, send to nurse now'.",
+        "description": "visit_id and arrival_ts are optional; the server fills them. The level is never less urgent than the rule floor; ABSTAIN means 'cannot assess, send to nurse now'. With enqueue=true (default) the visit enters the live queue and the triage is written to the audit log.",
         "operationId": "triage_one_api_triage_post",
+        "parameters": [
+          {
+            "name": "enqueue",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Enqueue"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/TriageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TriageResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/whatif": {
+      "post": {
+        "tags": [
+          "triage"
+        ],
+        "summary": "Re-triage a form with some fields changed (console sliders)",
+        "description": "Applies `changes` (IntakeRecord field -> new value) to `record` and triages the result. Nothing is queued or audited.",
+        "operationId": "whatif_api_whatif_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatIfRequest"
               }
             }
           },
@@ -156,6 +210,51 @@
         }
       }
     },
+    "/api/models": {
+      "get": {
+        "tags": [
+          "metrics"
+        ],
+        "summary": "Model manifest: models, weights, blend method, holdout metrics",
+        "operationId": "models_api_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Models Api Models Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/model-card": {
+      "get": {
+        "tags": [
+          "metrics"
+        ],
+        "summary": "Model card (markdown)",
+        "operationId": "model_card_api_model_card_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/markdown": {}
+            }
+          }
+        }
+      }
+    },
     "/api/demo-cases": {
       "get": {
         "tags": [
@@ -180,10 +279,431 @@
           }
         }
       }
+    },
+    "/api/queue": {
+      "get": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Live queue in priority order",
+        "operationId": "get_queue_api_queue_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QueueItem"
+                  },
+                  "type": "array",
+                  "title": "Response Get Queue Api Queue Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/queue/{visit_id}/action": {
+      "post": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Accept, escalate, override or re-measure a queued case",
+        "description": "escalate moves one level more urgent (ABSTAIN -> 1) unless new_level is given. A change to a LESS urgent level needs role=doctor and a reason (403 otherwise); overrides always need a reason. Written to the audit log.",
+        "operationId": "act_api_queue__visit_id__action_post",
+        "parameters": [
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Visit Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueItem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "override policy forbids it"
+          },
+          "404": {
+            "description": "not queued"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulation": {
+      "get": {
+        "tags": [
+          "simulation"
+        ],
+        "summary": "FCFS vs Nexus waits for one OPD day",
+        "operationId": "simulation_api_simulation_get",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-08-25"
+              ],
+              "default": "2026-08-25",
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "no arrivals that day"
+          },
+          "503": {
+            "description": "data pack missing"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/config": {
+      "get": {
+        "tags": [
+          "config"
+        ],
+        "summary": "Effective configuration and its hash",
+        "operationId": "get_config_api_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/config/reload": {
+      "post": {
+        "tags": [
+          "config"
+        ],
+        "summary": "Re-read config/*.yaml (after a YAML edit) and return the new hash",
+        "description": "Invalid YAML leaves the running config unchanged and returns 422. Audited.",
+        "operationId": "reload_api_config_reload_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReloadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid YAML; running config kept"
+          }
+        }
+      }
+    },
+    "/api/audit": {
+      "get": {
+        "tags": [
+          "audit"
+        ],
+        "summary": "Audit log (newest first) with chain check",
+        "operationId": "audit_api_audit_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 5000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ActionRequest": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "escalate",
+              "override",
+              "remeasure"
+            ],
+            "title": "Action"
+          },
+          "new_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  "ABSTAIN"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Level"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Reason",
+            "default": ""
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "nurse",
+              "doctor"
+            ],
+            "title": "Role",
+            "default": "nurse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "ActionRequest",
+        "description": "A nurse/doctor action on a queue item. ``role`` is self-declared (demo; no authentication).",
+        "examples": [
+          {
+            "action": "escalate",
+            "reason": "looks worse than the form says",
+            "role": "nurse"
+          },
+          {
+            "action": "override",
+            "new_level": 4,
+            "reason": "known chronic pain",
+            "role": "doctor"
+          }
+        ]
+      },
+      "AuditEntry": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ts": {
+            "type": "string",
+            "title": "Ts"
+          },
+          "visit_id": {
+            "type": "string",
+            "title": "Visit Id"
+          },
+          "actor_role": {
+            "type": "string",
+            "title": "Actor Role"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "before_level": {
+            "type": "string",
+            "title": "Before Level"
+          },
+          "after_level": {
+            "type": "string",
+            "title": "After Level"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "config_hash": {
+            "type": "string",
+            "title": "Config Hash"
+          },
+          "manifest_version": {
+            "type": "string",
+            "title": "Manifest Version"
+          },
+          "prev_hash": {
+            "type": "string",
+            "title": "Prev Hash"
+          },
+          "hash": {
+            "type": "string",
+            "title": "Hash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ts",
+          "visit_id",
+          "actor_role",
+          "action",
+          "before_level",
+          "after_level",
+          "reason",
+          "config_hash",
+          "manifest_version",
+          "prev_hash",
+          "hash"
+        ],
+        "title": "AuditEntry"
+      },
+      "AuditResponse": {
+        "properties": {
+          "n_entries": {
+            "type": "integer",
+            "title": "N Entries"
+          },
+          "chain_valid": {
+            "type": "boolean",
+            "title": "Chain Valid"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEntry"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n_entries",
+          "chain_valid",
+          "entries"
+        ],
+        "title": "AuditResponse"
+      },
+      "BpConfig": {
+        "properties": {
+          "plausible": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Plausible"
+          },
+          "zero_is_missing": {
+            "type": "boolean",
+            "title": "Zero Is Missing",
+            "default": true
+          },
+          "swap_if_systolic_lt_diastolic": {
+            "type": "boolean",
+            "title": "Swap If Systolic Lt Diastolic",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "plausible"
+        ],
+        "title": "BpConfig"
+      },
       "CleanVitals": {
         "properties": {
           "readings": {
@@ -221,6 +741,58 @@
           "usable_count"
         ],
         "title": "CleanVitals"
+      },
+      "ConfigResponse": {
+        "properties": {
+          "config_hash": {
+            "type": "string",
+            "title": "Config Hash"
+          },
+          "costs": {
+            "$ref": "#/components/schemas/CostsConfig"
+          },
+          "cost_matrix": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Cost Matrix"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/PolicyConfig"
+          },
+          "vitals": {
+            "$ref": "#/components/schemas/VitalsConfig"
+          },
+          "departments": {
+            "$ref": "#/components/schemas/DepartmentsConfig"
+          },
+          "models": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Models"
+          },
+          "sim": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Sim"
+          }
+        },
+        "type": "object",
+        "required": [
+          "config_hash",
+          "costs",
+          "cost_matrix",
+          "policy",
+          "vitals",
+          "departments",
+          "models",
+          "sim"
+        ],
+        "title": "ConfigResponse"
       },
       "ContextFlags": {
         "properties": {
@@ -284,6 +856,100 @@
           "age_band"
         ],
         "title": "ContextFlags"
+      },
+      "CostWeights": {
+        "properties": {
+          "safety": {
+            "type": "number",
+            "title": "Safety"
+          },
+          "recall": {
+            "type": "number",
+            "title": "Recall"
+          },
+          "department": {
+            "type": "number",
+            "title": "Department"
+          },
+          "red_flag_f1": {
+            "type": "number",
+            "title": "Red Flag F1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "safety",
+          "recall",
+          "department",
+          "red_flag_f1"
+        ],
+        "title": "CostWeights"
+      },
+      "CostsConfig": {
+        "properties": {
+          "missed_emergency": {
+            "type": "number",
+            "title": "Missed Emergency"
+          },
+          "under_per_level": {
+            "type": "number",
+            "title": "Under Per Level"
+          },
+          "over_per_level": {
+            "type": "number",
+            "title": "Over Per Level"
+          },
+          "over_cap": {
+            "type": "number",
+            "title": "Over Cap"
+          },
+          "abstain_assessable": {
+            "type": "number",
+            "title": "Abstain Assessable"
+          },
+          "abstain_ok": {
+            "type": "number",
+            "title": "Abstain Ok"
+          },
+          "reference_level": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "Reference Level"
+          },
+          "missing_prediction_level": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "Missing Prediction Level"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/CostWeights"
+          }
+        },
+        "type": "object",
+        "required": [
+          "missed_emergency",
+          "under_per_level",
+          "over_per_level",
+          "over_cap",
+          "abstain_assessable",
+          "abstain_ok",
+          "reference_level",
+          "missing_prediction_level",
+          "weights"
+        ],
+        "title": "CostsConfig"
       },
       "Counterfactual": {
         "properties": {
@@ -431,6 +1097,132 @@
           "level"
         ],
         "title": "DemoExpected"
+      },
+      "DepartmentsConfig": {
+        "properties": {
+          "departments": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Departments"
+          },
+          "emergency_department": {
+            "type": "string",
+            "title": "Emergency Department"
+          },
+          "default_department": {
+            "type": "string",
+            "title": "Default Department"
+          },
+          "paediatric_age_cutoff": {
+            "type": "number",
+            "title": "Paediatric Age Cutoff"
+          },
+          "infant_paediatrics_below_years": {
+            "type": "number",
+            "title": "Infant Paediatrics Below Years"
+          },
+          "paediatrics_department": {
+            "type": "string",
+            "title": "Paediatrics Department"
+          },
+          "medical_departments": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Medical Departments"
+          },
+          "medical_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Medical Categories"
+          },
+          "obg_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Obg Categories"
+          },
+          "specialty_locked_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Specialty Locked Categories"
+          },
+          "obg_department": {
+            "type": "string",
+            "title": "Obg Department"
+          }
+        },
+        "type": "object",
+        "required": [
+          "departments",
+          "emergency_department",
+          "default_department",
+          "paediatric_age_cutoff",
+          "infant_paediatrics_below_years",
+          "paediatrics_department",
+          "medical_departments",
+          "specialty_locked_categories",
+          "obg_department"
+        ],
+        "title": "DepartmentsConfig"
+      },
+      "DoubtRule": {
+        "properties": {
+          "vital": {
+            "type": "string",
+            "enum": [
+              "bp_systolic",
+              "bp_diastolic",
+              "pulse_bpm",
+              "temp_c",
+              "spo2_pct"
+            ],
+            "title": "Vital"
+          },
+          "raw_range": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Raw Range"
+          },
+          "factor": {
+            "type": "number",
+            "title": "Factor"
+          },
+          "critical_below": {
+            "type": "number",
+            "title": "Critical Below"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vital",
+          "raw_range",
+          "factor",
+          "critical_below",
+          "note"
+        ],
+        "title": "DoubtRule"
       },
       "Explanation": {
         "properties": {
@@ -941,6 +1733,211 @@
         ],
         "title": "ModelVote"
       },
+      "PolicyConfig": {
+        "properties": {
+          "abstain_min_floor": {
+            "type": "integer",
+            "title": "Abstain Min Floor",
+            "default": 3
+          },
+          "condition_on_floor": {
+            "type": "boolean",
+            "title": "Condition On Floor",
+            "default": true
+          },
+          "drop_flags_when_level_ge_3": {
+            "type": "boolean",
+            "title": "Drop Flags When Level Ge 3",
+            "default": true
+          },
+          "escalate_on_doubt": {
+            "type": "boolean",
+            "title": "Escalate On Doubt",
+            "default": true
+          },
+          "default_flag_threshold": {
+            "type": "number",
+            "title": "Default Flag Threshold",
+            "default": 0.5
+          },
+          "llm_enabled": {
+            "type": "boolean",
+            "title": "Llm Enabled",
+            "default": false
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Roles"
+          },
+          "deescalation_requires_role": {
+            "type": "string",
+            "title": "Deescalation Requires Role",
+            "default": "doctor"
+          },
+          "override_requires_reason": {
+            "type": "boolean",
+            "title": "Override Requires Reason",
+            "default": true
+          },
+          "pipeline_version": {
+            "type": "string",
+            "title": "Pipeline Version",
+            "default": "1.0.0"
+          },
+          "cors_origins": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cors Origins"
+          },
+          "queue_target_minutes": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Queue Target Minutes"
+          }
+        },
+        "type": "object",
+        "title": "PolicyConfig"
+      },
+      "QueueItem": {
+        "properties": {
+          "visit_id": {
+            "type": "string",
+            "title": "Visit Id"
+          },
+          "level": {
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              "ABSTAIN"
+            ],
+            "title": "Level"
+          },
+          "triaged_level": {
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              "ABSTAIN"
+            ],
+            "title": "Triaged Level"
+          },
+          "department": {
+            "type": "string",
+            "title": "Department"
+          },
+          "red_flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Red Flags"
+          },
+          "arrival_ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Arrival Ts"
+          },
+          "waited_min": {
+            "type": "number",
+            "title": "Waited Min"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "overdue": {
+            "type": "boolean",
+            "title": "Overdue"
+          },
+          "lane": {
+            "type": "string",
+            "enum": [
+              "nurse_now",
+              "main"
+            ],
+            "title": "Lane"
+          }
+        },
+        "type": "object",
+        "required": [
+          "visit_id",
+          "level",
+          "triaged_level",
+          "department",
+          "red_flags",
+          "arrival_ts",
+          "waited_min",
+          "status",
+          "overdue",
+          "lane"
+        ],
+        "title": "QueueItem"
+      },
+      "RangeConfig": {
+        "properties": {
+          "plausible": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Plausible"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plausible"
+        ],
+        "title": "RangeConfig"
+      },
+      "ReloadResponse": {
+        "properties": {
+          "previous_hash": {
+            "type": "string",
+            "title": "Previous Hash"
+          },
+          "config_hash": {
+            "type": "string",
+            "title": "Config Hash"
+          },
+          "changed": {
+            "type": "boolean",
+            "title": "Changed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "previous_hash",
+          "config_hash",
+          "changed"
+        ],
+        "title": "ReloadResponse"
+      },
       "RuleFloor": {
         "properties": {
           "max_allowed_level": {
@@ -1252,6 +2249,60 @@
         ],
         "title": "ShapItem"
       },
+      "SimResult": {
+        "properties": {
+          "policy": {
+            "type": "string",
+            "enum": [
+              "fcfs",
+              "nexus"
+            ],
+            "title": "Policy"
+          },
+          "n_patients": {
+            "type": "integer",
+            "title": "N Patients"
+          },
+          "emergency_wait_median_min": {
+            "type": "number",
+            "title": "Emergency Wait Median Min"
+          },
+          "emergency_wait_p90_min": {
+            "type": "number",
+            "title": "Emergency Wait P90 Min"
+          },
+          "all_wait_p90_min": {
+            "type": "number",
+            "title": "All Wait P90 Min"
+          },
+          "wait_by_level_median_min": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Wait By Level Median Min"
+          },
+          "timeline_sample": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Timeline Sample"
+          }
+        },
+        "type": "object",
+        "required": [
+          "policy",
+          "n_patients",
+          "emergency_wait_median_min",
+          "emergency_wait_p90_min",
+          "all_wait_p90_min",
+          "wait_by_level_median_min",
+          "timeline_sample"
+        ],
+        "title": "SimResult"
+      },
       "SimilarCase": {
         "properties": {
           "visit_id": {
@@ -1294,6 +2345,95 @@
           "similarity"
         ],
         "title": "SimilarCase"
+      },
+      "SimulationResponse": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "fcfs": {
+            "$ref": "#/components/schemas/SimResult"
+          },
+          "nexus": {
+            "$ref": "#/components/schemas/SimResult"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "fcfs",
+          "nexus"
+        ],
+        "title": "SimulationResponse"
+      },
+      "TempConfig": {
+        "properties": {
+          "plausible": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Plausible"
+          },
+          "fahrenheit": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Fahrenheit"
+          },
+          "decimal_slip_x10": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Decimal Slip X10"
+          },
+          "decimal_slip_div10": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Decimal Slip Div10"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plausible",
+          "fahrenheit",
+          "decimal_slip_x10",
+          "decimal_slip_div10"
+        ],
+        "title": "TempConfig"
       },
       "TextAnalysis": {
         "properties": {
@@ -1799,6 +2939,75 @@
           "state"
         ],
         "title": "VitalReading"
+      },
+      "VitalsConfig": {
+        "properties": {
+          "bp": {
+            "$ref": "#/components/schemas/BpConfig"
+          },
+          "pulse_bpm": {
+            "$ref": "#/components/schemas/RangeConfig"
+          },
+          "temp_c": {
+            "$ref": "#/components/schemas/TempConfig"
+          },
+          "spo2_pct": {
+            "$ref": "#/components/schemas/RangeConfig"
+          },
+          "escalate_on_doubt": {
+            "items": {
+              "$ref": "#/components/schemas/DoubtRule"
+            },
+            "type": "array",
+            "title": "Escalate On Doubt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bp",
+          "pulse_bpm",
+          "temp_c",
+          "spo2_pct"
+        ],
+        "title": "VitalsConfig"
+      },
+      "WhatIfRequest": {
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/TriageRequest"
+          },
+          "changes": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Changes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record"
+        ],
+        "title": "WhatIfRequest",
+        "description": "A record plus field changes (console sliders); the result is not queued or audited.",
+        "examples": [
+          {
+            "changes": {
+              "spo2_pct": 88
+            },
+            "record": {
+              "age_years": 66,
+              "arrival_mode": "brought by family",
+              "bp_diastolic": 104,
+              "bp_systolic": 160,
+              "chief_complaint": "mujhe subah se pet mein gas hai, thanda pasina aa raha hai, chakkar aa rahe hain",
+              "current_medications": "glimepiride 1 mg; Amlochand 5",
+              "known_conditions": "sugar; BP",
+              "pulse_bpm": 88,
+              "sex": "M",
+              "spo2_pct": 97,
+              "temp_c": 36.9
+            }
+          }
+        ]
       }
     }
   },
@@ -1822,6 +3031,22 @@
     {
       "name": "demo",
       "description": "The demo cases"
+    },
+    {
+      "name": "queue",
+      "description": "Live OPD queue; nurse/doctor actions under the override policy"
+    },
+    {
+      "name": "simulation",
+      "description": "FCFS vs Nexus queue simulation for one day"
+    },
+    {
+      "name": "config",
+      "description": "Effective config, its hash, hot reload"
+    },
+    {
+      "name": "audit",
+      "description": "Tamper-evident audit log (SHA-256 hash chain)"
     }
   ]
 }
