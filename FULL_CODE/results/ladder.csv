@@ -8,3 +8,4 @@ run_id,git_sha,config_hash,manifest_version,split,primary,recall,safety,dept_acc
 20261215-184139-holdout,3efe8a0,97b03076a6c0,stub,holdout,0.427465,0.67907,0.394878,0.523898,0.023346,0.122718,Phase 2: routing on C categories; API Wave 1 (B/C stubs)
 20261215-190356-holdout,3e05fda,0c1eb6232520,stub,holdout,0.427465,0.67907,0.394878,0.523898,0.023346,0.122718,"Phase 2: departments, flags, API, queue/audit"
 20261215-192409-holdout,9f0c0ef,3be6dc2837fa,stub,holdout,0.427465,0.67907,0.394878,0.523898,0.023346,0.122718,"Phase 3: queue replay, batch, packaging (B/C stubs)"
+20261215-213518-holdout,fa2ab64,3be6dc2837fa,stub,holdout,0.427465,0.67907,0.394878,0.523898,0.023346,0.122718,"Phase 4: pre-merge check (B/C stubs)"

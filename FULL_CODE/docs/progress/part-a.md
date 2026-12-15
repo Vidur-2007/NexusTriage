@@ -97,7 +97,30 @@ pipeline; `triage_chest_pain.json` stays the master-spec example D's mocks use.
 - [x] printable slip endpoint (HTML): `GET /api/queue/{visit_id}/slip`
 - [x] latency benchmark script: `python -m nexus bench --n 1000 [--url]` → `results/latency.json`
 
-## Acceptance for merging
-- [ ] `nexus run --split holdout` with B/C stubs ≥ 0.48 (0.4275 now; 0.4922 once keyword-level flags exist)
-- [ ] Demo cases 1, 3, 5, 6, 7 give the expected levels with stubs (4/5; case 5 waits on C)
-- [ ] All tests green; mypy strict clean; openapi.json + 4 example JSONs; ladder rows 0 and 1
+## Acceptance for merging (Phase 4 check, 15 Dec, on `fa2ab64` + `git merge main`)
+- [ ] **Not met with stubs:** `nexus run --split holdout` with B/C stubs ≥ 0.48. Holdout **0.4275**
+  (`results/20261215-213518-holdout/score.json`: recall 0.679, safety 0.395, dept 0.524, flag F1 0.023).
+  Why it is short, all scored with `tools/evaluate_official.py` on the holdout:
+  - The spec's reference policy (gate → ABSTAIN, L1 rule → 1, L2 floor → 2, other non-walk-ins →
+    ABSTAIN, walk-ins → 4, vital flags) scores **0.376** (0.392 on all-train), so the 0.559 the spec quotes
+    must include text features. The pipeline beats that policy by +0.05.
+  - The remaining gap is text, which the B/C stubs don't provide: flag F1 0.023 (stub text finds no flags) and
+    General Medicine for every non-emergency. Adding the baseline's keyword flags gives 0.4529; adding its
+    flags and departments gives 0.4656. Letting text flags raise the floor to L2 (as C's lexicon will) gave
+    0.4922 in Phase 1.
+  - Decision and gate checked: the gate matches `assessable` on all 21,455 rows, and 99/99 unassessable
+    cases are abstained.
+  - Re-check after C merges.
+- [ ] **4/5 met with stubs:** demo cases 1, 3, 5, 6, 7 give the expected levels
+  (`tests/core/test_demo_cases.py`). Case 1 → L1, 3 → L2, 6 → L3 and 7 → ABSTAIN pass. Case 5
+  (OPD-209AAQYY) has no rule signal: SpO2 999 is correctly cleaned to "implausible, re-measure", BP is
+  missing, pulse 96 and temp 37.1. The only evidence is the text "saanp ne kaaata", so it gets ABSTAIN
+  ("nurse now", 1.26 vs 1.80 for L2). The evaluator scores that at cost 0 for a true emergency, so it is
+  safe but not L2. The test is xfail until C's RF_SNAKEBITE lands.
+- [x] All tests green: 244 passed, 1 xfailed (case 5) in 19 s. ruff, ruff format and mypy --strict
+  (39 files) are clean. `docs/api/openapi.json` has 19 paths and matches a fresh export. Example JSONs
+  (5) are in `docs/api/examples/`: `triage_abstain`, `triage_rule_l1`, `triage_fahrenheit`,
+  `triage_chest_pain_pipeline`, plus the master-spec `triage_chest_pain`. Ladder rows: 0 =
+  `20261215-183046-holdout-baseline` (0.4569), 1 = `20261215-183306-holdout` (rules + cost, 0.4275).
+- [x] Submission refreshed from the current pipeline: `submission/H1_predictions.csv`, 8,872 rows,
+  validator clean. It was still the Phase 0 stub output; 650 rows changed.

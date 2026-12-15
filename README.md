@@ -188,6 +188,7 @@ Primary score = 0.6·safety + 0.2·emergency recall + 0.1·department accuracy +
 | `20261215-184139-holdout` | holdout | 0.4275 | 0.6791 | 0.3949 | 0.5239 | 0.0233 | 0.1227 | Phase 2: routing on C categories; API Wave 1 (B/C stubs) |
 | `20261215-190356-holdout` | holdout | 0.4275 | 0.6791 | 0.3949 | 0.5239 | 0.0233 | 0.1227 | Phase 2: departments, flags, API, queue/audit |
 | `20261215-192409-holdout` | holdout | 0.4275 | 0.6791 | 0.3949 | 0.5239 | 0.0233 | 0.1227 | Phase 3: queue replay, batch, packaging (B/C stubs) |
+| `20261215-213518-holdout` | holdout | 0.4275 | 0.6791 | 0.3949 | 0.5239 | 0.0233 | 0.1227 | Phase 4: pre-merge check (B/C stubs) |
 <!-- ladder:end -->
 
 Runs marked "stub" use placeholder text and ML stages: rules, vital cleaning, the gate and the cost
