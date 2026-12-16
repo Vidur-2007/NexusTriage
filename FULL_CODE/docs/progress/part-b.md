@@ -44,17 +44,25 @@ Status as of 16 Dec 2026. Evidence run: `results/20261216-045424-holdout`, manif
 | Part B Phase 1 (CatBoost, emergency only) | 0.7281 | 0.935 | 14 | 115 |
 | **Part B Phases 1–3 (LightGBM selected, all heads)** | **0.9261** | **0.930** | **15** | **108** |
 
-## Open decision: uncommitted holdout-day selection (needs Vishwak)
-The working tree has an uncommitted change to `nexus/ml/train.py` and `nexus/ml/compare.py`.
-It makes blend selection and flag-threshold tuning use holdout days 25–29 as well as 20–22,
-and it adds `arrival_reference.augment`. Holdout days 25–29 are also the reported holdout, so
-this leaks into the score. It breaks
-`test_training_cli_and_checkpoint_resume_end_to_end` (selection days must precede calibration days).
-The reported 0.9261 run came from the committed, clean code (selection on 20–22).
-**Recommendation:** revert those two files and drop `nexus/ml/arrival_reference.py`. Keep the
-`arrival_prior` zoo model (YAML-switchable, tested) and the stacker-subset fixes.
-`nexus/ml/migrate_checkpoint.py` was a one-time CatBoost migration; the live artifact already
-loads natively, so it can be deleted.
+## Resolved: holdout-day selection (16 Dec)
+An uncommitted change selected the blend and tuned flags on holdout days 25–29, which are also
+the reported days. With Vishwak's approval it was reverted, and the one-time helpers
+`arrival_reference.py` and `migrate_checkpoint.py` were deleted. Selection stays on 20–22.
+The `arrival_prior` zoo model (YAML-switchable, tested) and the stacker-subset fixes were kept.
+
+## Phase 5 checks (16 Dec)
+- All 8 demo cases return the expected level, department and flags through `POST /api/triage`
+  (103–262 ms each, in-process, including explanation).
+- Explanations rewritten for nurses: model lines now read e.g. "Model (lightgbm) raised emergency
+  risk: 1 red-flag phrase matched (+9.32 log-odds)" instead of raw feature names. Counterfactuals
+  use cleaned units ("temperature 39.3 °C → 37 °C" instead of "temp_c: 102.7 → 37").
+- Complaint highlights come from lexicon spans. The emergency model's text features are 2–5
+  character fragments, so only word-length (≥ 4 chars) fragments may carry a highlight span.
+- Explanations merge every active model's native contributions, weighted by blend weight
+  (summed in log-odds, merged by plain label). Reasons end with "N of 5 similar past visits
+  were emergencies", then the cost line.
+- `python -m nexus train --final`: still running when this branch was pushed (over 15 min on this Mac;
+  the holdout run took about 5 min). The time will be recorded in a follow-up commit.
 
 ## Missed emergencies: request to Part C (Anugnya)
 All 15 misses get P(E) < 0.06 from every model, and none of their phrasings appears in the
@@ -69,7 +77,7 @@ fitting period, so Part B cannot learn them. Suggested lexicon additions (varian
 - RF_SEVERE_BLEEDING: "khansi mein khoon … katori bhar" (haemoptysis)
 
 ## Next steps
-1. Resolve the open decision above; then the suite is fully green.
-2. Commit Part B locally (no push until Vishwak approves).
-3. After C updates the lexicon: clear `models/cache/`, `python -m nexus train`, re-run holdout, regenerate reports.
-4. Phase 5: time `python -m nexus train --final`; check the 8 demo explanations by hand.
+1. Send the lexicon list above to Anugnya (Part C).
+2. After C's lexicon is on main: `git merge origin/main`, clear `models/cache/`, `python -m nexus train`,
+   re-run `python -m nexus run --split holdout`, regenerate reports and the model card.
+3. When Vishwak approves: push `part-b/ml-xai`, open the Part B PR, then notify Vidur (A) and Murari (D).
