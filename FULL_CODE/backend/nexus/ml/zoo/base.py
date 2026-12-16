@@ -72,4 +72,6 @@ class Estimator:
             return self.estimator.get_booster().predict(DMatrix(X), pred_contribs=True)[:, :-1]
         if self.name == "ebm":
             return self.estimator.eval_terms(X)
+        if hasattr(self.estimator, "explain"):
+            return self.estimator.explain(X)
         raise ValueError(f"No native explanation for {self.name}")

@@ -43,7 +43,7 @@ def _specs(train: pd.DataFrame, cfg: Settings) -> dict[str, Task]:
     }
     if not cfg.models.get("tasks_enabled", True):
         return tasks
-    task_names = [n for n in names if n != "ebm"]
+    task_names = [n for n in names if n not in ("ebm", "arrival_prior")]
     tasks["severity"] = Task(["3", "4", "5"], np.maximum(level - 3, 0), level >= 3, task_names)
     departments = [d for d in cfg.departments.departments if d != cfg.departments.emergency_department]
     codes = {d: i for i, d in enumerate(departments)}

@@ -22,6 +22,7 @@ def prepare(frame: FeatureFrame, encoder: FeatureEncoder, columns: list[str]) ->
         "xgboost": encoder.dense(frame, text=True),
         "ebm": encoder.dense(frame),
         "cost_weighted_lightgbm": sparse,
+        "arrival_prior": frame.table[["arrival_mode"]],
     }
 
 

@@ -506,3 +506,20 @@ def test_native_catboost_artifact_survives_repeated_save_load_cycles(trained, tm
         joblib.dump(model, path)
         model = joblib.load(path)
         np.testing.assert_allclose(model.predict_proba(inputs["catboost"]), expected)
+
+
+def test_arrival_prior_is_an_explainable_registered_reference():
+    from nexus.ml.registry import create, enabled_names
+    from nexus.ml.zoo.base import Estimator
+
+    options = {"models": {"arrival_prior": {"enabled": True}}}
+    assert enabled_names(options) == ["arrival_prior"]
+    X = pd.DataFrame({"arrival_mode": ["walk-in", "walk-in", "ambulance-referred", "ambulance-referred"]})  # noqa: N806
+    model = Estimator("arrival_prior", create("arrival_prior", options)).fit(X, np.array([0, 0, 1, 0]))
+    proba = model.predict_proba(X)[:, 1]
+    np.testing.assert_allclose(proba, [0.0, 0.0, 0.5, 0.5])
+    unseen = model.predict_proba(pd.DataFrame({"arrival_mode": ["brought by family"]}))[:, 1]
+    assert unseen[0] == pytest.approx(0.25)
+    contributions = model.explain(X)
+    assert contributions.shape == (4, 1)
+    assert contributions[2, 0] > contributions[0, 0]

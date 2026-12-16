@@ -28,7 +28,7 @@ class Model(Protocol):
 def enabled_names(options: dict[str, Any]) -> list[str]:
     """Reject unknown enabled models instead of silently pretending they were trained."""
     names = [name for name, item in options.get("models", {}).items() if item.get("enabled", False)]
-    unknown = set(names) - {"logreg", "lightgbm", "catboost", "xgboost", "ebm"}
+    unknown = set(names) - {"logreg", "lightgbm", "catboost", "xgboost", "ebm", "arrival_prior"}
     if unknown:
         raise ValueError(f"Unsupported enabled models: {sorted(unknown)}")
     if not names:
@@ -40,6 +40,10 @@ def create(name: str, options: dict[str, Any]) -> Any:
     """Construct the native learner; the named Estimator adapter supplies the Model protocol."""
     params = {k: v for k, v in options["models"][name].items() if k != "enabled"}
     seed, threads = int(options.get("seed", 42)), int(options.get("threads", 4))
+    if name == "arrival_prior":
+        from nexus.ml.zoo.arrival import ArrivalPrior
+
+        return ArrivalPrior()
     if name == "logreg":
         from sklearn.linear_model import LogisticRegression
 
