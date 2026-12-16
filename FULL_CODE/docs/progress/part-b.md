@@ -35,7 +35,7 @@ Status as of 16 Dec 2026. Evidence run: `results/20261216-045424-holdout`, manif
 ## Acceptance for merging
 - [x] Holdout primary ≥ 0.62: **0.9261**. Emergency recall ≥ 0.90: **0.930** (15/215 missed). Ladder row present.
 - [x] `/api/triage` p95 latency with explanations < 300 ms: **p95 143.9 ms**, p50 99.3 ms (`reports/latency.json`)
-- [ ] All tests green: 730 pass; **1 fails** (see open decision below). ruff and mypy strict clean on all 89 source files.
+- [x] All tests green: **731 pass**, 1 xpass; ruff and mypy strict clean (87 source files).
 
 | Development holdout (23–29 Aug, 5,533 visits) | Primary | Recall | Missed | ABSTAIN |
 |---|---:|---:|---:|---:|

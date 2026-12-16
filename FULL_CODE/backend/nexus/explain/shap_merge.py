@@ -103,32 +103,128 @@ def native(bundle: Bundle, name: str, frame: FeatureFrame) -> Contributions:
     raise ValueError(f"Native contributions unavailable for {name}")
 
 
+VITALS = {
+    "bp_systolic": ("systolic BP", " mmHg"),
+    "bp_diastolic": ("diastolic BP", " mmHg"),
+    "pulse_bpm": ("pulse", " bpm"),
+    "temp_c": ("temperature", " °C"),
+    "spo2_pct": ("SpO2", "%"),
+}
+CONTEXT = {
+    "diabetic": "diabetic",
+    "on_insulin_or_sulfonylurea": "on insulin or a sulfonylurea",
+    "hypertensive": "hypertensive",
+    "asthma_copd": "asthma/COPD",
+    "on_chemotherapy": "on chemotherapy",
+    "pregnant": "pregnant",
+    "postpartum": "postpartum",
+    "heat_exposure": "heat exposure",
+}
+WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+def _count(value: Any, one: str, many: str, none: str) -> str:
+    n = int(value)
+    return none if n == 0 else f"{n} {one if n == 1 else many}"
+
+
+def _plain(name: str, value: Any) -> str | None:
+    """Nurse-readable wording for one structured feature value (master spec: no jargon on screen)."""
+    if name in VITALS:
+        title, unit = VITALS[name]
+        return f"no usable {title} recorded" if pd.isna(value) else f"{title} {float(value):g}{unit}"
+    if name.endswith("_state") and name[: -len("_state")] in VITALS:
+        return f"{VITALS[name[: -len('_state')]][0]} reading: {value}"
+    if name.startswith("context_") and name[len("context_") :] in CONTEXT:
+        label = CONTEXT[name[len("context_") :]]
+        return label if pd.notna(value) and bool(value) else f"not {label}"
+    if pd.isna(value):
+        return None
+    counts = {
+        "flag_count": ("red-flag phrase matched", "red-flag phrases matched", "no red-flag phrase matched"),
+        "candidate_count": (
+            "possible red-flag phrase",
+            "possible red-flag phrases",
+            "no possible red-flag phrase",
+        ),
+        "level1_signs_count": (
+            "Level-1 sign in complaint",
+            "Level-1 signs in complaint",
+            "no Level-1 sign in complaint",
+        ),
+        "danger_hits": ("danger-zone finding", "danger-zone findings", "no danger-zone findings"),
+        "amber_hits": ("amber-zone vital", "amber-zone vitals", "no amber-zone vitals"),
+        "usable_count": ("usable vital recorded", "usable vitals recorded", "no usable vitals recorded"),
+        "negation_count": ("negated symptom", "negated symptoms", "no negated symptoms"),
+    }
+    if name in counts:
+        return _count(value, *counts[name])
+    if name == "max_allowed_level":
+        level = int(value)
+        return "no safety-rule floor" if level >= 5 else f"safety rules require Level {level} or more urgent"
+    if name == "arrival_mode":
+        modes = {"walk-in": "walked in", "ambulance-referred": "brought by ambulance (referred)"}
+        return modes.get(str(value), str(value))
+    if name == "age":
+        return f"age {float(value):g} years"
+    if name == "fever_days":
+        return f"fever for {float(value):g} day(s)"
+    if name == "language":
+        return "complaint language not recognised" if value == "unknown" else f"complaint language: {value}"
+    if name == "complaint_category":
+        return f"complaint type: {value}"
+    if name == "resource_estimate":
+        return f"expected resources: {value}"
+    if name == "context_age_band":
+        return f"age band {value}"
+    if name == "hour":
+        return f"arrived around {int(value):02d}:00"
+    if name == "weekday":
+        return f"arrived on a {WEEKDAYS[int(value) % 7]}"
+    if name == "is_sunday_session":
+        return "Sunday session" if bool(value) else "weekday session"
+    if name == "pregnant":
+        return f"pregnancy recorded as {value}"
+    if name == "sex":
+        return f"sex {value}"
+    return None
+
+
 def _label(name: str, frame: FeatureFrame, cfg: Settings) -> tuple[str, tuple[int, int] | None]:
     text = frame.analyses[0]
     if name.startswith(("char:", "word:")):
         term = name.split(":", 1)[1]
         normalised, offsets = normalise_with_offsets(text.original, cfg)
         start = normalised.find(term)
-        if start >= 0 and offsets and start + len(term) <= len(offsets):
+        # Short character fragments ("an", "d ") would highlight meaningless letters; keep words only.
+        if len(term.strip()) >= 4 and start >= 0 and offsets and start + len(term) <= len(offsets):
             span = (offsets[start], offsets[start + len(term) - 1] + 1)
-            return f"complaint phrase '{text.original[span[0] : span[1]]}'", span
-        return f"text feature '{term}'", None
+            return f"words '{text.original[span[0] : span[1]]}'", span
+        return f"letters '{term.strip()}' in the complaint", None
     if name == "complaint":
         return "overall complaint text", (0, len(text.original)) if text.original else None
     if name == "history" or name.startswith("history:"):
         return "recorded conditions and medicines" if name == "history" else name.replace(
-            "history:", "history phrase: "
+            "history:", "conditions/medicines mention "
         ), None
     if name.startswith("text_svd_"):
-        return "overall complaint text component " + name.rsplit("_", 1)[1], None
+        return "overall meaning of the complaint", None
     if name in frame.table.columns:
         value = frame.table.iloc[0][name]
-        title = name.replace("_", " ")
         if name.startswith(("flag_RF_", "candidate_RF_")):
-            return f"{title}: {'detected' if pd.notna(value) and value else 'not detected'}", None
-        if pd.isna(value):
-            return f"no usable {title} recorded", None
-        return f"{title}: {value}", None
+            code = name.split("_", 1)[1]
+            kind = "red flag" if name.startswith("flag_") else "possible red flag"
+            return f"{kind} {code} {'detected' if pd.notna(value) and value else 'not detected'}", None
+        plain = _plain(name, value)
+        if plain is not None:
+            return plain, None
+        title = name.replace("_", " ")
+        return (f"no usable {title} recorded" if pd.isna(value) else f"{title}: {value}"), None
+    if "=" in name:
+        column, value = name.split("=", 1)
+        plain = _plain(column, value)
+        if plain is not None:
+            return plain, None
     return name.replace("_", " ").replace("=", ": "), None
 
 
@@ -150,5 +246,5 @@ def top_items(
         if abs(row[index]) < 1e-12:
             continue
         label, span = _label(values.names[index], frame, cfg)
-        items.append(ShapItem(feature=f"{name}: {label}", value=float(row[index]), span=span))
-    return items, f"{name} raw log-odds contributions; calibration/blending are separate"
+        items.append(ShapItem(feature=label, value=float(row[index]), span=span))
+    return items, name

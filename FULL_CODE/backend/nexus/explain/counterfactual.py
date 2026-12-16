@@ -8,6 +8,7 @@ from typing import Any
 
 from nexus.config import Settings
 from nexus.contracts import Counterfactual, IntakeRecord, TriageResult
+from nexus.explain.shap_merge import VITALS
 from nexus.ml.request_context import RECORDS
 
 
@@ -26,7 +27,10 @@ def counterfactuals(
         if any(field in hit.inputs for hit in result.rule_floor.hits):
             raw = getattr(rec, field)
             if raw is not None and raw != normal:
-                edits.append((f"{field}: {raw:g} → {normal:g}", {field: normal}))
+                title, unit = VITALS.get(field, (field, ""))
+                reading = result.vitals.readings.get(field)
+                shown = reading.value if reading is not None and reading.value is not None else raw
+                edits.append((f"{title} {shown:g}{unit} → {normal:g}{unit}", {field: normal}))
     for hit in result.text.flags:
         if hit.span and result.text.original[hit.span[0] : hit.span[1]]:
             start, end = hit.span

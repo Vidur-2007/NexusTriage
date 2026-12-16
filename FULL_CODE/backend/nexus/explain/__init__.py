@@ -44,7 +44,11 @@ def explain(result: TriageResult, rerun: Callable[[IntakeRecord], TriageResult])
                 floors=[result.rule_floor],
             )
             items, scope = top_items(bundle, frame, weights, cfg)
-            reasons.extend(f"{item.feature}: {item.value:+.3f} ({scope})" for item in items)
+            reasons.extend(
+                f"Model ({scope}) {'raised' if item.value > 0 else 'lowered'} emergency risk: "
+                f"{item.feature} ({item.value:+.2f} log-odds)"
+                for item in items
+            )
             changes = counterfactuals(rec, result, rerun, cfg)
         cases = similar_cases(bundle, result, int(cfg.models.get("similar_cases", 5)))
         if bundle.conformal is not None:

@@ -523,3 +523,16 @@ def test_arrival_prior_is_an_explainable_registered_reference():
     contributions = model.explain(X)
     assert contributions.shape == (4, 1)
     assert contributions[2, 0] > contributions[0, 0]
+
+
+def test_explanation_labels_are_plain_words_for_nurses():
+    from nexus.explain.shap_merge import _plain
+
+    assert _plain("flag_count", 1) == "1 red-flag phrase matched"
+    assert _plain("danger_hits", 0) == "no danger-zone findings"
+    assert _plain("spo2_pct", float("nan")) == "no usable SpO2 recorded"
+    assert _plain("temp_c", 39.3) == "temperature 39.3 °C"
+    assert _plain("arrival_mode", "ambulance-referred") == "brought by ambulance (referred)"
+    assert _plain("max_allowed_level", 2) == "safety rules require Level 2 or more urgent"
+    assert _plain("context_on_insulin_or_sulfonylurea", True) == "on insulin or a sulfonylurea"
+    assert _plain("unknown_column", 3) is None
