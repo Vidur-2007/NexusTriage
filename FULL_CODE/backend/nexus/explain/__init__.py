@@ -56,6 +56,9 @@ def explain(result: TriageResult, rerun: Callable[[IntakeRecord], TriageResult])
             sets = bundle.conformal.sets(
                 joint(np.array([result.model.p_emergency]), severity, ["3", "4", "5"])
             )[0]
+    if cases:
+        emergencies = sum(case.level in (1, 2) for case in cases)
+        reasons.append(f"{emergencies} of {len(cases)} similar past visits were emergencies")
     reasons.append(result.decision.reason)
     if bundle is not None and not matching_version and result.model.blend_method != "stub":
         reasons.append(

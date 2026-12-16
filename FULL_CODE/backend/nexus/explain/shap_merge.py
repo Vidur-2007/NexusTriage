@@ -100,6 +100,10 @@ def native(bundle: Bundle, name: str, frame: FeatureFrame) -> Contributions:
             np.full(len(frame.table), float(model.intercept_[0])),
             np.asarray(model.decision_function(matrix), dtype=float),
         )
+    if hasattr(model, "explain") and hasattr(matrix, "columns"):
+        values = np.asarray(model.explain(matrix), dtype=float)
+        zeros = np.zeros(len(frame.table))
+        return Contributions(list(matrix.columns), values, zeros, values.sum(axis=1))
     raise ValueError(f"Native contributions unavailable for {name}")
 
 
@@ -231,20 +235,36 @@ def _label(name: str, frame: FeatureFrame, cfg: Settings) -> tuple[str, tuple[in
 def top_items(
     bundle: Bundle, frame: FeatureFrame, weights: dict[str, float], cfg: Settings
 ) -> tuple[list[ShapItem], str]:
-    """Use one identified component's exact SHAP, rather than inventing SHAP for nonlinear calibration."""
-    available = [
-        name for name in weights if (name in bundle.models or name == "stacker") and weights[name] > 0
-    ]
-    if not available:
+    """Blend-weighted sum of each active model's native log-odds contributions (Part B spec, shap_merge).
+
+    Contributions from different feature spaces are merged by their nurse-readable label, so
+    "SpO2 87%" from LightGBM and from CatBoost add up as one line.
+    """
+    active = {
+        name: weight
+        for name, weight in weights.items()
+        if (name in bundle.models or name == "stacker") and weight > 0
+    }
+    if not active:
         return [], "No active trained model"
-    name = max(available, key=lambda n: weights[n])
-    values = native(bundle, name, frame)
-    row = np.asarray(values.values[0])
-    indices = np.argsort(-np.abs(row))[:3]
-    items = []
-    for index in indices:
-        if abs(row[index]) < 1e-12:
-            continue
-        label, span = _label(values.names[index], frame, cfg)
-        items.append(ShapItem(feature=label, value=float(row[index]), span=span))
-    return items, name
+    total = sum(active.values())
+    per_model_top = int(cfg.models.get("shap_candidates_per_model", 12))
+    merged: dict[str, float] = {}
+    spans: dict[str, tuple[int, int] | None] = {}
+    for name, weight in active.items():
+        values = native(bundle, name, frame)
+        row = np.asarray(values.values[0], dtype=float)
+        for index in np.argsort(-np.abs(row))[:per_model_top]:
+            if abs(row[index]) < 1e-12:
+                continue
+            label, span = _label(values.names[index], frame, cfg)
+            merged[label] = merged.get(label, 0.0) + weight / total * float(row[index])
+            spans.setdefault(label, span)
+    ranked = sorted(merged.items(), key=lambda item: -abs(item[1]))[:3]
+    items = [
+        ShapItem(feature=label, value=value, span=spans[label])
+        for label, value in ranked
+        if abs(value) >= 1e-12
+    ]
+    scope = next(iter(active)) if len(active) == 1 else f"blend of {len(active)} models"
+    return items, scope

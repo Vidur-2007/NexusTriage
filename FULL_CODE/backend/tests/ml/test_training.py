@@ -377,6 +377,11 @@ def test_rule_floor_counterfactual_and_explanation_trace(trained, monkeypatch):
             assert "Rule floor changed" in change.note
     fit_ids = set(train.visit_id)
     assert all(case.visit_id in fit_ids for case in result.explanation.similar_cases)
+    cases = result.explanation.similar_cases
+    if cases:
+        count = sum(case.level in (1, 2) for case in cases)
+        line = f"{count} of {len(cases)} similar past visits were emergencies"
+        assert result.explanation.reasons[-2:] == [line, result.decision.reason]
 
 
 def test_global_surrogate_and_shape_reports_are_real(trained):
@@ -536,3 +541,28 @@ def test_explanation_labels_are_plain_words_for_nurses():
     assert _plain("max_allowed_level", 2) == "safety rules require Level 2 or more urgent"
     assert _plain("context_on_insulin_or_sulfonylurea", True) == "on insulin or a sulfonylurea"
     assert _plain("unknown_column", 3) is None
+
+
+def test_shap_merge_is_the_blend_weighted_sum_by_label(trained):
+    from nexus.explain.shap_merge import _label, native, top_items
+
+    bundle, cfg, valid, _ = trained
+    options = dict(cfg.models, shap_candidates_per_model=10_000)
+    wide = cfg.model_copy(update={"models": options})
+    frame = build_features(valid.head(1).reset_index(drop=True), cfg=cfg)
+    single, scope = top_items(bundle, frame, {"lightgbm": 2.0}, wide)
+    assert scope == "lightgbm"
+    assert [i.value for i in single] == pytest.approx(
+        [i.value for i in top_items(bundle, frame, {"lightgbm": 1.0}, wide)[0]]
+    )
+    expected: dict[str, float] = {}
+    for name, weight in (("lightgbm", 0.25), ("logreg", 0.75)):
+        values = native(bundle, name, frame)
+        for index, value in enumerate(np.asarray(values.values[0], dtype=float)):
+            label = _label(values.names[index], frame, wide)[0]
+            expected[label] = expected.get(label, 0.0) + weight * value
+    items, scope = top_items(bundle, frame, {"lightgbm": 1.0, "logreg": 3.0}, wide)
+    assert scope == "blend of 2 models"
+    assert items
+    for item in items:
+        assert item.value == pytest.approx(expected[item.feature])
