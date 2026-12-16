@@ -104,10 +104,11 @@ class Bundle:
         if method == "stacking":
             from nexus.ml.stacking import meta_features
 
-            if self.stacker is None or names != self.stacker_names:
+            if self.stacker is None or not set(self.stacker_names).issubset(names):
                 raise ValueError("Stacker model list changed; retrain or select weighted_average")
+            columns = [names.index(name) for name in self.stacker_names]
             return (
-                emergency_probability(self.stacker, meta_features(probabilities, frame)),
+                emergency_probability(self.stacker, meta_features(probabilities[:, columns], frame)),
                 probabilities,
                 weights,
             )

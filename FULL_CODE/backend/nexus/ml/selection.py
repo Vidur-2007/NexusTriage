@@ -38,7 +38,9 @@ def select(
     base = _outputs(frame, bundle, base_cfg)
     candidates: dict[str, Any] = {
         "weighted_average": values @ weights,
-        "stacking": emergency_probability(bundle.stacker, meta_features(values, frame)),
+        "stacking": emergency_probability(
+            bundle.stacker, meta_features(values[:, [names.index(n) for n in bundle.stacker_names]], frame)
+        ),
         "safety_max": values.max(axis=1),
     }
     candidates.update({n: values[:, i] for i, n in enumerate(names)})
