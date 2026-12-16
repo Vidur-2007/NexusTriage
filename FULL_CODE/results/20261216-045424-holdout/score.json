@@ -1,0 +1,90 @@
+{
+  "primary_score": 0.9261,
+  "primary_score_range": "[-0.6, 1.0], higher is better",
+  "emergency_recall": 0.930233,
+  "n_true_emergencies": 215,
+  "n_missed_emergencies": 15,
+  "missed_emergency_examples": [
+    "OPD-3GJ56008",
+    "OPD-3M62JEA7",
+    "OPD-7TQHEMC6",
+    "OPD-8H3XFZRN",
+    "OPD-D0FY0WO7",
+    "OPD-DRWUF9BB",
+    "OPD-EL077Q2Z",
+    "OPD-GROY98UA",
+    "OPD-NRAMTWPB",
+    "OPD-TIQZUKP4"
+  ],
+  "normalised_safety_score": 0.917064,
+  "team_cost": 678.5,
+  "reference_cost_all_level4": 8181.0,
+  "mean_cost_per_case": 0.122628,
+  "department_accuracy": 0.968111,
+  "red_flag_micro_f1": 0.930041,
+  "red_flag_precision": 0.974138,
+  "red_flag_recall": 0.889764,
+  "exact_level_accuracy_non_abstained": 0.960553,
+  "n_scored": 5533,
+  "n_missing_predictions": 0,
+  "missing_prediction_examples": [],
+  "n_abstain": 108,
+  "n_abstain_on_unassessable": 99,
+  "n_unassessable_in_truth": 99,
+  "n_under_triage_non_emergency": 80,
+  "n_over_triage": 116,
+  "cost_breakdown": {
+    "missed_emergencies": 300.0,
+    "under_triage_non_emergency": 180.0,
+    "over_triage": 185.0,
+    "abstain": 13.5
+  },
+  "confusion_true_by_pred": {
+    "1": {
+      "1": 16,
+      "2": 3,
+      "3": 1,
+      "4": 0,
+      "5": 0,
+      "ABSTAIN": 0
+    },
+    "2": {
+      "1": 0,
+      "2": 177,
+      "3": 5,
+      "4": 6,
+      "5": 3,
+      "ABSTAIN": 4
+    },
+    "3": {
+      "1": 2,
+      "2": 4,
+      "3": 953,
+      "4": 59,
+      "5": 10,
+      "ABSTAIN": 18
+    },
+    "4": {
+      "1": 8,
+      "2": 7,
+      "3": 10,
+      "4": 2409,
+      "5": 11,
+      "ABSTAIN": 38
+    },
+    "5": {
+      "1": 7,
+      "2": 11,
+      "3": 1,
+      "4": 66,
+      "5": 1656,
+      "ABSTAIN": 48
+    }
+  },
+  "weights": {
+    "safety": 0.6,
+    "emergency_recall": 0.2,
+    "department_accuracy": 0.1,
+    "red_flag_f1": 0.1
+  }
+}
