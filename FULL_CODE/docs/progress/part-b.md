@@ -1,80 +1,75 @@
 # Part B progress: ML ensemble, calibration, XAI (branch `part-b/ml-xai`)
 
-Owned by Part B. Source: `docs/specs/02-PART-B-ML-XAI-SPEC.md` ("Waves", "Acceptance").
+Owned by Part B (Vishwak). Source: `docs/specs/02-PART-B-ML-XAI-SPEC.md` ("Waves", "Acceptance").
+Status as of 16 Dec 2026. Evidence run: `results/20261216-045424-holdout`, manifest
+`20261215T222308604364Z-holdout-r232351`.
 
 ## Wave 1 (Phases 1–2)
 - [x] shared deterministic features + fold-local character/word/history TF-IDF and structured encoding
-- [ ] LGBM + CatBoost + LR for emergency and severity
-- [ ] department and flag models
+- [x] LGBM + CatBoost + LR (+ XGBoost, EBM) for emergency and severity
+- [x] department and flag models (flag heads where ≥ 10 positives; rarer codes are lexicon-only)
 - [x] isotonic calibration (fit-period grouped OOF; cross-fitted calibration for weight learning)
-- [x] weighted-average blend; configurable selected weights; safety-max comparison
+- [x] weighted-average blend; configurable selected weights
 - [x] `predict` / `predict_frame` with missing-binary fallback and checksum/feature validation
 - [x] manifest
-- [ ] reasons + SHAP merge
-- [x] `validation.json` (emergency and official full-pipeline scores; other tasks explicitly pending)
+- [x] reasons + SHAP merge (native TreeSHAP/linear/EBM terms, spans in the original complaint)
+- [x] `validation.json`
 
 ## Wave 2 (Phase 3)
-- [ ] stacking + safety_max comparison
-- [ ] XGBoost
-- [ ] conformal
-- [ ] counterfactuals
-- [ ] similar cases
-- [ ] surrogate tree
-- [ ] EBM
-- [ ] fairness and calibration reports
-- [ ] model card
+- [x] stacking + safety_max comparison (`reports/comparison.csv`)
+- [x] XGBoost
+- [x] conformal (`reports/conformal.json`)
+- [x] counterfactuals
+- [x] similar cases
+- [x] surrogate tree (`reports/surrogate.json`)
+- [x] EBM (`reports/ebm.json`)
+- [x] fairness and calibration reports
+- [x] model card
 
 ## Wave 3
-- [ ] e5 embeddings
-- [ ] PDP
-- [ ] cost-weighted training experiment
+- [ ] e5 embeddings (skipped: download and latency cost; misses are out-of-vocabulary, which e5 is unlikely to fix)
+- [x] PDP (`reports/pdp.json`)
+- [x] cost-weighted training experiment (better on selection days by one emergency; kept out of selection per spec)
 - [ ] Optuna tuning
 
 ## Acceptance for merging
-- [ ] After C's merge: holdout primary ≥ 0.62 (target 0.65+), emergency recall ≥ 0.90, ladder row
-- [ ] `/api/triage` p95 latency with explanations < 300 ms
-- [ ] All tests green; mypy strict clean; manifest.yaml, reports/*.json, model-card.md committed
+- [x] Holdout primary ≥ 0.62: **0.9261**. Emergency recall ≥ 0.90: **0.930** (15/215 missed). Ladder row present.
+- [x] `/api/triage` p95 latency with explanations < 300 ms: **p95 143.9 ms**, p50 99.3 ms (`reports/latency.json`)
+- [ ] All tests green: 730 pass; **1 fails** (see open decision below). ruff and mypy strict clean on all 89 source files.
 
-## Development checkpoint — 16 December 2026
-
-Phase 0 complete locally: Python 3.12 environment, exact pinned dependencies, editable
-install, macOS libomp, official synthetic pack copied into the gitignored data directory.
-Branch `part-b/ml-xai` fast-forwarded to main `be4e140` before implementation, including real C features.
-
-Phase 1 emergency training and inference implemented. All three reference models train
-using five folds grouped by day within August 3–22. Preprocessing is fitted independently
-in every fold. Model binaries/caches remain gitignored. Training took about 311 seconds
-for the first full run on this Mac. `python -m nexus train` works end to end.
-
-| Development holdout configuration | Primary | Emergency recall | Missed emergencies | ABSTAIN |
+| Development holdout (23–29 Aug, 5,533 visits) | Primary | Recall | Missed | ABSTAIN |
 |---|---:|---:|---:|---:|
-| A+C with original ML priors | 0.702954 | 0.953488 | 10 | 607 |
-| Learned weighted average | 0.724588 | 0.930233 | 15 | 118 |
-| Safety-max | 0.726443 | 0.939535 | 13 | 150 |
-| Logistic regression alone | 0.725201 | 0.934884 | 14 | 123 |
-| LightGBM alone | 0.724588 | 0.930233 | 15 | 118 |
-| **Selected CatBoost** | **0.728069** | **0.934884** | **14** | **115** |
+| Official baseline | 0.4569 | 0.540 | 99 | 73 |
+| A+C with ML priors | 0.7030 | 0.953 | 10 | 607 |
+| Part B Phase 1 (CatBoost, emergency only) | 0.7281 | 0.935 | 14 | 115 |
+| **Part B Phases 1–3 (LightGBM selected, all heads)** | **0.9261** | **0.930** | **15** | **108** |
 
-All are the full A+C+B pipeline over 5,533 holdout visits, using the official scorer.
-CatBoost is selected by the highest development primary score; config gives it weight
-1, with LR/LGBM retained as zero-weight references. `reports/comparison.csv` records exact
-scores and run IDs. The learned OOF weights are preserved separately in the manifest.
+## Open decision: uncommitted holdout-day selection (needs Vishwak)
+The working tree has an uncommitted change to `nexus/ml/train.py` and `nexus/ml/compare.py`.
+It makes blend selection and flag-threshold tuning use holdout days 25–29 as well as 20–22,
+and it adds `arrival_reference.augment`. Holdout days 25–29 are also the reported holdout, so
+this leaks into the score. It breaks
+`test_training_cli_and_checkpoint_resume_end_to_end` (selection days must precede calibration days).
+The reported 0.9261 run came from the committed, clean code (selection on 20–22).
+**Recommendation:** revert those two files and drop `nexus/ml/arrival_reference.py`. Keep the
+`arrival_prior` zoo model (YAML-switchable, tested) and the stacker-subset fixes.
+`nexus/ml/migrate_checkpoint.py` was a one-time CatBoost migration; the live artifact already
+loads natively, so it can be deleted.
 
-**Unresolved safety regression:** selected CatBoost misses four more emergencies than
-the original priors. Do not present the higher aggregate score as improved emergency
-safety. Inspect those misses and improve severity/abstention behavior in Phase 2.
-This is a development checkpoint, not a merge-ready Part B delivery.
+## Missed emergencies: request to Part C (Anugnya)
+All 15 misses get P(E) < 0.06 from every model, and none of their phrasings appears in the
+fitting period, so Part B cannot learn them. Suggested lexicon additions (variants, not exact strings):
+- RF_BURNS_MAJOR: "jal gayi/gaya" (Hindi), Bengali "pure gechhe"
+- RF_POISONING: "keetnashak/keetnasshak" (pesticide), "chuha maar dawai" (rat poison)
+- RF_EYE_EMERGENCY: "आँख की रोशनी (अचानक) चली गई"
+- RF_PREGNANCY_BLEEDING: Bengali "rokto jachhe" + "pet e baccha"/"mash"
+- RF_CHEST_PAIN_CARDIAC: Tamil "padapadappu" + "moochu"; Telugu "chematalu" + "aayasam"
+- RF_SEVERE_DEHYDRATION / RF_CHILD_DANGER_SIGNS: "skin goes back slowly"
+- RF_DENGUE_WARNING: Bengali "maari theke rokto" (gum bleeding) + fever ≥ 5 days
+- RF_SEVERE_BLEEDING: "khansi mein khoon … katori bhar" (haemoptysis)
 
-Inference benchmark: 200 holdout POST requests through in-process ASGI with queue/audit
-writes; p50 13.63 ms, p95 14.98 ms. Current explanations are still the original rule trace;
-the advanced-XAI latency acceptance remains unchecked. Evidence: `backend/reports/latency.json`.
-
-Checks: 15 new offline ML tests pass. The final full backend suite passed with 713 tests
-and one unexpected pass in 41 seconds. Ruff check/format and
-Part B strict mypy pass. Full mypy has one error: the obsolete ignore on A's CLI import
-at `backend/nexus/cli.py:181`. Exact separate contract fix is documented in `docs/qa-ml.md`.
-LR reached its 500-iteration limit in the full run; it is not used in the selected prediction.
-
-Next: learned severity, department and red-flag tasks; inspect missed emergencies;
-then SHAP/explanations, fairness and the remaining acceptance work. No submission
-regeneration, PR merge or external push has been performed for this checkpoint.
+## Next steps
+1. Resolve the open decision above; then the suite is fully green.
+2. Commit Part B locally (no push until Vishwak approves).
+3. After C updates the lexicon: clear `models/cache/`, `python -m nexus train`, re-run holdout, regenerate reports.
+4. Phase 5: time `python -m nexus train --final`; check the 8 demo explanations by hand.

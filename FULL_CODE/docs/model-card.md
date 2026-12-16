@@ -1,64 +1,137 @@
-# Nexus Triage — Phase 1 development model card
+# Nexus Triage model card
 
-Clinician-assisting research prototype for the synthetic HC-01 OPD triage task.
-Not for clinical use or autonomous diagnosis. A nurse or clinician remains responsible
-for assessment, escalation and the final action.
+Version: `20261215T222308604364Z-holdout-r232351`. Generated 2026-12-15T23:25:01+00:00.
 
-## Current implementation
+## Intended use and limits
 
-Emergency probability is learned using logistic regression, LightGBM and CatBoost.
-The sparse models use complaint character/word TF-IDF, condition/medicine text and
-structured evidence. CatBoost uses native text, categorical and numeric inputs.
-Input evidence comes from Part A's vital cleaning/rules and Part C's language analysis.
+A clinician-assisting synthetic-data hackathon prototype. It is not clinically validated,
+not for real patient care, and must never diagnose or make autonomous treatment decisions.
+A nurse/clinician reviews outputs and can escalate. An unassessable visit goes to a nurse.
 
-Five folds grouped by arrival day within August 3–22 provide OOF probabilities for
-isotonic calibration. Blend weights are nonnegative, sum to one, and are fitted using
-cross-fitted calibrated scores from that fitting period. Fold-local preprocessing
-prevents vocabulary/IDF leakage into August 23–29, the development holdout.
+## Data and training
 
-The current development configuration selects CatBoost alone after comparing the
-official full-pipeline score. The other models remain visible with zero decision
-weight. OOF blend weights are retained separately for reproducible comparison.
+Only the supplied synthetic HC-01 pack is used. Actual fitting dates:
+2026-08-03T08:00:51 to 2026-08-19T13:54:26 (13557 visits).
+Reserved conformal-calibration days: 2026-08-23, 2026-08-24
+(1399 visits). Those days are excluded from fitting every base
+model, text vocabulary, SVD, calibrator and stacker. Development evaluation uses August
+23–29. Hidden test labels are unavailable and unused.
 
-The final priority is selected by Part A's cost decision subject to its hard safety floor.
-The model cannot make a visit less urgent than that floor. A's unassessable gate can
-send the visit to a nurse through ABSTAIN.
+Five folds grouped by day within the fitting portion produce OOF probabilities.
+Preprocessing is fitted separately within every fold. Isotonic calibrators fit OOF
+scores. Cross-fitted calibration feeds nonnegative weighted blending and the stacker.
+These OOF estimates condition on C's previously developed fixed lexicon; they are not
+fully cross-fitted validation of that upstream feature-engineering process.
+Severity and department heads use calibrated multiclass models; red flags use LR/LGBM
+where at least the configured minimum positives exist. Rarer flags retain lexicon rules.
+Costs are applied by Part A's explicit decision module, after its hard safety floor.
 
-## Reproduction and evidence
+Models: logreg, lightgbm, catboost, xgboost, ebm.
+Selected method: **lightgbm**.
+Selection compared the official full-pipeline development score while preferring the
+configured emergency-recall requirement. Internal selection/flag-tuning dates were
+2026-08-20, 2026-08-21, 2026-08-22. C's fixed lexicon was mined
+over the original August 3–22 fit period, which includes those internal selection
+days; internal estimates can therefore be optimistic. Conformal calibration is later
+than C's mining period, and coverage excludes its calibration days. Coverage evaluation
+dates: 2026-08-25, 2026-08-26, 2026-08-27, 2026-08-28, 2026-08-29 (4134 visits).
+The full August 23–29 reporting week has been examined in earlier project iterations;
+these remain development results, not an independent external test or clinical validation.
 
-Use Python 3.12 and the committed requirements. Place the synthetic pack in
-`FULL_CODE/data/`, then run `python -m nexus train` from `FULL_CODE/backend`.
-On macOS install `libomp` for LightGBM. Model binaries stay local and are rebuilt by
-training; the manifest records the version, checksum, configuration and training dates.
+## Measured development results
 
-The authoritative measured results are `backend/reports/validation.json` and its
-matching model version in `models/manifest.yaml`. Calibration bins are in
-`backend/reports/calibration.json`. No performance number in an example API payload
-or UI mock is evidence of achieved model performance.
+- Official primary score: **0.926100**.
+- Emergency recall: **0.930233**, including ABSTAIN nurse referrals.
+- Missed emergencies: **15 / 215**.
+- ABSTAIN: **108 / 5533**.
+- Department accuracy: 0.968111.
+- Red-flag micro-F1: 0.930041.
+- Total safety cost: 678.5.
 
-## Limitations and pending work
+Local POST /api/triage benchmark over 200 requests: p50 99.3 ms, p95 143.86 ms. Mode: in-process ASGI (TestClient), temp database; explanations and queue/audit writes enabled.
 
-The selected configuration scored approximately 0.7281 on 5,533 development holdout
-visits, with emergency recall 0.934884 (201/215 caught), 14 missed emergencies and
-115 ABSTAIN referrals. The original A+C pipeline with ML priors scored 0.702954 but
-missed only 10 emergencies. This safety regression is unresolved. The comparison uses
-the same development holdout for selection, so it is not an independent generalization estimate.
+The original A+C pipeline with ML priors scored 0.702954, recall 0.953488 and missed
+10 emergencies on the same development period. Current additional misses relative
+to that reference: **5**. A higher aggregate score alone
+must never be presented as higher emergency safety.
 
-Logistic regression reached the configured iteration limit during full training.
-It is retained for comparison and has zero selected weight. The measured API p95
-was 14.98 ms over 200 in-process ASGI requests with queue/audit writes and the current
-rule-trace explanation. This does not establish latency for the pending advanced explanations.
+## Uncertainty and explanations
 
-Only the emergency task is learned in Phase 1. Severity uses fitting-period class
-priors; department and red-flag behavior primarily use A+C's existing routing and
-rules/lexicon. Advanced explanations and subgroup/fairness evaluation are pending.
-The model currently retains the rule-trace explanation provided by the original pipeline.
+Split-conformal alpha is 0.1; measured development coverage is
+0.9042, average set size 0.915. Temporal
+exchangeability is unproven, so these numbers do not guarantee clinical coverage.
+Sets group levels 1/2 as emergency and do not override mandatory safety rules.
 
-Holdout development results do not establish clinical safety, fairness or robustness
-to different hospitals/languages. Blank or atypical complaints and unreliable vitals
-remain failure modes. Emergency recall includes ABSTAIN referrals and must be read
-alongside nurse-referral rate, missed-emergency counts and cost breakdown.
+Reasons come from the actual rule trace, lexical matches, named native model
+contributions and the exact expected-cost decision. Native tree/linear/EBM SHAP
+values are on the identified model's raw log-odds scale. They are not falsely summed
+as SHAP of a nonlinear calibrated probability mixture. For stacking, the displayed
+linear contributions describe the fitted stacker's actual meta-feature log-odds.
+Counterfactuals rerun edited inputs through the full safety pipeline, report changed
+rule floors, and are input-sensitivity examples, never treatment recommendations.
+Nearest cases come only from synthetic fitting visits. The surrogate approximates
+an explicit probability alert; it does not replace rules or the cost-based decision.
 
-If binaries are missing, the application explicitly uses stub priors. If input feature
-definitions change, retrain before inference. The prototype must never claim that a
-stub prediction is learned inference or invent model explanations.
+## Subgroup checks
+
+Recall gaps over five percentage points below overall are flagged. Null recall means
+no emergencies were observed. Groups with fewer than 20 emergencies are marked in
+`fairness.json`; sparse groups cannot establish fairness or parity.
+
+| Dimension | Group | Emergencies | Recall | ABSTAIN | Flagged gap |
+|---|---|---:|---:|---:|---|
+| age_band | <12y | 4 | 0.750 | 0.028 | True |
+| age_band | <15y | 3 | 1.000 | 0.044 | False |
+| age_band | <16y | 4 | 1.000 | 0.016 | False |
+| age_band | <1y | 7 | 1.000 | 0.022 | False |
+| age_band | <3m | 5 | 1.000 | 0.000 | False |
+| age_band | <5y | 20 | 0.950 | 0.020 | False |
+| age_band | <8y | 5 | 0.800 | 0.013 | True |
+| age_band | >=16y | 167 | 0.928 | 0.019 | False |
+| sex | F | 108 | 0.926 | 0.022 | False |
+| sex | M | 107 | 0.935 | 0.017 | False |
+| sex | Other | 0 | — | 0.000 | False |
+| language | bn-latn | 8 | 0.625 | 0.000 | True |
+| language | en | 46 | 0.957 | 0.009 | False |
+| language | hi-deva | 15 | 0.933 | 0.000 | False |
+| language | hinglish | 124 | 0.944 | 0.003 | False |
+| language | mr-latn | 4 | 1.000 | 0.000 | False |
+| language | ta-latn | 9 | 0.889 | 0.000 | False |
+| language | te-latn | 4 | 0.750 | 0.000 | True |
+| language | unknown | 5 | 1.000 | 0.540 | False |
+| arrival_mode | ambulance-referred | 31 | 1.000 | 0.010 | False |
+| arrival_mode | brought by family | 90 | 0.944 | 0.029 | False |
+| arrival_mode | walk-in | 94 | 0.894 | 0.019 | False |
+| vitals_missing | 0 | 108 | 0.954 | 0.002 | False |
+| vitals_missing | 1 | 85 | 0.882 | 0.001 | False |
+| vitals_missing | 2+ | 22 | 1.000 | 0.182 | False |
+
+## Failure modes and reproduction
+
+Atypical or incomplete complaints, implausible/missing vitals, negation/language errors
+and rare red flags remain limitations. Training and development data are synthetic;
+real-world generalisation has not been established. Inspect `missed_emergencies.json`.
+
+**Root cause of the 15 development misses (checked 16 Dec).** All five emergency models
+agree on every missed case (each P(E) < 0.06, most < 0.01), so no blend method or
+stacker can recover them. They are out-of-vocabulary phrasings with no lexicon hit, and
+none of them occurs in the fitting period (before 20 Aug): Hindi "jal gayi" (burns),
+"keetnashak" (pesticide), "chuha maar dawai" (rat poison), Devanagari "aankh ki roshni
+chali gayi" (sudden vision loss), Bengali pregnancy bleeding ("rokto jachhe … 7 mash"),
+Tamil "padapadappu" (palpitations), English "skin goes back slowly" (dehydration).
+The original priors caught five more only by raising P(E) for every visit (607 ABSTAINs).
+The fix belongs in the lexicon, not in cost-weighting the model. `--final` training on all
+of August also sees these phrasings once.
+The system must never lower the urgency required by a safety rule, invent a reason,
+or treat absent model files as trained inference.
+
+Use Python 3.12, install the committed requirements and the local backend package,
+put the synthetic pack in `FULL_CODE/data/`, and run `python -m nexus train` from
+`FULL_CODE/backend`. On macOS install `libomp`. Model binaries and data remain
+uncommitted; the manifest identifies artifacts by version and checksum. Missing
+binaries produce an explicit stub result. Feature-definition changes require retraining.
+
+See `validation.json`, `comparison.csv`, `calibration.json`, `fairness.json`,
+`conformal.json`, `surrogate.json`, `ebm.json`, `pdp.json` and `latency.json` under
+`FULL_CODE/backend/reports/` for measured evidence. Latency is measured separately
+after training; do not reuse an earlier model version's benchmark.
