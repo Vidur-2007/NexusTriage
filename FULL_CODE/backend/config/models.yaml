@@ -3,7 +3,7 @@ folds: 5
 threads: 4
 tasks_enabled: true
 min_flag_positives: 10
-blend_method: weighted_average
+blend_method: safety_max
 calibration_days: 3
 conformal_alpha: 0.1
 min_selection_recall: 0.953488
@@ -86,7 +86,7 @@ flag_thresholds:
   RF_BURNS_MAJOR: 0.5
 experiments:
   cost_weighted: false
-selection_candidate: weighted_average
+selection_candidate: safety_max
 selection_days:
 - '2026-08-20'
 - '2026-08-21'

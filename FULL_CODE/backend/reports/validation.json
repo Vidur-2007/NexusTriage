@@ -1,5 +1,5 @@
 {
-  "version": "20261217T071214104021Z-holdout",
+  "version": "20261217T145603719272Z-holdout",
   "final": false,
   "audit": {
     "folds": [
@@ -83,69 +83,80 @@
   "emergency": {
     "per_model": {
       "logreg": {
-        "average_precision": 0.9137966267020481,
-        "roc_auc": 0.9859161951074455,
-        "brier": 0.006247679936245404,
-        "ece": 0.00328132497702524,
-        "log_loss": 0.034859136722618804,
-        "recall_at_top_10pct": 0.9441860465116279,
-        "recall_at_probability_0_5": 0.827906976744186,
+        "average_precision": 0.9429312983735534,
+        "roc_auc": 0.9909018952744957,
+        "brier": 0.004889446401067365,
+        "ece": 0.0018364408030585844,
+        "log_loss": 0.022986849285469523,
+        "recall_at_top_10pct": 0.9627906976744186,
+        "recall_at_probability_0_5": 0.8558139534883721,
         "n_visits": 5533,
         "n_emergencies": 215
       },
       "lightgbm": {
-        "average_precision": 0.9246072663808917,
-        "roc_auc": 0.9803838652404733,
-        "brier": 0.005298044709715268,
-        "ece": 0.0041238289466193805,
-        "log_loss": 0.03741261720122965,
-        "recall_at_top_10pct": 0.9488372093023256,
-        "recall_at_probability_0_5": 0.8837209302325582,
+        "average_precision": 0.9529477616458566,
+        "roc_auc": 0.9878062219578965,
+        "brier": 0.004034394218815374,
+        "ece": 0.002694116497245237,
+        "log_loss": 0.021871188795894572,
+        "recall_at_top_10pct": 0.9627906976744186,
+        "recall_at_probability_0_5": 0.9069767441860465,
         "n_visits": 5533,
         "n_emergencies": 215
       },
       "catboost": {
-        "average_precision": 0.9200152357446675,
-        "roc_auc": 0.9784907772637028,
-        "brier": 0.005092489734179244,
-        "ece": 0.0036232029543330005,
-        "log_loss": 0.03816686835764833,
-        "recall_at_top_10pct": 0.9348837209302325,
-        "recall_at_probability_0_5": 0.8744186046511628,
+        "average_precision": 0.9443299194848144,
+        "roc_auc": 0.984775269597768,
+        "brier": 0.0037050432642407043,
+        "ece": 0.002357203766831027,
+        "log_loss": 0.02348602097101506,
+        "recall_at_top_10pct": 0.9488372093023256,
+        "recall_at_probability_0_5": 0.9069767441860465,
         "n_visits": 5533,
         "n_emergencies": 215
       },
       "xgboost": {
-        "average_precision": 0.9174823725274183,
-        "roc_auc": 0.9803558777998373,
-        "brier": 0.005437939905647678,
-        "ece": 0.003853880906031597,
-        "log_loss": 0.03581418521644086,
-        "recall_at_top_10pct": 0.9348837209302325,
-        "recall_at_probability_0_5": 0.8790697674418605,
+        "average_precision": 0.9478000258198831,
+        "roc_auc": 0.987255219220375,
+        "brier": 0.004091874327409035,
+        "ece": 0.003030518834171334,
+        "log_loss": 0.023313800653819553,
+        "recall_at_top_10pct": 0.958139534883721,
+        "recall_at_probability_0_5": 0.9023255813953488,
+        "n_visits": 5533,
+        "n_emergencies": 215
+      },
+      "cost_weighted_lightgbm": {
+        "average_precision": 0.9525032750863055,
+        "roc_auc": 0.9900832626358922,
+        "brier": 0.0042462190609734,
+        "ece": 0.0023887530665883984,
+        "log_loss": 0.022158200611337445,
+        "recall_at_top_10pct": 0.9674418604651163,
+        "recall_at_probability_0_5": 0.9116279069767442,
         "n_visits": 5533,
         "n_emergencies": 215
       },
       "ebm": {
-        "average_precision": 0.9356602072276359,
-        "roc_auc": 0.9875263475515362,
-        "brier": 0.004692127692648302,
-        "ece": 0.0033731572575786363,
-        "log_loss": 0.028596451814511464,
-        "recall_at_top_10pct": 0.9534883720930233,
-        "recall_at_probability_0_5": 0.8837209302325582,
+        "average_precision": 0.9618252922395893,
+        "roc_auc": 0.9927219535233563,
+        "brier": 0.0034971623395733315,
+        "ece": 0.0020006470668493957,
+        "log_loss": 0.017463903714879176,
+        "recall_at_top_10pct": 0.9720930232558139,
+        "recall_at_probability_0_5": 0.9069767441860465,
         "n_visits": 5533,
         "n_emergencies": 215
       }
     },
     "blend": {
-      "average_precision": 0.9376130583226608,
-      "roc_auc": 0.9873680435904387,
-      "brier": 0.004815292336466454,
-      "ece": 0.003576839021474328,
-      "log_loss": 0.02925974058648889,
-      "recall_at_top_10pct": 0.958139534883721,
-      "recall_at_probability_0_5": 0.8883720930232558,
+      "average_precision": 0.9569675098528886,
+      "roc_auc": 0.9923091387739752,
+      "brier": 0.004612174559884203,
+      "ece": 0.0037051830989118235,
+      "log_loss": 0.020745291833113823,
+      "recall_at_top_10pct": 0.9674418604651163,
+      "recall_at_probability_0_5": 0.9162790697674419,
       "n_visits": 5533,
       "n_emergencies": 215
     }
@@ -154,645 +165,645 @@
     "severity": {
       "n": 5318,
       "accuracy": 0.9599473486273035,
-      "macro_f1": 0.9581008457394052,
+      "macro_f1": 0.9581086085845966,
       "weights": {
-        "logreg": 0.4310730901363423,
-        "lightgbm": 0.5620236455696829,
-        "catboost": 0.005528186818291771,
-        "xgboost": 0.0013750774756830734
+        "logreg": 0.3671260495074913,
+        "lightgbm": 0.6032095186577975,
+        "catboost": 7.10672566609702e-05,
+        "xgboost": 0.029593364578050358
       },
-      "mean_level_cost": 0.07051523128995862,
+      "mean_level_cost": 0.07389996239187664,
       "per_model": {
         "logreg": {
-          "accuracy": 0.9563745769086123,
-          "macro_f1": 0.9534526722272996,
+          "accuracy": 0.9554343738247462,
+          "macro_f1": 0.9526323654183596,
           "calibration": {
             "3": [
               {
                 "bin": 0,
-                "count": 4155,
-                "predicted": 0.010020265078912016,
-                "observed": 0.013959085439229843
+                "count": 4183,
+                "predicted": 0.011241779957122134,
+                "observed": 0.015300023906287354
               },
               {
                 "bin": 1,
-                "count": 103,
-                "predicted": 0.15352711921985712,
-                "observed": 0.11650485436893204
+                "count": 123,
+                "predicted": 0.15513654279248162,
+                "observed": 0.1951219512195122
               },
               {
                 "bin": 2,
-                "count": 51,
-                "predicted": 0.22849346902677778,
-                "observed": 0.2549019607843137
+                "count": 4,
+                "predicted": 0.22574026916640064,
+                "observed": 0.5
               },
               {
                 "bin": 3,
-                "count": 28,
-                "predicted": 0.3674380860879238,
-                "observed": 0.42857142857142855
+                "count": 37,
+                "predicted": 0.362327731011533,
+                "observed": 0.24324324324324326
               },
               {
                 "bin": 4,
-                "count": 13,
-                "predicted": 0.44611213099664015,
-                "observed": 0.15384615384615385
+                "count": 16,
+                "predicted": 0.429689877943906,
+                "observed": 0.125
               },
               {
                 "bin": 5,
-                "count": 17,
-                "predicted": 0.5532507310895406,
-                "observed": 0.47058823529411764
+                "count": 9,
+                "predicted": 0.5644555055976515,
+                "observed": 0.5555555555555556
               },
               {
                 "bin": 6,
                 "count": 6,
-                "predicted": 0.6334148097905771,
+                "predicted": 0.6415795097267442,
                 "observed": 0.6666666666666666
               },
               {
                 "bin": 7,
-                "count": 15,
-                "predicted": 0.7411628809966474,
-                "observed": 0.6666666666666666
+                "count": 18,
+                "predicted": 0.7294604962229548,
+                "observed": 0.8888888888888888
               },
               {
                 "bin": 8,
-                "count": 15,
-                "predicted": 0.8801314037752888,
-                "observed": 0.8666666666666667
+                "count": 13,
+                "predicted": 0.8404952464944824,
+                "observed": 0.8461538461538461
               },
               {
                 "bin": 9,
-                "count": 915,
-                "predicted": 0.996808921499886,
-                "observed": 0.9989071038251366
+                "count": 909,
+                "predicted": 0.9958649359930329,
+                "observed": 1.0
               }
             ],
             "4": [
               {
                 "bin": 0,
-                "count": 2557,
-                "predicted": 0.0035873388911839793,
-                "observed": 0.002737583105201408
+                "count": 2569,
+                "predicted": 0.004995276020050005,
+                "observed": 0.0035033086804203972
               },
               {
                 "bin": 1,
-                "count": 46,
-                "predicted": 0.11577830826492157,
-                "observed": 0.08695652173913043
+                "count": 21,
+                "predicted": 0.1667922791363904,
+                "observed": 0.14285714285714285
               },
               {
                 "bin": 2,
-                "count": 42,
-                "predicted": 0.27106475722371204,
-                "observed": 0.2619047619047619
+                "count": 53,
+                "predicted": 0.23488557044946567,
+                "observed": 0.16981132075471697
               },
               {
                 "bin": 3,
-                "count": 49,
-                "predicted": 0.3401152718405878,
-                "observed": 0.1836734693877551
+                "count": 30,
+                "predicted": 0.33717966812348144,
+                "observed": 0.23333333333333334
               },
               {
                 "bin": 4,
-                "count": 22,
-                "predicted": 0.4469754299564934,
-                "observed": 0.4090909090909091
+                "count": 48,
+                "predicted": 0.4520860204571129,
+                "observed": 0.3333333333333333
               },
               {
                 "bin": 5,
-                "count": 72,
-                "predicted": 0.5592474301359458,
-                "observed": 0.3888888888888889
+                "count": 74,
+                "predicted": 0.5339686318802512,
+                "observed": 0.33783783783783783
               },
               {
                 "bin": 6,
-                "count": 83,
-                "predicted": 0.6431773660072582,
-                "observed": 0.5421686746987951
+                "count": 121,
+                "predicted": 0.6545921772142776,
+                "observed": 0.6115702479338843
               },
               {
                 "bin": 7,
-                "count": 88,
-                "predicted": 0.7498927835505035,
-                "observed": 0.6818181818181818
+                "count": 44,
+                "predicted": 0.7409065244155386,
+                "observed": 0.7045454545454546
               },
               {
                 "bin": 8,
-                "count": 135,
-                "predicted": 0.8455049613633093,
-                "observed": 0.8888888888888888
+                "count": 125,
+                "predicted": 0.8485375497268804,
+                "observed": 0.896
               },
               {
                 "bin": 9,
-                "count": 2224,
-                "predicted": 0.9825174345259964,
-                "observed": 0.9847122302158273
+                "count": 2233,
+                "predicted": 0.9813205382891047,
+                "observed": 0.9838781907747425
               }
             ],
             "5": [
               {
                 "bin": 0,
-                "count": 3317,
-                "predicted": 0.0019013018854212359,
-                "observed": 0.005426590292432921
+                "count": 3286,
+                "predicted": 0.0010908225804902244,
+                "observed": 0.00426049908703591
               },
               {
                 "bin": 1,
-                "count": 96,
-                "predicted": 0.15502518014337272,
-                "observed": 0.125
-              },
-              {
-                "bin": 2,
-                "count": 71,
-                "predicted": 0.2567820552089221,
-                "observed": 0.28169014084507044
-              },
-              {
-                "bin": 3,
-                "count": 62,
-                "predicted": 0.34350972114257344,
-                "observed": 0.5
-              },
-              {
-                "bin": 4,
-                "count": 50,
-                "predicted": 0.4268456334262284,
-                "observed": 0.46
-              },
-              {
-                "bin": 5,
-                "count": 4,
-                "predicted": 0.5355603544341665,
-                "observed": 0.25
-              },
-              {
-                "bin": 6,
-                "count": 31,
-                "predicted": 0.6670858445281809,
-                "observed": 0.7419354838709677
-              },
-              {
-                "bin": 7,
-                "count": 26,
-                "predicted": 0.7228851147879851,
-                "observed": 0.6153846153846154
-              },
-              {
-                "bin": 8,
-                "count": 34,
-                "predicted": 0.8772135419235052,
-                "observed": 0.9117647058823529
-              },
-              {
-                "bin": 9,
-                "count": 1627,
-                "predicted": 0.9947259759167149,
-                "observed": 0.9920098340503996
-              }
-            ]
-          },
-          "mean_level_cost": 0.07427604362542309
-        },
-        "lightgbm": {
-          "accuracy": 0.9558104550582925,
-          "macro_f1": 0.9542719060171364,
-          "calibration": {
-            "3": [
-              {
-                "bin": 0,
-                "count": 3991,
-                "predicted": 0.006771037510025217,
-                "observed": 0.005512402906539714
-              },
-              {
-                "bin": 1,
-                "count": 246,
-                "predicted": 0.12981529103079167,
-                "observed": 0.13821138211382114
+                "count": 91,
+                "predicted": 0.15137572586352893,
+                "observed": 0.10989010989010989
               },
               {
                 "bin": 2,
                 "count": 66,
-                "predicted": 0.24804417551047278,
-                "observed": 0.2878787878787879
+                "predicted": 0.2636034799623049,
+                "observed": 0.25757575757575757
               },
               {
                 "bin": 3,
-                "count": 54,
-                "predicted": 0.3515145975831417,
-                "observed": 0.3148148148148148
+                "count": 102,
+                "predicted": 0.33400322703899304,
+                "observed": 0.37254901960784315
               },
               {
                 "bin": 4,
-                "count": 9,
-                "predicted": 0.45498045424997824,
-                "observed": 0.8888888888888888
+                "count": 42,
+                "predicted": 0.46293190181019495,
+                "observed": 0.5476190476190477
               },
               {
                 "bin": 5,
-                "count": 8,
-                "predicted": 0.5448836519901505,
-                "observed": 0.625
+                "count": 16,
+                "predicted": 0.5446375533459555,
+                "observed": 0.5625
+              },
+              {
+                "bin": 6,
+                "count": 19,
+                "predicted": 0.6699544050643544,
+                "observed": 0.7894736842105263
+              },
+              {
+                "bin": 7,
+                "count": 42,
+                "predicted": 0.7764146367825507,
+                "observed": 0.6666666666666666
+              },
+              {
+                "bin": 8,
+                "count": 7,
+                "predicted": 0.8654263657925328,
+                "observed": 0.7142857142857143
+              },
+              {
+                "bin": 9,
+                "count": 1647,
+                "predicted": 0.9926092204696154,
+                "observed": 0.9896782027929569
+              }
+            ]
+          },
+          "mean_level_cost": 0.07728469349379466
+        },
+        "lightgbm": {
+          "accuracy": 0.9556224144415194,
+          "macro_f1": 0.9542490010632259,
+          "calibration": {
+            "3": [
+              {
+                "bin": 0,
+                "count": 4099,
+                "predicted": 0.008117775686127864,
+                "observed": 0.008294706025859966
+              },
+              {
+                "bin": 1,
+                "count": 152,
+                "predicted": 0.14954421367385792,
+                "observed": 0.15789473684210525
+              },
+              {
+                "bin": 2,
+                "count": 70,
+                "predicted": 0.28002226971155625,
+                "observed": 0.2857142857142857
+              },
+              {
+                "bin": 3,
+                "count": 35,
+                "predicted": 0.3485395051872727,
+                "observed": 0.37142857142857144
+              },
+              {
+                "bin": 4,
+                "count": 11,
+                "predicted": 0.43649238121803635,
+                "observed": 0.7272727272727273
+              },
+              {
+                "bin": 5,
+                "count": 2,
+                "predicted": 0.5792435145566983,
+                "observed": 1.0
               },
               {
                 "bin": 6,
                 "count": 3,
-                "predicted": 0.6836344074134196,
-                "observed": 1.0
+                "predicted": 0.6399606113867792,
+                "observed": 0.6666666666666666
               },
               {
                 "bin": 7,
-                "count": 3,
-                "predicted": 0.7202692143344006,
+                "count": 6,
+                "predicted": 0.7731518052616275,
                 "observed": 1.0
               },
               {
                 "bin": 8,
-                "count": 5,
-                "predicted": 0.8246021924071307,
+                "count": 6,
+                "predicted": 0.8487118561625125,
                 "observed": 1.0
               },
               {
                 "bin": 9,
-                "count": 933,
-                "predicted": 0.9979901910557429,
-                "observed": 0.9967845659163987
+                "count": 934,
+                "predicted": 0.9979878031742896,
+                "observed": 0.9967880085653105
               }
             ],
             "4": [
               {
                 "bin": 0,
-                "count": 2558,
-                "predicted": 0.005020039968956488,
-                "observed": 0.003127443315089914
+                "count": 2569,
+                "predicted": 0.007166872068124076,
+                "observed": 0.004281821720513819
               },
               {
                 "bin": 1,
-                "count": 74,
-                "predicted": 0.18257313796669772,
-                "observed": 0.1891891891891892
+                "count": 79,
+                "predicted": 0.1662172360927071,
+                "observed": 0.12658227848101267
               },
               {
                 "bin": 2,
-                "count": 25,
-                "predicted": 0.2166915232649838,
-                "observed": 0.2
+                "count": 30,
+                "predicted": 0.24696563975492725,
+                "observed": 0.43333333333333335
               },
               {
                 "bin": 3,
-                "count": 29,
-                "predicted": 0.36492955716046005,
-                "observed": 0.3448275862068966
+                "count": 25,
+                "predicted": 0.34363495475575434,
+                "observed": 0.28
               },
               {
                 "bin": 4,
-                "count": 100,
-                "predicted": 0.4502294089743931,
-                "observed": 0.34
+                "count": 103,
+                "predicted": 0.4533551136416431,
+                "observed": 0.36893203883495146
               },
               {
                 "bin": 5,
-                "count": 83,
-                "predicted": 0.5361324214558534,
-                "observed": 0.40963855421686746
+                "count": 66,
+                "predicted": 0.54548275526592,
+                "observed": 0.42424242424242425
               },
               {
                 "bin": 6,
-                "count": 49,
-                "predicted": 0.6390599701832586,
-                "observed": 0.6530612244897959
+                "count": 47,
+                "predicted": 0.640672139489612,
+                "observed": 0.5531914893617021
               },
               {
                 "bin": 7,
-                "count": 40,
-                "predicted": 0.7469206846293761,
-                "observed": 0.675
+                "count": 35,
+                "predicted": 0.7276487070567969,
+                "observed": 0.7142857142857143
               },
               {
                 "bin": 8,
-                "count": 153,
-                "predicted": 0.8676205133042001,
-                "observed": 0.8496732026143791
+                "count": 90,
+                "predicted": 0.8487369412931607,
+                "observed": 0.8444444444444444
               },
               {
                 "bin": 9,
-                "count": 2207,
-                "predicted": 0.9908654253022678,
-                "observed": 0.9918441323062981
+                "count": 2274,
+                "predicted": 0.9900527249961956,
+                "observed": 0.9890061565523307
               }
             ],
             "5": [
               {
                 "bin": 0,
-                "count": 3341,
-                "predicted": 0.002106396008069067,
-                "observed": 0.0020951810835079317
-              },
-              {
-                "bin": 1,
-                "count": 23,
-                "predicted": 0.11592939537438322,
-                "observed": 0.17391304347826086
-              },
-              {
-                "bin": 2,
-                "count": 105,
-                "predicted": 0.2527975161785179,
-                "observed": 0.41904761904761906
-              },
-              {
-                "bin": 3,
-                "count": 56,
-                "predicted": 0.336711141339707,
-                "observed": 0.3392857142857143
-              },
-              {
-                "bin": 4,
-                "count": 50,
-                "predicted": 0.454860093914769,
-                "observed": 0.46
-              },
-              {
-                "bin": 5,
-                "count": 29,
-                "predicted": 0.5268083237778101,
-                "observed": 0.6551724137931034
-              },
-              {
-                "bin": 6,
-                "count": 14,
-                "predicted": 0.6387795270244805,
-                "observed": 0.5714285714285714
-              },
-              {
-                "bin": 7,
-                "count": 70,
-                "predicted": 0.7662022055031313,
-                "observed": 0.7285714285714285
-              },
-              {
-                "bin": 8,
-                "count": 47,
-                "predicted": 0.8501514927525959,
-                "observed": 0.8723404255319149
-              },
-              {
-                "bin": 9,
-                "count": 1583,
-                "predicted": 0.990187914413283,
-                "observed": 0.9936828806064435
-              }
-            ]
-          },
-          "mean_level_cost": 0.07935314027830011
-        },
-        "catboost": {
-          "accuracy": 0.9296728093268146,
-          "macro_f1": 0.9303777257987992,
-          "calibration": {
-            "3": [
-              {
-                "bin": 0,
-                "count": 4173,
-                "predicted": 0.01479479656388309,
-                "observed": 0.017493410016774503
-              },
-              {
-                "bin": 1,
-                "count": 112,
-                "predicted": 0.1678009187222592,
-                "observed": 0.23214285714285715
-              },
-              {
-                "bin": 2,
-                "count": 106,
-                "predicted": 0.21572966811044994,
-                "observed": 0.2169811320754717
-              },
-              {
-                "bin": 3,
-                "count": 0,
-                "predicted": null,
-                "observed": null
-              },
-              {
-                "bin": 4,
-                "count": 0,
-                "predicted": null,
-                "observed": null
-              },
-              {
-                "bin": 5,
-                "count": 3,
-                "predicted": 0.5219892608946005,
-                "observed": 1.0
-              },
-              {
-                "bin": 6,
-                "count": 0,
-                "predicted": null,
-                "observed": null
-              },
-              {
-                "bin": 7,
-                "count": 0,
-                "predicted": null,
-                "observed": null
-              },
-              {
-                "bin": 8,
-                "count": 0,
-                "predicted": null,
-                "observed": null
-              },
-              {
-                "bin": 9,
-                "count": 924,
-                "predicted": 0.99547809754241,
-                "observed": 0.9967532467532467
-              }
-            ],
-            "4": [
-              {
-                "bin": 0,
-                "count": 2358,
-                "predicted": 0.018211832946583437,
-                "observed": 0.017811704834605598
+                "count": 3351,
+                "predicted": 0.0019311331986858855,
+                "observed": 0.003282602208296031
               },
               {
                 "bin": 1,
                 "count": 33,
-                "predicted": 0.16465230870221453,
-                "observed": 0.18181818181818182
+                "predicted": 0.17357823815410298,
+                "observed": 0.15151515151515152
               },
               {
                 "bin": 2,
-                "count": 290,
-                "predicted": 0.26503186383303484,
-                "observed": 0.17586206896551723
+                "count": 71,
+                "predicted": 0.2702428741921247,
+                "observed": 0.4647887323943662
               },
               {
                 "bin": 3,
-                "count": 79,
-                "predicted": 0.3175923613569989,
-                "observed": 0.43037974683544306
+                "count": 49,
+                "predicted": 0.3241018488215688,
+                "observed": 0.42857142857142855
               },
               {
                 "bin": 4,
-                "count": 38,
-                "predicted": 0.46537750162644403,
-                "observed": 0.3684210526315789
+                "count": 64,
+                "predicted": 0.44551717150399556,
+                "observed": 0.40625
               },
               {
                 "bin": 5,
-                "count": 96,
-                "predicted": 0.5574176903251851,
-                "observed": 0.3125
+                "count": 19,
+                "predicted": 0.5251176645843664,
+                "observed": 0.5263157894736842
               },
               {
                 "bin": 6,
-                "count": 97,
-                "predicted": 0.6416283648560659,
-                "observed": 0.6185567010309279
+                "count": 28,
+                "predicted": 0.6539299408904554,
+                "observed": 0.42857142857142855
               },
               {
                 "bin": 7,
-                "count": 147,
-                "predicted": 0.766797105090533,
-                "observed": 0.8231292517006803
+                "count": 39,
+                "predicted": 0.7664148120604802,
+                "observed": 0.717948717948718
               },
               {
                 "bin": 8,
-                "count": 75,
-                "predicted": 0.8756004663605075,
-                "observed": 0.8933333333333333
+                "count": 66,
+                "predicted": 0.8379283466028051,
+                "observed": 0.8787878787878788
               },
               {
                 "bin": 9,
-                "count": 2105,
-                "predicted": 0.9836148939420015,
-                "observed": 0.9776722090261283
+                "count": 1598,
+                "predicted": 0.9872437300383635,
+                "observed": 0.9918648310387985
+              }
+            ]
+          },
+          "mean_level_cost": 0.080105302745393
+        },
+        "catboost": {
+          "accuracy": 0.9362542309138774,
+          "macro_f1": 0.9360262510976943,
+          "calibration": {
+            "3": [
+              {
+                "bin": 0,
+                "count": 4196,
+                "predicted": 0.015831128829952048,
+                "observed": 0.01882745471877979
+              },
+              {
+                "bin": 1,
+                "count": 86,
+                "predicted": 0.1470994893395523,
+                "observed": 0.18604651162790697
+              },
+              {
+                "bin": 2,
+                "count": 105,
+                "predicted": 0.22547454115667367,
+                "observed": 0.21904761904761905
+              },
+              {
+                "bin": 3,
+                "count": 2,
+                "predicted": 0.32491593127695645,
+                "observed": 1.0
+              },
+              {
+                "bin": 4,
+                "count": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "bin": 5,
+                "count": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "bin": 6,
+                "count": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "bin": 7,
+                "count": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "bin": 8,
+                "count": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "bin": 9,
+                "count": 929,
+                "predicted": 0.9941167301011168,
+                "observed": 0.9967707212055974
+              }
+            ],
+            "4": [
+              {
+                "bin": 0,
+                "count": 2395,
+                "predicted": 0.017290882808245592,
+                "observed": 0.017954070981210855
+              },
+              {
+                "bin": 1,
+                "count": 85,
+                "predicted": 0.16774599264818235,
+                "observed": 0.07058823529411765
+              },
+              {
+                "bin": 2,
+                "count": 222,
+                "predicted": 0.23816491562081202,
+                "observed": 0.23423423423423423
+              },
+              {
+                "bin": 3,
+                "count": 58,
+                "predicted": 0.3416683232994143,
+                "observed": 0.3448275862068966
+              },
+              {
+                "bin": 4,
+                "count": 63,
+                "predicted": 0.45081277977530065,
+                "observed": 0.30158730158730157
+              },
+              {
+                "bin": 5,
+                "count": 131,
+                "predicted": 0.542549858782268,
+                "observed": 0.4122137404580153
+              },
+              {
+                "bin": 6,
+                "count": 59,
+                "predicted": 0.6542332413832659,
+                "observed": 0.8135593220338984
+              },
+              {
+                "bin": 7,
+                "count": 21,
+                "predicted": 0.7684688871355148,
+                "observed": 0.8095238095238095
+              },
+              {
+                "bin": 8,
+                "count": 94,
+                "predicted": 0.8692833841626212,
+                "observed": 0.8297872340425532
+              },
+              {
+                "bin": 9,
+                "count": 2190,
+                "predicted": 0.9856091967843924,
+                "observed": 0.9799086757990868
               }
             ],
             "5": [
               {
                 "bin": 0,
-                "count": 3147,
-                "predicted": 0.003665814572744295,
-                "observed": 0.0038131553860819827
+                "count": 3233,
+                "predicted": 0.002084306294276687,
+                "observed": 0.0034024126198577173
               },
               {
                 "bin": 1,
-                "count": 75,
-                "predicted": 0.16091564766709016,
-                "observed": 0.26666666666666666
+                "count": 2,
+                "predicted": 0.152022061888973,
+                "observed": 0.5
               },
               {
                 "bin": 2,
-                "count": 169,
-                "predicted": 0.22829030009733128,
-                "observed": 0.28994082840236685
+                "count": 127,
+                "predicted": 0.2540757510509562,
+                "observed": 0.3543307086614173
               },
               {
                 "bin": 3,
-                "count": 62,
-                "predicted": 0.34920268077118977,
-                "observed": 0.3225806451612903
+                "count": 61,
+                "predicted": 0.324855819643566,
+                "observed": 0.2786885245901639
               },
               {
                 "bin": 4,
-                "count": 19,
-                "predicted": 0.4453553788883299,
-                "observed": 0.5263157894736842
+                "count": 54,
+                "predicted": 0.4390954185410898,
+                "observed": 0.5370370370370371
               },
               {
                 "bin": 5,
-                "count": 31,
-                "predicted": 0.5636583319382814,
-                "observed": 0.5806451612903226
+                "count": 52,
+                "predicted": 0.5672442018470948,
+                "observed": 0.6538461538461539
               },
               {
                 "bin": 6,
-                "count": 230,
-                "predicted": 0.6558177382597816,
-                "observed": 0.7
+                "count": 169,
+                "predicted": 0.6804900726100077,
+                "observed": 0.7692307692307693
               },
               {
                 "bin": 7,
-                "count": 126,
-                "predicted": 0.7410632776512573,
-                "observed": 0.8095238095238095
+                "count": 107,
+                "predicted": 0.7521643498858992,
+                "observed": 0.7102803738317757
               },
               {
                 "bin": 8,
-                "count": 68,
-                "predicted": 0.8611925399839901,
-                "observed": 0.8529411764705882
+                "count": 87,
+                "predicted": 0.8512542910116655,
+                "observed": 0.8735632183908046
               },
               {
                 "bin": 9,
-                "count": 1391,
-                "predicted": 0.9690931632837663,
-                "observed": 0.9626168224299065
+                "count": 1426,
+                "predicted": 0.9722412631363208,
+                "observed": 0.9607293127629734
               }
             ]
           },
-          "mean_level_cost": 0.132380594208349
+          "mean_level_cost": 0.12429484768710042
         },
         "xgboost": {
-          "accuracy": 0.9407672057164348,
-          "macro_f1": 0.9402737503309716,
+          "accuracy": 0.9450921399022189,
+          "macro_f1": 0.944022714567235,
           "calibration": {
             "3": [
               {
                 "bin": 0,
-                "count": 4009,
-                "predicted": 0.008522040342003892,
-                "observed": 0.008231479171863308
+                "count": 4052,
+                "predicted": 0.008931883947567564,
+                "observed": 0.008637709772951628
               },
               {
                 "bin": 1,
-                "count": 213,
-                "predicted": 0.1395722659075227,
-                "observed": 0.15023474178403756
+                "count": 153,
+                "predicted": 0.1458661858241637,
+                "observed": 0.1830065359477124
               },
               {
                 "bin": 2,
-                "count": 80,
-                "predicted": 0.2325191605478046,
-                "observed": 0.25
+                "count": 139,
+                "predicted": 0.2428217299382843,
+                "observed": 0.2517985611510791
               },
               {
                 "bin": 3,
-                "count": 69,
-                "predicted": 0.3298060867705465,
-                "observed": 0.2898550724637681
+                "count": 36,
+                "predicted": 0.33679853044519015,
+                "observed": 0.3611111111111111
               },
               {
                 "bin": 4,
-                "count": 12,
-                "predicted": 0.4530320869285667,
-                "observed": 0.75
+                "count": 6,
+                "predicted": 0.4408059295148117,
+                "observed": 1.0
               },
               {
                 "bin": 5,
-                "count": 6,
-                "predicted": 0.5538758413950662,
-                "observed": 1.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 6,
                 "count": 2,
-                "predicted": 0.6530368349566618,
+                "predicted": 0.6621557473096469,
                 "observed": 1.0
               },
               {
                 "bin": 7,
-                "count": 3,
-                "predicted": 0.71572353578691,
+                "count": 1,
+                "predicted": 0.7295702771665025,
                 "observed": 1.0
               },
               {
@@ -803,297 +814,297 @@
               },
               {
                 "bin": 9,
-                "count": 924,
-                "predicted": 0.9977682625634857,
-                "observed": 0.9967532467532467
+                "count": 929,
+                "predicted": 0.9981677244231981,
+                "observed": 0.9967707212055974
               }
             ],
             "4": [
               {
                 "bin": 0,
-                "count": 2477,
-                "predicted": 0.010200928336884869,
-                "observed": 0.007670569236980218
+                "count": 2483,
+                "predicted": 0.008535855845779552,
+                "observed": 0.008457511075312122
               },
               {
                 "bin": 1,
-                "count": 60,
-                "predicted": 0.12198632979346188,
-                "observed": 0.15
+                "count": 103,
+                "predicted": 0.15226570957850546,
+                "observed": 0.1262135922330097
               },
               {
                 "bin": 2,
-                "count": 46,
-                "predicted": 0.23669783188067406,
-                "observed": 0.17391304347826086
+                "count": 60,
+                "predicted": 0.23976684199074935,
+                "observed": 0.21666666666666667
               },
               {
                 "bin": 3,
-                "count": 91,
-                "predicted": 0.3367937638853619,
-                "observed": 0.2967032967032967
+                "count": 60,
+                "predicted": 0.3499951075051497,
+                "observed": 0.2833333333333333
               },
               {
                 "bin": 4,
-                "count": 75,
-                "predicted": 0.455629177145204,
-                "observed": 0.37333333333333335
+                "count": 133,
+                "predicted": 0.46288579978227745,
+                "observed": 0.38345864661654133
               },
               {
                 "bin": 5,
-                "count": 161,
-                "predicted": 0.542890401504261,
-                "observed": 0.4720496894409938
+                "count": 101,
+                "predicted": 0.5484395276847494,
+                "observed": 0.5247524752475248
               },
               {
                 "bin": 6,
-                "count": 113,
-                "predicted": 0.6477857854428272,
-                "observed": 0.672566371681416
+                "count": 32,
+                "predicted": 0.6589677465971455,
+                "observed": 0.8125
               },
               {
                 "bin": 7,
-                "count": 65,
-                "predicted": 0.7478593261033867,
-                "observed": 0.8615384615384616
+                "count": 94,
+                "predicted": 0.7623882812341763,
+                "observed": 0.7872340425531915
               },
               {
                 "bin": 8,
-                "count": 121,
-                "predicted": 0.8552997344722406,
-                "observed": 0.8677685950413223
+                "count": 65,
+                "predicted": 0.8637594754934399,
+                "observed": 0.8615384615384616
               },
               {
                 "bin": 9,
-                "count": 2109,
-                "predicted": 0.9911781434934057,
-                "observed": 0.9857752489331437
+                "count": 2187,
+                "predicted": 0.9915648879714364,
+                "observed": 0.9871970736168267
               }
             ],
             "5": [
               {
                 "bin": 0,
-                "count": 3175,
-                "predicted": 0.002640585526980805,
-                "observed": 0.0025196850393700786
+                "count": 3254,
+                "predicted": 0.0020701355804552514,
+                "observed": 0.0021511985248924403
               },
               {
                 "bin": 1,
-                "count": 52,
-                "predicted": 0.11197557793019564,
-                "observed": 0.07692307692307693
+                "count": 24,
+                "predicted": 0.11215636516409415,
+                "observed": 0.125
               },
               {
                 "bin": 2,
-                "count": 156,
-                "predicted": 0.25404301952186126,
-                "observed": 0.2948717948717949
+                "count": 94,
+                "predicted": 0.24889861881898095,
+                "observed": 0.3191489361702128
               },
               {
                 "bin": 3,
-                "count": 125,
-                "predicted": 0.3400464546299247,
-                "observed": 0.392
+                "count": 112,
+                "predicted": 0.35411854731694925,
+                "observed": 0.375
               },
               {
                 "bin": 4,
-                "count": 84,
-                "predicted": 0.44209362116935996,
-                "observed": 0.42857142857142855
+                "count": 59,
+                "predicted": 0.44223294778948774,
+                "observed": 0.4406779661016949
               },
               {
                 "bin": 5,
-                "count": 31,
-                "predicted": 0.5560502499137224,
-                "observed": 0.45161290322580644
+                "count": 40,
+                "predicted": 0.5332560232565369,
+                "observed": 0.45
               },
               {
                 "bin": 6,
-                "count": 71,
-                "predicted": 0.6550889007818732,
-                "observed": 0.6338028169014085
+                "count": 61,
+                "predicted": 0.645520741940369,
+                "observed": 0.6721311475409836
               },
               {
                 "bin": 7,
-                "count": 47,
-                "predicted": 0.7449865151571247,
-                "observed": 0.8085106382978723
+                "count": 86,
+                "predicted": 0.7634770934212262,
+                "observed": 0.7441860465116279
               },
               {
                 "bin": 8,
-                "count": 170,
-                "predicted": 0.8712012562963147,
-                "observed": 0.9058823529411765
+                "count": 81,
+                "predicted": 0.8560866346083742,
+                "observed": 0.8518518518518519
               },
               {
                 "bin": 9,
-                "count": 1407,
-                "predicted": 0.9856812635017315,
-                "observed": 0.9914712153518124
+                "count": 1507,
+                "predicted": 0.9825231578929101,
+                "observed": 0.9880557398805574
               }
             ]
           },
-          "mean_level_cost": 0.10154193305754043
+          "mean_level_cost": 0.10172997367431365
         }
       }
     },
     "department": {
       "n": 5223,
-      "accuracy": 0.9789393069117366,
-      "macro_f1": 0.9695852461604875,
+      "accuracy": 0.9793222286042504,
+      "macro_f1": 0.9710409909990063,
       "weights": {
-        "logreg": 0.09087666126452883,
-        "lightgbm": 0.7386619680743299,
-        "catboost": 0.028249372267735287,
-        "xgboost": 0.142211998393406
+        "logreg": 0.1622728815767792,
+        "lightgbm": 0.6577871159280355,
+        "catboost": 0.00015071032116062907,
+        "xgboost": 0.17978929217402456
       },
       "per_model": {
         "logreg": {
           "accuracy": 0.9747271682940839,
-          "macro_f1": 0.9630972413996991,
+          "macro_f1": 0.9630879884265018,
           "calibration": {
             "General Medicine": [
               {
                 "bin": 0,
-                "count": 2838,
-                "predicted": 0.0033782893339301258,
-                "observed": 0.0028188865398167725
+                "count": 2830,
+                "predicted": 0.0029653819775163374,
+                "observed": 0.0017667844522968198
               },
               {
                 "bin": 1,
-                "count": 14,
-                "predicted": 0.1607708496975246,
-                "observed": 0.07142857142857142
+                "count": 27,
+                "predicted": 0.13027453368100175,
+                "observed": 0.25925925925925924
               },
               {
                 "bin": 2,
-                "count": 12,
-                "predicted": 0.2386212677819222,
-                "observed": 0.4166666666666667
+                "count": 9,
+                "predicted": 0.2387204416971784,
+                "observed": 0.2222222222222222
               },
               {
                 "bin": 3,
-                "count": 9,
-                "predicted": 0.36605995917367107,
-                "observed": 0.3333333333333333
+                "count": 16,
+                "predicted": 0.3708323740505929,
+                "observed": 0.5
               },
               {
                 "bin": 4,
                 "count": 18,
-                "predicted": 0.4410145689235317,
-                "observed": 0.5555555555555556
+                "predicted": 0.4549128284234069,
+                "observed": 0.5
               },
               {
                 "bin": 5,
-                "count": 23,
-                "predicted": 0.5600241239221966,
-                "observed": 0.4782608695652174
+                "count": 26,
+                "predicted": 0.5510513593151282,
+                "observed": 0.4230769230769231
               },
               {
                 "bin": 6,
-                "count": 26,
-                "predicted": 0.6581041809704734,
-                "observed": 0.6153846153846154
+                "count": 22,
+                "predicted": 0.6539072515641577,
+                "observed": 0.6363636363636364
               },
               {
                 "bin": 7,
-                "count": 32,
-                "predicted": 0.7573908756892866,
-                "observed": 0.53125
+                "count": 30,
+                "predicted": 0.7535206460478832,
+                "observed": 0.6
               },
               {
                 "bin": 8,
-                "count": 90,
-                "predicted": 0.8502444336907309,
-                "observed": 0.7777777777777778
+                "count": 76,
+                "predicted": 0.8614046945864091,
+                "observed": 0.7894736842105263
               },
               {
                 "bin": 9,
-                "count": 2161,
-                "predicted": 0.9855646497403033,
-                "observed": 0.9865802869042111
+                "count": 2169,
+                "predicted": 0.9853636828771446,
+                "observed": 0.9861687413554634
               }
             ],
             "Paediatrics": [
               {
                 "bin": 0,
-                "count": 4693,
-                "predicted": 7.871742709430355e-05,
+                "count": 4692,
+                "predicted": 3.9306141221002414e-05,
                 "observed": 0.0
               },
               {
                 "bin": 1,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 1,
+                "predicted": 0.15849971493371812,
+                "observed": 0.0
               },
               {
                 "bin": 2,
                 "count": 1,
-                "predicted": 0.22778908811687304,
+                "predicted": 0.20659816227755934,
                 "observed": 0.0
               },
               {
                 "bin": 3,
-                "count": 3,
-                "predicted": 0.378209288248968,
-                "observed": 0.6666666666666666
+                "count": 2,
+                "predicted": 0.396814870910002,
+                "observed": 1.0
               },
               {
                 "bin": 4,
-                "count": 2,
-                "predicted": 0.4269929465890111,
-                "observed": 0.0
+                "count": 5,
+                "predicted": 0.4658685030166816,
+                "observed": 0.4
               },
               {
                 "bin": 5,
-                "count": 4,
-                "predicted": 0.5646768885988531,
-                "observed": 0.75
+                "count": 2,
+                "predicted": 0.5398593579123452,
+                "observed": 0.0
               },
               {
                 "bin": 6,
                 "count": 2,
-                "predicted": 0.6289170728962178,
+                "predicted": 0.6540795515687254,
                 "observed": 0.0
               },
               {
                 "bin": 7,
                 "count": 2,
-                "predicted": 0.7727959466085926,
-                "observed": 0.5
+                "predicted": 0.7405872340470756,
+                "observed": 1.0
               },
               {
                 "bin": 8,
-                "count": 5,
-                "predicted": 0.8618748405990502,
+                "count": 3,
+                "predicted": 0.8900440276880651,
                 "observed": 1.0
               },
               {
                 "bin": 9,
-                "count": 511,
-                "predicted": 0.9944874102237964,
-                "observed": 0.9941291585127201
+                "count": 513,
+                "predicted": 0.9947456292363588,
+                "observed": 0.9941520467836257
               }
             ],
             "Obstetrics & Gynaecology": [
               {
                 "bin": 0,
-                "count": 4950,
-                "predicted": 0.0005876704941979249,
-                "observed": 0.0016161616161616162
+                "count": 4948,
+                "predicted": 0.0006470637427080089,
+                "observed": 0.0016168148746968471
               },
               {
                 "bin": 1,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 3,
+                "predicted": 0.10798585999092246,
+                "observed": 0.0
               },
               {
                 "bin": 2,
-                "count": 1,
-                "predicted": 0.23144697802800235,
-                "observed": 0.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 3,
@@ -1109,257 +1120,257 @@
               },
               {
                 "bin": 5,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 1,
+                "predicted": 0.5217544302328723,
+                "observed": 0.0
               },
               {
                 "bin": 6,
-                "count": 1,
-                "predicted": 0.6663228822563411,
-                "observed": 0.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 7,
                 "count": 2,
-                "predicted": 0.7436209354837688,
+                "predicted": 0.7516379896971027,
                 "observed": 0.5
               },
               {
                 "bin": 8,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 2,
+                "predicted": 0.8623919087852465,
+                "observed": 0.5
               },
               {
                 "bin": 9,
-                "count": 269,
-                "predicted": 0.997735618735258,
-                "observed": 0.9962825278810409
+                "count": 267,
+                "predicted": 0.9978834589433583,
+                "observed": 1.0
               }
             ],
             "General Surgery": [
               {
                 "bin": 0,
-                "count": 4586,
-                "predicted": 0.003210596858368411,
-                "observed": 0.004797208896641954
+                "count": 4591,
+                "predicted": 0.00290516012458882,
+                "observed": 0.004574166848181224
               },
               {
                 "bin": 1,
-                "count": 49,
-                "predicted": 0.11841483414398597,
-                "observed": 0.061224489795918366
+                "count": 45,
+                "predicted": 0.13610262750629556,
+                "observed": 0.08888888888888889
               },
               {
                 "bin": 2,
-                "count": 5,
-                "predicted": 0.23741366678893355,
-                "observed": 0.2
+                "count": 2,
+                "predicted": 0.24018739692273483,
+                "observed": 0.0
               },
               {
                 "bin": 3,
                 "count": 2,
-                "predicted": 0.3563087671875297,
-                "observed": 0.5
+                "predicted": 0.32482875509464215,
+                "observed": 0.0
               },
               {
                 "bin": 4,
                 "count": 2,
-                "predicted": 0.4603026051444746,
-                "observed": 0.5
-              },
-              {
-                "bin": 5,
-                "count": 0,
-                "predicted": null,
-                "observed": null
-              },
-              {
-                "bin": 6,
-                "count": 0,
-                "predicted": null,
-                "observed": null
-              },
-              {
-                "bin": 7,
-                "count": 1,
-                "predicted": 0.7803689484943549,
+                "predicted": 0.4459376825948789,
                 "observed": 1.0
               },
               {
-                "bin": 8,
+                "bin": 5,
                 "count": 1,
-                "predicted": 0.8483186761303847,
+                "predicted": 0.5425806922966437,
+                "observed": 0.0
+              },
+              {
+                "bin": 6,
+                "count": 1,
+                "predicted": 0.630492970216051,
+                "observed": 1.0
+              },
+              {
+                "bin": 7,
+                "count": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "bin": 8,
+                "count": 2,
+                "predicted": 0.8510700958611938,
                 "observed": 1.0
               },
               {
                 "bin": 9,
                 "count": 577,
-                "predicted": 0.9947149454646419,
+                "predicted": 0.9957133455494837,
                 "observed": 1.0
               }
             ],
             "Orthopaedics": [
               {
                 "bin": 0,
-                "count": 4752,
-                "predicted": 0.0015523877198691208,
-                "observed": 0.0016835016835016834
+                "count": 4749,
+                "predicted": 0.0015716632900700234,
+                "observed": 0.0018951358180669614
               },
               {
                 "bin": 1,
-                "count": 24,
-                "predicted": 0.1283414185980516,
-                "observed": 0.125
-              },
-              {
-                "bin": 2,
-                "count": 3,
-                "predicted": 0.21784686694308442,
+                "count": 22,
+                "predicted": 0.11306798961986485,
                 "observed": 0.0
               },
               {
+                "bin": 2,
+                "count": 7,
+                "predicted": 0.27228184224422847,
+                "observed": 0.14285714285714285
+              },
+              {
                 "bin": 3,
-                "count": 0,
-                "predicted": null,
-                "observed": null
-              },
-              {
-                "bin": 4,
-                "count": 0,
-                "predicted": null,
-                "observed": null
-              },
-              {
-                "bin": 5,
-                "count": 4,
-                "predicted": 0.5765574178564923,
+                "count": 2,
+                "predicted": 0.34550052415600163,
                 "observed": 0.5
               },
               {
+                "bin": 4,
+                "count": 1,
+                "predicted": 0.4912083197345705,
+                "observed": 0.0
+              },
+              {
+                "bin": 5,
+                "count": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
                 "bin": 6,
-                "count": 2,
-                "predicted": 0.6135232812396891,
+                "count": 1,
+                "predicted": 0.6039491417334593,
                 "observed": 1.0
               },
               {
                 "bin": 7,
                 "count": 4,
-                "predicted": 0.7678290296186977,
-                "observed": 0.75
+                "predicted": 0.7665455306191504,
+                "observed": 1.0
               },
               {
                 "bin": 8,
-                "count": 8,
-                "predicted": 0.8676791431584439,
-                "observed": 0.625
+                "count": 15,
+                "predicted": 0.8788359455112065,
+                "observed": 0.6666666666666666
               },
               {
                 "bin": 9,
-                "count": 426,
-                "predicted": 0.990547529654001,
-                "observed": 0.9859154929577465
+                "count": 422,
+                "predicted": 0.9915350223285063,
+                "observed": 0.9881516587677726
               }
             ],
             "ENT": [
               {
                 "bin": 0,
-                "count": 5043,
-                "predicted": 0.0014938566511364347,
-                "observed": 0.001784651992861392
+                "count": 5047,
+                "predicted": 0.0015640997085508194,
+                "observed": 0.0019813750743015654
               },
               {
                 "bin": 1,
-                "count": 12,
-                "predicted": 0.1683896541552976,
+                "count": 4,
+                "predicted": 0.12384653328661693,
                 "observed": 0.25
               },
               {
                 "bin": 2,
-                "count": 7,
-                "predicted": 0.2582904024018097,
-                "observed": 0.2857142857142857
+                "count": 3,
+                "predicted": 0.27423440257266307,
+                "observed": 0.0
               },
               {
                 "bin": 3,
-                "count": 4,
-                "predicted": 0.35845779785869536,
+                "count": 6,
+                "predicted": 0.3411958598123566,
                 "observed": 0.5
               },
               {
                 "bin": 4,
-                "count": 4,
-                "predicted": 0.4189871446467318,
-                "observed": 0.75
+                "count": 1,
+                "predicted": 0.44420921212279924,
+                "observed": 0.0
               },
               {
                 "bin": 5,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 7,
+                "predicted": 0.5282159336764108,
+                "observed": 0.42857142857142855
               },
               {
                 "bin": 6,
                 "count": 4,
-                "predicted": 0.6346718549158143,
+                "predicted": 0.609423896172459,
                 "observed": 0.5
               },
               {
                 "bin": 7,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 2,
+                "predicted": 0.7539105463462401,
+                "observed": 1.0
               },
               {
                 "bin": 8,
-                "count": 1,
-                "predicted": 0.8527751487290427,
+                "count": 2,
+                "predicted": 0.86551745891556,
                 "observed": 1.0
               },
               {
                 "bin": 9,
-                "count": 148,
-                "predicted": 0.9965179527928051,
-                "observed": 0.9864864864864865
+                "count": 147,
+                "predicted": 0.9957137609045352,
+                "observed": 0.9863945578231292
               }
             ],
             "Ophthalmology": [
               {
                 "bin": 0,
-                "count": 5030,
-                "predicted": 0.0011465096743178982,
-                "observed": 0.00039761431411530816
+                "count": 5029,
+                "predicted": 0.0012203787145420276,
+                "observed": 0.00039769337840524953
               },
               {
                 "bin": 1,
-                "count": 1,
-                "predicted": 0.13072599689180947,
+                "count": 2,
+                "predicted": 0.1485155034893041,
                 "observed": 0.0
               },
               {
                 "bin": 2,
-                "count": 0,
-                "predicted": null,
-                "observed": null
-              },
-              {
-                "bin": 3,
-                "count": 3,
-                "predicted": 0.38015349187736064,
+                "count": 2,
+                "predicted": 0.22093998522485592,
                 "observed": 0.0
               },
               {
-                "bin": 4,
+                "bin": 3,
                 "count": 0,
                 "predicted": null,
                 "observed": null
               },
               {
+                "bin": 4,
+                "count": 2,
+                "predicted": 0.4801000838789936,
+                "observed": 0.5
+              },
+              {
                 "bin": 5,
-                "count": 1,
-                "predicted": 0.5053712513462952,
-                "observed": 1.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 6,
@@ -1369,20 +1380,20 @@
               },
               {
                 "bin": 7,
-                "count": 2,
-                "predicted": 0.738058126461876,
-                "observed": 0.5
+                "count": 1,
+                "predicted": 0.7002118527812939,
+                "observed": 0.0
               },
               {
                 "bin": 8,
-                "count": 1,
-                "predicted": 0.8833417811846122,
+                "count": 2,
+                "predicted": 0.8583284504065336,
                 "observed": 1.0
               },
               {
                 "bin": 9,
                 "count": 185,
-                "predicted": 0.9977239089167836,
+                "predicted": 0.9987526456980882,
                 "observed": 0.9945945945945946
               }
             ],
@@ -1390,32 +1401,32 @@
               {
                 "bin": 0,
                 "count": 5050,
-                "predicted": 0.0009131253399047841,
+                "predicted": 0.0009540377523635029,
                 "observed": 0.0009900990099009901
               },
               {
                 "bin": 1,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 1,
+                "predicted": 0.19556916439999975,
+                "observed": 0.0
               },
               {
                 "bin": 2,
-                "count": 5,
-                "predicted": 0.24580116613547648,
+                "count": 4,
+                "predicted": 0.2814640821187233,
                 "observed": 0.0
               },
               {
                 "bin": 3,
-                "count": 3,
-                "predicted": 0.32176855320577497,
-                "observed": 0.3333333333333333
+                "count": 2,
+                "predicted": 0.3300324023162564,
+                "observed": 0.0
               },
               {
                 "bin": 4,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 2,
+                "predicted": 0.41328412022788275,
+                "observed": 1.0
               },
               {
                 "bin": 5,
@@ -1425,115 +1436,115 @@
               },
               {
                 "bin": 6,
-                "count": 1,
-                "predicted": 0.6394008905675695,
-                "observed": 1.0
-              },
-              {
-                "bin": 7,
                 "count": 0,
                 "predicted": null,
                 "observed": null
               },
               {
+                "bin": 7,
+                "count": 1,
+                "predicted": 0.7712216243711038,
+                "observed": 1.0
+              },
+              {
                 "bin": 8,
                 "count": 2,
-                "predicted": 0.8950832359290607,
+                "predicted": 0.8963278616968061,
                 "observed": 1.0
               },
               {
                 "bin": 9,
-                "count": 162,
-                "predicted": 0.9921299652212833,
-                "observed": 0.9938271604938271
+                "count": 161,
+                "predicted": 0.9918620734787381,
+                "observed": 0.9937888198757764
               }
             ],
             "Psychiatry": [
               {
                 "bin": 0,
-                "count": 5142,
-                "predicted": 0.000722492868997224,
-                "observed": 0.0015558148580318942
+                "count": 5140,
+                "predicted": 0.0006023172707379667,
+                "observed": 0.0013618677042801556
               },
               {
                 "bin": 1,
-                "count": 10,
-                "predicted": 0.1578541695054902,
-                "observed": 0.1
+                "count": 14,
+                "predicted": 0.15892696929178002,
+                "observed": 0.14285714285714285
               },
               {
                 "bin": 2,
-                "count": 5,
-                "predicted": 0.24737406123648772,
-                "observed": 0.2
+                "count": 4,
+                "predicted": 0.26937163262666974,
+                "observed": 0.25
               },
               {
                 "bin": 3,
-                "count": 4,
-                "predicted": 0.33077221198695017,
-                "observed": 0.5
-              },
-              {
-                "bin": 4,
-                "count": 2,
-                "predicted": 0.42850491532864193,
-                "observed": 0.5
-              },
-              {
-                "bin": 5,
-                "count": 2,
-                "predicted": 0.5551982471220189,
-                "observed": 1.0
-              },
-              {
-                "bin": 6,
                 "count": 0,
                 "predicted": null,
                 "observed": null
               },
               {
+                "bin": 4,
+                "count": 5,
+                "predicted": 0.43042923168688174,
+                "observed": 0.6
+              },
+              {
+                "bin": 5,
+                "count": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "bin": 6,
+                "count": 1,
+                "predicted": 0.66617209611776,
+                "observed": 1.0
+              },
+              {
                 "bin": 7,
                 "count": 2,
-                "predicted": 0.7601849922781062,
+                "predicted": 0.7509466464093387,
                 "observed": 0.5
               },
               {
                 "bin": 8,
-                "count": 5,
-                "predicted": 0.8562558586313346,
+                "count": 4,
+                "predicted": 0.8373899012876483,
                 "observed": 1.0
               },
               {
                 "bin": 9,
-                "count": 51,
-                "predicted": 0.9770055081243125,
-                "observed": 0.9803921568627451
+                "count": 53,
+                "predicted": 0.9688359500897484,
+                "observed": 0.9811320754716981
               }
             ],
             "Dental": [
               {
                 "bin": 0,
-                "count": 5048,
-                "predicted": 0.0010376955300208735,
-                "observed": 0.0017828843106180666
+                "count": 5046,
+                "predicted": 0.0010130155835253675,
+                "observed": 0.0017835909631391202
               },
               {
                 "bin": 1,
-                "count": 1,
-                "predicted": 0.19267738777158055,
+                "count": 4,
+                "predicted": 0.1270311490274917,
                 "observed": 0.0
               },
               {
                 "bin": 2,
-                "count": 2,
-                "predicted": 0.25013401994578,
-                "observed": 0.0
-              },
-              {
-                "bin": 3,
                 "count": 0,
                 "predicted": null,
                 "observed": null
+              },
+              {
+                "bin": 3,
+                "count": 1,
+                "predicted": 0.3202491540103087,
+                "observed": 0.0
               },
               {
                 "bin": 4,
@@ -1543,9 +1554,9 @@
               },
               {
                 "bin": 5,
-                "count": 1,
-                "predicted": 0.5659047133274444,
-                "observed": 1.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 6,
@@ -1555,9 +1566,9 @@
               },
               {
                 "bin": 7,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 1,
+                "predicted": 0.7883441540500372,
+                "observed": 1.0
               },
               {
                 "bin": 8,
@@ -1568,22 +1579,22 @@
               {
                 "bin": 9,
                 "count": 171,
-                "predicted": 0.9991737871006589,
+                "predicted": 0.9996297466798835,
                 "observed": 1.0
               }
             ],
             "Cardiology": [
               {
                 "bin": 0,
-                "count": 5177,
-                "predicted": 0.0007503202130698052,
-                "observed": 0.0009658103148541626
+                "count": 5171,
+                "predicted": 0.0006425878638191158,
+                "observed": 0.0009669309611293754
               },
               {
                 "bin": 1,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 8,
+                "predicted": 0.11611995336029621,
+                "observed": 0.125
               },
               {
                 "bin": 2,
@@ -1593,15 +1604,15 @@
               },
               {
                 "bin": 3,
-                "count": 1,
-                "predicted": 0.38242780068573895,
-                "observed": 1.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 4,
-                "count": 1,
-                "predicted": 0.41293692987936925,
-                "observed": 0.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 5,
@@ -1630,164 +1641,164 @@
               {
                 "bin": 9,
                 "count": 44,
-                "predicted": 0.9983808374053269,
+                "predicted": 0.9970539393932065,
                 "observed": 1.0
               }
             ],
             "Pulmonology/Chest & TB": [
               {
                 "bin": 0,
-                "count": 4921,
-                "predicted": 0.0011427727703141107,
-                "observed": 0.001625685836212152
+                "count": 4940,
+                "predicted": 0.0015162300916882429,
+                "observed": 0.0016194331983805667
               },
               {
                 "bin": 1,
-                "count": 25,
-                "predicted": 0.14922575669117388,
-                "observed": 0.08
+                "count": 10,
+                "predicted": 0.13065151695172128,
+                "observed": 0.3
               },
               {
                 "bin": 2,
-                "count": 4,
-                "predicted": 0.291214609237036,
-                "observed": 0.5
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 3,
                 "count": 4,
-                "predicted": 0.34501113182937004,
+                "predicted": 0.34941364755197374,
                 "observed": 0.25
               },
               {
                 "bin": 4,
-                "count": 3,
-                "predicted": 0.4460193587756917,
-                "observed": 0.3333333333333333
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 5,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 1,
+                "predicted": 0.5669653561315983,
+                "observed": 1.0
               },
               {
                 "bin": 6,
+                "count": 2,
+                "predicted": 0.6282790034292456,
+                "observed": 0.5
+              },
+              {
+                "bin": 7,
                 "count": 0,
                 "predicted": null,
                 "observed": null
               },
               {
-                "bin": 7,
-                "count": 4,
-                "predicted": 0.7576878965146455,
-                "observed": 0.5
-              },
-              {
                 "bin": 8,
-                "count": 2,
-                "predicted": 0.8490825652690904,
+                "count": 8,
+                "predicted": 0.8700692478595428,
                 "observed": 0.5
               },
               {
                 "bin": 9,
-                "count": 260,
-                "predicted": 0.9921497471746407,
-                "observed": 0.9923076923076923
+                "count": 258,
+                "predicted": 0.9954136339081221,
+                "observed": 0.9961240310077519
               }
             ]
           }
         },
         "lightgbm": {
-          "accuracy": 0.9795136894505073,
-          "macro_f1": 0.9706378178938732,
+          "accuracy": 0.9797051502967643,
+          "macro_f1": 0.9711884426944932,
           "calibration": {
             "General Medicine": [
               {
                 "bin": 0,
-                "count": 2844,
-                "predicted": 0.0020275198911557483,
-                "observed": 0.0014064697609001407
+                "count": 2857,
+                "predicted": 0.002495394760147278,
+                "observed": 0.0017500875043752187
               },
               {
                 "bin": 1,
-                "count": 22,
-                "predicted": 0.13310295710032247,
-                "observed": 0.045454545454545456
+                "count": 10,
+                "predicted": 0.16442645277166584,
+                "observed": 0.0
               },
               {
                 "bin": 2,
-                "count": 16,
-                "predicted": 0.24104762912528999,
-                "observed": 0.375
+                "count": 15,
+                "predicted": 0.2512654275801148,
+                "observed": 0.3333333333333333
               },
               {
                 "bin": 3,
-                "count": 12,
-                "predicted": 0.3376692040529366,
-                "observed": 0.4166666666666667
+                "count": 13,
+                "predicted": 0.3489738874585002,
+                "observed": 0.38461538461538464
               },
               {
                 "bin": 4,
-                "count": 12,
-                "predicted": 0.44629933376368336,
-                "observed": 0.4166666666666667
+                "count": 10,
+                "predicted": 0.45249414189738985,
+                "observed": 0.5
               },
               {
                 "bin": 5,
-                "count": 9,
-                "predicted": 0.5687619627968314,
-                "observed": 0.4444444444444444
+                "count": 17,
+                "predicted": 0.5604389889770252,
+                "observed": 0.47058823529411764
               },
               {
                 "bin": 6,
-                "count": 15,
-                "predicted": 0.6489975775023625,
-                "observed": 0.5333333333333333
+                "count": 11,
+                "predicted": 0.6662067619928211,
+                "observed": 0.5454545454545454
               },
               {
                 "bin": 7,
-                "count": 30,
-                "predicted": 0.7591743465123914,
-                "observed": 0.6666666666666666
+                "count": 23,
+                "predicted": 0.7540205154966951,
+                "observed": 0.6956521739130435
               },
               {
                 "bin": 8,
-                "count": 76,
-                "predicted": 0.8660076318083031,
-                "observed": 0.8289473684210527
+                "count": 79,
+                "predicted": 0.8620333062750932,
+                "observed": 0.8354430379746836
               },
               {
                 "bin": 9,
-                "count": 2187,
-                "predicted": 0.9896012474266137,
-                "observed": 0.9862825788751715
+                "count": 2188,
+                "predicted": 0.9892674899010759,
+                "observed": 0.9858318098720292
               }
             ],
             "Paediatrics": [
               {
                 "bin": 0,
-                "count": 4702,
-                "predicted": 7.816821694347409e-05,
-                "observed": 0.0006380263717566993
+                "count": 4698,
+                "predicted": 8.064542110099317e-05,
+                "observed": 0.00021285653469561516
               },
               {
                 "bin": 1,
-                "count": 0,
-                "predicted": null,
-                "observed": null
-              },
-              {
-                "bin": 2,
                 "count": 1,
-                "predicted": 0.24366400373607497,
+                "predicted": 0.1879364761771227,
                 "observed": 1.0
               },
               {
+                "bin": 2,
+                "count": 3,
+                "predicted": 0.26557766072584993,
+                "observed": 0.3333333333333333
+              },
+              {
                 "bin": 3,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 1,
+                "predicted": 0.3215315110543779,
+                "observed": 1.0
               },
               {
                 "bin": 4,
@@ -1798,45 +1809,45 @@
               {
                 "bin": 5,
                 "count": 1,
-                "predicted": 0.5368683382098448,
-                "observed": 1.0
+                "predicted": 0.5739318457840182,
+                "observed": 0.0
               },
               {
                 "bin": 6,
                 "count": 2,
-                "predicted": 0.6646556230699938,
+                "predicted": 0.6329728843775928,
                 "observed": 1.0
               },
               {
                 "bin": 7,
-                "count": 2,
-                "predicted": 0.7233042602092707,
+                "count": 1,
+                "predicted": 0.740602204251845,
                 "observed": 0.0
               },
               {
                 "bin": 8,
                 "count": 1,
-                "predicted": 0.8455274923648545,
+                "predicted": 0.8726495182432036,
                 "observed": 1.0
               },
               {
                 "bin": 9,
-                "count": 514,
-                "predicted": 0.9968370607787981,
-                "observed": 0.9941634241245136
+                "count": 515,
+                "predicted": 0.9964480464199956,
+                "observed": 0.9941747572815534
               }
             ],
             "Obstetrics & Gynaecology": [
               {
                 "bin": 0,
-                "count": 4951,
-                "predicted": 0.0005503808371648967,
-                "observed": 0.0014138557867097556
+                "count": 4950,
+                "predicted": 0.0005639699502641948,
+                "observed": 0.0014141414141414141
               },
               {
                 "bin": 1,
-                "count": 1,
-                "predicted": 0.17809188286936997,
+                "count": 2,
+                "predicted": 0.11178059296029813,
                 "observed": 0.0
               },
               {
@@ -1860,7 +1871,7 @@
               {
                 "bin": 5,
                 "count": 1,
-                "predicted": 0.5596155220484963,
+                "predicted": 0.5712573474504804,
                 "observed": 0.0
               },
               {
@@ -1871,71 +1882,71 @@
               },
               {
                 "bin": 7,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 1,
+                "predicted": 0.7050948092646367,
+                "observed": 1.0
               },
               {
                 "bin": 8,
                 "count": 1,
-                "predicted": 0.8608119564908486,
+                "predicted": 0.8972652607722805,
                 "observed": 1.0
               },
               {
                 "bin": 9,
-                "count": 269,
-                "predicted": 0.998552170216349,
+                "count": 268,
+                "predicted": 0.9990532245170397,
                 "observed": 1.0
               }
             ],
             "General Surgery": [
               {
                 "bin": 0,
-                "count": 4615,
-                "predicted": 0.0034909193089437637,
-                "observed": 0.0039003250270855903
+                "count": 4601,
+                "predicted": 0.003359820679802056,
+                "observed": 0.0039121930015214084
               },
               {
                 "bin": 1,
-                "count": 21,
-                "predicted": 0.1474075183765187,
-                "observed": 0.38095238095238093
+                "count": 30,
+                "predicted": 0.12488183593745919,
+                "observed": 0.16666666666666666
               },
               {
                 "bin": 2,
-                "count": 8,
-                "predicted": 0.24234836988142738,
-                "observed": 0.375
+                "count": 11,
+                "predicted": 0.26565039405907465,
+                "observed": 0.45454545454545453
               },
               {
                 "bin": 3,
                 "count": 2,
-                "predicted": 0.34742192506788794,
-                "observed": 0.5
+                "predicted": 0.31807408468127596,
+                "observed": 0.0
               },
               {
                 "bin": 4,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 1,
+                "predicted": 0.4174049787520132,
+                "observed": 1.0
               },
               {
                 "bin": 5,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 1,
+                "predicted": 0.5158956178019114,
+                "observed": 1.0
               },
               {
                 "bin": 6,
-                "count": 1,
-                "predicted": 0.6078901771200449,
+                "count": 2,
+                "predicted": 0.615369534401508,
                 "observed": 1.0
               },
               {
                 "bin": 7,
-                "count": 1,
-                "predicted": 0.7280178762473616,
-                "observed": 1.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 8,
@@ -1946,28 +1957,28 @@
               {
                 "bin": 9,
                 "count": 575,
-                "predicted": 0.9980497610230024,
+                "predicted": 0.9981091849564445,
                 "observed": 1.0
               }
             ],
             "Orthopaedics": [
               {
                 "bin": 0,
-                "count": 4745,
-                "predicted": 0.0013286702536139338,
-                "observed": 0.0014752370916754477
+                "count": 4744,
+                "predicted": 0.0013513225647432906,
+                "observed": 0.001475548060708263
               },
               {
                 "bin": 1,
                 "count": 34,
-                "predicted": 0.12599033330670584,
+                "predicted": 0.1355268829404829,
                 "observed": 0.058823529411764705
               },
               {
                 "bin": 2,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 1,
+                "predicted": 0.20150318107448487,
+                "observed": 0.0
               },
               {
                 "bin": 3,
@@ -1977,59 +1988,59 @@
               },
               {
                 "bin": 4,
+                "count": 1,
+                "predicted": 0.4214239442170997,
+                "observed": 0.0
+              },
+              {
+                "bin": 5,
+                "count": 1,
+                "predicted": 0.5034881523992379,
+                "observed": 0.0
+              },
+              {
+                "bin": 6,
                 "count": 0,
                 "predicted": null,
                 "observed": null
               },
               {
-                "bin": 5,
-                "count": 1,
-                "predicted": 0.50774774056349,
-                "observed": 0.0
-              },
-              {
-                "bin": 6,
-                "count": 2,
-                "predicted": 0.6547513451148438,
-                "observed": 0.0
-              },
-              {
                 "bin": 7,
-                "count": 2,
-                "predicted": 0.7720140436867631,
-                "observed": 0.5
+                "count": 3,
+                "predicted": 0.7557970486504121,
+                "observed": 0.3333333333333333
               },
               {
                 "bin": 8,
-                "count": 2,
-                "predicted": 0.8527456853782052,
-                "observed": 1.0
+                "count": 6,
+                "predicted": 0.8729183811979069,
+                "observed": 0.8333333333333334
               },
               {
                 "bin": 9,
-                "count": 437,
-                "predicted": 0.993286876934714,
-                "observed": 0.9862700228832952
+                "count": 433,
+                "predicted": 0.9933950856922219,
+                "observed": 0.9884526558891455
               }
             ],
             "ENT": [
               {
                 "bin": 0,
-                "count": 5057,
-                "predicted": 0.0012902935260513215,
-                "observed": 0.0017797112912794147
+                "count": 5052,
+                "predicted": 0.0011517688231845128,
+                "observed": 0.001583531274742676
               },
               {
                 "bin": 1,
-                "count": 3,
-                "predicted": 0.1627409811579867,
-                "observed": 0.3333333333333333
+                "count": 11,
+                "predicted": 0.13898787167358972,
+                "observed": 0.18181818181818182
               },
               {
                 "bin": 2,
-                "count": 3,
-                "predicted": 0.2288550884365573,
-                "observed": 0.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 3,
@@ -2051,59 +2062,59 @@
               },
               {
                 "bin": 6,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 2,
+                "predicted": 0.6705448518657428,
+                "observed": 1.0
               },
               {
                 "bin": 7,
-                "count": 3,
-                "predicted": 0.7291984328858426,
+                "count": 2,
+                "predicted": 0.7119079631406997,
                 "observed": 1.0
               },
               {
                 "bin": 8,
-                "count": 3,
-                "predicted": 0.8571194461723057,
+                "count": 2,
+                "predicted": 0.8959338774449883,
                 "observed": 1.0
               },
               {
                 "bin": 9,
                 "count": 154,
-                "predicted": 0.9937346429792431,
+                "predicted": 0.9927249436059208,
                 "observed": 0.987012987012987
               }
             ],
             "Ophthalmology": [
               {
                 "bin": 0,
-                "count": 5029,
-                "predicted": 0.0009899630928940496,
-                "observed": 0.00039769337840524953
+                "count": 5032,
+                "predicted": 0.0010557718412953067,
+                "observed": 0.000397456279809221
               },
               {
                 "bin": 1,
-                "count": 1,
-                "predicted": 0.19413611944429776,
-                "observed": 0.0
-              },
-              {
-                "bin": 2,
-                "count": 1,
-                "predicted": 0.2267979916979621,
-                "observed": 0.0
-              },
-              {
-                "bin": 3,
-                "count": 1,
-                "predicted": 0.3088528028138412,
-                "observed": 0.0
-              },
-              {
-                "bin": 4,
                 "count": 0,
                 "predicted": null,
                 "observed": null
+              },
+              {
+                "bin": 2,
+                "count": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "bin": 3,
+                "count": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "bin": 4,
+                "count": 1,
+                "predicted": 0.48229726658156685,
+                "observed": 0.0
               },
               {
                 "bin": 5,
@@ -2113,8 +2124,8 @@
               },
               {
                 "bin": 6,
-                "count": 2,
-                "predicted": 0.6575391997363281,
+                "count": 1,
+                "predicted": 0.6482821385106506,
                 "observed": 0.0
               },
               {
@@ -2132,16 +2143,16 @@
               {
                 "bin": 9,
                 "count": 189,
-                "predicted": 0.9976417074443068,
+                "predicted": 0.9980143380165155,
                 "observed": 0.9894179894179894
               }
             ],
             "Dermatology": [
               {
                 "bin": 0,
-                "count": 5058,
-                "predicted": 0.0013514969927518133,
-                "observed": 0.0011862396204033216
+                "count": 5059,
+                "predicted": 0.0014094277868584356,
+                "observed": 0.0013836726625815379
               },
               {
                 "bin": 1,
@@ -2151,9 +2162,9 @@
               },
               {
                 "bin": 2,
-                "count": 1,
-                "predicted": 0.21570679938255305,
-                "observed": 1.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 3,
@@ -2163,21 +2174,21 @@
               },
               {
                 "bin": 4,
+                "count": 2,
+                "predicted": 0.45661425888749674,
+                "observed": 1.0
+              },
+              {
+                "bin": 5,
                 "count": 0,
                 "predicted": null,
                 "observed": null
               },
               {
-                "bin": 5,
-                "count": 1,
-                "predicted": 0.5263921319343435,
-                "observed": 1.0
-              },
-              {
                 "bin": 6,
-                "count": 1,
-                "predicted": 0.6556255225580678,
-                "observed": 1.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 7,
@@ -2188,46 +2199,46 @@
               {
                 "bin": 8,
                 "count": 1,
-                "predicted": 0.8848459373436978,
+                "predicted": 0.8812641689268318,
                 "observed": 0.0
               },
               {
                 "bin": 9,
                 "count": 161,
-                "predicted": 0.998262016268708,
+                "predicted": 0.9981376642845131,
                 "observed": 1.0
               }
             ],
             "Psychiatry": [
               {
                 "bin": 0,
-                "count": 5150,
-                "predicted": 0.0007502428224261959,
-                "observed": 0.0011650485436893205
+                "count": 5151,
+                "predicted": 0.0007722451139633057,
+                "observed": 0.0011648223645894002
               },
               {
                 "bin": 1,
                 "count": 2,
-                "predicted": 0.1317938940684889,
+                "predicted": 0.15232564108790134,
                 "observed": 0.5
               },
               {
                 "bin": 2,
-                "count": 1,
-                "predicted": 0.21233413924486233,
-                "observed": 0.0
+                "count": 3,
+                "predicted": 0.23731014915420054,
+                "observed": 0.6666666666666666
               },
               {
                 "bin": 3,
-                "count": 4,
-                "predicted": 0.35070977158178224,
-                "observed": 0.5
+                "count": 5,
+                "predicted": 0.35284710398363295,
+                "observed": 0.6
               },
               {
                 "bin": 4,
-                "count": 6,
-                "predicted": 0.4305749243097446,
-                "observed": 0.5
+                "count": 1,
+                "predicted": 0.4103077563995311,
+                "observed": 0.0
               },
               {
                 "bin": 5,
@@ -2238,25 +2249,25 @@
               {
                 "bin": 6,
                 "count": 1,
-                "predicted": 0.640804728555619,
+                "predicted": 0.6234013719123827,
                 "observed": 1.0
               },
               {
                 "bin": 7,
-                "count": 2,
-                "predicted": 0.7593877291813214,
-                "observed": 1.0
+                "count": 1,
+                "predicted": 0.7459842414929369,
+                "observed": 0.0
               },
               {
                 "bin": 8,
-                "count": 2,
-                "predicted": 0.8253011296527422,
+                "count": 4,
+                "predicted": 0.8762134494030037,
                 "observed": 1.0
               },
               {
                 "bin": 9,
                 "count": 55,
-                "predicted": 0.9908780099297642,
+                "predicted": 0.991556868674949,
                 "observed": 0.9818181818181818
               }
             ],
@@ -2264,14 +2275,14 @@
               {
                 "bin": 0,
                 "count": 5050,
-                "predicted": 0.000828851281632531,
+                "predicted": 0.0008397786255024092,
                 "observed": 0.0017821782178217822
               },
               {
                 "bin": 1,
-                "count": 1,
-                "predicted": 0.11068710355010639,
-                "observed": 0.0
+                "count": 2,
+                "predicted": 0.1351595349254992,
+                "observed": 0.5
               },
               {
                 "bin": 2,
@@ -2293,9 +2304,9 @@
               },
               {
                 "bin": 5,
-                "count": 1,
-                "predicted": 0.5356600175005372,
-                "observed": 1.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 6,
@@ -2318,7 +2329,7 @@
               {
                 "bin": 9,
                 "count": 171,
-                "predicted": 0.998127081152455,
+                "predicted": 0.9981413211241378,
                 "observed": 1.0
               }
             ],
@@ -2326,7 +2337,7 @@
               {
                 "bin": 0,
                 "count": 5176,
-                "predicted": 0.00024341912539826998,
+                "predicted": 0.0002626709241222702,
                 "observed": 0.0007727975270479134
               },
               {
@@ -2337,15 +2348,15 @@
               },
               {
                 "bin": 2,
-                "count": 1,
-                "predicted": 0.21239571771139099,
-                "observed": 0.0
-              },
-              {
-                "bin": 3,
                 "count": 0,
                 "predicted": null,
                 "observed": null
+              },
+              {
+                "bin": 3,
+                "count": 1,
+                "predicted": 0.3861386121018239,
+                "observed": 0.0
               },
               {
                 "bin": 4,
@@ -2373,159 +2384,159 @@
               },
               {
                 "bin": 8,
-                "count": 2,
-                "predicted": 0.888090352461331,
-                "observed": 1.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 9,
-                "count": 44,
-                "predicted": 0.9926571861386453,
+                "count": 46,
+                "predicted": 0.9908001422216524,
                 "observed": 1.0
               }
             ],
             "Pulmonology/Chest & TB": [
               {
                 "bin": 0,
-                "count": 4944,
-                "predicted": 0.0016212281120685675,
-                "observed": 0.0012135922330097086
+                "count": 4943,
+                "predicted": 0.0016231836888679061,
+                "observed": 0.001213837750354036
               },
               {
                 "bin": 1,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 4,
+                "predicted": 0.14999062182223596,
+                "observed": 0.0
               },
               {
                 "bin": 2,
-                "count": 2,
-                "predicted": 0.27183059702507845,
+                "count": 1,
+                "predicted": 0.2939536861682829,
                 "observed": 0.0
               },
               {
                 "bin": 3,
                 "count": 3,
-                "predicted": 0.34555690145806767,
+                "predicted": 0.3483117959952829,
                 "observed": 0.3333333333333333
               },
               {
                 "bin": 4,
-                "count": 3,
-                "predicted": 0.447038473854811,
+                "count": 1,
+                "predicted": 0.45783343144785194,
                 "observed": 0.0
               },
               {
                 "bin": 5,
-                "count": 4,
-                "predicted": 0.5547972775168166,
-                "observed": 0.75
+                "count": 5,
+                "predicted": 0.5433208296973437,
+                "observed": 0.6
               },
               {
                 "bin": 6,
-                "count": 5,
-                "predicted": 0.6567633397806719,
-                "observed": 0.8
+                "count": 3,
+                "predicted": 0.6503968744953799,
+                "observed": 1.0
               },
               {
                 "bin": 7,
                 "count": 1,
-                "predicted": 0.7376853106990869,
+                "predicted": 0.7301874511978319,
                 "observed": 1.0
               },
               {
                 "bin": 8,
                 "count": 3,
-                "predicted": 0.8616447180961773,
+                "predicted": 0.8702007846705833,
                 "observed": 1.0
               },
               {
                 "bin": 9,
-                "count": 258,
-                "predicted": 0.9951157166384065,
-                "observed": 0.9961240310077519
+                "count": 259,
+                "predicted": 0.9950010712665415,
+                "observed": 0.9961389961389961
               }
             ]
           }
         },
         "catboost": {
           "accuracy": 0.9747271682940839,
-          "macro_f1": 0.96514604598004,
+          "macro_f1": 0.9654033124504386,
           "calibration": {
             "General Medicine": [
               {
                 "bin": 0,
                 "count": 2846,
-                "predicted": 0.0046243417078753336,
+                "predicted": 0.005334061882389364,
                 "observed": 0.004919184820801124
               },
               {
                 "bin": 1,
-                "count": 19,
-                "predicted": 0.1167083643346625,
+                "count": 20,
+                "predicted": 0.11815693823112257,
                 "observed": 0.0
               },
               {
                 "bin": 2,
-                "count": 5,
-                "predicted": 0.2543037700352506,
-                "observed": 0.4
+                "count": 3,
+                "predicted": 0.2736480511532993,
+                "observed": 0.0
               },
               {
                 "bin": 3,
-                "count": 3,
-                "predicted": 0.31538581806849364,
+                "count": 2,
+                "predicted": 0.3140385455914904,
                 "observed": 0.0
               },
               {
                 "bin": 4,
-                "count": 3,
-                "predicted": 0.4412668310837577,
-                "observed": 0.6666666666666666
+                "count": 11,
+                "predicted": 0.4177958097594153,
+                "observed": 0.45454545454545453
               },
               {
                 "bin": 5,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 4,
+                "predicted": 0.5545282453526275,
+                "observed": 0.75
               },
               {
                 "bin": 6,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 1,
+                "predicted": 0.6826342180509436,
+                "observed": 1.0
               },
               {
                 "bin": 7,
-                "count": 23,
-                "predicted": 0.7265014117225139,
-                "observed": 0.6086956521739131
+                "count": 6,
+                "predicted": 0.7470980369371957,
+                "observed": 0.5
               },
               {
                 "bin": 8,
-                "count": 12,
-                "predicted": 0.8477336280553681,
-                "observed": 0.6666666666666666
+                "count": 18,
+                "predicted": 0.8653586619703778,
+                "observed": 0.8333333333333334
               },
               {
                 "bin": 9,
                 "count": 2312,
-                "predicted": 0.9855475036104616,
-                "observed": 0.9658304498269896
+                "predicted": 0.9872734478224623,
+                "observed": 0.9653979238754326
               }
             ],
             "Paediatrics": [
               {
                 "bin": 0,
-                "count": 4691,
-                "predicted": 0.00027434782032210563,
-                "observed": 0.0006395224898742272
+                "count": 4698,
+                "predicted": 0.00040222639049811864,
+                "observed": 0.0006385696040868455
               },
               {
                 "bin": 1,
-                "count": 7,
-                "predicted": 0.1168536386149011,
-                "observed": 0.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 2,
@@ -2565,23 +2576,23 @@
               },
               {
                 "bin": 8,
-                "count": 23,
-                "predicted": 0.8663104718933505,
-                "observed": 0.9130434782608695
+                "count": 22,
+                "predicted": 0.8615616378529091,
+                "observed": 0.9545454545454546
               },
               {
                 "bin": 9,
-                "count": 502,
-                "predicted": 0.9825637555908522,
-                "observed": 0.9860557768924303
+                "count": 503,
+                "predicted": 0.9822470107794099,
+                "observed": 0.9840954274353877
               }
             ],
             "Obstetrics & Gynaecology": [
               {
                 "bin": 0,
-                "count": 4950,
-                "predicted": 0.0005904373326902256,
-                "observed": 0.0014141414141414141
+                "count": 4940,
+                "predicted": 0.0004675670475291118,
+                "observed": 0.001417004048582996
               },
               {
                 "bin": 1,
@@ -2597,27 +2608,27 @@
               },
               {
                 "bin": 3,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 2,
+                "predicted": 0.38793159389325566,
+                "observed": 0.0
               },
               {
                 "bin": 4,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 11,
+                "predicted": 0.46517004061021344,
+                "observed": 0.0
               },
               {
                 "bin": 5,
-                "count": 5,
-                "predicted": 0.5457851605476466,
-                "observed": 0.4
-              },
-              {
-                "bin": 6,
                 "count": 0,
                 "predicted": null,
                 "observed": null
+              },
+              {
+                "bin": 6,
+                "count": 2,
+                "predicted": 0.6215346214831582,
+                "observed": 1.0
               },
               {
                 "bin": 7,
@@ -2634,22 +2645,22 @@
               {
                 "bin": 9,
                 "count": 268,
-                "predicted": 0.9851024865921566,
+                "predicted": 0.9777896636651419,
                 "observed": 1.0
               }
             ],
             "General Surgery": [
               {
                 "bin": 0,
-                "count": 4646,
-                "predicted": 0.004267663182227929,
-                "observed": 0.006887645286267757
+                "count": 4647,
+                "predicted": 0.004559278453279736,
+                "observed": 0.00688616311598881
               },
               {
                 "bin": 1,
-                "count": 3,
-                "predicted": 0.11281086296968834,
-                "observed": 0.3333333333333333
+                "count": 2,
+                "predicted": 0.13016105385603316,
+                "observed": 0.5
               },
               {
                 "bin": 2,
@@ -2696,7 +2707,7 @@
               {
                 "bin": 9,
                 "count": 574,
-                "predicted": 0.9938795921393803,
+                "predicted": 0.993109770209109,
                 "observed": 1.0
               }
             ],
@@ -2704,13 +2715,13 @@
               {
                 "bin": 0,
                 "count": 4779,
-                "predicted": 0.002186223332107607,
+                "predicted": 0.002032830856058449,
                 "observed": 0.0018832391713747645
               },
               {
                 "bin": 1,
                 "count": 1,
-                "predicted": 0.14076827811150863,
+                "predicted": 0.1259852229171233,
                 "observed": 0.0
               },
               {
@@ -2739,9 +2750,9 @@
               },
               {
                 "bin": 6,
-                "count": 1,
-                "predicted": 0.678644661450172,
-                "observed": 1.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 7,
@@ -2751,28 +2762,28 @@
               },
               {
                 "bin": 8,
-                "count": 1,
-                "predicted": 0.8609121341922708,
-                "observed": 1.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 9,
-                "count": 441,
-                "predicted": 0.972453149356623,
-                "observed": 0.9795918367346939
+                "count": 443,
+                "predicted": 0.9715485147186722,
+                "observed": 0.9796839729119639
               }
             ],
             "ENT": [
               {
                 "bin": 0,
                 "count": 5068,
-                "predicted": 0.0029400612808120584,
+                "predicted": 0.0031194208911449854,
                 "observed": 0.0033543804262036307
               },
               {
                 "bin": 1,
                 "count": 2,
-                "predicted": 0.1196030330426722,
+                "predicted": 0.13992323470782936,
                 "observed": 0.0
               },
               {
@@ -2814,13 +2825,13 @@
               {
                 "bin": 8,
                 "count": 1,
-                "predicted": 0.8822792936805112,
+                "predicted": 0.8764685392270485,
                 "observed": 1.0
               },
               {
                 "bin": 9,
                 "count": 152,
-                "predicted": 0.9593074033661313,
+                "predicted": 0.9589175967783572,
                 "observed": 0.9868421052631579
               }
             ],
@@ -2828,7 +2839,7 @@
               {
                 "bin": 0,
                 "count": 5032,
-                "predicted": 0.0010647618423910668,
+                "predicted": 0.0010956910358408398,
                 "observed": 0.000397456279809221
               },
               {
@@ -2875,22 +2886,22 @@
               },
               {
                 "bin": 8,
-                "count": 27,
-                "predicted": 0.8872768278227648,
-                "observed": 0.8888888888888888
+                "count": 3,
+                "predicted": 0.8368818774246822,
+                "observed": 0.0
               },
               {
                 "bin": 9,
-                "count": 164,
-                "predicted": 0.9786487389857559,
-                "observed": 0.9939024390243902
+                "count": 188,
+                "predicted": 0.9653623843815755,
+                "observed": 0.9946808510638298
               }
             ],
             "Dermatology": [
               {
                 "bin": 0,
                 "count": 5059,
-                "predicted": 0.0011059338882056418,
+                "predicted": 0.0010693324497333021,
                 "observed": 0.0013836726625815379
               },
               {
@@ -2944,7 +2955,7 @@
               {
                 "bin": 9,
                 "count": 164,
-                "predicted": 0.9756106131511809,
+                "predicted": 0.9714372346279561,
                 "observed": 0.9939024390243902
               }
             ],
@@ -2952,7 +2963,7 @@
               {
                 "bin": 0,
                 "count": 5154,
-                "predicted": 0.0006978207547316017,
+                "predicted": 0.0006642791927139845,
                 "observed": 0.0017462165308498253
               },
               {
@@ -2969,9 +2980,9 @@
               },
               {
                 "bin": 3,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 2,
+                "predicted": 0.38178625698264473,
+                "observed": 0.0
               },
               {
                 "bin": 4,
@@ -2981,40 +2992,40 @@
               },
               {
                 "bin": 5,
+                "count": 2,
+                "predicted": 0.572762937748957,
+                "observed": 1.0
+              },
+              {
+                "bin": 6,
                 "count": 0,
                 "predicted": null,
                 "observed": null
               },
               {
-                "bin": 6,
-                "count": 2,
-                "predicted": 0.6979453016152557,
-                "observed": 0.5
-              },
-              {
                 "bin": 7,
-                "count": 2,
-                "predicted": 0.7165676541014248,
-                "observed": 0.5
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 8,
-                "count": 6,
-                "predicted": 0.8929206032149897,
-                "observed": 0.8333333333333334
+                "count": 59,
+                "predicted": 0.895817081343443,
+                "observed": 0.9491525423728814
               },
               {
                 "bin": 9,
-                "count": 59,
-                "predicted": 0.9086486362507151,
-                "observed": 0.9322033898305084
+                "count": 6,
+                "predicted": 0.9159453258316828,
+                "observed": 0.6666666666666666
               }
             ],
             "Dental": [
               {
                 "bin": 0,
                 "count": 5052,
-                "predicted": 0.000914992932766202,
+                "predicted": 0.000990875794219251,
                 "observed": 0.001979414093428345
               },
               {
@@ -3061,14 +3072,14 @@
               },
               {
                 "bin": 8,
-                "count": 3,
-                "predicted": 0.8759472099018694,
-                "observed": 1.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 9,
-                "count": 168,
-                "predicted": 0.9722629268892108,
+                "count": 171,
+                "predicted": 0.9675603240619648,
                 "observed": 1.0
               }
             ],
@@ -3076,7 +3087,7 @@
               {
                 "bin": 0,
                 "count": 5177,
-                "predicted": 0.000591282681017498,
+                "predicted": 0.0005259464801764865,
                 "observed": 0.0007726482518833301
               },
               {
@@ -3112,7 +3123,7 @@
               {
                 "bin": 6,
                 "count": 3,
-                "predicted": 0.6389206800074118,
+                "predicted": 0.6499141214890859,
                 "observed": 1.0
               },
               {
@@ -3130,7 +3141,7 @@
               {
                 "bin": 9,
                 "count": 43,
-                "predicted": 0.968802086658152,
+                "predicted": 0.9701135498016994,
                 "observed": 1.0
               }
             ],
@@ -3138,7 +3149,7 @@
               {
                 "bin": 0,
                 "count": 4956,
-                "predicted": 0.003513834037203355,
+                "predicted": 0.00277287399383965,
                 "observed": 0.002623083131557708
               },
               {
@@ -3192,7 +3203,7 @@
               {
                 "bin": 9,
                 "count": 267,
-                "predicted": 0.9916246938030754,
+                "predicted": 0.9906731175451188,
                 "observed": 0.9812734082397003
               }
             ]
@@ -3200,149 +3211,149 @@
         },
         "xgboost": {
           "accuracy": 0.9762588550641393,
-          "macro_f1": 0.9673933639653255,
+          "macro_f1": 0.9671260180394983,
           "calibration": {
             "General Medicine": [
               {
                 "bin": 0,
-                "count": 2827,
-                "predicted": 0.003065796150885916,
-                "observed": 0.002829854969932791
+                "count": 2817,
+                "predicted": 0.002468782939324108,
+                "observed": 0.0028399006034788782
               },
               {
                 "bin": 1,
-                "count": 26,
-                "predicted": 0.1388034914626869,
-                "observed": 0.11538461538461539
+                "count": 38,
+                "predicted": 0.13209554588617314,
+                "observed": 0.05263157894736842
               },
               {
                 "bin": 2,
-                "count": 19,
-                "predicted": 0.23982223932026833,
-                "observed": 0.10526315789473684
+                "count": 15,
+                "predicted": 0.2422551770786068,
+                "observed": 0.26666666666666666
               },
               {
                 "bin": 3,
-                "count": 11,
-                "predicted": 0.36622377862236405,
-                "observed": 0.36363636363636365
+                "count": 17,
+                "predicted": 0.3527584354822339,
+                "observed": 0.29411764705882354
               },
               {
                 "bin": 4,
                 "count": 15,
-                "predicted": 0.4474953468141461,
-                "observed": 0.4
+                "predicted": 0.44751083405948644,
+                "observed": 0.4666666666666667
               },
               {
                 "bin": 5,
-                "count": 17,
-                "predicted": 0.549024485670735,
-                "observed": 0.6470588235294118
+                "count": 12,
+                "predicted": 0.5496873866791047,
+                "observed": 0.75
               },
               {
                 "bin": 6,
-                "count": 24,
-                "predicted": 0.6619929971553007,
-                "observed": 0.6666666666666666
+                "count": 21,
+                "predicted": 0.6490463456964959,
+                "observed": 0.5238095238095238
               },
               {
                 "bin": 7,
-                "count": 36,
-                "predicted": 0.7510648179530596,
-                "observed": 0.6666666666666666
+                "count": 39,
+                "predicted": 0.746382443949044,
+                "observed": 0.6923076923076923
               },
               {
                 "bin": 8,
-                "count": 106,
-                "predicted": 0.8608537983086905,
-                "observed": 0.7924528301886793
+                "count": 87,
+                "predicted": 0.8568246219822375,
+                "observed": 0.7586206896551724
               },
               {
                 "bin": 9,
-                "count": 2142,
-                "predicted": 0.9900610078966298,
-                "observed": 0.9873949579831933
+                "count": 2162,
+                "predicted": 0.98974024530629,
+                "observed": 0.9870490286771508
               }
             ],
             "Paediatrics": [
               {
                 "bin": 0,
                 "count": 4694,
-                "predicted": 1.9721221438291192e-05,
+                "predicted": 1.7727270883086332e-05,
                 "observed": 0.0
               },
               {
                 "bin": 1,
                 "count": 1,
-                "predicted": 0.11643868490369472,
+                "predicted": 0.10447469310098458,
                 "observed": 0.0
               },
               {
                 "bin": 2,
-                "count": 2,
-                "predicted": 0.2786447094960699,
+                "count": 1,
+                "predicted": 0.2524439294773683,
                 "observed": 1.0
               },
               {
                 "bin": 3,
                 "count": 2,
-                "predicted": 0.3663246206658979,
+                "predicted": 0.35721700794942995,
                 "observed": 1.0
               },
               {
                 "bin": 4,
-                "count": 2,
-                "predicted": 0.4612335516664401,
-                "observed": 0.5
+                "count": 3,
+                "predicted": 0.4298815398307166,
+                "observed": 1.0
               },
               {
                 "bin": 5,
                 "count": 2,
-                "predicted": 0.5243202496559429,
-                "observed": 1.0
+                "predicted": 0.5338483330153854,
+                "observed": 0.5
               },
               {
                 "bin": 6,
-                "count": 2,
-                "predicted": 0.6546827177731929,
+                "count": 1,
+                "predicted": 0.6675479732332742,
                 "observed": 1.0
               },
               {
                 "bin": 7,
-                "count": 1,
-                "predicted": 0.7779457479635649,
-                "observed": 1.0
+                "count": 5,
+                "predicted": 0.7700828030142456,
+                "observed": 0.8
               },
               {
                 "bin": 8,
-                "count": 10,
-                "predicted": 0.8612548167304712,
-                "observed": 0.9
+                "count": 5,
+                "predicted": 0.8748121094365701,
+                "observed": 0.8
               },
               {
                 "bin": 9,
-                "count": 507,
-                "predicted": 0.995441028048891,
-                "observed": 0.9861932938856016
+                "count": 509,
+                "predicted": 0.9951997815512569,
+                "observed": 0.9882121807465619
               }
             ],
             "Obstetrics & Gynaecology": [
               {
                 "bin": 0,
                 "count": 4946,
-                "predicted": 0.00043071093861211647,
+                "predicted": 0.0004330489861457701,
                 "observed": 0.0014152850788515972
               },
               {
                 "bin": 1,
                 "count": 2,
-                "predicted": 0.1738420182778355,
+                "predicted": 0.16829005309127937,
                 "observed": 0.0
               },
               {
                 "bin": 2,
                 "count": 4,
-                "predicted": 0.2202529771972477,
+                "predicted": 0.22515549162510612,
                 "observed": 0.0
               },
               {
@@ -3360,7 +3371,7 @@
               {
                 "bin": 5,
                 "count": 1,
-                "predicted": 0.5851517767904535,
+                "predicted": 0.5806025942366194,
                 "observed": 0.0
               },
               {
@@ -3372,46 +3383,46 @@
               {
                 "bin": 7,
                 "count": 2,
-                "predicted": 0.7528033401576647,
+                "predicted": 0.74677660363514,
                 "observed": 1.0
               },
               {
                 "bin": 8,
                 "count": 1,
-                "predicted": 0.8471448245596687,
+                "predicted": 0.8506937025819536,
                 "observed": 1.0
               },
               {
                 "bin": 9,
                 "count": 267,
-                "predicted": 0.9986757843190195,
+                "predicted": 0.9985791703782413,
                 "observed": 1.0
               }
             ],
             "General Surgery": [
               {
                 "bin": 0,
-                "count": 4627,
-                "predicted": 0.0040577262727218375,
-                "observed": 0.005835314458612492
+                "count": 4624,
+                "predicted": 0.00395332916675889,
+                "observed": 0.005622837370242215
               },
               {
                 "bin": 1,
-                "count": 8,
-                "predicted": 0.10581376349408106,
-                "observed": 0.375
+                "count": 10,
+                "predicted": 0.10447100822392122,
+                "observed": 0.4
               },
               {
                 "bin": 2,
                 "count": 11,
-                "predicted": 0.25827171106469965,
+                "predicted": 0.25301694614742004,
                 "observed": 0.09090909090909091
               },
               {
                 "bin": 3,
-                "count": 1,
-                "predicted": 0.3081765197111393,
-                "observed": 1.0
+                "count": 2,
+                "predicted": 0.31806845901909564,
+                "observed": 0.5
               },
               {
                 "bin": 4,
@@ -3427,47 +3438,47 @@
               },
               {
                 "bin": 6,
-                "count": 2,
-                "predicted": 0.6540078632745912,
+                "count": 1,
+                "predicted": 0.6022223336621084,
                 "observed": 1.0
               },
               {
                 "bin": 7,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 1,
+                "predicted": 0.70099204902008,
+                "observed": 1.0
               },
               {
                 "bin": 8,
                 "count": 1,
-                "predicted": 0.8229070835559461,
+                "predicted": 0.8388427017391707,
                 "observed": 0.0
               },
               {
                 "bin": 9,
                 "count": 573,
-                "predicted": 0.9988747877586491,
+                "predicted": 0.9989908026045533,
                 "observed": 1.0
               }
             ],
             "Orthopaedics": [
               {
                 "bin": 0,
-                "count": 4732,
-                "predicted": 0.001296243651256474,
-                "observed": 0.001267962806424345
+                "count": 4716,
+                "predicted": 0.0008960000086470109,
+                "observed": 0.0014843087362171332
               },
               {
                 "bin": 1,
-                "count": 45,
-                "predicted": 0.1252157799041728,
-                "observed": 0.06666666666666667
+                "count": 59,
+                "predicted": 0.11959923135357256,
+                "observed": 0.03389830508474576
               },
               {
                 "bin": 2,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 2,
+                "predicted": 0.22056987169970366,
+                "observed": 0.0
               },
               {
                 "bin": 3,
@@ -3483,53 +3494,53 @@
               },
               {
                 "bin": 5,
-                "count": 3,
-                "predicted": 0.5626240232265441,
+                "count": 2,
+                "predicted": 0.5355203892774603,
                 "observed": 1.0
               },
               {
                 "bin": 6,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 4,
+                "predicted": 0.6518802773184897,
+                "observed": 0.75
               },
               {
                 "bin": 7,
-                "count": 4,
-                "predicted": 0.754552006122412,
+                "count": 2,
+                "predicted": 0.7735309727535269,
                 "observed": 0.5
               },
               {
                 "bin": 8,
-                "count": 8,
-                "predicted": 0.8640339055293025,
-                "observed": 0.875
+                "count": 7,
+                "predicted": 0.8571429944213024,
+                "observed": 0.8571428571428571
               },
               {
                 "bin": 9,
                 "count": 431,
-                "predicted": 0.9903939180717125,
+                "predicted": 0.9918151278030993,
                 "observed": 0.9791183294663574
               }
             ],
             "ENT": [
               {
                 "bin": 0,
-                "count": 5044,
-                "predicted": 0.0014996526649328906,
-                "observed": 0.0019825535289452814
+                "count": 5047,
+                "predicted": 0.0015140301411403461,
+                "observed": 0.002179512581731722
               },
               {
                 "bin": 1,
-                "count": 17,
-                "predicted": 0.1579421893026429,
-                "observed": 0.29411764705882354
+                "count": 14,
+                "predicted": 0.16854438437097705,
+                "observed": 0.14285714285714285
               },
               {
                 "bin": 2,
                 "count": 8,
-                "predicted": 0.21688923704641316,
-                "observed": 0.125
+                "predicted": 0.22374314470435738,
+                "observed": 0.375
               },
               {
                 "bin": 3,
@@ -3552,25 +3563,25 @@
               {
                 "bin": 6,
                 "count": 1,
-                "predicted": 0.6665141767056398,
+                "predicted": 0.6740156571541788,
                 "observed": 1.0
               },
               {
                 "bin": 7,
                 "count": 1,
-                "predicted": 0.7626837478042177,
+                "predicted": 0.750393009823358,
                 "observed": 1.0
               },
               {
                 "bin": 8,
                 "count": 4,
-                "predicted": 0.8642452230991438,
+                "predicted": 0.867402249291558,
                 "observed": 1.0
               },
               {
                 "bin": 9,
                 "count": 148,
-                "predicted": 0.9920941786085309,
+                "predicted": 0.9921073110938233,
                 "observed": 0.9864864864864865
               }
             ],
@@ -3578,13 +3589,13 @@
               {
                 "bin": 0,
                 "count": 5030,
-                "predicted": 0.001212342157942721,
+                "predicted": 0.0012139488616223,
                 "observed": 0.00039761431411530816
               },
               {
                 "bin": 1,
                 "count": 5,
-                "predicted": 0.16112173152956516,
+                "predicted": 0.15179962193577812,
                 "observed": 0.0
               },
               {
@@ -3632,7 +3643,7 @@
               {
                 "bin": 9,
                 "count": 188,
-                "predicted": 0.9977587558727123,
+                "predicted": 0.9973029464394075,
                 "observed": 0.9946808510638298
               }
             ],
@@ -3640,7 +3651,7 @@
               {
                 "bin": 0,
                 "count": 5059,
-                "predicted": 0.001660457557247905,
+                "predicted": 0.0016161170692750057,
                 "observed": 0.0013836726625815379
               },
               {
@@ -3663,15 +3674,15 @@
               },
               {
                 "bin": 4,
-                "count": 1,
-                "predicted": 0.4969060101042067,
-                "observed": 1.0
-              },
-              {
-                "bin": 5,
                 "count": 0,
                 "predicted": null,
                 "observed": null
+              },
+              {
+                "bin": 5,
+                "count": 1,
+                "predicted": 0.5230908791907468,
+                "observed": 1.0
               },
               {
                 "bin": 6,
@@ -3681,53 +3692,53 @@
               },
               {
                 "bin": 7,
+                "count": 1,
+                "predicted": 0.7756381183924909,
+                "observed": 1.0
+              },
+              {
+                "bin": 8,
                 "count": 0,
                 "predicted": null,
                 "observed": null
               },
               {
-                "bin": 8,
-                "count": 1,
-                "predicted": 0.8029724160629214,
-                "observed": 1.0
-              },
-              {
                 "bin": 9,
                 "count": 162,
-                "predicted": 0.9984551123244616,
+                "predicted": 0.998326391304996,
                 "observed": 0.9938271604938271
               }
             ],
             "Psychiatry": [
               {
                 "bin": 0,
-                "count": 5155,
-                "predicted": 0.0009396998907998473,
-                "observed": 0.0019398642095053346
+                "count": 5154,
+                "predicted": 0.000914489728075431,
+                "observed": 0.0019402405898331393
               },
               {
                 "bin": 1,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 1,
+                "predicted": 0.15205897326444312,
+                "observed": 0.0
               },
               {
                 "bin": 2,
                 "count": 2,
-                "predicted": 0.2689824785334943,
+                "predicted": 0.2659227321145583,
                 "observed": 0.5
               },
               {
                 "bin": 3,
                 "count": 1,
-                "predicted": 0.36849236273982133,
+                "predicted": 0.3630149794488431,
                 "observed": 0.0
               },
               {
                 "bin": 4,
-                "count": 4,
-                "predicted": 0.41137209807094366,
-                "observed": 0.25
+                "count": 3,
+                "predicted": 0.4191386810702768,
+                "observed": 0.3333333333333333
               },
               {
                 "bin": 5,
@@ -3737,35 +3748,35 @@
               },
               {
                 "bin": 6,
-                "count": 1,
-                "predicted": 0.6963054132554986,
-                "observed": 1.0
+                "count": 2,
+                "predicted": 0.6828324546725819,
+                "observed": 0.5
               },
               {
                 "bin": 7,
-                "count": 9,
-                "predicted": 0.7494725690710968,
-                "observed": 0.8888888888888888
+                "count": 7,
+                "predicted": 0.7490465232758552,
+                "observed": 0.8571428571428571
               },
               {
                 "bin": 8,
-                "count": 4,
-                "predicted": 0.8433574910195166,
-                "observed": 1.0
+                "count": 11,
+                "predicted": 0.8628918987284944,
+                "observed": 0.9090909090909091
               },
               {
                 "bin": 9,
-                "count": 47,
-                "predicted": 0.9642751195936469,
-                "observed": 0.9787234042553191
+                "count": 42,
+                "predicted": 0.9772949050798952,
+                "observed": 1.0
               }
             ],
             "Dental": [
               {
                 "bin": 0,
-                "count": 5052,
-                "predicted": 0.0013315360661125097,
-                "observed": 0.001979414093428345
+                "count": 5051,
+                "predicted": 0.0011244159496056158,
+                "observed": 0.0017818253811126509
               },
               {
                 "bin": 1,
@@ -3799,9 +3810,9 @@
               },
               {
                 "bin": 6,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 1,
+                "predicted": 0.6680168202556339,
+                "observed": 1.0
               },
               {
                 "bin": 7,
@@ -3818,7 +3829,7 @@
               {
                 "bin": 9,
                 "count": 171,
-                "predicted": 0.9967702693276297,
+                "predicted": 0.9966289511306335,
                 "observed": 1.0
               }
             ],
@@ -3826,7 +3837,7 @@
               {
                 "bin": 0,
                 "count": 5176,
-                "predicted": 0.000253396704375148,
+                "predicted": 0.00023863537613832752,
                 "observed": 0.0007727975270479134
               },
               {
@@ -3837,15 +3848,15 @@
               },
               {
                 "bin": 2,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 1,
+                "predicted": 0.276982074856116,
+                "observed": 0.0
               },
               {
                 "bin": 3,
-                "count": 1,
-                "predicted": 0.347719233037566,
-                "observed": 0.0
+                "count": 0,
+                "predicted": null,
+                "observed": null
               },
               {
                 "bin": 4,
@@ -3862,87 +3873,87 @@
               {
                 "bin": 6,
                 "count": 1,
-                "predicted": 0.6837575962454271,
+                "predicted": 0.620613858869348,
                 "observed": 1.0
               },
               {
                 "bin": 7,
                 "count": 1,
-                "predicted": 0.7860199061612974,
+                "predicted": 0.7660388140850858,
                 "observed": 1.0
               },
               {
                 "bin": 8,
                 "count": 1,
-                "predicted": 0.8185179872227959,
+                "predicted": 0.8144712741020039,
                 "observed": 1.0
               },
               {
                 "bin": 9,
                 "count": 43,
-                "predicted": 0.9816314141241155,
+                "predicted": 0.982742961871307,
                 "observed": 1.0
               }
             ],
             "Pulmonology/Chest & TB": [
               {
                 "bin": 0,
-                "count": 4924,
-                "predicted": 0.0015210537052623948,
-                "observed": 0.001421608448415922
+                "count": 4929,
+                "predicted": 0.0016002759851347548,
+                "observed": 0.0016230472712517752
               },
               {
                 "bin": 1,
-                "count": 30,
-                "predicted": 0.13303173734509047,
+                "count": 20,
+                "predicted": 0.12767943782431143,
                 "observed": 0.1
               },
               {
                 "bin": 2,
-                "count": 0,
-                "predicted": null,
-                "observed": null
+                "count": 5,
+                "predicted": 0.23744470105480833,
+                "observed": 0.0
               },
               {
                 "bin": 3,
+                "count": 2,
+                "predicted": 0.38369860531538813,
+                "observed": 1.0
+              },
+              {
+                "bin": 4,
                 "count": 0,
                 "predicted": null,
                 "observed": null
               },
               {
-                "bin": 4,
-                "count": 2,
-                "predicted": 0.42703937424022737,
-                "observed": 1.0
-              },
-              {
                 "bin": 5,
-                "count": 1,
-                "predicted": 0.593030839384694,
+                "count": 2,
+                "predicted": 0.5695773501882481,
                 "observed": 0.0
               },
               {
                 "bin": 6,
-                "count": 2,
-                "predicted": 0.6522088906404766,
-                "observed": 0.5
+                "count": 1,
+                "predicted": 0.6333552376324322,
+                "observed": 1.0
               },
               {
                 "bin": 7,
-                "count": 5,
-                "predicted": 0.7640728774526847,
-                "observed": 0.8
+                "count": 2,
+                "predicted": 0.744839808069289,
+                "observed": 1.0
               },
               {
                 "bin": 8,
-                "count": 2,
-                "predicted": 0.8848417922932744,
-                "observed": 1.0
+                "count": 5,
+                "predicted": 0.8362187973964209,
+                "observed": 0.8
               },
               {
                 "bin": 9,
                 "count": 257,
-                "predicted": 0.994478881392402,
+                "predicted": 0.9943434498040715,
                 "observed": 0.9961089494163424
               }
             ]
@@ -3954,9 +3965,9 @@
   "conformal": {
     "available": true,
     "alpha": 0.1,
-    "threshold": 0.1629642961404365,
-    "coverage": 0.9008224479922593,
-    "avg_set_size": 0.9107402031930334,
+    "threshold": 0.15827655487391246,
+    "coverage": 0.9046927914852443,
+    "avg_set_size": 0.9146105466860184,
     "n_evaluation": 4134,
     "evaluation_days": [
       "2026-08-25",
@@ -3975,50 +3986,49 @@
     "note": "Calibration dates are after C's lexicon-mining period and are excluded from Part B model/threshold selection. Coverage excludes calibration dates. Temporal exchangeability is unproven; this is development evidence, not a clinical guarantee."
   },
   "official_full_pipeline": {
-    "primary_score": 0.929048,
+    "primary_score": 0.938693,
     "primary_score_range": "[-0.6, 1.0], higher is better",
-    "emergency_recall": 0.934884,
+    "emergency_recall": 0.95814,
     "n_true_emergencies": 215,
-    "n_missed_emergencies": 14,
+    "n_missed_emergencies": 9,
     "missed_emergency_examples": [
       "OPD-3GJ56008",
       "OPD-3M62JEA7",
       "OPD-7TQHEMC6",
-      "OPD-8H3XFZRN",
-      "OPD-D0FY0WO7",
       "OPD-DRWUF9BB",
       "OPD-EL077Q2Z",
       "OPD-GROY98UA",
-      "OPD-TIQZUKP4",
-      "OPD-WCLN97ML"
+      "OPD-WCLN97ML",
+      "OPD-XX0SWJBD",
+      "OPD-ZKOZVPHJ"
     ],
-    "normalised_safety_score": 0.920425,
-    "team_cost": 651.0,
+    "normalised_safety_score": 0.925376,
+    "team_cost": 610.5,
     "reference_cost_all_level4": 8181.0,
-    "mean_cost_per_case": 0.117658,
-    "department_accuracy": 0.968116,
-    "red_flag_micro_f1": 0.930041,
-    "red_flag_precision": 0.974138,
-    "red_flag_recall": 0.889764,
-    "exact_level_accuracy_non_abstained": 0.960929,
+    "mean_cost_per_case": 0.110338,
+    "department_accuracy": 0.965052,
+    "red_flag_micro_f1": 0.953347,
+    "red_flag_precision": 0.983264,
+    "red_flag_recall": 0.925197,
+    "exact_level_accuracy_non_abstained": 0.956916,
     "n_scored": 5533,
     "n_missing_predictions": 0,
     "missing_prediction_examples": [],
-    "n_abstain": 107,
+    "n_abstain": 125,
     "n_abstain_on_unassessable": 99,
     "n_unassessable_in_truth": 99,
-    "n_under_triage_non_emergency": 76,
-    "n_over_triage": 118,
+    "n_under_triage_non_emergency": 85,
+    "n_over_triage": 136,
     "cost_breakdown": {
-      "missed_emergencies": 280.0,
-      "under_triage_non_emergency": 172.0,
-      "over_triage": 187.0,
-      "abstain": 12.0
+      "missed_emergencies": 180.0,
+      "under_triage_non_emergency": 192.0,
+      "over_triage": 201.0,
+      "abstain": 37.5
     },
     "confusion_true_by_pred": {
       "1": {
-        "1": 16,
-        "2": 4,
+        "1": 17,
+        "2": 3,
         "3": 0,
         "4": 0,
         "5": 0,
@@ -4026,35 +4036,35 @@
       },
       "2": {
         "1": 0,
-        "2": 177,
+        "2": 181,
         "3": 5,
-        "4": 6,
-        "5": 3,
-        "ABSTAIN": 4
+        "4": 2,
+        "5": 2,
+        "ABSTAIN": 5
       },
       "3": {
         "1": 2,
-        "2": 4,
-        "3": 955,
-        "4": 57,
-        "5": 10,
-        "ABSTAIN": 18
+        "2": 33,
+        "3": 922,
+        "4": 59,
+        "5": 11,
+        "ABSTAIN": 19
       },
       "4": {
         "1": 8,
         "2": 7,
-        "3": 9,
-        "4": 2412,
-        "5": 9,
-        "ABSTAIN": 38
+        "3": 3,
+        "4": 2400,
+        "5": 15,
+        "ABSTAIN": 50
       },
       "5": {
         "1": 7,
-        "2": 11,
+        "2": 9,
         "3": 1,
-        "4": 69,
-        "5": 1654,
-        "ABSTAIN": 47
+        "4": 66,
+        "5": 1655,
+        "ABSTAIN": 51
       }
     },
     "weights": {
@@ -4088,8 +4098,8 @@
     },
     "RF_ALTERED_SENSORIUM": {
       "weights": {
-        "logreg": 0.9999999999999998,
-        "lightgbm": 2.2204460492503126e-16
+        "logreg": 1.0,
+        "lightgbm": 0.0
       },
       "threshold": 1.000001
     },
@@ -4102,8 +4112,8 @@
     },
     "RF_SEVERE_BLEEDING": {
       "weights": {
-        "logreg": 0.9999999999999998,
-        "lightgbm": 2.220446049250313e-16
+        "logreg": 1.0,
+        "lightgbm": 0.0
       },
       "threshold": 1.000001
     },
@@ -4166,7 +4176,7 @@
     "RF_SUICIDAL": {
       "weights": {
         "logreg": 1.0,
-        "lightgbm": 5.551115123125783e-17
+        "lightgbm": 0.0
       },
       "threshold": 1.000001
     },
@@ -4180,14 +4190,14 @@
     "RF_ANAPHYLAXIS": {
       "weights": {
         "logreg": 1.0,
-        "lightgbm": 0.0
+        "lightgbm": 1.1102230246251565e-16
       },
       "threshold": 1.000001
     },
     "RF_ACUTE_ABDOMEN": {
       "weights": {
         "logreg": 1.0,
-        "lightgbm": 0.0
+        "lightgbm": 5.551115123125783e-17
       },
       "threshold": 1.000001
     }
@@ -4196,149 +4206,99 @@
     "primary": 0.702954,
     "recall": 0.953488,
     "missed_emergencies": 10,
-    "additional_misses": 4
+    "additional_misses": -1
   },
-  "selection_recall_requirement_met": false,
+  "selection_recall_requirement_met": true,
   "missed_emergencies": [
     {
       "visit_id": "OPD-3GJ56008",
       "complaint": "bachchi 2 ghante pehle bht jal gayi hai",
       "arrival_mode": "walk-in",
       "usable_vitals": 3,
-      "p_emergency": 0.001611480689014115,
+      "p_emergency": 0.0029850746268656717,
       "level": 4,
       "rule_floor": 5,
-      "reason": "Level 4 cheapest: 0.31 vs Level 3 at 1.25"
+      "reason": "Level 4 cheapest: 0.26 vs Level 3 at 1.13"
     },
     {
       "visit_id": "OPD-3M62JEA7",
       "complaint": "humko do din se sukhi khaansi hai, badan garam hai, bukhar hai, sjareer mein jaan nahi",
       "arrival_mode": "walk-in",
       "usable_vitals": 3,
-      "p_emergency": 0.023056371413553867,
+      "p_emergency": 0.02962962962962963,
       "level": 3,
       "rule_floor": 3,
-      "reason": "Level 3 cheapest: 0.46 vs Level 2 at 0.98"
+      "reason": "Level 3 cheapest: 0.59 vs Level 2 at 0.97"
     },
     {
       "visit_id": "OPD-7TQHEMC6",
       "complaint": "2 ghonta aage onek pure gecheh",
       "arrival_mode": "walk-in",
       "usable_vitals": 3,
-      "p_emergency": 0.011871927781587127,
+      "p_emergency": 0.022900763358778626,
       "level": 3,
       "rule_floor": 3,
-      "reason": "Level 3 cheapest: 0.24 vs Level 2 at 0.99"
-    },
-    {
-      "visit_id": "OPD-8H3XFZRN",
-      "complaint": "ENAKKU PADAPADAPPAA IRUKKU APPURAM GAS PROBLEM IRUKKU APPURAM MOOCHU THINARAL",
-      "arrival_mode": "brought by family",
-      "usable_vitals": 4,
-      "p_emergency": 0.016756470988742903,
-      "level": 4,
-      "rule_floor": 5,
-      "reason": "Level 4 cheapest: 0.67 vs Level 3 at 1.41"
-    },
-    {
-      "visit_id": "OPD-D0FY0WO7",
-      "complaint": "shokal theke pet e baccha, rokto jachhe aar 7 mash cholchhe",
-      "arrival_mode": "walk-in",
-      "usable_vitals": 3,
-      "p_emergency": 0.00660459421262554,
-      "level": 5,
-      "rule_floor": 5,
-      "reason": "Level 5 cheapest: 0.31 vs Level 4 at 1.08"
+      "reason": "Level 3 cheapest: 0.46 vs Level 2 at 0.98"
     },
     {
       "visit_id": "OPD-DRWUF9BB",
       "complaint": "c/o BP vry high x 1d + pain in head",
       "arrival_mode": "walk-in",
       "usable_vitals": 3,
-      "p_emergency": 0.006563302440718396,
+      "p_emergency": 0.007751937984496124,
       "level": 4,
       "rule_floor": 5,
-      "reason": "Level 4 cheapest: 0.33 vs Level 3 at 1.32"
+      "reason": "Level 4 cheapest: 0.33 vs Level 3 at 1.31"
     },
     {
       "visit_id": "OPD-EL077Q2Z",
       "complaint": "amar 5 din dhore jor hoyeche maari theke rokto gaye byatha aar gaye lal dag",
       "arrival_mode": "walk-in",
       "usable_vitals": 4,
-      "p_emergency": 0.0030781020881564592,
+      "p_emergency": 0.014705882352941176,
       "level": 3,
       "rule_floor": 3,
-      "reason": "Level 3 cheapest: 0.06 vs Level 2 at 1.00"
+      "reason": "Level 3 cheapest: 0.29 vs Level 2 at 0.99"
     },
     {
       "visit_id": "OPD-GROY98UA",
       "complaint": "mereko 5 din se fever hai, jo bhi khaye sab ulti ho jaata hai, haath pair mein dard hai",
       "arrival_mode": "brought by family",
       "usable_vitals": 4,
-      "p_emergency": 0.0007729086109064133,
+      "p_emergency": 0.0014792899408284023,
       "level": 3,
       "rule_floor": 5,
-      "reason": "Level 3 cheapest: 0.02 vs Level 2 at 1.00"
-    },
-    {
-      "visit_id": "OPD-TIQZUKP4",
-      "complaint": "naaku neerasam ga undi, chematalu padutunnayi inka aayasam ga undi, kallu tirugutunnayi",
-      "arrival_mode": "walk-in",
-      "usable_vitals": 4,
-      "p_emergency": 0.0006774547963065385,
-      "level": 4,
-      "rule_floor": 5,
-      "reason": "Level 4 cheapest: 0.41 vs Level 3 at 1.21"
+      "reason": "Level 3 cheapest: 0.03 vs Level 2 at 1.00"
     },
     {
       "visit_id": "OPD-WCLN97ML",
       "complaint": "humkko khansi mein bahut khoon aaya, katori bhar, khansi rukti hi nahin, syrup se bhi nahi",
       "arrival_mode": "walk-in",
       "usable_vitals": 3,
-      "p_emergency": 0.004832618266759421,
+      "p_emergency": 0.013157894736842105,
       "level": 3,
       "rule_floor": 3,
-      "reason": "Level 3 cheapest: 0.10 vs Level 2 at 1.00"
+      "reason": "Level 3 cheapest: 0.26 vs Level 2 at 0.99"
     },
     {
       "visit_id": "OPD-XX0SWJBD",
       "complaint": "Doctor my girl is having watery stools for 2 days and skin goes back very slowyl when pinched",
       "arrival_mode": "brought by family",
       "usable_vitals": 3,
-      "p_emergency": 0.010335562594605475,
-      "level": 4,
-      "rule_floor": 5,
-      "reason": "Level 4 cheapest: 0.86 vs Level 5 at 1.00"
-    },
-    {
-      "visit_id": "OPD-YK34X4FP",
-      "complaint": "khet mein keetnasshak chhidakte samay, bete ko jee machal raha hai, ulti",
-      "arrival_mode": "walk-in",
-      "usable_vitals": 4,
-      "p_emergency": 0.00015276690375808002,
+      "p_emergency": 0.022900763358778626,
       "level": 5,
       "rule_floor": 5,
-      "reason": "Level 5 cheapest: 0.18 vs Level 4 at 0.97"
-    },
-    {
-      "visit_id": "OPD-ZH4Q6UM5",
-      "complaint": "meri patni ne chuha maar dawai kha li aur chakkar aa rahe hain",
-      "arrival_mode": "walk-in",
-      "usable_vitals": 3,
-      "p_emergency": 0.0016453316481580362,
-      "level": 4,
-      "rule_floor": 5,
-      "reason": "Level 4 cheapest: 0.34 vs Level 3 at 1.32"
+      "reason": "Level 5 cheapest: 0.85 vs Level 4 at 1.28"
     },
     {
       "visit_id": "OPD-ZKOZVPHJ",
       "complaint": "बच्चे की एक आँख की रोशनी अचानक चली गई और आँख आई है",
       "arrival_mode": "brought by family",
       "usable_vitals": 3,
-      "p_emergency": 0.0005635565586951529,
+      "p_emergency": 0.002124269782262347,
       "level": 5,
       "rule_floor": 5,
-      "reason": "Level 5 cheapest: 0.02 vs Level 4 at 1.01"
+      "reason": "Level 5 cheapest: 0.08 vs Level 4 at 1.03"
     }
   ],
   "latency": {
@@ -4348,17 +4308,17 @@
     "enqueue_and_audit": true,
     "explain": true,
     "records": "holdout sample, seed 0",
-    "git_sha": "7f11dee",
-    "config_hash": "586de76c38b3",
-    "models": "20261217T071214104021Z-holdout",
-    "measured": "2026-12-17T15:36:14",
-    "p50_ms": 809.12,
-    "p95_ms": 1051.58,
-    "p99_ms": 1143.05,
-    "max_ms": 1310.0,
-    "pipeline_p50_ms": 801.65,
-    "pipeline_p95_ms": 1038.62,
+    "git_sha": "4835a9d",
+    "config_hash": "b61524d971a3",
+    "models": "20261217T145603719272Z-holdout",
+    "measured": "2026-12-17T22:33:09",
+    "p50_ms": 123.14,
+    "p95_ms": 236.88,
+    "p99_ms": 304.1,
+    "max_ms": 325.2,
+    "pipeline_p50_ms": 113.99,
+    "pipeline_p95_ms": 223.28,
     "note": "p*_ms: client wall time per request; pipeline_*: TriageResult.latency_ms (stages only, without HTTP, explanation, queue and audit)"
   },
-  "training_seconds": 10440.986
+  "training_seconds": 7625.97
 }

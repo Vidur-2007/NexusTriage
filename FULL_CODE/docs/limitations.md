@@ -13,7 +13,7 @@ changes (`results/ladder.csv`).
 - **The holdout is a single week.** Train is 3–22 Aug and holdout is 23–29 Aug, split by arrival time. A
   different season (a dengue peak, a heat wave), another hospital or a new registration desk would change the
   case mix.
-- **Some emergencies are still missed.** On the holdout 14 of 215 true emergencies (6.5%) were sent to
+- **Some emergencies are still missed.** On the holdout 9 of 215 true emergencies (4.2%) were sent to
   Level 3–5. Every model gave them a low emergency probability because their wordings never occur in the
   training days (for example Hindi words for pesticide or rat poison, "jal gayi" for a burn, and a Bengali
   description of bleeding in pregnancy). More vocabulary, checked by speakers, is the fix; we did not add
@@ -50,7 +50,7 @@ changes (`results/ladder.csv`).
 
 - ABSTAIN is a policy, not a failure. The system abstains when a nurse's immediate look is the cheapest
   safe choice, or when the form cannot be assessed (an empty or junk complaint and at most one usable vital).
-- **It costs nurse time.** With the current settings and trained models, 1.9% of holdout visits (107 of
+- **It costs nurse time.** With the current settings and trained models, 2.3% of holdout visits (125 of
   5,533) go to the "nurse now" lane; 99 of those were truly unassessable. That rate is a staffing decision. It
   depends on the costs in `config/costs.yaml` and changes live when they are edited and reloaded.
 
@@ -74,8 +74,8 @@ changes (`results/ladder.csv`).
   database file could still rebuild the whole chain from scratch. Publishing the latest hash somewhere else
   would close that gap; we do not do it.
 - **Speed depends on the machine.** `POST /api/triage` with explanations took 144 ms at p95 on Part B's
-  Mac but about 1.05 s on the Windows integration laptop (`results/latency.json`), mostly the model
-  ensemble and one counterfactual re-run. Use the faster machine for the demo.
+  Mac and 237 ms at p95 on the Windows integration laptop (`results/latency.json`), mostly the model
+  ensemble and one counterfactual re-run. A slower machine will be slower still.
 - **It runs on one machine.** SQLite (WAL) and one API process are enough for one OPD desk. They are not
   built for several hospitals or high availability.
 - **Times have no time zone.** Timestamps follow the pack: local hospital time.

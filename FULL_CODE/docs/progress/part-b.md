@@ -92,3 +92,19 @@ fitting period, so Part B cannot learn them. Suggested lexicon additions (varian
   a look: pass the active (weight > 0) models, or cache the categorical frame.
 - The suggested lexicon phrases were not added: none occurs in the fit period, so they need a speaker's
   confirmation first (they came from holdout misses).
+
+## Improvement round 1 (17 Dec, branch `improve/round-1`, by the integration laptop)
+- **Latency:** `tasks.PreparedInputs` builds each input representation lazily, once per request; `TaskHead.predict`
+  skips zero-weight models; isotonic calibration uses `np.interp`; SHAP feature names and the similar-case index
+  are cached. Outputs are identical to before (only ties among equally similar cases can reorder).
+  API p50 809 → 123 ms, p95 1052 → 237 ms (`results/latency.json`).
+- **Cost-weighted LightGBM** is now an ordinary emergency-blend member (`cost_weighted_lightgbm` in
+  `config/models.yaml`); its weight is learned from OOF like the others (0.173 this run). The separate
+  `experiments.cost_weighted` candidate is off. Training also saves `models/cache/<version>-oof.joblib`
+  (OOF calibrated probabilities per model), so future changes can be compared on 3–19 Aug without the holdout.
+- **Holdout retrain** (2.1 h): the 20–22 Aug selection picked **safety_max**. Holdout primary **0.9387**
+  (was 0.9290), recall 0.958 (9/215 missed, was 14), red-flag F1 0.953 (was 0.930), department accuracy 0.965
+  (was 0.968), ABSTAIN 125 (was 107; all 99 unassessable caught). Read once, after the last change.
+- Two tests in `tests/ml/test_training.py` were updated: the vote set now includes `cost_weighted_lightgbm`,
+  and the single-model test sets `blend_method: weighted_average` itself instead of relying on the committed
+  `config/models.yaml` (which now says `safety_max`, and `safety_max` ignores weights).
