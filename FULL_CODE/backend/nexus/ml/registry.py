@@ -28,7 +28,15 @@ class Model(Protocol):
 def enabled_names(options: dict[str, Any]) -> list[str]:
     """Reject unknown enabled models instead of silently pretending they were trained."""
     names = [name for name, item in options.get("models", {}).items() if item.get("enabled", False)]
-    unknown = set(names) - {"logreg", "lightgbm", "catboost", "xgboost", "ebm", "arrival_prior"}
+    unknown = set(names) - {
+        "logreg",
+        "lightgbm",
+        "catboost",
+        "xgboost",
+        "ebm",
+        "arrival_prior",
+        "cost_weighted_lightgbm",
+    }
     if unknown:
         raise ValueError(f"Unsupported enabled models: {sorted(unknown)}")
     if not names:
@@ -50,7 +58,8 @@ def create(name: str, options: dict[str, Any]) -> Any:
         if "C" in params and "alpha" in inspect.signature(LogisticRegression).parameters:
             params["alpha"] = 1 / params.pop("C")
         return LogisticRegression(random_state=seed, **params)
-    if name == "lightgbm":
+    if name in ("lightgbm", "cost_weighted_lightgbm"):
+        # cost_weighted_lightgbm: same learner, fitted with missed-emergency sample weights (fitting.py)
         from lightgbm import LGBMClassifier
 
         return LGBMClassifier(random_state=seed, n_jobs=threads, verbosity=-1, **params)

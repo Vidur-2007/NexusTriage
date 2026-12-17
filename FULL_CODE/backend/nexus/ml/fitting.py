@@ -44,7 +44,7 @@ def _specs(train: pd.DataFrame, cfg: Settings) -> dict[str, Task]:
     }
     if not cfg.models.get("tasks_enabled", True):
         return tasks
-    task_names = [n for n in names if n not in ("ebm", "arrival_prior")]
+    task_names = [n for n in names if n not in ("ebm", "arrival_prior", "cost_weighted_lightgbm")]
     tasks["severity"] = Task(["3", "4", "5"], np.maximum(level - 3, 0), level >= 3, task_names)
     departments = [d for d in cfg.departments.departments if d != cfg.departments.emergency_department]
     codes = {d: i for i, d in enumerate(departments)}
@@ -67,6 +67,34 @@ def _specs(train: pd.DataFrame, cfg: Settings) -> dict[str, Task]:
             ["0", "1"], train.true_emergency.to_numpy(dtype=int), np.ones(count, dtype=bool), ["lightgbm"]
         )
     return tasks
+
+
+def _cost(task: str, name: str, cfg: Settings) -> float | None:
+    """Missed-emergency sample weight for the cost-weighted LightGBM (blend member or experiment)."""
+    return cfg.costs.missed_emergency if task == "cost_weighted" or name == "cost_weighted_lightgbm" else None
+
+
+def _save_oof(
+    train: pd.DataFrame, task: Task, folds: Any, calibrated: Any, weights: Any, version: str, cfg: Settings
+) -> None:
+    """Keep the fit-period out-of-fold emergency probabilities (models/cache, never committed), so
+    decision-layer changes can be judged on thousands of unseen-day visits instead of the holdout."""
+    import joblib
+
+    directory = cfg.resolved_models_dir / "cache"
+    directory.mkdir(parents=True, exist_ok=True)
+    joblib.dump(
+        {
+            "visit_id": train.visit_id.to_numpy(),
+            "truth": task.truth,
+            "fold": folds,
+            "models": task.names,
+            "calibrated": calibrated,
+            "blend": calibrated @ np.asarray(weights, dtype=float),
+        },
+        directory / f"{version}-oof.joblib",
+        compress=3,
+    )
 
 
 def _slice(matrix: Any, indices: Any) -> Any:
@@ -123,7 +151,7 @@ def _raw_oof(frame: FeatureFrame, tasks: dict[str, Task], groups: Any, cfg: Sett
                     indices,
                     spec.truth[indices],
                     cfg.models,
-                    cost=cfg.costs.missed_emergency if task == "cost_weighted" else None,
+                    cost=_cost(task, name, cfg),
                 )
                 raw[task][name][valid] = aligned(model, _slice(inputs[name], valid), len(spec.classes))
         fold_ids[valid] = fold
@@ -152,7 +180,7 @@ def fit_all(
                 indices,
                 spec.truth[indices],
                 cfg.models,
-                cost=cfg.costs.missed_emergency if task == "cost_weighted" else None,
+                cost=_cost(task, n, cfg),
             )
             for n in spec.names
         }
@@ -181,6 +209,7 @@ def fit_all(
         if fixed_weights
         else learn_weights(calibrated_array, emergency.truth)
     )
+    _save_oof(train, emergency, folds, calibrated_array, weights, version, cfg)
     counts = train.loc[train.triage_level.isin([3, 4, 5]), "triage_level"].value_counts()
     total = float(counts.sum())
     priors = {str(k): float(counts.get(k, 0) / total) if total else 1 / 3 for k in (3, 4, 5)}

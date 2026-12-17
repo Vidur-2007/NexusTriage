@@ -74,7 +74,7 @@ def select(
                 "n_scored": score["n_scored"],
                 "period": f"{str(valid.arrival_ts.min())[:10]} to {str(valid.arrival_ts.max())[:10]}",
                 "score": score,
-                "eligible": name != "cost_weighted_lightgbm",
+                "eligible": name != "cost_weighted_lightgbm" or name in names,
                 "flag_thresholds": thresholds,
             }
         )

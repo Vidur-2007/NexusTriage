@@ -39,6 +39,12 @@ models:
     n_estimators: 140
     max_depth: 5
     learning_rate: 0.05
+  cost_weighted_lightgbm:
+    enabled: true
+    n_estimators: 160
+    learning_rate: 0.05
+    num_leaves: 23
+    min_child_samples: 35
   ebm:
     enabled: true
     interactions: 0
@@ -79,7 +85,7 @@ flag_thresholds:
   RF_EYE_EMERGENCY: 0.5
   RF_BURNS_MAJOR: 0.5
 experiments:
-  cost_weighted: true
+  cost_weighted: false
 selection_candidate: weighted_average
 selection_days:
 - '2026-08-20'
