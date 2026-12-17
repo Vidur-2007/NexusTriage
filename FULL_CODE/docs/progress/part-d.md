@@ -145,3 +145,10 @@ Phase 5 assumes Part A is integrating on main; it isn't yet (main = Part A only)
 - [~] Against the real API: `/rules` test box ✓, `/safety` recall from the latest score.json ✓ (146 of 215, 67.8%), console flow and actions ✓. Still needed: all 8 demo cases from `/api/demo-cases` and the queue replay, which need the data pack and Parts B and C on main.
 - [x] Budgets met (console 244 KB, landing 227 + 275 KB); Lighthouse reports saved in `docs/lighthouse/`; Playwright green on mocks and the real API; `npm run build` / `build:real` clean; ESLint clean; Vitest 42 green.
 - [~] Phone: Pixel 7 emulation over the LAN is OK; a real Chrome Android phone is still to try. Wi-Fi off: no external requests (checked); a real run with Wi-Fi off is still to do.
+
+## Integration notes (17 Dec)
+- Telugu wired into the loader (`src/i18n/te.json`, from `docs/i18n/te.json`); `src/i18n/i18n.test.ts` checks hi/te
+  have every key in their own script.
+- New: `VoiceButton` (mic on the complaint box) and `TranslatedReasons` ("show reasons in my language"), both
+  hidden unless `GET /api/llm/status` says the LLM layer is on; hooks `useLlmStatus`, `useTranslateReasons`,
+  `useTranscribe`; MSW returns the layer as off. Typecheck, lint, Vitest (47) and Playwright (mocks) green.
