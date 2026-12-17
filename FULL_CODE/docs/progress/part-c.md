@@ -227,3 +227,22 @@ LLM layer (`nexus/llm/`, off by default; `LLM_ENABLED` in env or `backend/.env`,
   (`nexus/api/llm.py`); tests in `tests/llm/test_voice_api.py`. Still untested live (no keys on this laptop).
 - B's suggested phrases (from holdout misses) checked against the fit period: none occurs there (only "aayasam",
   mostly without a flag), so none was added; they wait for a speaker's confirmation.
+
+## Improvement round 1 (17 Dec, branch `improve/round-1`)
+Everything below was chosen on fit-period data only (mined on 3–19 Aug, checked on 20–22 Aug);
+the holdout was not looked at until the single retrain at the end.
+- **Regional-language red-flag forms** (`config/text/translations.yaml`, loaded by `lexicon.new_vocabulary`
+  and `context_rules.register`). Fit-period coverage showed **no** Bengali, Telugu, Tamil or Marathi
+  example for most codes (poisoning, suicidal, trauma, dehydration, burns, scorpion, DKA, ...), so mining
+  could never learn them. 18 concepts and 20 codes gained hand-written forms (not mined, not from the
+  holdout). Check: all 15,922 fit-period complaints re-analysed before and after: **0 flags changed**
+  (no false positive, as expected for words absent from the fit period); `tests/text/test_translations.py`
+  fires each code on constructed complaints. Pending a native speaker's check.
+- **Resource table** (`config/text/resources.yaml`): fit-period templates whose estimate disagreed with
+  the true level (deep dog bite in Hindi, wound that bled, dirt in the eye, hearing loss, rib pain after a
+  fall, breast lump, reflux, heavy periods, thirsty child with diarrhoea, regional-language sprains, Tamil
+  urine burning; ear discharge no longer counts as a foreign body). Agreement of the estimate with the true
+  Level 3/4/5 (0→5, 1→4, 2+→3): **83.9% → 85.8%** on 3–19 Aug, **83.4% → 85.3%** on 20–22 Aug (not mined).
+  The rest of the Level 3/4 confusion is breathlessness / fever whose Level 3 comes from amber vitals
+  that were not recorded; the complaint text cannot recover it (checked: "high fever" with no
+  temperature is Level 3 in only 26 of 107 cases).
