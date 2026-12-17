@@ -169,6 +169,14 @@ The web app reads the API address from `VITE_API_URL` (default `http://localhost
 `VITE_USE_MOCKS=true` it runs on recorded example responses without any backend. Everything runs offline:
 no external API is called, and the optional LLM layer is off by default (`config/policy.yaml: llm_enabled`).
 
+Installable offline shell (PWA): build against the real API and serve the build instead of the dev server.
+The app shell is cached on first load, so the console still opens with no network; triage results always
+come from the API and are never cached.
+
+```bash
+cd FULL_CODE/web && npm run build:real && npm run preview:real   # web on :5173, /api forwarded to :8000
+```
+
 ## Results
 
 Holdout = arrivals 23–29 Aug 2026 (5,533 visits), scored by the unchanged official `evaluate.py`.

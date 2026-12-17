@@ -1,0 +1,11 @@
+{
+  "name": "Nexus Triage",
+  "short_name": "Nexus Triage",
+  "description": "Clinician-assisting OPD triage. Synthetic data only; not for clinical use.",
+  "start_url": "/console",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#06070A",
+  "theme_color": "#06070A",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

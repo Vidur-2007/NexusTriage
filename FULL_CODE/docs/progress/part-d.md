@@ -159,3 +159,9 @@ Phase 5 assumes Part A is integrating on main; it isn't yet (main = Part A only)
   "Print slip" button in the result actions, translated in en/hi/te). The slip shows the level as number + name +
   target time (the colour is only a border, so a monochrome printer works), department, patient line, red flags,
   hard rules, complaint, the other "why" reasons, vitals, confidence, a nurse signature line and the disclaimer.
+- **PWA offline shell** (Wave 3): `public/sw.js` + `public/manifest.webmanifest`; a small build plugin in
+  `vite.config.ts` writes `dist/precache.json` (no new dependency). Registered only by production builds against
+  the real API (`npm run build:real && npm run preview:real`); dev and mock builds skip it (MSW owns the scope).
+  Shell files are cache-first (lookups ignore `Vary: Origin`, or module imports miss), navigations network-first
+  with the cached shell as fallback, `/api` never cached. `OfflineBanner` shows when `/api/health` fails (polled
+  every 15 s), not merely when the network adapter is off, because the API usually runs on localhost.

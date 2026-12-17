@@ -36,6 +36,7 @@
   "action.remeasure": "Re-measure",
   "action.override": "Override",
   "action.print": "Print slip",
+  "offline.banner": "Offline: the triage server can't be reached. Open pages keep working; new triage needs the server.",
   "llm.record": "Speak the complaint",
   "llm.stop": "Stop recording",
   "llm.transcribing": "Transcribing…",

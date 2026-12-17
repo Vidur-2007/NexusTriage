@@ -39,7 +39,9 @@ export const keys = {
   config: ['config'] as const,
 }
 
-export const useHealth = () => useQuery({ queryKey: keys.health, queryFn: () => get<HealthResponse>('/health'), staleTime: 30_000 })
+/** Polled every 15 s so the offline banner appears (and clears) on its own. */
+export const useHealth = () =>
+  useQuery({ queryKey: keys.health, queryFn: () => get<HealthResponse>('/health'), staleTime: 15_000, refetchInterval: 15_000 })
 export const useRules = () => useQuery({ queryKey: keys.rules, queryFn: () => get<RuleInfo[]>('/rules'), staleTime: Infinity })
 export const useMetrics = () => useQuery({ queryKey: keys.metrics, queryFn: () => get<MetricsResponse>('/metrics'), staleTime: 60_000 })
 export const useModels = () => useQuery({ queryKey: keys.models, queryFn: () => get<ModelManifest>('/models'), staleTime: Infinity })
