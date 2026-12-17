@@ -33,3 +33,11 @@ qa:
   top_sections: 3          # primer sections sent with each question
   max_question_chars: 500
   max_answer_chars: 1200
+
+voice:                     # Whisper voice intake (Groq): audio in, complaint text out, for the nurse to check
+  url: https://api.groq.com/openai/v1/audio/transcriptions
+  model: whisper-large-v3-turbo
+  key_env: GROQ_API_KEY
+  timeout_s: 4.0           # an audio upload needs longer than the 1.5 s used for text calls
+  max_audio_bytes: 2000000 # about a minute of browser (webm/opus) audio
+  max_text_chars: 500
