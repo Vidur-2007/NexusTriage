@@ -19,6 +19,8 @@ interface Props {
   doubtful: VitalName[]
   onChanged: (item: QueueItem, action: QueueAction) => void
   onRemeasure: (vitals: VitalName[]) => void
+  /** Rendered last in the row (the console adds the print-slip button). */
+  trailing?: React.ReactNode
 }
 
 const OPTIONS: LevelOrAbstain[] = [1, 2, 3, 4, 5, 'ABSTAIN']
@@ -29,7 +31,7 @@ function errorText(e: unknown): string {
 }
 
 /** Accept / Escalate / Re-measure / Override; every action is written to the audit log by the server. */
-export function Actions({ visitId, level, doubtful, onChanged, onRemeasure }: Props) {
+export function Actions({ visitId, level, doubtful, onChanged, onRemeasure, trailing }: Props) {
   const t = useT()
   const role = useUi((s) => s.role)
   const mutation = useQueueAction()
@@ -117,6 +119,7 @@ export function Actions({ visitId, level, doubtful, onChanged, onRemeasure }: Pr
           </form>
         </DialogContent>
       </Dialog>
+      {trailing}
     </div>
   )
 }

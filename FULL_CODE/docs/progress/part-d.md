@@ -152,3 +152,10 @@ Phase 5 assumes Part A is integrating on main; it isn't yet (main = Part A only)
 - New: `VoiceButton` (mic on the complaint box) and `TranslatedReasons` ("show reasons in my language"), both
   hidden unless `GET /api/llm/status` says the LLM layer is on; hooks `useLlmStatus`, `useTranslateReasons`,
   `useTranscribe`; MSW returns the layer as off. Typecheck, lint, Vitest (47) and Playwright (mocks) green.
+
+## Pre-demo work (18 Dec, branch `fix/pre-demo`, by the integration laptop)
+- **Printable triage slip** (Wave 3): `components/TriageSlip.tsx` portals an A5 slip into `<body>`; it is hidden on
+  screen, and the print stylesheet in `index.css` prints only the slip whenever one exists (Ctrl+P or the new
+  "Print slip" button in the result actions, translated in en/hi/te). The slip shows the level as number + name +
+  target time (the colour is only a border, so a monochrome printer works), department, patient line, red flags,
+  hard rules, complaint, the other "why" reasons, vitals, confidence, a nurse signature line and the disclaimer.
