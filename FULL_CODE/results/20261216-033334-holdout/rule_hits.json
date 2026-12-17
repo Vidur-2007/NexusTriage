@@ -1,0 +1,27 @@
+{
+  "n_rows": 5533,
+  "hits": {
+    "A.HR_LT_60_UNDER_8": 2,
+    "A.LEVEL1_SIGN": 13,
+    "A.SBP_LT_80": 6,
+    "A.SPO2_LT_85": 17,
+    "B.DOUBT_ESCALATE": 6,
+    "B.HR_3M_3Y_GT_160": 3,
+    "B.HR_3_8Y_GT_140": 2,
+    "B.HR_8_16Y_GT_120": 1,
+    "B.HR_ADULT_GE_131": 20,
+    "B.INFANT_FEVER_GE_38": 3,
+    "B.PREG_DBP_GE_110": 2,
+    "B.PREG_SBP_GE_160": 2,
+    "B.RED_FLAG": 177,
+    "B.SBP_GE_220": 4,
+    "B.SBP_LE_90": 12,
+    "B.SPO2_LT_92": 44,
+    "C.HR_ADULT_111_130": 79,
+    "C.PREG_DBP_90_109": 13,
+    "C.PREG_SBP_140_159": 13,
+    "C.SPO2_92_93": 82,
+    "C.TEMP_GE_39_1": 279,
+    "D.INFANT_NEVER_L5": 36
+  }
+}

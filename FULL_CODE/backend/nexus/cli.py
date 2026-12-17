@@ -178,7 +178,7 @@ def cmd_baseline(args: argparse.Namespace) -> int:
 
 def cmd_train(args: argparse.Namespace) -> int:
     try:
-        from nexus.ml import train  # type: ignore[attr-defined]  # Part B delivers nexus.ml.train
+        from nexus.ml import train
     except ImportError:
         log.error("nexus.ml.train is not there yet (Part B, branch part-b/ml-xai).")
         return 1

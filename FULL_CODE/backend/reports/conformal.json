@@ -1,0 +1,24 @@
+{
+  "version": "20261215T222308604364Z-holdout-r232351",
+  "available": true,
+  "alpha": 0.1,
+  "threshold": 0.16901847590051122,
+  "coverage": 0.9042089985486212,
+  "avg_set_size": 0.9148524431543299,
+  "n_evaluation": 4134,
+  "evaluation_days": [
+    "2026-08-25",
+    "2026-08-26",
+    "2026-08-27",
+    "2026-08-28",
+    "2026-08-29"
+  ],
+  "calibration": {
+    "rows": 1399,
+    "days": [
+      "2026-08-23",
+      "2026-08-24"
+    ]
+  },
+  "note": "Calibration dates are after C's lexicon-mining period and are excluded from Part B model/threshold selection. Coverage excludes calibration dates. Temporal exchangeability is unproven; this is development evidence, not a clinical guarantee."
+}
