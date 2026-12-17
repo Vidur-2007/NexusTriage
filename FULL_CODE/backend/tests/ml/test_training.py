@@ -97,7 +97,13 @@ def test_yaml_disable_changes_votes_without_code_change(trained, monkeypatch):
     monkeypatch.setattr(ml, "get_settings", lambda: active)
     ml._load.cache_clear()
     out = ml.predict_frame(valid.head(2))
-    assert {v.model for v in out[0].votes} == {"logreg", "lightgbm", "xgboost", "ebm"}
+    assert {v.model for v in out[0].votes} == {
+        "logreg",
+        "lightgbm",
+        "xgboost",
+        "cost_weighted_lightgbm",
+        "ebm",
+    }
     assert sum(v.weight for v in out[0].votes) == pytest.approx(1)
 
 
@@ -117,6 +123,7 @@ def test_safety_max_votes_identify_the_models_that_supplied_the_maximum(trained,
 def test_configured_single_model_selection_matches_that_models_probability(trained, monkeypatch):
     _, cfg, valid, _ = trained
     options = copy.deepcopy(cfg.models)
+    options["blend_method"] = "weighted_average"
     options["blend_weights"] = {name: float(name == "catboost") for name in options["models"]}
     active = cfg.model_copy(update={"models": options})
     monkeypatch.setattr(ml, "get_settings", lambda: active)
