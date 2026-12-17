@@ -8,6 +8,7 @@ import type {
   ConfigResponse,
   DemoCase,
   HealthResponse,
+  LlmStatus,
   MetricsResponse,
   ModelManifest,
   QueueItem,
@@ -18,12 +19,14 @@ import type {
   RulesTestResponse,
   SimulationResponse,
   TriageRequest,
+  TranslateResponse,
   TriageResult,
   WhatIfRequest,
 } from './types'
 
 export const keys = {
   health: ['health'] as const,
+  llm: ['llm-status'] as const,
   rules: ['rules'] as const,
   metrics: ['metrics'] as const,
   models: ['models'] as const,
@@ -61,6 +64,18 @@ export const useReplayStatus = () =>
     refetchInterval: (q) => (q.state.data?.status === 'running' ? 1000 : false),
   })
 
+export const useLlmStatus = () =>
+  useQuery({ queryKey: keys.llm, queryFn: () => get<LlmStatus>('/llm/status'), staleTime: 60_000, retry: false })
+export const useTranslateReasons = () =>
+  useMutation({ mutationFn: (req: { reasons: string[]; lang: 'hi' | 'te' }) => post<TranslateResponse>('/llm/translate', req) })
+export const useTranscribe = () =>
+  useMutation({
+    mutationFn: (audio: Blob) => {
+      const form = new FormData()
+      form.append('file', audio, 'complaint.webm')
+      return post<{ text: string }>('/llm/transcribe', form)
+    },
+  })
 export const useTriage = () => useMutation({ mutationFn: (rec: TriageRequest) => post<TriageResult>('/triage', rec) })
 export const useWhatIf = () => useMutation({ mutationFn: (req: WhatIfRequest) => post<TriageResult>('/whatif', req) })
 export const useRulesTest = () =>

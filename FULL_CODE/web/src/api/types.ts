@@ -206,6 +206,18 @@ export interface HealthResponse {
   llm_enabled: boolean
 }
 
+/** GET /api/llm/status: the optional LLM layer (off by default; every LLM control hides when off). */
+export interface LlmStatus {
+  enabled: boolean
+  languages: string[]
+  voice: boolean
+}
+
+export interface TranslateResponse {
+  lang: string
+  lines: string[]
+}
+
 export interface RuleInfo {
   rule_id: string
   step: 'A' | 'B' | 'C' | 'D'

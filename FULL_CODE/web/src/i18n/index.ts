@@ -3,9 +3,10 @@ import { useCallback } from 'react'
 import { useUi, type Lang } from '@/store/ui'
 import en from './en.json'
 import hi from './hi.json'
+import te from './te.json'
 
 export type MessageKey = keyof typeof en
-const dictionaries: Record<Lang, Partial<Record<MessageKey, string>>> = { en, hi, te: {} }
+const dictionaries: Record<Lang, Partial<Record<MessageKey, string>>> = { en, hi, te }
 
 export function translate(lang: Lang, key: MessageKey): string {
   return dictionaries[lang][key] ?? en[key]

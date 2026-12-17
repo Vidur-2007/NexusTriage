@@ -8,6 +8,7 @@ import { VitalChip } from '@/components/VitalChip'
 import { cn } from '@/lib/cn'
 import { useT } from '@/i18n'
 import { cleanVitals, VITAL_LABELS } from '@/lib/vitals'
+import { VoiceButton } from './VoiceButton'
 import { ARRIVAL_MODES, EMPTY_FORM, intakeSchema, showsPregnancy, type IntakeInput } from './schema'
 
 export interface IntakeFormHandle {
@@ -159,6 +160,7 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
           {...register('chief_complaint')}
         />
         <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Quick picks">
+          <VoiceButton onText={(text) => setValue('chief_complaint', complaint ? `${complaint}, ${text}` : text, { shouldDirty: true })} />
           {QUICK_PICKS.map((p) => (
             <button key={p} type="button" tabIndex={-1} onClick={() => addPick(p)} className="rounded-full border hairline px-2.5 py-1 text-xs text-muted hover:border-accent hover:text-text">
               + {p}
