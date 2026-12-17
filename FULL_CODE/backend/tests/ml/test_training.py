@@ -198,6 +198,24 @@ def test_feature_cache_signature_ignores_model_toggles(base_settings):
         enabled_names(changed.models)
 
 
+def test_feature_signature_ignores_line_endings(base_settings, tmp_path):
+    def copy_config(name: str, newline: bytes) -> Settings:
+        target = tmp_path / name
+        for path in base_settings.config_dir.rglob("*.yaml"):
+            out = target / path.relative_to(base_settings.config_dir)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", newline))
+        return base_settings.model_copy(update={"config_dir": target})
+
+    lf, crlf = copy_config("lf", b"\n"), copy_config("crlf", b"\r\n")
+    assert b"\r\n" in (crlf.config_dir / "rules.yaml").read_bytes()
+    assert feature_signature(lf) == feature_signature(crlf)
+    # Content changes must still invalidate the bundle.
+    rules = crlf.config_dir / "rules.yaml"
+    rules.write_bytes(rules.read_bytes() + b"# edited\r\n")
+    assert feature_signature(lf) != feature_signature(crlf)
+
+
 def test_corrupt_artifact_is_rejected(trained, tmp_path, monkeypatch):
     import yaml
 

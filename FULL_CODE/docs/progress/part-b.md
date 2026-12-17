@@ -108,3 +108,11 @@ fitting period, so Part B cannot learn them. Suggested lexicon additions (varian
 - Two tests in `tests/ml/test_training.py` were updated: the vote set now includes `cost_weighted_lightgbm`,
   and the single-model test sets `blend_method: weighted_average` itself instead of relying on the committed
   `config/models.yaml` (which now says `safety_max`, and `safety_max` ignores weights).
+
+## Pre-demo fixes (18 Dec, branch `fix/pre-demo`, by the integration laptop)
+- `feature_signature` now hashes file contents with CRLF converted to LF, so a Windows checkout
+  (`core.autocrlf=true`) and a Linux/macOS clone of the same commit give the same signature. Before this, every
+  other machine or fresh clone rejected the bundle with "retrain models". The holdout bundle
+  `20261217T145603719272Z-holdout` was re-signed in place (signature and `artifact_sha256` updated in the
+  manifest; the model objects are unchanged) and still scores 0.9387 on the holdout. `FULL_CODE/.gitattributes`
+  now pins LF for source and config files.

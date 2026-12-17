@@ -106,7 +106,7 @@ options:
   - '2026-08-21'
   - '2026-08-22'
 config_hash: b61524d971a3
-feature_signature: cdb2e88926e1c170c13135a7336f55a1a2ef7688bd71b29f86a22ded29d1ac87
+feature_signature: f7e027726edf629854024993933dbf77338d093ec783e756280d6381b23b2835
 training_rows: 13557
 training_start: '2026-08-03T08:00:51'
 training_end: '2026-08-19T13:54:26'
@@ -1063,7 +1063,7 @@ shap_summary:
 weight_semantics: Per-model markers identify eligibility for max; request-level votes
   identify its actual maximizer
 artifact: 20261217T145603719272Z-holdout/bundle.joblib
-artifact_sha256: 6eeb4c5c44a226ce16936b230064fccc2eece84f81c6e7d948229eb1eeff54cc
+artifact_sha256: 5fa2bad1a0a47ca01ee5ff48d8dae07207574c7439278152d34ec07c8459e89c
 latency:
   endpoint: POST /api/triage
   n: 200
