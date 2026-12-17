@@ -1,14 +1,14 @@
 {
-  "version": "20261215T222308604364Z-holdout-r232351",
+  "version": "20261217T071214104021Z-holdout",
   "fidelity": 0.994397252846557,
-  "balanced_fidelity": 0.9353671606798961,
+  "balanced_fidelity": 0.9320325703265551,
   "depth": 4,
   "operating_point": 0.1,
   "nodes": [
     {
       "id": "0",
       "samples": 13557,
-      "value": 0.04012687172678321,
+      "value": 0.040495684886036734,
       "feature": "flag_count",
       "threshold": 0.5,
       "left": "1",
@@ -17,7 +17,7 @@
     {
       "id": "1",
       "samples": 13081,
-      "value": 0.005198379328797492,
+      "value": 0.005580613102973779,
       "feature": "danger_hits",
       "threshold": 0.5,
       "left": "2",
@@ -26,7 +26,7 @@
     {
       "id": "2",
       "samples": 12942,
-      "value": 0.0022407664966774842,
+      "value": 0.00200896306598671,
       "feature": "language=unknown",
       "threshold": 0.5,
       "left": "3",
@@ -54,7 +54,7 @@
     {
       "id": "6",
       "samples": 375,
-      "value": 0.050666666666666665,
+      "value": 0.042666666666666665,
       "feature": "arrival_mode=walk-in",
       "threshold": 0.5,
       "left": "7",
@@ -63,26 +63,26 @@
     {
       "id": "7",
       "samples": 45,
-      "value": 0.35555555555555557
+      "value": 0.3111111111111111
     },
     {
       "id": "8",
       "samples": 330,
-      "value": 0.00909090909090909
+      "value": 0.006060606060606061
     },
     {
       "id": "9",
       "samples": 139,
-      "value": 0.2805755395683453,
+      "value": 0.3381294964028777,
       "feature": "age",
-      "threshold": 58.5,
+      "threshold": 61.5,
       "left": "10",
       "right": "13"
     },
     {
       "id": "10",
-      "samples": 105,
-      "value": 0.13333333333333333,
+      "samples": 109,
+      "value": 0.1743119266055046,
       "feature": "complaint_category=medical",
       "threshold": 0.5,
       "left": "11",
@@ -90,18 +90,18 @@
     },
     {
       "id": "11",
-      "samples": 48,
+      "samples": 49,
       "value": 0.0
     },
     {
       "id": "12",
-      "samples": 57,
-      "value": 0.24561403508771928
+      "samples": 60,
+      "value": 0.31666666666666665
     },
     {
       "id": "13",
-      "samples": 34,
-      "value": 0.7352941176470589
+      "samples": 30,
+      "value": 0.9333333333333333
     },
     {
       "id": "14",

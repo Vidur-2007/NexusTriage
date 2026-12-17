@@ -1,132 +1,122 @@
 {
-  "version": "20261215T222308604364Z-holdout-r232351",
+  "version": "20261217T071214104021Z-holdout",
   "visits": [
     {
       "visit_id": "OPD-3GJ56008",
       "complaint": "bachchi 2 ghante pehle bht jal gayi hai",
       "arrival_mode": "walk-in",
       "usable_vitals": 3,
-      "p_emergency": 0.0023378141437755697,
+      "p_emergency": 0.001611480689014115,
       "level": 4,
       "rule_floor": 5,
-      "reason": "Level 4 cheapest: 0.33 vs Level 3 at 1.27"
+      "reason": "Level 4 cheapest: 0.31 vs Level 3 at 1.25"
     },
     {
       "visit_id": "OPD-3M62JEA7",
       "complaint": "humko do din se sukhi khaansi hai, badan garam hai, bukhar hai, sjareer mein jaan nahi",
       "arrival_mode": "walk-in",
       "usable_vitals": 3,
-      "p_emergency": 0.03076923076923077,
+      "p_emergency": 0.023056371413553867,
       "level": 3,
       "rule_floor": 3,
-      "reason": "Level 3 cheapest: 0.62 vs Level 2 at 0.97"
+      "reason": "Level 3 cheapest: 0.46 vs Level 2 at 0.98"
     },
     {
       "visit_id": "OPD-7TQHEMC6",
       "complaint": "2 ghonta aage onek pure gecheh",
       "arrival_mode": "walk-in",
       "usable_vitals": 3,
-      "p_emergency": 0.008130081300813009,
+      "p_emergency": 0.011871927781587127,
       "level": 3,
       "rule_floor": 3,
-      "reason": "Level 3 cheapest: 0.16 vs Level 2 at 0.99"
+      "reason": "Level 3 cheapest: 0.24 vs Level 2 at 0.99"
     },
     {
       "visit_id": "OPD-8H3XFZRN",
       "complaint": "ENAKKU PADAPADAPPAA IRUKKU APPURAM GAS PROBLEM IRUKKU APPURAM MOOCHU THINARAL",
       "arrival_mode": "brought by family",
       "usable_vitals": 4,
-      "p_emergency": 0.0023378141437755697,
+      "p_emergency": 0.016756470988742903,
       "level": 4,
       "rule_floor": 5,
-      "reason": "Level 4 cheapest: 0.40 vs Level 3 at 1.14"
+      "reason": "Level 4 cheapest: 0.67 vs Level 3 at 1.41"
     },
     {
       "visit_id": "OPD-D0FY0WO7",
       "complaint": "shokal theke pet e baccha, rokto jachhe aar 7 mash cholchhe",
       "arrival_mode": "walk-in",
       "usable_vitals": 3,
-      "p_emergency": 0.0023378141437755697,
+      "p_emergency": 0.00660459421262554,
       "level": 5,
       "rule_floor": 5,
-      "reason": "Level 5 cheapest: 0.28 vs Level 4 at 0.99"
+      "reason": "Level 5 cheapest: 0.31 vs Level 4 at 1.08"
     },
     {
       "visit_id": "OPD-DRWUF9BB",
       "complaint": "c/o BP vry high x 1d + pain in head",
       "arrival_mode": "walk-in",
       "usable_vitals": 3,
-      "p_emergency": 0.012738853503184714,
+      "p_emergency": 0.006563302440718396,
       "level": 4,
       "rule_floor": 5,
-      "reason": "Level 4 cheapest: 0.42 vs Level 3 at 1.40"
+      "reason": "Level 4 cheapest: 0.33 vs Level 3 at 1.32"
     },
     {
       "visit_id": "OPD-EL077Q2Z",
       "complaint": "amar 5 din dhore jor hoyeche maari theke rokto gaye byatha aar gaye lal dag",
       "arrival_mode": "walk-in",
       "usable_vitals": 4,
-      "p_emergency": 0.0023378141437755697,
+      "p_emergency": 0.0030781020881564592,
       "level": 3,
       "rule_floor": 3,
-      "reason": "Level 3 cheapest: 0.05 vs Level 2 at 1.00"
+      "reason": "Level 3 cheapest: 0.06 vs Level 2 at 1.00"
     },
     {
       "visit_id": "OPD-GROY98UA",
       "complaint": "mereko 5 din se fever hai, jo bhi khaye sab ulti ho jaata hai, haath pair mein dard hai",
       "arrival_mode": "brought by family",
       "usable_vitals": 4,
-      "p_emergency": 0.0006053268765133172,
+      "p_emergency": 0.0007729086109064133,
       "level": 3,
       "rule_floor": 5,
       "reason": "Level 3 cheapest: 0.02 vs Level 2 at 1.00"
-    },
-    {
-      "visit_id": "OPD-NRAMTWPB",
-      "complaint": "khet mein keetnashak chhidakte samay, bahu ko ek ghanta pehle jee machal raha hai, ulti aur thanda pasina chhoot raha hai, munh se jhaag aa raha hai",
-      "arrival_mode": "brought by family",
-      "usable_vitals": 3,
-      "p_emergency": 0.03076923076923077,
-      "level": 3,
-      "rule_floor": 3,
-      "reason": "Level 3 cheapest: 0.62 vs Level 2 at 0.97"
     },
     {
       "visit_id": "OPD-TIQZUKP4",
       "complaint": "naaku neerasam ga undi, chematalu padutunnayi inka aayasam ga undi, kallu tirugutunnayi",
       "arrival_mode": "walk-in",
       "usable_vitals": 4,
-      "p_emergency": 0.0,
+      "p_emergency": 0.0006774547963065385,
       "level": 4,
       "rule_floor": 5,
-      "reason": "Level 4 cheapest: 0.42 vs Level 3 at 1.20"
+      "reason": "Level 4 cheapest: 0.41 vs Level 3 at 1.21"
     },
     {
       "visit_id": "OPD-WCLN97ML",
       "complaint": "humkko khansi mein bahut khoon aaya, katori bhar, khansi rukti hi nahin, syrup se bhi nahi",
       "arrival_mode": "walk-in",
       "usable_vitals": 3,
-      "p_emergency": 0.008130081300813009,
+      "p_emergency": 0.004832618266759421,
       "level": 3,
       "rule_floor": 3,
-      "reason": "Level 3 cheapest: 0.16 vs Level 2 at 0.99"
+      "reason": "Level 3 cheapest: 0.10 vs Level 2 at 1.00"
     },
     {
       "visit_id": "OPD-XX0SWJBD",
       "complaint": "Doctor my girl is having watery stools for 2 days and skin goes back very slowyl when pinched",
       "arrival_mode": "brought by family",
       "usable_vitals": 3,
-      "p_emergency": 0.0023378141437755697,
+      "p_emergency": 0.010335562594605475,
       "level": 4,
       "rule_floor": 5,
-      "reason": "Level 4 cheapest: 0.75 vs Level 5 at 0.77"
+      "reason": "Level 4 cheapest: 0.86 vs Level 5 at 1.00"
     },
     {
       "visit_id": "OPD-YK34X4FP",
       "complaint": "khet mein keetnasshak chhidakte samay, bete ko jee machal raha hai, ulti",
       "arrival_mode": "walk-in",
       "usable_vitals": 4,
-      "p_emergency": 0.0,
+      "p_emergency": 0.00015276690375808002,
       "level": 5,
       "rule_floor": 5,
       "reason": "Level 5 cheapest: 0.18 vs Level 4 at 0.97"
@@ -136,20 +126,20 @@
       "complaint": "meri patni ne chuha maar dawai kha li aur chakkar aa rahe hain",
       "arrival_mode": "walk-in",
       "usable_vitals": 3,
-      "p_emergency": 0.0023378141437755697,
+      "p_emergency": 0.0016453316481580362,
       "level": 4,
       "rule_floor": 5,
-      "reason": "Level 4 cheapest: 0.38 vs Level 3 at 1.35"
+      "reason": "Level 4 cheapest: 0.34 vs Level 3 at 1.32"
     },
     {
       "visit_id": "OPD-ZKOZVPHJ",
       "complaint": "बच्चे की एक आँख की रोशनी अचानक चली गई और आँख आई है",
       "arrival_mode": "brought by family",
       "usable_vitals": 3,
-      "p_emergency": 0.0,
+      "p_emergency": 0.0005635565586951529,
       "level": 5,
       "rule_floor": 5,
-      "reason": "Level 5 cheapest: 0.00 vs Level 4 at 1.00"
+      "reason": "Level 5 cheapest: 0.02 vs Level 4 at 1.01"
     }
   ]
 }

@@ -1,20 +1,15 @@
-version: 20261215T222308604364Z-holdout-r232351
+version: 20261217T071214104021Z-holdout
 trained: true
 stage: phases-1-3
 final: false
 blend_method: weighted_average
 weights: &id001
-  logreg: 0.0
-  lightgbm: 1.0
-  catboost: 0.0
+  logreg: 0.07109733928014778
+  lightgbm: 0.4367697092087132
+  catboost: 0.2152319952978896
   xgboost: 0.0
-  ebm: 0.0
-oof_weights:
-  logreg: 0.07034083185742078
-  lightgbm: 0.4349953595708838
-  catboost: 0.21451812064551656
-  xgboost: 0.0
-  ebm: 0.28014568792617867
+  ebm: 0.27690095621324945
+oof_weights: *id001
 options:
   seed: 42
   folds: 5
@@ -98,14 +93,13 @@ options:
     RF_BURNS_MAJOR: 0.5
   experiments:
     cost_weighted: true
-  selection_candidate: lightgbm
+  selection_candidate: weighted_average
   selection_days:
   - '2026-08-20'
   - '2026-08-21'
   - '2026-08-22'
-  blend_weights: *id001
-config_hash: acde19fe7f27
-feature_signature: 3fa786595a39c814d5de82c5d7c31b7ec68c00c1eb281b9dd2a75a81eaafcfce
+config_hash: 586de76c38b3
+feature_signature: 34290cc4334e6085862eae343d079c3c9c329ba2b8646d0bef3607739965d9ab
 training_rows: 13557
 training_start: '2026-08-03T08:00:51'
 training_end: '2026-08-19T13:54:26'
@@ -115,16 +109,16 @@ calibration_days:
 - '2026-08-24'
 models:
 - name: logreg
-  weight: 0.0
+  weight: 0.07109733928014778
   task: emergency
   holdout:
     ap: 0.9137966267020481
-    brier: 0.006247679936243748
+    brier: 0.006247679936245404
     recall: 0.9348837209302325
     recall_definition: Full reporting-week pipeline recall using this emergency component,
       with the same rules and task heads
 - name: lightgbm
-  weight: 1.0
+  weight: 0.4367697092087132
   task: emergency
   holdout:
     ap: 0.9246072663808917
@@ -133,7 +127,7 @@ models:
     recall_definition: Full reporting-week pipeline recall using this emergency component,
       with the same rules and task heads
 - name: catboost
-  weight: 0.0
+  weight: 0.2152319952978896
   task: emergency
   holdout:
     ap: 0.9200152357446675
@@ -151,11 +145,11 @@ models:
     recall_definition: Full reporting-week pipeline recall using this emergency component,
       with the same rules and task heads
 - name: ebm
-  weight: 0.0
+  weight: 0.27690095621324945
   task: emergency
   holdout:
-    ap: 0.9350994598396035
-    brier: 0.004693657197703186
+    ap: 0.9356602072276359
+    brier: 0.004692127692648302
     recall: 0.9348837209302325
     recall_definition: Full reporting-week pipeline recall using this emergency component,
       with the same rules and task heads
@@ -165,11 +159,11 @@ task_status:
   department: trained
   red_flags: trained where fit positives >= min_flag_positives; rare codes use lexicon
 holdout_metrics:
-  primary_score: 0.9261
+  primary_score: 0.929048
   primary_score_range: '[-0.6, 1.0], higher is better'
-  emergency_recall: 0.930233
+  emergency_recall: 0.934884
   n_true_emergencies: 215
-  n_missed_emergencies: 15
+  n_missed_emergencies: 14
   missed_emergency_examples:
   - OPD-3GJ56008
   - OPD-3M62JEA7
@@ -179,35 +173,35 @@ holdout_metrics:
   - OPD-DRWUF9BB
   - OPD-EL077Q2Z
   - OPD-GROY98UA
-  - OPD-NRAMTWPB
   - OPD-TIQZUKP4
-  normalised_safety_score: 0.917064
-  team_cost: 678.5
+  - OPD-WCLN97ML
+  normalised_safety_score: 0.920425
+  team_cost: 651.0
   reference_cost_all_level4: 8181.0
-  mean_cost_per_case: 0.122628
-  department_accuracy: 0.968111
+  mean_cost_per_case: 0.117658
+  department_accuracy: 0.968116
   red_flag_micro_f1: 0.930041
   red_flag_precision: 0.974138
   red_flag_recall: 0.889764
-  exact_level_accuracy_non_abstained: 0.960553
+  exact_level_accuracy_non_abstained: 0.960929
   n_scored: 5533
   n_missing_predictions: 0
   missing_prediction_examples: []
-  n_abstain: 108
+  n_abstain: 107
   n_abstain_on_unassessable: 99
   n_unassessable_in_truth: 99
-  n_under_triage_non_emergency: 80
-  n_over_triage: 116
+  n_under_triage_non_emergency: 76
+  n_over_triage: 118
   cost_breakdown:
-    missed_emergencies: 300.0
-    under_triage_non_emergency: 180.0
-    over_triage: 185.0
-    abstain: 13.5
+    missed_emergencies: 280.0
+    under_triage_non_emergency: 172.0
+    over_triage: 187.0
+    abstain: 12.0
   confusion_true_by_pred:
     '1':
       '1': 16
-      '2': 3
-      '3': 1
+      '2': 4
+      '3': 0
       '4': 0
       '5': 0
       ABSTAIN: 0
@@ -221,24 +215,24 @@ holdout_metrics:
     '3':
       '1': 2
       '2': 4
-      '3': 953
-      '4': 59
+      '3': 955
+      '4': 57
       '5': 10
       ABSTAIN: 18
     '4':
       '1': 8
       '2': 7
-      '3': 10
-      '4': 2409
-      '5': 11
+      '3': 9
+      '4': 2412
+      '5': 9
       ABSTAIN: 38
     '5':
       '1': 7
       '2': 11
       '3': 1
-      '4': 66
-      '5': 1656
-      ABSTAIN: 48
+      '4': 69
+      '5': 1654
+      ABSTAIN: 47
   weights:
     safety: 0.6
     emergency_recall: 0.2
@@ -302,13 +296,13 @@ audit:
     flag:RF_ACUTE_ABDOMEN: 20
 comparison:
 - method: weighted_average
-  primary: 0.948002
+  primary: 0.947804
   recall: 0.962617
-  ap: 0.9695262324249002
-  brier: 0.003453432787350431
-  ece: 0.0018363641398155624
+  ap: 0.9696599365622287
+  brier: 0.003465489426977911
+  ece: 0.0018381161407809783
   missed_emergencies: 4
-  abstain_rate: 0.023678646934460888
+  abstain_rate: 0.024101479915433405
   n_scored: 2365
   period: 2026-08-20 to 2026-08-22
   eligible: true
@@ -343,13 +337,13 @@ comparison:
     RF_TESTICULAR_TORSION: 0.5
     RF_EYE_EMERGENCY: 0.5
     RF_BURNS_MAJOR: 0.5
-  chosen: false
+  chosen: true
 - method: stacking
-  primary: 0.943534
+  primary: 0.943214
   recall: 0.953271
-  ap: 0.9660570417374459
-  brier: 0.0034511958141800842
-  ece: 0.002235726887669359
+  ap: 0.9661408778163284
+  brier: 0.0034585596799698217
+  ece: 0.002238296901651908
   missed_emergencies: 5
   abstain_rate: 0.02241014799154334
   n_scored: 2365
@@ -388,13 +382,13 @@ comparison:
     RF_BURNS_MAJOR: 0.5
   chosen: false
 - method: safety_max
-  primary: 0.94642
+  primary: 0.946182
   recall: 0.962617
-  ap: 0.968391615609521
-  brier: 0.004677365993033695
-  ece: 0.004000886559702805
+  ap: 0.9683647355531309
+  brier: 0.004685660501982254
+  ece: 0.003720774849612231
   missed_emergencies: 4
-  abstain_rate: 0.027061310782241013
+  abstain_rate: 0.0266384778012685
   n_scored: 2365
   period: 2026-08-20 to 2026-08-22
   eligible: true
@@ -431,11 +425,11 @@ comparison:
     RF_BURNS_MAJOR: 0.5
   chosen: false
 - method: logreg
-  primary: 0.947224
+  primary: 0.946904
   recall: 0.962617
   ap: 0.9658039469355543
-  brier: 0.004483663470736257
-  ece: 0.0020030936784129283
+  brier: 0.00448366347073648
+  ece: 0.0020030936784288626
   missed_emergencies: 4
   abstain_rate: 0.024101479915433405
   n_scored: 2365
@@ -474,7 +468,7 @@ comparison:
     RF_BURNS_MAJOR: 0.5
   chosen: false
 - method: lightgbm
-  primary: 0.948005
+  primary: 0.947685
   recall: 0.962617
   ap: 0.9672454592770493
   brier: 0.0037525478720722193
@@ -515,9 +509,9 @@ comparison:
     RF_TESTICULAR_TORSION: 0.5
     RF_EYE_EMERGENCY: 0.5
     RF_BURNS_MAJOR: 0.5
-  chosen: true
+  chosen: false
 - method: catboost
-  primary: 0.943534
+  primary: 0.943214
   recall: 0.953271
   ap: 0.9621149401456435
   brier: 0.00350349961983084
@@ -560,7 +554,7 @@ comparison:
     RF_BURNS_MAJOR: 0.5
   chosen: false
 - method: xgboost
-  primary: 0.943415
+  primary: 0.943095
   recall: 0.953271
   ap: 0.9650078471268531
   brier: 0.004177974683792417
@@ -603,13 +597,13 @@ comparison:
     RF_BURNS_MAJOR: 0.5
   chosen: false
 - method: ebm
-  primary: 0.942487
+  primary: 0.942248
   recall: 0.953271
-  ap: 0.9616088029838
-  brier: 0.0037044727704250223
-  ece: 0.0033044910870357862
+  ap: 0.963431217791754
+  brier: 0.0037399006628627174
+  ece: 0.0025651718582818317
   missed_emergencies: 5
-  abstain_rate: 0.02452431289640592
+  abstain_rate: 0.024101479915433405
   n_scored: 2365
   period: 2026-08-20 to 2026-08-22
   eligible: true
@@ -646,7 +640,7 @@ comparison:
     RF_BURNS_MAJOR: 0.5
   chosen: false
 - method: cost_weighted_lightgbm
-  primary: 0.953559
+  primary: 0.953239
   recall: 0.971963
   ap: 0.9678249889627211
   brier: 0.004201399754559125
@@ -691,9 +685,9 @@ comparison:
 conformal:
   available: true
   alpha: 0.1
-  threshold: 0.16901847590051122
-  coverage: 0.9042089985486212
-  avg_set_size: 0.9148524431543299
+  threshold: 0.1629642961404365
+  coverage: 0.9008224479922593
+  avg_set_size: 0.9107402031930334
   n_evaluation: 4134
   evaluation_days:
   - '2026-08-25'
@@ -711,27 +705,27 @@ conformal:
     exchangeability is unproven; this is development evidence, not a clinical guarantee.
 surrogate:
   fidelity: 0.994397252846557
-  balanced_fidelity: 0.9353671606798961
+  balanced_fidelity: 0.9320325703265551
   depth: 4
   operating_point: 0.1
   nodes:
   - id: '0'
     samples: 13557
-    value: 0.04012687172678321
+    value: 0.040495684886036734
     feature: flag_count
     threshold: 0.5
     left: '1'
     right: '14'
   - id: '1'
     samples: 13081
-    value: 0.005198379328797492
+    value: 0.005580613102973779
     feature: danger_hits
     threshold: 0.5
     left: '2'
     right: '9'
   - id: '2'
     samples: 12942
-    value: 0.0022407664966774842
+    value: 0.00200896306598671
     feature: language=unknown
     threshold: 0.5
     left: '3'
@@ -751,40 +745,40 @@ surrogate:
     value: 0.0005633802816901409
   - id: '6'
     samples: 375
-    value: 0.050666666666666665
+    value: 0.042666666666666665
     feature: arrival_mode=walk-in
     threshold: 0.5
     left: '7'
     right: '8'
   - id: '7'
     samples: 45
-    value: 0.35555555555555557
+    value: 0.3111111111111111
   - id: '8'
     samples: 330
-    value: 0.00909090909090909
+    value: 0.006060606060606061
   - id: '9'
     samples: 139
-    value: 0.2805755395683453
+    value: 0.3381294964028777
     feature: age
-    threshold: 58.5
+    threshold: 61.5
     left: '10'
     right: '13'
   - id: '10'
-    samples: 105
-    value: 0.13333333333333333
+    samples: 109
+    value: 0.1743119266055046
     feature: complaint_category=medical
     threshold: 0.5
     left: '11'
     right: '12'
   - id: '11'
-    samples: 48
+    samples: 49
     value: 0.0
   - id: '12'
-    samples: 57
-    value: 0.24561403508771928
+    samples: 60
+    value: 0.31666666666666665
   - id: '13'
-    samples: 34
-    value: 0.7352941176470589
+    samples: 30
+    value: 0.9333333333333333
   - id: '14'
     samples: 476
     value: 1.0
@@ -800,11 +794,11 @@ ebm:
     - 99.0
     - 100.0
     y:
-    - -0.10568894570237707
-    - -0.158572539340905
-    - -0.1648271295660123
-    - -0.17067927949310824
-    - -0.1737632640814304
+    - -0.10508387289950993
+    - -0.15796744686649453
+    - -0.16422203792487722
+    - -0.17007418712788558
+    - -0.17315817013953902
   - feature: pulse_bpm
     x:
     - 61.0
@@ -820,18 +814,18 @@ ebm:
     - 110.0
     - 145.0
     y:
-    - 0.08734435794823128
-    - -0.5944074484201118
-    - -0.5843091842771837
-    - -0.5822701421740357
-    - -0.5822701421740357
-    - -0.4751203957553821
-    - -0.46433435867379064
-    - 0.32130935442119113
-    - 0.3434055792803215
-    - 0.31878026446292773
-    - 1.0790723437895022
-    - 1.6289291327908235
+    - 0.0963983972948663
+    - -0.5903009369304373
+    - -0.5802026687184003
+    - -0.5781636261603678
+    - -0.5781636261603678
+    - -0.4760359639007957
+    - -0.4652499270624481
+    - 0.32365320737724623
+    - 0.345749432457489
+    - 0.3112871654601445
+    - 1.0697917728721278
+    - 1.6196690501102917
   - feature: age
     x:
     - 0.9166666666666666
@@ -847,18 +841,18 @@ ebm:
     - 66.0
     - 81.0
     y:
-    - -1.1907507751023858
-    - -0.9534944111787413
-    - -0.4145140936050007
-    - -0.3559875243123197
-    - -0.32575181389986185
-    - -0.16509593091821123
-    - -0.16286993676092099
-    - -0.06687208697697186
-    - 0.2629755122140436
-    - 0.5612022273372441
-    - 1.1882561604026374
-    - 1.2231824790647647
+    - -1.1876529295276266
+    - -0.9460718704599815
+    - -0.41672103134284405
+    - -0.35659362513255854
+    - -0.3267189000182589
+    - -0.16533020730217404
+    - -0.16310421427746274
+    - -0.06403264935747091
+    - 0.26567535676218534
+    - 0.556186856005514
+    - 1.1805835113920007
+    - 1.2215180757518942
   - feature: temp_c
     x:
     - 36.5
@@ -873,17 +867,17 @@ ebm:
     - 38.7
     - 39.3
     y:
-    - 0.6407253144754597
-    - 0.7668101768520772
-    - 0.15836283614162527
-    - 0.15651928535498938
-    - 0.18648981136845927
-    - -0.020367307739689616
-    - -0.6027636621650623
-    - -0.6203739375816786
-    - -0.5452673121484493
-    - -0.059501325645277756
-    - -1.2857957284742225
+    - 0.6478226953178833
+    - 0.7677108191566765
+    - 0.14806011053515808
+    - 0.14621656050861837
+    - 0.20197462443745434
+    - -0.02558434037132884
+    - -0.6012281992918294
+    - -0.6188384587528484
+    - -0.5377290473150932
+    - -0.06271800597792085
+    - -1.2672527873827093
   scope: EBM native additive raw-log-odds terms, on structured features
 pdp:
 - feature: spo2_pct
@@ -980,10 +974,10 @@ pdp:
   - 0.07781963058197584
 shap_summary:
 - feature: 'lightgbm: flag_count'
-  mean_abs: 0.7835960213165116
+  mean_abs: 0.7835960213165115
   scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
 - feature: 'lightgbm: danger_hits'
-  mean_abs: 0.43738613420125844
+  mean_abs: 0.4373861342012584
   scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
 - feature: 'lightgbm: complaint_category=medical'
   mean_abs: 0.34101006814510043
@@ -995,7 +989,7 @@ shap_summary:
   mean_abs: 0.24807282295790323
   scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
 - feature: 'lightgbm: language=unknown'
-  mean_abs: 0.22691762986404435
+  mean_abs: 0.22691762986404415
   scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
 - feature: 'lightgbm: age'
   mean_abs: 0.18615184165838566
@@ -1010,14 +1004,14 @@ shap_summary:
   mean_abs: 0.09481676727108858
   scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
 - feature: 'lightgbm: char:d '
-  mean_abs: 0.047878046905924815
+  mean_abs: 0.04787804690592481
   scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
 - feature: 'lightgbm: hour'
   mean_abs: 0.04335853004761803
   scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
 weight_semantics: Nonnegative mixture weights
-artifact: 20261215T222308604364Z-holdout-r232351/bundle.joblib
-artifact_sha256: f48176dbf8df2c384ecbc01b0d8219f7aed4960c5cfbeea079aca0a2c87c47cb
+artifact: 20261217T071214104021Z-holdout/bundle.joblib
+artifact_sha256: 3e0a4aa3d6259923067689542fae18d1a26d48447bc85fd0e9db888df9f57fb2
 latency:
   endpoint: POST /api/triage
   n: 200
@@ -1025,15 +1019,15 @@ latency:
   enqueue_and_audit: true
   explain: true
   records: holdout sample, seed 0
-  git_sha: 0bc4ed6
-  config_hash: acde19fe7f27
-  models: 20261215T222308604364Z-holdout-r232351
-  measured: '2026-12-16T04:55:01'
-  p50_ms: 99.3
-  p95_ms: 143.86
-  p99_ms: 184.42
-  max_ms: 205.73
-  pipeline_p50_ms: 96.77
-  pipeline_p95_ms: 141.22
+  git_sha: 7f11dee
+  config_hash: 586de76c38b3
+  models: 20261217T071214104021Z-holdout
+  measured: '2026-12-17T15:36:14'
+  p50_ms: 809.12
+  p95_ms: 1051.58
+  p99_ms: 1143.05
+  max_ms: 1310.0
+  pipeline_p50_ms: 801.65
+  pipeline_p95_ms: 1038.62
   note: 'p*_ms: client wall time per request; pipeline_*: TriageResult.latency_ms
     (stages only, without HTTP, explanation, queue and audit)'

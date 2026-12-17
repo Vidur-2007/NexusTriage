@@ -80,14 +80,8 @@ flag_thresholds:
   RF_BURNS_MAJOR: 0.5
 experiments:
   cost_weighted: true
-selection_candidate: lightgbm
+selection_candidate: weighted_average
 selection_days:
 - '2026-08-20'
 - '2026-08-21'
 - '2026-08-22'
-blend_weights:
-  logreg: 0.0
-  lightgbm: 1.0
-  catboost: 0.0
-  xgboost: 0.0
-  ebm: 0.0
