@@ -48,7 +48,10 @@ def test_unknown_concept_is_rejected() -> None:
 
 
 def test_unknown_code_or_route_is_rejected() -> None:
-    for extra, name in (({"RF_NOPE": {"main": ["x"]}}, "RF_NOPE"), ({"RF_SNAKEBITE": {"nope": ["x"]}}, "nope")):
+    for extra, name in (
+        ({"RF_NOPE": {"main": ["x"]}}, "RF_NOPE"),
+        ({"RF_SNAKEBITE": {"nope": ["x"]}}, "nope"),
+    ):
         cfg = CFG.model_copy(update={"text": dict(CFG.text, translations={"codes": extra})})
         with pytest.raises(KeyError, match=name):
             register(new_vocabulary(cfg), cfg)
