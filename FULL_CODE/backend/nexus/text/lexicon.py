@@ -217,9 +217,20 @@ def new_vocabulary(cfg: Settings) -> Vocabulary:
     A concept may use concepts defined above it.
     """
     vocab = Vocabulary()
-    for name, phrases in (cfg.text.get("concepts", {}) or {}).items():
-        vocab.concepts[str(name)] = vocab.resolve(phrase_list(phrases), cfg)
+    concepts = cfg.text.get("concepts", {}) or {}
+    extra = translations(cfg, "concepts")
+    unknown = set(extra) - set(concepts)
+    if unknown:
+        raise KeyError(f"config/text/translations.yaml: unknown concepts {sorted(unknown)}")
+    for name, phrases in concepts.items():
+        vocab.concepts[str(name)] = vocab.resolve(phrase_list(phrases) + phrase_list(extra.get(name)), cfg)
     return vocab
 
 
-__all__ = ["Doc", "RawHit", "Vocabulary", "make_doc", "new_vocabulary", "phrase_list"]
+def translations(cfg: Settings, section: str) -> dict[str, Any]:
+    """One section ("concepts" or "codes") of ``config/text/translations.yaml``: hand-written
+    regional-language forms for words with no fit-period example (not mined; pending a speaker check)."""
+    return dict((cfg.text.get("translations", {}) or {}).get(section) or {})
+
+
+__all__ = ["Doc", "RawHit", "Vocabulary", "make_doc", "new_vocabulary", "phrase_list", "translations"]
