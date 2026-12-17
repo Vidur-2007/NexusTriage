@@ -149,7 +149,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         return 0
     manifest = results[0].versions["models"] if results else "none"
     score = _score(pred, labels, run_dir)
-    _record(cfg, run_id, args.split, score, manifest, args.notes or f"stubs: {results[0].versions['stubs']}")
+    _record(cfg, run_id, args.split, score, manifest, args.notes or f"models: {manifest}")
     print(f"Saved {run_dir / 'score.json'}  PRIMARY {score['primary_score']:.4f}")
     return 0
 
