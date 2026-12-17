@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -74,7 +75,7 @@ def _slice(matrix: Any, indices: Any) -> Any:
 
 def fit_estimator(
     name: str,
-    inputs: dict[str, Any],
+    inputs: Mapping[str, Any],
     indices: Any,
     truth: Any,
     options: dict[str, Any],

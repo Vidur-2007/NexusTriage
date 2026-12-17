@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -73,7 +74,7 @@ class Bundle:
     audit: dict[str, Any] = field(default_factory=dict)
 
     def probabilities(
-        self, frame: FeatureFrame, names: list[str], inputs: dict[str, Any] | None = None
+        self, frame: FeatureFrame, names: list[str], inputs: Mapping[str, Any] | None = None
     ) -> FloatArray:
         """Calibrated emergency probabilities for each enabled, trained estimator."""
         unknown = set(names) - self.models.keys()
@@ -93,7 +94,7 @@ class Bundle:
         names: list[str],
         method: str,
         weights_override: dict[str, float] | None = None,
-        inputs: dict[str, Any] | None = None,
+        inputs: Mapping[str, Any] | None = None,
     ) -> tuple[FloatArray, FloatArray, FloatArray]:
         """Return blend, individual scores and weights; renormalise disabled votes."""
         probabilities = self.probabilities(frame, names, inputs)

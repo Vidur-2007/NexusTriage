@@ -97,6 +97,11 @@ def _load(path: str, modified: int, config_hash: str) -> Bundle | None:
     bundle: Bundle = joblib.load(artifact)
     if bundle.signature != feature_signature(get_settings()):
         raise ValueError("Text/vitals feature code or configuration changed; retrain models")
+    svd = getattr(bundle.encoder, "svd", None)
+    if svd is not None:
+        # transform() multiplies by components_.T; Fortran order makes that view C-contiguous, so
+        # sparse @ dense no longer copies the whole matrix on every request. Values are unchanged.
+        svd.components_ = np.asfortranarray(svd.components_)
     return bundle
 
 
