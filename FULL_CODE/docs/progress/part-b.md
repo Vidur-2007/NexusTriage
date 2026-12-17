@@ -116,3 +116,10 @@ fitting period, so Part B cannot learn them. Suggested lexicon additions (varian
   `20261217T145603719272Z-holdout` was re-signed in place (signature and `artifact_sha256` updated in the
   manifest; the model objects are unchanged) and still scores 0.9387 on the holdout. `FULL_CODE/.gitattributes`
   now pins LF for source and config files.
+- **Final models** (`python -m nexus train --final`, 3.6 h): refitted on all of August (3–29 Aug) with the
+  blend method and weights fixed from the holdout manifest, as the Part A integration phase describes. Version
+  `20261217T191212396681Z-final`; audit in `reports/final_training.json`. Before replacing the holdout bundle,
+  its holdout score was re-checked: primary 0.9387, recall 0.958 (206/215), above the 0.62 / 0.90 bars
+  (`results/20261218-003639-holdout`). The final bundle has trained on the holdout week, so it has no honest
+  holdout number of its own; the numbers we quote stay the holdout bundle's. The old manifest and bundle are
+  kept in `models/backup/` (gitignored).
