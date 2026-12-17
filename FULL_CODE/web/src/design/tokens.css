@@ -17,6 +17,10 @@
   --color-l5: #4da3ff;
   --color-abstain: #e040fb;
 
+  /* Empty bar tracks and hover fills: a faint tint of the text colour, so they show on both themes. */
+  --color-track: rgb(255 255 255 / 0.05);
+  --color-track-strong: rgb(255 255 255 / 0.1);
+
   --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
@@ -42,6 +46,12 @@
   }
 }
 
+/* Frosted panels (the `glass` utility in index.css). */
+:root {
+  --glass-bg: rgb(255 255 255 / 0.03);
+  --glass-border: rgb(255 255 255 / 0.08);
+}
+
 /* Light theme for daylight wards: same token names, AA contrast on the console. */
 :root[data-theme="light"] {
   --color-bg: #f5f7fb;
@@ -58,4 +68,8 @@
   --color-l4: #0b7a4b;
   --color-l5: #1257b0;
   --color-abstain: #9c1bb0;
+  --color-track: rgb(10 20 40 / 0.07);
+  --color-track-strong: rgb(10 20 40 / 0.14);
+  --glass-bg: rgb(255 255 255 / 0.78);
+  --glass-border: rgb(10 20 40 / 0.1);
 }

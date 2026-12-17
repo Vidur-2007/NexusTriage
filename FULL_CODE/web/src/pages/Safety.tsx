@@ -42,7 +42,7 @@ function Parts({ score }: { score: Score }) {
               <span>{p.label} <span className="tabular text-xs text-muted">× {w}</span></span>
               <span className="tabular">{v.toFixed(3)} <span className="text-muted">→ +{(v * w).toFixed(3)}</span></span>
             </div>
-            <div className="mt-1 h-2 rounded-full bg-white/5"><div className="h-full rounded-full bg-accent" style={{ width: `${Math.max(v, 0) * 100}%` }} /></div>
+            <div className="mt-1 h-2 rounded-full bg-track"><div className="h-full rounded-full bg-accent" style={{ width: `${Math.max(v, 0) * 100}%` }} /></div>
           </li>
         )
       })}

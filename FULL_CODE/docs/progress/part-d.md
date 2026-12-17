@@ -165,3 +165,8 @@ Phase 5 assumes Part A is integrating on main; it isn't yet (main = Part A only)
   Shell files are cache-first (lookups ignore `Vary: Origin`, or module imports miss), navigations network-first
   with the cached shell as fallback, `/api` never cached. `OfflineBanner` shows when `/api/health` fails (polled
   every 15 s), not merely when the network adapter is off, because the API usually runs on localhost.
+- **Light theme polish**: empty bar tracks, slider tracks and hover fills used `white/5`–`white/10`, which vanish
+  on the light background; they now use theme tokens `track` / `track-strong` (`design/tokens.css`). The `glass`
+  utility reads `--glass-bg` / `--glass-border`, which the light theme sets to a frosted white. Dialogs (override)
+  use a solid `bg-surface` panel: the glass background overrode it, so the override dialog's text sat on the
+  blurred page in light mode. Hover borders use `text/30` instead of `white/30`. Dark-theme values are unchanged.

@@ -46,7 +46,7 @@ export function Component() {
           setDrag(false)
           pick(e.dataTransfer.files[0])
         }}
-        className={cn('grid cursor-pointer place-items-center rounded-[14px] border-2 border-dashed p-12 text-center transition-colors', drag ? 'border-accent bg-accent/10' : 'hairline hover:border-white/30')}
+        className={cn('grid cursor-pointer place-items-center rounded-[14px] border-2 border-dashed p-12 text-center transition-colors', drag ? 'border-accent bg-accent/10' : 'hairline hover:border-text/30')}
       >
         <UploadCloud aria-hidden className={cn('size-10', drag ? 'text-accent' : 'text-muted')} />
         <p className="mt-3 font-medium">{file ? file.name : 'Drop a CSV here or click to choose'}</p>
@@ -58,7 +58,7 @@ export function Component() {
         {upload.isPending && (
           <div className="rounded-[14px] border hairline p-5">
             <p className="text-sm">Triaging {file?.name}…</p>
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/5"><div className="h-full w-1/3 animate-[shimmer_1.2s_linear_infinite] rounded-full bg-gradient-to-r from-transparent via-accent to-transparent bg-[length:200%_100%]" /></div>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-track"><div className="h-full w-1/3 animate-[shimmer_1.2s_linear_infinite] rounded-full bg-gradient-to-r from-transparent via-accent to-transparent bg-[length:200%_100%]" /></div>
           </div>
         )}
         {error && <p className="rounded-xl border border-l1/40 bg-l1/10 p-3 text-sm text-l1">{error}</p>}

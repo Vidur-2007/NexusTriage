@@ -13,7 +13,7 @@ export function ShapBars({ items, limit }: { items: ShapItem[]; limit?: number }
         return (
           <li key={s.feature} className="grid grid-cols-[minmax(0,11rem)_1fr_3.5rem] items-center gap-3 text-sm">
             <span className="truncate" title={s.feature}>{s.feature}</span>
-            <span className="relative h-2.5 rounded-full bg-white/5" aria-hidden>
+            <span className="relative h-2.5 rounded-full bg-track" aria-hidden>
               <span className="absolute inset-y-0 left-1/2 w-px bg-hairline" />
               <span
                 className={up ? 'absolute inset-y-0 left-1/2 rounded-r-full bg-l2' : 'absolute inset-y-0 right-1/2 rounded-l-full bg-l5'}

@@ -11,7 +11,7 @@ function Track({ sim, label, now, span }: { sim: SimResult; label: string; now: 
   return (
     <div>
       <p className="mb-1 text-xs text-muted">{label}</p>
-      <div className="relative h-10 overflow-hidden rounded-lg bg-white/[0.03]">
+      <div className="relative h-10 overflow-hidden rounded-lg bg-track">
         {emergencies.map((e) => e.arrival_min <= now && (
           <span key={`w-${e.visit_id}`} className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-l1/50" style={{ left: x(e.arrival_min), width: x(Math.max(Math.min(e.start_min, now) - e.arrival_min, 0.5)) }} />
         ))}

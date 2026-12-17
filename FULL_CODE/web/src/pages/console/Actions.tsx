@@ -98,7 +98,7 @@ export function Actions({ visitId, level, doubtful, onChanged, onRemeasure, trai
                   role="radio"
                   aria-checked={target === o}
                   onClick={() => setTarget(o)}
-                  className={cn('rounded-lg border p-2 text-sm transition-colors', target === o ? 'border-accent bg-accent/10' : 'hairline hover:border-white/30')}
+                  className={cn('rounded-lg border p-2 text-sm transition-colors', target === o ? 'border-accent bg-accent/10' : 'hairline hover:border-text/30')}
                   style={{ color: LEVELS[String(o) as LevelKey].color }}
                 >
                   {o === 'ABSTAIN' ? 'Nurse now' : `Level ${o}`}
