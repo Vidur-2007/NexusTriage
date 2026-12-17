@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 
@@ -12,18 +13,54 @@ from nexus.ml.features import FeatureEncoder, FeatureFrame
 from nexus.ml.registry import FloatArray, Model, cat_frame
 
 
-def prepare(frame: FeatureFrame, encoder: FeatureEncoder, columns: list[str]) -> dict[str, Any]:
-    """Prepare each representation once for all tasks, preserving fitted column order."""
-    sparse = encoder.transform(frame)
-    return {
-        "logreg": sparse,
-        "lightgbm": sparse,
-        "catboost": cat_frame(frame, columns),
-        "xgboost": encoder.dense(frame, text=True),
-        "ebm": encoder.dense(frame),
-        "cost_weighted_lightgbm": sparse,
-        "arrival_prior": frame.table[["arrival_mode"]],
+class PreparedInputs(Mapping[str, Any]):
+    """Model inputs built on first use and shared: a request pays only for the models it reads.
+
+    ``logreg``, ``lightgbm`` and ``cost_weighted_lightgbm`` share one sparse matrix; CatBoost, the
+    XGBoost text SVD and EBM each build their own representation only when a model asks for it.
+    """
+
+    _KINDS: ClassVar[dict[str, str]] = {
+        "logreg": "sparse",
+        "lightgbm": "sparse",
+        "cost_weighted_lightgbm": "sparse",
+        "catboost": "catboost",
+        "xgboost": "dense_text",
+        "ebm": "dense",
+        "arrival_prior": "arrival",
     }
+
+    def __init__(self, frame: FeatureFrame, encoder: FeatureEncoder, columns: list[str]) -> None:
+        self._frame, self._encoder, self._columns = frame, encoder, columns
+        self._built: dict[str, Any] = {}
+
+    def _build(self, kind: str) -> Any:
+        if kind == "sparse":
+            return self._encoder.transform(self._frame)
+        if kind == "catboost":
+            return cat_frame(self._frame, self._columns)
+        if kind == "dense_text":
+            return self._encoder.dense(self._frame, text=True)
+        if kind == "dense":
+            return self._encoder.dense(self._frame)
+        return self._frame.table[["arrival_mode"]]
+
+    def __getitem__(self, name: str) -> Any:
+        kind = self._KINDS[name]
+        if kind not in self._built:
+            self._built[kind] = self._build(kind)
+        return self._built[kind]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._KINDS)
+
+    def __len__(self) -> int:
+        return len(self._KINDS)
+
+
+def prepare(frame: FeatureFrame, encoder: FeatureEncoder, columns: list[str]) -> PreparedInputs:
+    """Prepare each representation at most once for all tasks, preserving fitted column order."""
+    return PreparedInputs(frame, encoder, columns)
 
 
 def aligned(model: Model, matrix: Any, classes: int) -> FloatArray:
@@ -55,13 +92,16 @@ class TaskHead:
     calibrators: dict[str, list[Calibrator]] = field(default_factory=dict)
     weights: dict[str, float] = field(default_factory=dict)
 
-    def predict(self, inputs: dict[str, Any], active: set[str] | None = None) -> FloatArray:
+    def predict(self, inputs: Mapping[str, Any], active: set[str] | None = None) -> FloatArray:
         """Return a calibrated one-vs-rest, renormalised model average."""
         values = []
         names = [name for name in self.models if active is None or name in active]
         if not names:
             raise ValueError("No enabled models for this task head")
         total = sum(self.weights[name] for name in names)
+        if total:
+            # A zero-weight model adds exactly nothing to the average; skip its inference.
+            names = [name for name in names if self.weights[name] > 0]
         for name in names:
             model = self.models[name]
             raw = aligned(model, inputs[name], len(self.classes))

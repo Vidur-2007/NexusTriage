@@ -28,7 +28,15 @@ class Model(Protocol):
 def enabled_names(options: dict[str, Any]) -> list[str]:
     """Reject unknown enabled models instead of silently pretending they were trained."""
     names = [name for name, item in options.get("models", {}).items() if item.get("enabled", False)]
-    unknown = set(names) - {"logreg", "lightgbm", "catboost", "xgboost", "ebm", "arrival_prior"}
+    unknown = set(names) - {
+        "logreg",
+        "lightgbm",
+        "catboost",
+        "xgboost",
+        "ebm",
+        "arrival_prior",
+        "cost_weighted_lightgbm",
+    }
     if unknown:
         raise ValueError(f"Unsupported enabled models: {sorted(unknown)}")
     if not names:
@@ -50,7 +58,8 @@ def create(name: str, options: dict[str, Any]) -> Any:
         if "C" in params and "alpha" in inspect.signature(LogisticRegression).parameters:
             params["alpha"] = 1 / params.pop("C")
         return LogisticRegression(random_state=seed, **params)
-    if name == "lightgbm":
+    if name in ("lightgbm", "cost_weighted_lightgbm"):
+        # cost_weighted_lightgbm: same learner, fitted with missed-emergency sample weights (fitting.py)
         from lightgbm import LGBMClassifier
 
         return LGBMClassifier(random_state=seed, n_jobs=threads, verbosity=-1, **params)
@@ -79,15 +88,15 @@ def create(name: str, options: dict[str, Any]) -> Any:
 
 def cat_frame(frame: FeatureFrame, columns: list[str] | None = None) -> pd.DataFrame:
     """Preserve native complaint text, categorical values and explicit missingness states."""
-    table = frame.table.copy()
-    if columns is not None:
-        table = table.reindex(columns=columns)
-    for col in table:
-        if table[col].dtype == object or pd.api.types.is_string_dtype(table[col]):
-            table[col] = table[col].fillna("unknown").astype(str)
-        else:
-            table[col] = table[col].fillna(-999.0).astype(float)
-    return table
+    table = frame.table if columns is None else frame.table.reindex(columns=columns)
+    text = [col for col in table if table[col].dtype == object or pd.api.types.is_string_dtype(table[col])]
+    numbers = [col for col in table if col not in set(text)]
+    # One block operation per kind instead of one per column (about 100 columns per request).
+    parts = [
+        table[numbers].astype(float).fillna(-999.0),
+        table[text].fillna("unknown").astype(str),
+    ]
+    return pd.concat(parts, axis=1)[list(table.columns)]
 
 
 def emergency_probability(model: Model, matrix: Any) -> FloatArray:

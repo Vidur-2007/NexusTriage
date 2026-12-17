@@ -26,7 +26,7 @@ from typing import Any
 
 from nexus.config import Settings
 from nexus.contracts import ContextFlags, FlagHit
-from nexus.text.lexicon import Doc, RawHit, Vocabulary, phrase_list
+from nexus.text.lexicon import Doc, RawHit, Vocabulary, phrase_list, translations
 
 CANDIDATE_SCORE = 0.5
 
@@ -99,10 +99,32 @@ def compile_routes(code: str, spec: dict[str, Any], vocab: Vocabulary, cfg: Sett
 def register(vocab: Vocabulary, cfg: Settings) -> list[Route]:
     """Compile every lexicon file into routes (registering their phrases in the vocabulary)."""
     routes: list[Route] = []
+    extra = translations(cfg, "codes")
+    codes = {str(spec.get("code", stem)) for stem, spec in cfg.lexicon.items() if isinstance(spec, dict)}
+    if set(extra) - codes:
+        raise KeyError(f"config/text/translations.yaml: unknown codes {sorted(set(extra) - codes)}")
     for stem, spec in sorted(cfg.lexicon.items()):
         if isinstance(spec, dict):
-            routes += compile_routes(str(spec.get("code", stem)), spec, vocab, cfg)
+            code = str(spec.get("code", stem))
+            routes += compile_routes(code, _with_translations(code, spec, extra.get(code) or {}), vocab, cfg)
     return routes
+
+
+def _with_translations(code: str, spec: dict[str, Any], extra: dict[str, Any]) -> dict[str, Any]:
+    """Append translated trigger phrases to a code's "main" route or to a named route."""
+    if not extra:
+        return spec
+    spec = dict(spec)
+    routes = [dict(r) for r in spec.get("routes") or []]
+    for route_name, phrases in extra.items():
+        target = (
+            spec if route_name == "main" else next((r for r in routes if r.get("name") == route_name), None)
+        )
+        if target is None or not target.get("phrases"):
+            raise KeyError(f"config/text/translations.yaml: {code} has no route {route_name!r} with phrases")
+        target["phrases"] = phrase_list(target["phrases"]) + phrase_list(phrases)
+    spec["routes"] = routes
+    return spec
 
 
 def _context_ok(route: Route, ev: Evidence) -> bool:

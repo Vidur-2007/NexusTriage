@@ -36,9 +36,9 @@ workups:
   sugar_or_anaemia_bloods:
     kinds: [lab]
     phrases: [jodon mein bahut dard, joint pains, severe joint pains, lab mein sugar, bp bahut badh, sharab peete hain, chhodni hai, sugar badhi, sugar high, sugar control nahi, sugar 350, very thirsty, pyaas bahut, passing urine a lot,
-              khoon ki kami, looks pale, body white no blood, shareer peela safed, sugar vadhli, शुगर बढ़ी, sugar ekkuva,
-              sugar beshi, periods going on, mahwari mein bahut khoon,
-              periods mein bahut bleeding, mahina chal raha, bp badha, bp high, blood pressure high, bp 210, bp vadhla,
+              khoon ki kami, looks pale, body white no blood, shareer peela safed, body safed pad, heavy bleeding during periods, bleeding during periods, sugar vadhli, शुगर बढ़ी, sugar ekkuva,
+              sugar beshi, periods going on, mahwari mein bahut khoon, mahavari mein bahut khun, bahut khun jata,
+              periods mein bahut bleeding, mahina chal raha, bp badha, bp high, blood pressure high, bp 210, bp vadhla, bp was 210, bp was high,
               bp adhigamaa, sharab chhod, daru chhod, stopping alcohol, wants to quit, drinks daily]
     excludes: ["@diarrhoea", slightly high on checking, prescription, dawai khatam, medicine over, tablets over, refill,
                no medicine, dawai nahi le, monthly medicine, har mahine wali goli, har mahine wali goil, dawai continue,
@@ -56,7 +56,8 @@ workups:
   sprain_xray:
     kinds: [xray]
     phrases: [sprain, ankle sprain, twisted ankle, moch, kalai mein dard, wrist pain after fall, hand pain after fall,
-              pair mud gaya, kaalu benkindi, kaal sulukku, paay murgala, girne ke baad]
+              pair mud gaya, kaalu benkindi, kaal sulukku, paay murgala, girne ke baad, paa mochke, mochke gechhe,
+              managatat dukhtay, padlyavar, manikattu noppi, manikattu vali, padipoyaka]
   suspected_fracture:
     # X-ray + IM analgesia
     kinds: [xray, injection]
@@ -113,12 +114,14 @@ workups:
     excludes: ["@fever"]
   rib_or_chest_wall_injury:
     kinds: [xray]
-    phrases: [seene mein chot, chot ke baad pasli, pasli mein dard, paasli dukhti, rib pain after injury, chest wall injury]
+    phrases: [seene mein chot, chot ke baad pasli, pasli mein dard, paasli dukhti, rib pain after injury, chest wall injury,
+              rib pain on deep breathing, rib pain, chest pain on one side after fall]
   child_some_dehydration:
     # supervised ORS in the ORS corner (WHO Plan B)
     kinds: [ors_plan_b]
     phrases: [eyes slightly sunken, very thirsty, paani maang maang ke pee, paani jaldi jaldi pee, bechain hai paani, very thirsty drinking a lot, drinking eagerly,
-              thanni niraya kudikkudhu, neellu ekkuva taagutundi, paani khup pito, jol khachhe, aankhen thodi andar, bahut pyaas]
+              thanni niraya kudikkudhu, neellu ekkuva taagutundi, paani khup pito, jol khachhe, aankhen thodi andar, bahut pyaas,
+              asking for water again and again, cranky and asking for water]
     age_max: 12
   child_chest_infection:
     kinds: [xray, lab]
@@ -134,21 +137,30 @@ workups:
   deep_dog_bite:
     # rabies vaccine + immunoglobulin infiltrated into the wound
     kinds: [injection, procedure]
-    phrases: [daant gade, teeth marks deep, gehra ghaav, deep wound, aazhamaana kaayam, khol jakham]
+    phrases: [daant gade, teeth marks deep, gehra ghaav, gahara ghav, gehra ghav, deep wound, aazhamaana kaayam, khol jakham]
     requires: [[kutte, dog, kukka, naai, kukur, kutra, kadichiduchu, karichindi]]
   cut_or_boil:
     kinds: [procedure]
     phrases: [kat gaya, cut, deep cut, needs stitches, boil, abscess, phoda, phunsi mein pus, phunsi mein mawaad, mawaad,
               cheyyi tegindi, gadda, vettiduchu, painful swelling with pus, swelling wid pus, ghaav ho gaya, tanke,
               gum swelling with pus, masoode mein sujan aur pus, gaal daant ki wajah se sooj, face swollen due to tooth,
-              face swollen dueee to tooth, katti vandhirukku, phora, kete, haat kaapla, phod aala]
+              face swollen dueee to tooth, katti vandhirukku, phora, kete, haat kaapla, phod aala, wound on leg, bleeding stopped with cloth]
   foreign_body:
     kinds: [procedure]
     phrases: [something fell in eye, something in eye, bead in nose, something in ear, insect in ear, ear wax, kaan band,
               dust in eye, seed in ear, in ear while playing, in nose while playing, kam sunai, kaadhu sariyaa kekkala,
               aankh mein kuch, kaan mein kuch, naak mein kuch daal, kaan mein kuch daal, chokhe kichhu porechhe,
-              dolyat kahitari]
-    excludes: [kaan behta, kaan se paani, pus from ear, discharge]
+              dolyat kahitari, aankh mein kachra, kachra pad gaya, hearing less]
+    excludes: [kaan behta, kaan se paani, pus from ear, discharge, kaan se peep, peep aati, kaan bahta, kaan bhta, kan bahata,
+               ear discharge]
+  reflux_weeks:
+    # sour water in the mouth after tea / fried food (fit-period Level 4): one investigation, the
+    # same ECG kind as chest_burning_ecg, so reflux with chest burning still counts once
+    kinds: [ecg]
+    phrases: [khatta paani munh mein, khatta paani, sour water in mouth]
+  breast_lump:
+    kinds: [ultrasound_ct]
+    phrases: [lump in breast, breast lump, breast mein gaanth, stan mein gaanth, chhati mein gaanth, gaanth mehsoos]
   palpitations_workup:
     kinds: [ecg, lab]
     phrases: [dil tez dhadakta, fast heartbeat, palpitations on and off, episodes of fast heartbeat, bjk dhorphor, buk dhorphor]

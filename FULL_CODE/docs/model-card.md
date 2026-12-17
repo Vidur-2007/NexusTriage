@@ -1,6 +1,6 @@
 # Nexus Triage model card
 
-Version: `20261217T071214104021Z-holdout`. Generated 2026-12-17T10:06:14+00:00.
+Version: `20261217T145603719272Z-holdout`. Generated 2026-12-17T17:03:09+00:00.
 
 ## Intended use and limits
 
@@ -26,8 +26,8 @@ Severity and department heads use calibrated multiclass models; red flags use LR
 where at least the configured minimum positives exist. Rarer flags retain lexicon rules.
 Costs are applied by Part A's explicit decision module, after its hard safety floor.
 
-Models: logreg, lightgbm, catboost, xgboost, ebm.
-Selected method: **weighted_average**.
+Models: logreg, lightgbm, catboost, xgboost, cost_weighted_lightgbm, ebm.
+Selected method: **safety_max**.
 Selection compared the official full-pipeline development score while preferring the
 configured emergency-recall requirement. Internal selection/flag-tuning dates were
 2026-08-20, 2026-08-21, 2026-08-22. C's fixed lexicon was mined
@@ -40,25 +40,25 @@ these remain development results, not an independent external test or clinical v
 
 ## Measured development results
 
-- Official primary score: **0.929048**.
-- Emergency recall: **0.934884**, including ABSTAIN nurse referrals.
-- Missed emergencies: **14 / 215**.
-- ABSTAIN: **107 / 5533**.
-- Department accuracy: 0.968116.
-- Red-flag micro-F1: 0.930041.
-- Total safety cost: 651.0.
+- Official primary score: **0.938693**.
+- Emergency recall: **0.958140**, including ABSTAIN nurse referrals.
+- Missed emergencies: **9 / 215**.
+- ABSTAIN: **125 / 5533**.
+- Department accuracy: 0.965052.
+- Red-flag micro-F1: 0.953347.
+- Total safety cost: 610.5.
 
-Local POST /api/triage benchmark over 200 requests: p50 809.12 ms, p95 1051.58 ms. Mode: in-process ASGI (TestClient), temp database; explanations and queue/audit writes enabled.
+Local POST /api/triage benchmark over 200 requests: p50 123.14 ms, p95 236.88 ms. Mode: in-process ASGI (TestClient), temp database; explanations and queue/audit writes enabled.
 
 The original A+C pipeline with ML priors scored 0.702954, recall 0.953488 and missed
 10 emergencies on the same development period. Current additional misses relative
-to that reference: **4**. A higher aggregate score alone
+to that reference: **-1**. A higher aggregate score alone
 must never be presented as higher emergency safety.
 
 ## Uncertainty and explanations
 
 Split-conformal alpha is 0.1; measured development coverage is
-0.9008, average set size 0.911. Temporal
+0.9047, average set size 0.915. Temporal
 exchangeability is unproven, so these numbers do not guarantee clinical coverage.
 Sets group levels 1/2 as emergency and do not override mandatory safety rules.
 
@@ -87,24 +87,24 @@ no emergencies were observed. Groups with fewer than 20 emergencies are marked i
 | age_band | <3m | 5 | 1.000 | 0.000 | False |
 | age_band | <5y | 20 | 0.950 | 0.020 | False |
 | age_band | <8y | 5 | 0.800 | 0.013 | True |
-| age_band | >=16y | 167 | 0.934 | 0.019 | False |
-| sex | F | 108 | 0.935 | 0.022 | False |
-| sex | M | 107 | 0.935 | 0.016 | False |
+| age_band | >=16y | 167 | 0.964 | 0.023 | False |
+| sex | F | 108 | 0.963 | 0.025 | False |
+| sex | M | 107 | 0.953 | 0.020 | False |
 | sex | Other | 0 | — | 0.000 | False |
-| language | bn-latn | 8 | 0.625 | 0.000 | True |
-| language | en | 46 | 0.957 | 0.008 | False |
+| language | bn-latn | 8 | 0.750 | 0.000 | True |
+| language | en | 46 | 0.957 | 0.010 | False |
 | language | hi-deva | 15 | 0.933 | 0.000 | False |
-| language | hinglish | 124 | 0.952 | 0.003 | False |
-| language | mr-latn | 4 | 1.000 | 0.000 | False |
-| language | ta-latn | 9 | 0.889 | 0.000 | False |
-| language | te-latn | 4 | 0.750 | 0.000 | True |
-| language | unknown | 5 | 1.000 | 0.540 | False |
-| arrival_mode | ambulance-referred | 31 | 1.000 | 0.010 | False |
-| arrival_mode | brought by family | 90 | 0.956 | 0.029 | False |
-| arrival_mode | walk-in | 94 | 0.894 | 0.018 | False |
-| vitals_missing | 0 | 108 | 0.954 | 0.002 | False |
-| vitals_missing | 1 | 85 | 0.894 | 0.001 | False |
-| vitals_missing | 2+ | 22 | 1.000 | 0.182 | False |
+| language | hinglish | 124 | 0.968 | 0.004 | False |
+| language | mr-latn | 4 | 1.000 | 0.006 | False |
+| language | ta-latn | 9 | 1.000 | 0.019 | False |
+| language | te-latn | 4 | 1.000 | 0.000 | False |
+| language | unknown | 5 | 1.000 | 0.583 | False |
+| arrival_mode | ambulance-referred | 31 | 1.000 | 0.029 | False |
+| arrival_mode | brought by family | 90 | 0.967 | 0.048 | False |
+| arrival_mode | walk-in | 94 | 0.936 | 0.019 | False |
+| vitals_missing | 0 | 108 | 0.981 | 0.006 | False |
+| vitals_missing | 1 | 85 | 0.918 | 0.003 | False |
+| vitals_missing | 2+ | 22 | 1.000 | 0.184 | False |
 
 ## Failure modes and reproduction
 

@@ -31,7 +31,16 @@ class Calibrator:
         """Return finite probabilities in [0, 1], including scores outside the fit range."""
         if self.estimator is None:
             return np.full(len(probabilities), self.prior, dtype=float)
-        return np.asarray(self.estimator.predict(probabilities), dtype=float)
+        # Same result as IsotonicRegression.predict(out_of_bounds="clip"): linear interpolation
+        # between the fitted thresholds, held flat outside them; without sklearn's per-call checks.
+        return np.asarray(
+            np.interp(
+                np.asarray(probabilities, dtype=float),
+                self.estimator.X_thresholds_,
+                self.estimator.y_thresholds_,
+            ),
+            dtype=float,
+        )
 
 
 def cross_calibrate(raw: FloatArray, truth: Any, fold_ids: Any) -> tuple[FloatArray, Calibrator]:

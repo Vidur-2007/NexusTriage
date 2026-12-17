@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
 
 import numpy as np
@@ -12,7 +14,7 @@ from scipy import sparse
 from nexus.config import Settings
 from nexus.contracts import ShapItem
 from nexus.ml.artifacts import Bundle
-from nexus.ml.features import FeatureFrame
+from nexus.ml.features import FeatureEncoder, FeatureFrame
 from nexus.ml.tasks import prepare
 from nexus.text.normalise import normalise_with_offsets
 
@@ -25,7 +27,15 @@ class Contributions:
     margin: Any
 
 
-def native(bundle: Bundle, name: str, frame: FeatureFrame) -> Contributions:
+@lru_cache(maxsize=8)
+def _names(encoder: FeatureEncoder, dense: bool, text: bool) -> tuple[str, ...]:
+    """Feature names of a loaded (frozen) encoder; rebuilding them costs ~100 ms per request."""
+    return tuple(encoder.names(dense=dense, text=text))
+
+
+def native(
+    bundle: Bundle, name: str, frame: FeatureFrame, inputs: Mapping[str, Any] | None = None
+) -> Contributions:
     """Tree/linear/EBM contributions sum to that model's raw margin, before calibration."""
     model: Any
     if name == "stacker":
@@ -46,7 +56,7 @@ def native(bundle: Bundle, name: str, frame: FeatureFrame) -> Contributions:
         )
     adapter = bundle.models[name]
     model = getattr(adapter, "estimator", adapter)
-    inputs = prepare(frame, bundle.encoder, bundle.cat_columns)
+    inputs = inputs if inputs is not None else prepare(frame, bundle.encoder, bundle.cat_columns)
     matrix = inputs[name]
     if name == "catboost":
         from catboost import Pool
@@ -67,7 +77,7 @@ def native(bundle: Bundle, name: str, frame: FeatureFrame) -> Contributions:
         values = model.booster_.predict(matrix, pred_contrib=True)
         dense = values.toarray() if sparse.issparse(values) else np.asarray(values)
         return Contributions(
-            bundle.encoder.names(),
+            list(_names(bundle.encoder, False, False)),
             dense[:, :-1],
             dense[:, -1],
             np.asarray(model.booster_.predict(matrix, raw_score=True)),
@@ -78,14 +88,15 @@ def native(bundle: Bundle, name: str, frame: FeatureFrame) -> Contributions:
         data = DMatrix(matrix)
         values = np.asarray(model.get_booster().predict(data, pred_contribs=True), dtype=float)
         return Contributions(
-            bundle.encoder.names(dense=True, text=True),
+            list(_names(bundle.encoder, True, True)),
             values[:, :-1],
             values[:, -1],
             np.asarray(model.get_booster().predict(data, output_margin=True), dtype=float),
         )
     if name == "ebm":
         values = np.asarray(model.eval_terms(matrix), dtype=float)
-        names = [bundle.encoder.names(dense=True)[indices[0]] for indices in model.term_features_]
+        dense_names = _names(bundle.encoder, True, False)
+        names = [dense_names[indices[0]] for indices in model.term_features_]
         return Contributions(
             names,
             values,
@@ -95,7 +106,7 @@ def native(bundle: Bundle, name: str, frame: FeatureFrame) -> Contributions:
     if name == "logreg":
         values = matrix.multiply(model.coef_[0]).toarray()
         return Contributions(
-            bundle.encoder.names(),
+            list(_names(bundle.encoder, False, False)),
             values,
             np.full(len(frame.table), float(model.intercept_[0])),
             np.asarray(model.decision_function(matrix), dtype=float),
@@ -251,8 +262,9 @@ def top_items(
     per_model_top = int(cfg.models.get("shap_candidates_per_model", 12))
     merged: dict[str, float] = {}
     spans: dict[str, tuple[int, int] | None] = {}
+    inputs = prepare(frame, bundle.encoder, bundle.cat_columns)
     for name, weight in active.items():
-        values = native(bundle, name, frame)
+        values = native(bundle, name, frame, inputs)
         row = np.asarray(values.values[0], dtype=float)
         for index in np.argsort(-np.abs(row))[:per_model_top]:
             if abs(row[index]) < 1e-12:

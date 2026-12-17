@@ -1,0 +1,209 @@
+# Owner: C. Hand-written regional-language forms of red-flag words (Bengali, Telugu, Tamil and
+# Marathi in Latin script, Hindi in Devanagari) for codes and concepts that have NO example in that
+# language in the fit period (3-22 Aug), so mining could never find them. They were written from
+# medical-vocabulary knowledge, not from data, and NOT from the holdout. Every phrase was checked
+# to fire on no fit-period complaint outside its code (scratch check in docs/progress/part-c.md).
+# Status: pending a native speaker's check, like docs/i18n/te.json.
+#
+# concepts: appended to the same-named concept in concepts.yaml (so every code that uses it gains them).
+# codes:    appended to a code's "main" route, or to the named route of config/lexicon/RF_<CODE>.yaml
+#           (the route keeps its own requires / excludes / context / age rules).
+concepts:
+  poison_taken:
+    hinglish: [keetnashak, keetnashak pee liya, chuhe maarne ki dawai, chuha maar dawai]
+    hi-deva: [कीड़े मारने की दवा, कीटनाशक, चूहे मारने की दवा, ज़हर पी लिया]
+    bn-latn: [bish kheyechhe, bish kheye nilo, kitnashok kheyechhe, kitnashok, idur marar bish, ghumer oshudh onek kheyechhe]
+    te-latn: [visham taagadu, visham taagindi, purugula mandu taagadu, purugula mandu taagindi, elakala mandu, nidra maatralu ekkuva vesukunnadu]
+    ta-latn: [visham kudichittaan, visham kudichitta, poochi marundhu kudichittaan, poochi marundhu kudichitta, eli marundhu, thookka maathirai niraya]
+    mr-latn: [vish pyayla, vish pyayli, kitaknashak pyayla, kitaknashak pyayli, undir marayche aushadh, zopechya golya khallya]
+  convulsion:
+    hi-deva: [दौरा पड़ा, मिर्गी का दौरा]
+    bn-latn: [khichuni hochhe, mrigi]
+    te-latn: [fits vachayi, fits vachindi, moorchha vachindi]
+    ta-latn: [valippu, valippu vandhuchu, fits vandhuchu, ilupu vandhuchu]
+    mr-latn: [aakdi aali, fit aali, jhatke yet aahet]
+  breathless:
+    bn-latn: [shash nite koshto, hapani, hapachhe]
+    ta-latn: [moochu vaanguthu, moochu vida kashtama]
+    mr-latn: [shwas lagto, dam lagla, shwas ghyayla tras]
+  sweating:
+    te-latn: [chematalu, chemata padutondi]
+    mr-latn: [ghaam yetoy, khup ghaam]
+  diarrhoea:
+    te-latn: [virochanalu, neella virochanalu]
+    mr-latn: [julab, julab hot aahet, patal shouch]
+  sunken_eyes:
+    te-latn: [kallu lopaliki poyayi]
+    bn-latn: [chokh bhetore dhuke gechhe]
+    mr-latn: [dole khol gele]
+  not_drinking:
+    te-latn: [paalu taagatledu, neellu taagatledu, paalu taagadam ledu]
+    bn-latn: [jol khachhe na, buker dudh khachhe na]
+    mr-latn: [dudh pit nahi, paani pit nahi]
+  little_urine:
+    te-latn: [mootram raavatledu, mootram takkuva]
+    ta-latn: [siruneer varala, siruneer kammi]
+    mr-latn: [laghavi kami, laghavi hot nahi]
+  confusion:
+    bn-latn: [ulto palta bolchhe, chinte parchhe na]
+    ta-latn: [yaaraiyum adayaalam theriyala, olarraanga]
+    mr-latn: [olakhat nahi, kahihi bolto, kahihi bolte]
+  neck_stiffness:
+    hi-deva: [गर्दन अकड़ गई, गर्दन में अकड़न]
+    te-latn: [meda biguvu, meda bigusukupoyindi]
+    ta-latn: [kazhuthu viraippu]
+    bn-latn: [ghar shokto]
+    mr-latn: [maan aakadli, maan vakat nahi]
+  scorpion:
+    hi-deva: [बिच्छू]
+    te-latn: [thelu kuttindi, thelu]
+    ta-latn: [thel kottiduchu, thel kadichiruchu]
+    bn-latn: [bichhe kamrechhe, kakrabichha]
+    mr-latn: [vinchu chavla, vinchu]
+  heat_words:
+    te-latn: [endalo pani, enda debba]
+    ta-latn: [veyilla vela, veyil]
+    bn-latn: [roddure kaj, rode kaj]
+    mr-latn: [unhat kaam, unhat]
+  jaundice:
+    hi-deva: [पीलिया]
+    bn-latn: [jondis, chokh holud]
+    te-latn: [kamerlu, pacha kamerlu]
+    ta-latn: [manjal kaamaalai, kann manjal]
+    mr-latn: [kavil, dole pivle]
+  missed_period:
+    te-latn: [nelasari raaledu]
+    ta-latn: [maadhavidaai varala]
+    bn-latn: [masik hoyni]
+    mr-latn: [pali chukli]
+  quarrel:
+    bn-latn: [jhogra korar por, jhograr por]
+    ta-latn: [sandai potta appuram, sandaikku appuram]
+    mr-latn: [bhandan zalyavar, bhandanananter]
+  black_stool:
+    hi-deva: [काली टट्टी, काला मल]
+    bn-latn: [kalo paikhana]
+    ta-latn: [karuppu malam]
+    mr-latn: [kali shouch]
+  bleeding_gums_nose:
+    bn-latn: [daant theke rokto, nak theke rokto]
+    ta-latn: [eeru ratham, mookula ratham]
+    mr-latn: [hirdyatun rakta, nakatun rakta]
+  hypo_words:
+    hi-deva: [शुगर कम हो गई]
+    te-latn: [sugar taggindi, sugar paddipoyindi]
+    ta-latn: [sugar kuranjiduchu]
+    bn-latn: [sugar kome gechhe]
+    mr-latn: [sugar kami zali]
+codes:
+  RF_POISONING:
+    main:
+      bn-latn: [kerosin kheyechhe]
+      te-latn: [kirosin taagadu, kirosin taagindi]
+      ta-latn: [mannennai kudichittaan, mannennai kudichitta]
+      mr-latn: [rockel pyayla, rockel pyayli]
+  RF_SUICIDAL:
+    main:
+      hi-deva: [आत्महत्या, जीना नहीं चाहता, मरना चाहता]
+      bn-latn: [more jete chai, atmohatya, bachte chai na]
+      te-latn: [chachipovalani undi, aatmahatya, bratakalani ledu]
+      ta-latn: [saaganum pola irukku, thatkolai]
+      mr-latn: [marayche aahe, aatmahatya, jagayche nahi]
+  RF_TRAUMA_MAJOR:
+    main:
+      bn-latn: [gari dhakka diyechhe, chhad theke pore gechhe, gachh theke pore gechhe]
+      te-latn: [lorry gudhindi, bus gudhindi, chettu meeda nunchi paddadu, meda meeda nunchi paddadu]
+      ta-latn: [lorry modhiduchu, maadiyila irundhu vizhundhutaan, maraththula irundhu vizhundhutaan]
+      mr-latn: [gaadine dhadak dili, chhatavarun padla, jhadavarun padla]
+  RF_SEVERE_BLEEDING:
+    main:
+      hi-deva: [खून रुक नहीं रहा]
+      bn-latn: [rokto bondho hochhe na, khub rokto porchhe]
+      te-latn: [raktam aagatledu]
+      ta-latn: [ratham nikkala]
+      mr-latn: [rakta thambat nahi, ragat thambat nahi, raktachi ulti]
+  RF_PREGNANCY_BLEEDING:
+    main:
+      bn-latn: [rokto jachhe, khub rokto]
+      te-latn: [raktasraavam, raktam podutondi]
+      ta-latn: [ratham pogudhu]
+      mr-latn: [rakta jaat aahe, ragat jatay]
+  RF_STROKE_SIGNS:
+    main:
+      hi-deva: [मुँह टेढ़ा, लकवा]
+      bn-latn: [mukh benke gechhe, ek pash obosh]
+      te-latn: [mooti vankara poyindi, oka vaipu pakshavatham]
+      ta-latn: [vaai kooninuduchu, oru pakkam vaatham]
+      mr-latn: [tond vakde zale, ekbaju lakva]
+  RF_ALTERED_SENSORIUM:
+    main:
+      hi-deva: [बेहोश, होश में नहीं]
+      bn-latn: [hush nei, sara dichhe na]
+      ta-latn: [ninaivu illa, ninaivu illaama]
+      mr-latn: [shuddh harpali, pratisad det nahi]
+  RF_RESP_DISTRESS:
+    main:
+      bn-latn: [shash nite parchhe na, thot neel]
+      te-latn: [pedavulu neelamga]
+      ta-latn: [moochu vida mudiyala, udhadu neelam]
+      mr-latn: [oth nile]
+  RF_CHEST_PAIN_CARDIAC:
+    main:
+      hi-deva: [सीने पर दबाव]
+      te-latn: [chaati lo baruvu, gundelo noppi]
+      ta-latn: [nenju baaram, nenju azhuththam]
+      mr-latn: [chhatit dabav]
+  RF_ANAPHYLAXIS:
+    main:
+      hi-deva: [होंठ सूज गए]
+      bn-latn: [thot phule gechhe, jibh phule gechhe]
+      te-latn: [pedavulu vaachayi, naaluka vaachindi]
+      ta-latn: [udhadu veengiduchu, naakku veengiduchu]
+  RF_BURNS_MAJOR:
+    main:
+      hi-deva: [आग से जल गया, चेहरा जल गया]
+      bn-latn: [aagune pure gechhe, mukh pure gechhe]
+      te-latn: [mantalu antukunnayi, onti meeda kaalina gaayalu]
+      ta-latn: [theeyila venduchu, mugam venduchu]
+      mr-latn: [aagit bhajla, chehra bhajla]
+  RF_EYE_EMERGENCY:
+    main:
+      hi-deva: [आँख में चूना]
+      te-latn: [kantlo sunnam padindi, choopu poyindi]
+      ta-latn: [kannula sunnaambu, paarvai pochu]
+      mr-latn: [dolyat chuna gela, achanak disat nahi]
+      bn-latn: [hothat dekhte pachchhi na]
+  RF_THUNDERCLAP_HEADACHE:
+    main:
+      hi-deva: [अचानक सिर में तेज़ दर्द]
+      te-latn: [achanakka tala noppi chala ekkuva]
+      ta-latn: [thideernu thalai vali]
+      mr-latn: [achanak doka khup dukhtay]
+  RF_TESTICULAR_TORSION:
+    main:
+      hi-deva: [अंडकोष में अचानक दर्द]
+      bn-latn: [ondokoshe hothat byatha]
+      te-latn: [vrushanam lo noppi]
+      ta-latn: [virai vali]
+      mr-latn: [vrushanat achanak dukhne]
+  RF_REDUCED_FETAL_MOVEMENT:
+    main:
+      hi-deva: [बच्चा हिल नहीं रहा]
+      bn-latn: [baccha nodchhe na, pete baccha nodchhe na]
+      te-latn: [bidda kadalatledu, kadupulo bidda kadalatledu]
+  RF_DKA_SIGNS:
+    main:
+      bn-latn: [sugar khub beshi]
+      te-latn: [sugar chala ekkuva]
+      ta-latn: [sugar romba adhigam]
+      mr-latn: [sugar khup vadhli]
+  RF_ACUTE_ABDOMEN:
+    main:
+      te-latn: [kadupu raayi la gattiga]
+      mr-latn: [pot dagadasarkha kadak]
+  RF_ACUTE_PSYCHOSIS_AGITATION:
+    main:
+      hi-deva: [तोड़फोड़, मारने दौड़ता]
+      bn-latn: [marte ashchhe, bhangchur korchhe]
+      te-latn: [kotladaniki vastunnadu]
+      mr-latn: [maarayla dhavto, todphod karto]

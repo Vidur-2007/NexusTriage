@@ -3,7 +3,7 @@ folds: 5
 threads: 4
 tasks_enabled: true
 min_flag_positives: 10
-blend_method: weighted_average
+blend_method: safety_max
 calibration_days: 3
 conformal_alpha: 0.1
 min_selection_recall: 0.953488
@@ -39,6 +39,12 @@ models:
     n_estimators: 140
     max_depth: 5
     learning_rate: 0.05
+  cost_weighted_lightgbm:
+    enabled: true
+    n_estimators: 160
+    learning_rate: 0.05
+    num_leaves: 23
+    min_child_samples: 35
   ebm:
     enabled: true
     interactions: 0
@@ -79,8 +85,8 @@ flag_thresholds:
   RF_EYE_EMERGENCY: 0.5
   RF_BURNS_MAJOR: 0.5
 experiments:
-  cost_weighted: true
-selection_candidate: weighted_average
+  cost_weighted: false
+selection_candidate: safety_max
 selection_days:
 - '2026-08-20'
 - '2026-08-21'
