@@ -17,6 +17,7 @@ import { VitalChip } from '@/components/VitalChip'
 import { levelMeta } from '@/design/levels'
 import { g, VITAL_LABELS } from '@/lib/vitals'
 import { Actions } from './Actions'
+import { TranslatedReasons } from './TranslatedReasons'
 import { WhatIf } from './WhatIf'
 
 export interface ActionNote {
@@ -123,6 +124,7 @@ export function ResultCard({ result, record, level, note, focusMode, onChanged, 
           <ol className="list-inside list-decimal space-y-1 text-sm marker:text-muted">
             {ex.reasons.slice(0, 3).map((r) => <li key={r}>{r}</li>)}
           </ol>
+          <TranslatedReasons reasons={ex.reasons.slice(0, 3)} />
         </Section>
       )}
 

@@ -1,10 +1,10 @@
 {
-  "version": "20261215T222308604364Z-holdout-r232351",
+  "version": "20261217T071214104021Z-holdout",
   "available": true,
   "alpha": 0.1,
-  "threshold": 0.16901847590051122,
-  "coverage": 0.9042089985486212,
-  "avg_set_size": 0.9148524431543299,
+  "threshold": 0.1629642961404365,
+  "coverage": 0.9008224479922593,
+  "avg_set_size": 0.9107402031930334,
   "n_evaluation": 4134,
   "evaluation_days": [
     "2026-08-25",

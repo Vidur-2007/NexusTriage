@@ -23,6 +23,7 @@ from nexus.api import (
     config,
     demo,
     health,
+    llm,
     metrics,
     queue,
     replay,
@@ -51,8 +52,12 @@ TAGS = [
     {"name": "simulation", "description": "FCFS vs Nexus queue simulation for one day"},
     {"name": "config", "description": "Effective config, its hash, hot reload"},
     {"name": "audit", "description": "Tamper-evident audit log (SHA-256 hash chain)"},
+    {
+        "name": "llm",
+        "description": "Optional LLM layer (off by default): translate reasons, primer Q&A, voice",
+    },
 ]
-ROUTERS = (health, triage, batch, rules, metrics, demo, queue, replay, slip, sim, config, audit)
+ROUTERS = (health, triage, batch, rules, metrics, demo, queue, replay, slip, sim, config, audit, llm)
 
 _WARMUP = IntakeRecord(
     visit_id="WARMUP",

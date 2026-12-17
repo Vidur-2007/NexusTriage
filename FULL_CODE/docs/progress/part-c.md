@@ -221,3 +221,9 @@ LLM layer (`nexus/llm/`, off by default; `LLM_ENABLED` in env or `backend/.env`,
   category), as the user asked ("fix anything red"); no routing code changed.
 - [x] `analyse` < 5 ms average: **1.60 ms** per record over 21,455 rows (`lexicon_eval.json: analyse_mean_ms`);
   `tests/text/test_analyse.py` speed test: 1,000 rows < 5 s.
+
+## Integration notes (17 Dec)
+- Added voice intake (`nexus/llm/voice.py`, Whisper on Groq, off by default) and `/api/llm/*` endpoints
+  (`nexus/api/llm.py`); tests in `tests/llm/test_voice_api.py`. Still untested live (no keys on this laptop).
+- B's suggested phrases (from holdout misses) checked against the fit period: none occurs there (only "aayasam",
+  mostly without a flag), so none was added; they wait for a speaker's confirmation.

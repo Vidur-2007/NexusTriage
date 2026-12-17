@@ -26,7 +26,6 @@ from nexus.departments import route
 from nexus.flags import merge
 from nexus.gate import check_assessable
 from nexus.rules import rule_floor
-from nexus.stubs import stub_status
 from nexus.vitals import clean_vitals
 
 _TEXT_COLUMNS = ("chief_complaint", "known_conditions", "current_medications", "pregnant")
@@ -63,12 +62,10 @@ def _confidence(level: object, model: ModelOutput) -> float | None:
 
 
 def _versions(cfg: Settings, model: ModelOutput) -> dict[str, str]:
-    stubs = sorted(name.split(".")[1] for name, is_stub in stub_status().items() if is_stub)
     return {
         "pipeline": cfg.policy.pipeline_version,
         "config": cfg.config_hash,
         "models": model.manifest_version,
-        "stubs": ",".join(stubs),
     }
 
 

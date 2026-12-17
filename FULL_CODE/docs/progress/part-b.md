@@ -81,3 +81,14 @@ fitting period, so Part B cannot learn them. Suggested lexicon additions (varian
 2. After C's lexicon is on main: `git merge origin/main`, clear `models/cache/`, `python -m nexus train`,
    re-run `python -m nexus run --split holdout`, regenerate reports and the model card.
 3. When Vishwak approves: push `part-b/ml-xai`, open the Part B PR, then notify Vidur (A) and Murari (D).
+
+## Integration notes (17 Dec, on `integration/final`, by the integration laptop)
+- Holdout retrain on main (Windows laptop, 2.9 h): primary **0.9290**, recall 0.935 (14/215 missed), ABSTAIN 107.
+  The 20–22 Aug selection tied (lightgbm vs weighted_average, both 0.948 in your table) and picked
+  **weighted_average** here, so `config/models.yaml`, `models/manifest.yaml`, `reports/*` and the model card were
+  regenerated from that run. Your 0.9261 lightgbm row stays in the ladder.
+- Latency on this laptop: p95 **1.05 s** with explanations (yours: 144 ms). Every enabled model is evaluated even at
+  weight 0 (`TaskHead.predict`), and `tasks.prepare` / `registry.cat_frame` / isotonic calibration dominate. Worth
+  a look: pass the active (weight > 0) models, or cache the categorical frame.
+- The suggested lexicon phrases were not added: none occurs in the fit period, so they need a speaker's
+  confirmation first (they came from holdout misses).

@@ -108,5 +108,11 @@
   "llm.askHint": "Question about the triage rules",
   "llm.sources": "Primer sections",
   "llm.unavailable": "Not available right now",
-  "llm.note": "AI answer for information only; it never changes a level, flag or department."
+  "llm.note": "AI answer for information only; it never changes a level, flag or department.",
+  "llm.record": "Speak the complaint",
+  "llm.stop": "Stop recording",
+  "llm.transcribing": "Transcribing…",
+  "llm.voiceFailed": "Voice input not available right now; please type the complaint.",
+  "llm.translateReasons": "Show reasons in my language",
+  "llm.translateNote": "AI translation for information only; it never changes a level, flag or department."
 }

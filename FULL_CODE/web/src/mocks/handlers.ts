@@ -69,6 +69,7 @@ function stopReplay(status: ReplayStatus['status']) {
 }
 
 export const handlers = [
+  http.get(api('/llm/status'), async () => (await delay(LATENCY), HttpResponse.json({ enabled: false, languages: [], voice: false }))),
   http.get(api('/health'), async () => (await delay(LATENCY), HttpResponse.json({ ...healthJson, versions: { ...healthJson.versions, models: 'mock-2026-12-16', stubs: '' }, models_loaded: true }))),
 
   http.post(api('/triage'), async ({ request }) => {

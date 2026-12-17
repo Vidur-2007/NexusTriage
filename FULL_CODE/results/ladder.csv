@@ -24,3 +24,4 @@ run_id,git_sha,config_hash,manifest_version,split,primary,recall,safety,dept_acc
 20261216-033635-holdout,be4e140,562ae37d0438,20261215T215424911012Z-holdout,holdout,0.724588,0.930233,0.581041,0.965282,0.933884,0.021327,Part B candidate: lightgbm
 20261216-033648-holdout,be4e140,603ad923cb7e,20261215T215424911012Z-holdout,holdout,0.728069,0.934884,0.58532,0.965116,0.933884,0.020784,Part B candidate: catboost
 20261216-045424-holdout,0bc4ed6,acde19fe7f27,20261215T222308604364Z-holdout-r232351,holdout,0.9261,0.930233,0.917064,0.968111,0.930041,0.019519,Part B completed Phases 1-3: 20261215T222308604364Z-holdout-r232351
+20261217-153238-holdout,7f11dee,586de76c38b3,20261217T071214104021Z-holdout,holdout,0.929048,0.934884,0.920425,0.968116,0.930041,0.019339,"Integration on main (7f11dee): holdout retrain on the Windows laptop; selection tie -> weighted_average"

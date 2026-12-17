@@ -34,5 +34,12 @@
   "action.accept": "स्वीकार करें",
   "action.escalate": "बढ़ाएँ",
   "action.remeasure": "फिर से मापें",
-  "action.override": "बदलें"
+  "action.override": "बदलें",
+  "llm.record": "शिकायत बोलें",
+  "llm.stop": "रिकॉर्डिंग रोकें",
+  "llm.transcribing": "लिखा जा रहा है…",
+  "llm.voiceFailed": "आवाज़ से इनपुट अभी उपलब्ध नहीं; कृपया शिकायत टाइप करें।",
+  "llm.translateReasons": "कारण मेरी भाषा में दिखाएँ",
+  "llm.note": "AI अनुवाद केवल जानकारी के लिए है; यह कभी स्तर, फ़्लैग या विभाग नहीं बदलता।",
+  "llm.unavailable": "अभी उपलब्ध नहीं"
 }

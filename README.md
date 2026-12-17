@@ -245,7 +245,9 @@ The full list is in [FULL_CODE/docs/limitations.md](FULL_CODE/docs/limitations.m
 - **The data is synthetic.** Its labels come from the primer's rules applied to a hidden patient state, so
   the scores measure agreement with those rules, not clinical accuracy.
 - **No clinical validation.** It is not a medical device.
-- **ABSTAIN costs nurse time.** Roughly 1 in 8 holdout visits go to "nurse now" with the current settings.
+- **ABSTAIN costs nurse time.** About 1 in 50 holdout visits (107 of 5,533) go to "nurse now"; 99 of them
+  were truly unassessable.
+- **Some emergencies are missed.** 14 of 215 on the holdout, mostly wordings that never occur in training.
 - **The roles are only declared.** Nurse and doctor are a field in the request, not a login, so this is for
   demos only.
 - **The audit log detects tampering but cannot prevent it.**

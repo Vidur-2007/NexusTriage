@@ -34,5 +34,12 @@
   "action.accept": "Accept",
   "action.escalate": "Escalate",
   "action.remeasure": "Re-measure",
-  "action.override": "Override"
+  "action.override": "Override",
+  "llm.record": "Speak the complaint",
+  "llm.stop": "Stop recording",
+  "llm.transcribing": "Transcribing…",
+  "llm.voiceFailed": "Voice input not available right now; please type the complaint.",
+  "llm.translateReasons": "Show reasons in my language",
+  "llm.note": "AI translation for information only; it never changes a level, flag or department.",
+  "llm.unavailable": "Not available right now"
 }

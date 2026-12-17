@@ -1,6 +1,6 @@
 # Nexus Triage model card
 
-Version: `20261215T222308604364Z-holdout-r232351`. Generated 2026-12-15T23:25:01+00:00.
+Version: `20261217T071214104021Z-holdout`. Generated 2026-12-17T10:06:14+00:00.
 
 ## Intended use and limits
 
@@ -27,7 +27,7 @@ where at least the configured minimum positives exist. Rarer flags retain lexico
 Costs are applied by Part A's explicit decision module, after its hard safety floor.
 
 Models: logreg, lightgbm, catboost, xgboost, ebm.
-Selected method: **lightgbm**.
+Selected method: **weighted_average**.
 Selection compared the official full-pipeline development score while preferring the
 configured emergency-recall requirement. Internal selection/flag-tuning dates were
 2026-08-20, 2026-08-21, 2026-08-22. C's fixed lexicon was mined
@@ -40,25 +40,25 @@ these remain development results, not an independent external test or clinical v
 
 ## Measured development results
 
-- Official primary score: **0.926100**.
-- Emergency recall: **0.930233**, including ABSTAIN nurse referrals.
-- Missed emergencies: **15 / 215**.
-- ABSTAIN: **108 / 5533**.
-- Department accuracy: 0.968111.
+- Official primary score: **0.929048**.
+- Emergency recall: **0.934884**, including ABSTAIN nurse referrals.
+- Missed emergencies: **14 / 215**.
+- ABSTAIN: **107 / 5533**.
+- Department accuracy: 0.968116.
 - Red-flag micro-F1: 0.930041.
-- Total safety cost: 678.5.
+- Total safety cost: 651.0.
 
-Local POST /api/triage benchmark over 200 requests: p50 99.3 ms, p95 143.86 ms. Mode: in-process ASGI (TestClient), temp database; explanations and queue/audit writes enabled.
+Local POST /api/triage benchmark over 200 requests: p50 809.12 ms, p95 1051.58 ms. Mode: in-process ASGI (TestClient), temp database; explanations and queue/audit writes enabled.
 
 The original A+C pipeline with ML priors scored 0.702954, recall 0.953488 and missed
 10 emergencies on the same development period. Current additional misses relative
-to that reference: **5**. A higher aggregate score alone
+to that reference: **4**. A higher aggregate score alone
 must never be presented as higher emergency safety.
 
 ## Uncertainty and explanations
 
 Split-conformal alpha is 0.1; measured development coverage is
-0.9042, average set size 0.915. Temporal
+0.9008, average set size 0.911. Temporal
 exchangeability is unproven, so these numbers do not guarantee clinical coverage.
 Sets group levels 1/2 as emergency and do not override mandatory safety rules.
 
@@ -87,23 +87,23 @@ no emergencies were observed. Groups with fewer than 20 emergencies are marked i
 | age_band | <3m | 5 | 1.000 | 0.000 | False |
 | age_band | <5y | 20 | 0.950 | 0.020 | False |
 | age_band | <8y | 5 | 0.800 | 0.013 | True |
-| age_band | >=16y | 167 | 0.928 | 0.019 | False |
-| sex | F | 108 | 0.926 | 0.022 | False |
-| sex | M | 107 | 0.935 | 0.017 | False |
+| age_band | >=16y | 167 | 0.934 | 0.019 | False |
+| sex | F | 108 | 0.935 | 0.022 | False |
+| sex | M | 107 | 0.935 | 0.016 | False |
 | sex | Other | 0 | — | 0.000 | False |
 | language | bn-latn | 8 | 0.625 | 0.000 | True |
-| language | en | 46 | 0.957 | 0.009 | False |
+| language | en | 46 | 0.957 | 0.008 | False |
 | language | hi-deva | 15 | 0.933 | 0.000 | False |
-| language | hinglish | 124 | 0.944 | 0.003 | False |
+| language | hinglish | 124 | 0.952 | 0.003 | False |
 | language | mr-latn | 4 | 1.000 | 0.000 | False |
 | language | ta-latn | 9 | 0.889 | 0.000 | False |
 | language | te-latn | 4 | 0.750 | 0.000 | True |
 | language | unknown | 5 | 1.000 | 0.540 | False |
 | arrival_mode | ambulance-referred | 31 | 1.000 | 0.010 | False |
-| arrival_mode | brought by family | 90 | 0.944 | 0.029 | False |
-| arrival_mode | walk-in | 94 | 0.894 | 0.019 | False |
+| arrival_mode | brought by family | 90 | 0.956 | 0.029 | False |
+| arrival_mode | walk-in | 94 | 0.894 | 0.018 | False |
 | vitals_missing | 0 | 108 | 0.954 | 0.002 | False |
-| vitals_missing | 1 | 85 | 0.882 | 0.001 | False |
+| vitals_missing | 1 | 85 | 0.894 | 0.001 | False |
 | vitals_missing | 2+ | 22 | 1.000 | 0.182 | False |
 
 ## Failure modes and reproduction
@@ -111,17 +111,6 @@ no emergencies were observed. Groups with fewer than 20 emergencies are marked i
 Atypical or incomplete complaints, implausible/missing vitals, negation/language errors
 and rare red flags remain limitations. Training and development data are synthetic;
 real-world generalisation has not been established. Inspect `missed_emergencies.json`.
-
-**Root cause of the 15 development misses (checked 16 Dec).** All five emergency models
-agree on every missed case (each P(E) < 0.06, most < 0.01), so no blend method or
-stacker can recover them. They are out-of-vocabulary phrasings with no lexicon hit, and
-none of them occurs in the fitting period (before 20 Aug): Hindi "jal gayi" (burns),
-"keetnashak" (pesticide), "chuha maar dawai" (rat poison), Devanagari "aankh ki roshni
-chali gayi" (sudden vision loss), Bengali pregnancy bleeding ("rokto jachhe … 7 mash"),
-Tamil "padapadappu" (palpitations), English "skin goes back slowly" (dehydration).
-The original priors caught five more only by raising P(E) for every visit (607 ABSTAINs).
-The fix belongs in the lexicon, not in cost-weighting the model. `--final` training on all
-of August also sees these phrasings once.
 The system must never lower the urgency required by a safety rule, invent a reason,
 or treat absent model files as trained inference.
 

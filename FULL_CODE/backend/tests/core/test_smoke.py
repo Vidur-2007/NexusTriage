@@ -97,7 +97,7 @@ def test_rule_floor_infant_fever_emits_flag(base_settings: Settings) -> None:
     assert merge(t, ml.predict(rec, v, t, floor), v, 2, base_settings) == ["RF_HIGH_FEVER_INFANT"]
 
 
-# ----------------------------------------------------------------------------- stubs (contract only)
+# ----------------------------------------------------------------------------- contracts
 def test_text_analyse_contract(base_settings: Settings) -> None:
     t = text.analyse(make_record(chief_complaint="  PT LANG NOT UNDERSTOOD "), base_settings)
     assert isinstance(t, TextAnalysis)

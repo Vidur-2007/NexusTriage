@@ -13,6 +13,11 @@ changes (`results/ladder.csv`).
 - **The holdout is a single week.** Train is 3–22 Aug and holdout is 23–29 Aug, split by arrival time. A
   different season (a dengue peak, a heat wave), another hospital or a new registration desk would change the
   case mix.
+- **Some emergencies are still missed.** On the holdout 14 of 215 true emergencies (6.5%) were sent to
+  Level 3–5. Every model gave them a low emergency probability because their wordings never occur in the
+  training days (for example Hindi words for pesticide or rat poison, "jal gayi" for a burn, and a Bengali
+  description of bleeding in pregnancy). More vocabulary, checked by speakers, is the fix; we did not add
+  phrases found only in the holdout, so the holdout score stays honest.
 - **Recall comes first, by design.** The cost table makes a missed emergency (cost 20) far worse than
   over-triage (at most 4). So the system over-triages on purpose, which uses up emergency-bay capacity.
 
@@ -30,7 +35,11 @@ changes (`results/ladder.csv`).
   (`policy.yaml: escalate_on_doubt`).
 - **Red flags are only as good as the lexicon.** The complaint can be in English, Hinglish, Devanagari, or
   Telugu, Tamil, Bengali or Marathi written in Latin script. Unusual spellings, other languages and indirect
-  descriptions can be missed. Negation handling ("no chest pain") is rule-based.
+  descriptions can be missed. Negation handling ("no chest pain") is rule-based. On the holdout, emergencies
+  written in Bengali, Telugu and Tamil (Latin script) were flagged less often than English ones; there were
+  only 4–9 such emergencies per language, but the gap is real (`reports/fairness_language.json`).
+- **One flag is below its precision target.** RF_DENGUE_WARNING reached 0.83 precision on the holdout
+  (2 false flags in 12), against a target of 0.85; it was not tuned on the holdout.
 - **Flags are dropped on Level 3–5 results**, because the labels never carry them there
   (`policy.yaml: drop_flags_when_level_ge_3`). A nurse should still read the complaint.
 - **Department routing** uses the 13 departments in `departments.csv`. Every Level 1/2 case goes to
@@ -41,8 +50,8 @@ changes (`results/ladder.csv`).
 
 - ABSTAIN is a policy, not a failure. The system abstains when a nurse's immediate look is the cheapest
   safe choice, or when the form cannot be assessed (an empty or junk complaint and at most one usable vital).
-- **It costs nurse time.** With the current settings, 12.3% of holdout visits (679 of 5,533) go to the
-  "nurse now" lane, and only 99 of those were truly unassessable. That rate is a staffing decision. It
+- **It costs nurse time.** With the current settings and trained models, 1.9% of holdout visits (107 of
+  5,533) go to the "nurse now" lane; 99 of those were truly unassessable. That rate is a staffing decision. It
   depends on the costs in `config/costs.yaml` and changes live when they are edited and reloaded.
 
 ## Models and explanations
@@ -64,6 +73,9 @@ changes (`results/ladder.csv`).
   before it, so editing, re-hashing or deleting a stored row is detected. Someone with write access to the
   database file could still rebuild the whole chain from scratch. Publishing the latest hash somewhere else
   would close that gap; we do not do it.
+- **Speed depends on the machine.** `POST /api/triage` with explanations took 144 ms at p95 on Part B's
+  Mac but about 1.05 s on the Windows integration laptop (`results/latency.json`), mostly the model
+  ensemble and one counterfactual re-run. Use the faster machine for the demo.
 - **It runs on one machine.** SQLite (WAL) and one API process are enough for one OPD desk. They are not
   built for several hospitals or high availability.
 - **Times have no time zone.** Timestamps follow the pack: local hospital time.
@@ -72,8 +84,11 @@ changes (`results/ladder.csv`).
   and Nexus comes from the separate simulation (`GET /api/simulation`), not from the replay.
 - **Batch skips rows it cannot read.** Rows that fail validation are listed in the response (bad age, an
   unknown sex code, a duplicate visit_id) and left out of the output, so a person has to triage them.
-- **The optional LLM layer is off by default.** When it is on, it only rewords reasons and answers questions
-  about the primer. It is never part of the triage decision.
+- **The optional LLM layer is off by default.** When it is on (`LLM_ENABLED=true` plus a Groq or Gemini key
+  in `backend/.env`, or a local Ollama), it translates reason lines into Hindi or Telugu, answers questions
+  about the primer with section citations, and turns a spoken complaint into text (Whisper on Groq) for the
+  nurse to check. It is never part of the triage decision, and it was tested only with mocked providers:
+  no live call was made during development.
 
 ## Before real use
 
