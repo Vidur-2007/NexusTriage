@@ -47,3 +47,4 @@ FULL_CODE/results/batch/
 
 # --- L3: shared ops precompute (tools/ops_precompute.py), rebuilt from the pack
 FULL_CODE/backend/reports/ops_visits.csv
+FULL_CODE/backend/reports/ops_visits.meta.json

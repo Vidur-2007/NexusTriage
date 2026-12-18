@@ -2,14 +2,16 @@
 F36, F37; L3 spec "Shared precompute").
 
 ``tools/ops_precompute.py`` runs ``triage_frame`` over ``intake_train.csv`` and ``intake_test.csv`` once and
-writes ``reports/ops_visits.csv``. ``load_visits`` reads that file (cached by its modification time); when
-it is missing it triages only the requested day, on demand, and keeps that day in memory, so endpoints
-still work without the precompute (slower). Dates and hours come from the pack's ``arrival_log``; levels,
+writes ``reports/ops_visits.csv`` plus ``ops_visits.meta.json`` (the data dir and config hash it was built
+from). ``load_visits`` reads that file (cached by its modification time) only when the stamp matches the
+running settings; otherwise (missing, other data, changed config) it triages only the requested day, on
+demand, and keeps that day in memory, so endpoints still work without the precompute (slower). Dates and hours come from the pack's ``arrival_log``; levels,
 departments, flags, language and vital states come from our pipeline, not from the labels.
 """
 
 from __future__ import annotations
 
+import json
 import logging
 import time
 from pathlib import Path
@@ -38,7 +40,7 @@ _DTYPES = {
     "pregnant": str,
 }
 _file_cache: dict[Path, tuple[float, pd.DataFrame]] = {}
-_day_cache: dict[tuple[str, str], pd.DataFrame] = {}
+_day_cache: dict[tuple[str, str, str], pd.DataFrame] = {}
 
 
 def compute_visits(cfg: Settings, dates: set[str] | None = None) -> pd.DataFrame:
@@ -81,9 +83,29 @@ def _rows(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=COLUMNS)
 
 
+def _stamp(cfg: Settings) -> dict[str, str]:
+    return {"data_dir": str(cfg.resolved_data_dir), "config_hash": cfg.config_hash}
+
+
+def write_visits(cfg: Settings, visits: pd.DataFrame, path: Path = VISITS_PATH) -> None:
+    """Write the precomputed visits and the stamp ``load_visits`` checks before trusting them."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    visits.to_csv(path, index=False)
+    path.with_suffix(".meta.json").write_text(json.dumps(_stamp(cfg), indent=2) + "\n", encoding="utf-8")
+
+
+def _fresh(cfg: Settings, path: Path) -> bool:
+    meta = path.with_suffix(".meta.json")
+    if not (path.is_file() and meta.is_file()):
+        return False
+    stamp: dict[str, str] = json.loads(meta.read_text(encoding="utf-8"))
+    return stamp == _stamp(cfg)
+
+
 def load_visits(cfg: Settings, date: str | None = None, path: Path = VISITS_PATH) -> pd.DataFrame:
-    """Visits from ``reports/ops_visits.csv`` (all, or one ``date``); computed on demand when it is missing."""
-    if path.is_file():
+    """Visits from ``reports/ops_visits.csv`` (all, or one ``date``) when it was built from these settings;
+    otherwise computed on demand."""
+    if _fresh(cfg, path):
         mtime = path.stat().st_mtime
         cached = _file_cache.get(path)
         if cached is None or cached[0] != mtime:
@@ -92,7 +114,7 @@ def load_visits(cfg: Settings, date: str | None = None, path: Path = VISITS_PATH
             cached = _file_cache[path]
         visits = cached[1]
         return visits if date is None else visits[visits["opd_date"] == date].reset_index(drop=True)
-    key = (str(cfg.resolved_data_dir), date or "*")
+    key = (str(cfg.resolved_data_dir), cfg.config_hash, date or "*")
     if key not in _day_cache:
         start = time.perf_counter()
         _day_cache[key] = compute_visits(cfg, None if date is None else {date})
@@ -102,4 +124,4 @@ def load_visits(cfg: Settings, date: str | None = None, path: Path = VISITS_PATH
     return _day_cache[key]
 
 
-__all__ = ["COLUMNS", "VISITS_PATH", "compute_visits", "load_visits"]
+__all__ = ["COLUMNS", "VISITS_PATH", "compute_visits", "load_visits", "write_visits"]

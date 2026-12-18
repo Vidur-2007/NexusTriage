@@ -13,3 +13,18 @@
 - `SimulatedTag` and `i18n/features/` don't exist until the scaffold lands: the panel uses a plain "simulated" pill and English text; swap to `SimulatedTag` and `i18n/features/l3-staffing.json` after merging the scaffold. `mocks/features/l3-staffing.ts` is wired by the scaffold's glob.
 - Levels here come from stub models (no Level 5 at all, so `level5_median` is null); rerun the staffing table and re-pin the API case on a laptop with the real model bundle.
 - Utilisation counts the OPD as open until the last consult ends (the pack has no closing time).
+
+## Phase 2 (18 Dec): F8 OPD operations dashboard
+
+**Landed (branch `feat/l3-tier2`)**
+- `nexus/features/l3/ops.py` + `api/ops.py`: `GET /api/ops/day?date=` (arrivals, arrivals by hour, peak hour, level mix, department load, top flags, language mix, age bands, arrival modes, emergencies, abstains, FCFS vs Nexus emergency median and all-patient p90) and `GET /api/ops/overview` (38 days with split and session, weekday averages, weekday x hour heatmap). Every section carries `source`: `pack`, `pipeline` or `simulation`. `config/features/ops.yaml` (holidays, top flags, age bands).
+- Precompute now writes `ops_visits.meta.json` (data dir + config hash); `load_visits` only trusts a file built from the running settings and otherwise computes the day on demand (gitignored too).
+- `pages/Ops.tsx` + `pages/ops/` (day strip for all 38 days, KPI row, arrivals by hour, level mix, department load, heatmap, flags, languages, age bands, arrival modes; a source chip with a tooltip on every panel), `api/features/l3-ops.ts`, `i18n/features/l3-ops.json` (en/hi/te), `mocks/features/l3-ops.ts`.
+- 25 Aug: 907 arrivals, peak 10:00 with 214; overview: 38 days, Sundays (5) and Independence Day marked; Mon average 1,142, Sun 264.
+
+**Real vs simulated**: arrivals, hours, ages and arrival modes from the pack; levels, departments, flags and languages from our pipeline (stub models on this laptop: no Level 5); the wait KPI from the simulator (2 doctors).
+
+**Known gaps (waiting for the scaffold)**
+- `api/ops.py` is not registered in `create_app` and `/ops` has no route yet: the scaffold adds both (stub files); on merging, keep this branch's `api/ops.py` and `pages/Ops.tsx`.
+- `pages/ops/useOpsT.ts` reads `i18n/features/l3-ops.json` directly; switch to `useT()` once the scaffold merges feature dictionaries. The simulation chip becomes `SimulatedTag` then.
+- Hindi and Telugu text needs a native speaker's proofread.
