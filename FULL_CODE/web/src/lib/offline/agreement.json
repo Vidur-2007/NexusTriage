@@ -1,0 +1,4926 @@
+{
+ "offline_rules": {
+  "rules": [
+   {
+    "id": "A.SPO2_LT_85",
+    "step": "A",
+    "max_level": 1,
+    "vital": "spo2_pct",
+    "op": "<",
+    "value": 85.0,
+    "value_per_year": 0.0,
+    "age_min": null,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "SpO2 {value} < 85 → Level 1",
+    "primer_ref": "Primer 3A"
+   },
+   {
+    "id": "A.SBP_LT_80",
+    "step": "A",
+    "max_level": 1,
+    "vital": "bp_systolic",
+    "op": "<",
+    "value": 80.0,
+    "value_per_year": 0.0,
+    "age_min": 10.0,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Systolic BP {value} < 80 at age ≥ 10 → Level 1",
+    "primer_ref": "Primer 3A"
+   },
+   {
+    "id": "A.SBP_PALS_LT_1M",
+    "step": "A",
+    "max_level": 1,
+    "vital": "bp_systolic",
+    "op": "<",
+    "value": 60.0,
+    "value_per_year": 0.0,
+    "age_min": null,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": 1,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Systolic BP {value} < 60 under 1 month (PALS hypotension) → Level 1",
+    "primer_ref": "Primer 3A (PALS)"
+   },
+   {
+    "id": "A.SBP_PALS_1_12M",
+    "step": "A",
+    "max_level": 1,
+    "vital": "bp_systolic",
+    "op": "<",
+    "value": 70.0,
+    "value_per_year": 0.0,
+    "age_min": null,
+    "age_max": null,
+    "age_min_months": 1,
+    "age_max_months": 12,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Systolic BP {value} < 70 at 1–12 months (PALS hypotension) → Level 1",
+    "primer_ref": "Primer 3A (PALS)"
+   },
+   {
+    "id": "A.SBP_PALS_1_10Y",
+    "step": "A",
+    "max_level": 1,
+    "vital": "bp_systolic",
+    "op": "<",
+    "value": 70.0,
+    "value_per_year": 2.0,
+    "age_min": 1.0,
+    "age_max": 10.0,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Systolic BP {value} < {limit} (70 + 2 × age) at age {age} (PALS hypotension) → Level 1",
+    "primer_ref": "Primer 3A (PALS)"
+   },
+   {
+    "id": "A.HR_LT_60_UNDER_8",
+    "step": "A",
+    "max_level": 1,
+    "vital": "pulse_bpm",
+    "op": "<",
+    "value": 60.0,
+    "value_per_year": 0.0,
+    "age_min": null,
+    "age_max": 8.0,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Heart rate {value} < 60 in a child under 8 → Level 1",
+    "primer_ref": "Primer 3A (PALS)"
+   },
+   {
+    "id": "B.SPO2_LT_92",
+    "step": "B",
+    "max_level": 2,
+    "vital": "spo2_pct",
+    "op": "<",
+    "value": 92.0,
+    "value_per_year": 0.0,
+    "age_min": null,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "SpO2 {value} < 92 → at least Level 2",
+    "primer_ref": "Primer 3B"
+   },
+   {
+    "id": "B.TEMP_LE_35",
+    "step": "B",
+    "max_level": 2,
+    "vital": "temp_c",
+    "op": "<=",
+    "value": 35.0,
+    "value_per_year": 0.0,
+    "age_min": null,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Temperature {value} °C ≤ 35.0 → at least Level 2",
+    "primer_ref": "Primer 3B"
+   },
+   {
+    "id": "B.HR_LT3M_GT_180",
+    "step": "B",
+    "max_level": 2,
+    "vital": "pulse_bpm",
+    "op": ">",
+    "value": 180.0,
+    "value_per_year": 0.0,
+    "age_min": null,
+    "age_max": 0.25,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Heart rate {value} > 180 under 3 months → at least Level 2",
+    "primer_ref": "Primer 3B"
+   },
+   {
+    "id": "B.HR_3M_3Y_GT_160",
+    "step": "B",
+    "max_level": 2,
+    "vital": "pulse_bpm",
+    "op": ">",
+    "value": 160.0,
+    "value_per_year": 0.0,
+    "age_min": 0.25,
+    "age_max": 3.0,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Heart rate {value} > 160 at 3 months–3 years → at least Level 2",
+    "primer_ref": "Primer 3B"
+   },
+   {
+    "id": "B.HR_3_8Y_GT_140",
+    "step": "B",
+    "max_level": 2,
+    "vital": "pulse_bpm",
+    "op": ">",
+    "value": 140.0,
+    "value_per_year": 0.0,
+    "age_min": 3.0,
+    "age_max": 8.0,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Heart rate {value} > 140 at 3–8 years → at least Level 2",
+    "primer_ref": "Primer 3B"
+   },
+   {
+    "id": "B.HR_8_16Y_GT_120",
+    "step": "B",
+    "max_level": 2,
+    "vital": "pulse_bpm",
+    "op": ">",
+    "value": 120.0,
+    "value_per_year": 0.0,
+    "age_min": 8.0,
+    "age_max": 16.0,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Heart rate {value} > 120 at 8–16 years → at least Level 2",
+    "primer_ref": "Primer 3B"
+   },
+   {
+    "id": "B.HR_8_16Y_LE_40",
+    "step": "B",
+    "max_level": 2,
+    "vital": "pulse_bpm",
+    "op": "<=",
+    "value": 40.0,
+    "value_per_year": 0.0,
+    "age_min": 8.0,
+    "age_max": 16.0,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Heart rate {value} ≤ 40 at 8–16 years → at least Level 2",
+    "primer_ref": "Primer 3B"
+   },
+   {
+    "id": "B.HR_ADULT_GE_131",
+    "step": "B",
+    "max_level": 2,
+    "vital": "pulse_bpm",
+    "op": ">=",
+    "value": 131.0,
+    "value_per_year": 0.0,
+    "age_min": 16.0,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Heart rate {value} ≥ 131 (adult) → at least Level 2",
+    "primer_ref": "Primer 3B (NEWS2)"
+   },
+   {
+    "id": "B.HR_ADULT_LE_40",
+    "step": "B",
+    "max_level": 2,
+    "vital": "pulse_bpm",
+    "op": "<=",
+    "value": 40.0,
+    "value_per_year": 0.0,
+    "age_min": 16.0,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Heart rate {value} ≤ 40 (adult) → at least Level 2",
+    "primer_ref": "Primer 3B (NEWS2)"
+   },
+   {
+    "id": "B.SBP_LE_90",
+    "step": "B",
+    "max_level": 2,
+    "vital": "bp_systolic",
+    "op": "<=",
+    "value": 90.0,
+    "value_per_year": 0.0,
+    "age_min": 10.0,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Systolic BP {value} ≤ 90 at age ≥ 10 → at least Level 2",
+    "primer_ref": "Primer 3B"
+   },
+   {
+    "id": "B.SBP_GE_220",
+    "step": "B",
+    "max_level": 2,
+    "vital": "bp_systolic",
+    "op": ">=",
+    "value": 220.0,
+    "value_per_year": 0.0,
+    "age_min": 16.0,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Systolic BP {value} ≥ 220 (adult) → at least Level 2",
+    "primer_ref": "Primer 3B"
+   },
+   {
+    "id": "B.PREG_SBP_GE_160",
+    "step": "B",
+    "max_level": 2,
+    "vital": "bp_systolic",
+    "op": ">=",
+    "value": 160.0,
+    "value_per_year": 0.0,
+    "age_min": null,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": true,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Pregnant, systolic BP {value} ≥ 160 → at least Level 2",
+    "primer_ref": "Primer 3B"
+   },
+   {
+    "id": "B.PREG_DBP_GE_110",
+    "step": "B",
+    "max_level": 2,
+    "vital": "bp_diastolic",
+    "op": ">=",
+    "value": 110.0,
+    "value_per_year": 0.0,
+    "age_min": null,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": true,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Pregnant, diastolic BP {value} ≥ 110 → at least Level 2",
+    "primer_ref": "Primer 3B"
+   },
+   {
+    "id": "B.INFANT_FEVER_GE_38",
+    "step": "B",
+    "max_level": 2,
+    "vital": "temp_c",
+    "op": ">=",
+    "value": 38.0,
+    "value_per_year": 0.0,
+    "age_min": null,
+    "age_max": 0.25,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": "RF_HIGH_FEVER_INFANT",
+    "reason": "Infant under 3 months, temperature {value} °C ≥ 38.0 → at least Level 2",
+    "primer_ref": "Primer 3B / 4"
+   },
+   {
+    "id": "B.INFANT_TEMP_LT_36",
+    "step": "B",
+    "max_level": 2,
+    "vital": "temp_c",
+    "op": "<",
+    "value": 36.0,
+    "value_per_year": 0.0,
+    "age_min": null,
+    "age_max": 0.25,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Infant under 3 months, temperature {value} °C < 36.0 → at least Level 2",
+    "primer_ref": "Primer 3B"
+   },
+   {
+    "id": "B.DOUBT_ESCALATE",
+    "step": "B",
+    "max_level": 2,
+    "vital": "doubt",
+    "op": "in",
+    "value": null,
+    "value_per_year": 0.0,
+    "age_min": null,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Implausible reading may be critical ({sign}) → at least Level 2, re-measure",
+    "primer_ref": "Primer 8"
+   },
+   {
+    "id": "C.SPO2_92_93",
+    "step": "C",
+    "max_level": 3,
+    "vital": "spo2_pct",
+    "op": "between",
+    "value": [
+     92.0,
+     93.0
+    ],
+    "value_per_year": 0.0,
+    "age_min": null,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "SpO2 {value} in 92–93 → at least Level 3",
+    "primer_ref": "Primer 3C"
+   },
+   {
+    "id": "C.TEMP_GE_39_1",
+    "step": "C",
+    "max_level": 3,
+    "vital": "temp_c",
+    "op": ">=",
+    "value": 39.1,
+    "value_per_year": 0.0,
+    "age_min": 0.25,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Temperature {value} °C ≥ 39.1 → at least Level 3",
+    "primer_ref": "Primer 3C"
+   },
+   {
+    "id": "C.HR_ADULT_111_130",
+    "step": "C",
+    "max_level": 3,
+    "vital": "pulse_bpm",
+    "op": "between",
+    "value": [
+     111.0,
+     130.0
+    ],
+    "value_per_year": 0.0,
+    "age_min": 16.0,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Heart rate {value} in 111–130 (adult) → at least Level 3",
+    "primer_ref": "Primer 3C (NEWS2)"
+   },
+   {
+    "id": "C.PREG_SBP_140_159",
+    "step": "C",
+    "max_level": 3,
+    "vital": "bp_systolic",
+    "op": "between",
+    "value": [
+     140.0,
+     159.0
+    ],
+    "value_per_year": 0.0,
+    "age_min": null,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": true,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Pregnant, systolic BP {value} in 140–159 → at least Level 3",
+    "primer_ref": "Primer 3C"
+   },
+   {
+    "id": "C.PREG_DBP_90_109",
+    "step": "C",
+    "max_level": 3,
+    "vital": "bp_diastolic",
+    "op": "between",
+    "value": [
+     90.0,
+     109.0
+    ],
+    "value_per_year": 0.0,
+    "age_min": null,
+    "age_max": null,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": true,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Pregnant, diastolic BP {value} in 90–109 → at least Level 3",
+    "primer_ref": "Primer 3C"
+   },
+   {
+    "id": "D.INFANT_NEVER_L5",
+    "step": "D",
+    "max_level": 4,
+    "vital": "age_only",
+    "op": "in",
+    "value": null,
+    "value_per_year": 0.0,
+    "age_min": null,
+    "age_max": 0.25,
+    "age_min_months": null,
+    "age_max_months": null,
+    "pregnant": null,
+    "requires_flag": null,
+    "emits_flag": null,
+    "reason": "Infant under 3 months ({age}) is never Level 5 → at least Level 4",
+    "primer_ref": "Primer 3D"
+   }
+  ],
+  "vitals": {
+   "bp": {
+    "plausible": [
+     20.0,
+     260.0
+    ],
+    "zero_is_missing": true,
+    "swap_if_systolic_lt_diastolic": true
+   },
+   "pulse_bpm": {
+    "plausible": [
+     25.0,
+     250.0
+    ]
+   },
+   "temp_c": {
+    "plausible": [
+     30.0,
+     45.0
+    ],
+    "fahrenheit": [
+     86.0,
+     113.0
+    ],
+    "decimal_slip_x10": [
+     3.0,
+     4.6
+    ],
+    "decimal_slip_div10": [
+     300.0,
+     460.0
+    ]
+   },
+   "spo2_pct": {
+    "plausible": [
+     50.0,
+     100.0
+    ]
+   },
+   "escalate_on_doubt": [
+    {
+     "vital": "spo2_pct",
+     "raw_range": [
+      5.0,
+      9.99
+     ],
+     "factor": 10.0,
+     "critical_below": 92.0,
+     "note": "SpO2 {raw} looks like {value:.0f} % (decimal slip) -> re-measure"
+    }
+   ]
+  },
+  "escalate_on_doubt": true
+ },
+ "cases": {
+  "A.SPO2_LT_85@84": {
+   "request": {
+    "age_years": 40,
+    "spo2_pct": 84.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "ok",
+      84.0,
+      ""
+     ]
+    },
+    "level": 1,
+    "hits": [
+     [
+      "A.SPO2_LT_85",
+      1,
+      "SpO2 84 < 85 → Level 1"
+     ],
+     [
+      "B.SPO2_LT_92",
+      2,
+      "SpO2 84 < 92 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "A.SPO2_LT_85@85": {
+   "request": {
+    "age_years": 40,
+    "spo2_pct": 85.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "ok",
+      85.0,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.SPO2_LT_92",
+      2,
+      "SpO2 85 < 92 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "A.SPO2_LT_85@86": {
+   "request": {
+    "age_years": 40,
+    "spo2_pct": 86.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "ok",
+      86.0,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.SPO2_LT_92",
+      2,
+      "SpO2 86 < 92 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "A.SBP_LT_80@79": {
+   "request": {
+    "age_years": 10,
+    "bp_systolic": 79.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      79.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 1,
+    "hits": [
+     [
+      "A.SBP_LT_80",
+      1,
+      "Systolic BP 79 < 80 at age ≥ 10 → Level 1"
+     ],
+     [
+      "B.SBP_LE_90",
+      2,
+      "Systolic BP 79 ≤ 90 at age ≥ 10 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "A.SBP_LT_80@80": {
+   "request": {
+    "age_years": 10,
+    "bp_systolic": 80.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      80.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.SBP_LE_90",
+      2,
+      "Systolic BP 80 ≤ 90 at age ≥ 10 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "A.SBP_LT_80@81": {
+   "request": {
+    "age_years": 10,
+    "bp_systolic": 81.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      81.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.SBP_LE_90",
+      2,
+      "Systolic BP 81 ≤ 90 at age ≥ 10 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "A.SBP_PALS_LT_1M@59": {
+   "request": {
+    "age_years": 0,
+    "age_months": 0,
+    "bp_systolic": 59.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      59.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 1,
+    "hits": [
+     [
+      "A.SBP_PALS_LT_1M",
+      1,
+      "Systolic BP 59 < 60 under 1 month (PALS hypotension) → Level 1"
+     ],
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (0 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "A.SBP_PALS_LT_1M@60": {
+   "request": {
+    "age_years": 0,
+    "age_months": 0,
+    "bp_systolic": 60.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      60.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 4,
+    "hits": [
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (0 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "A.SBP_PALS_LT_1M@61": {
+   "request": {
+    "age_years": 0,
+    "age_months": 0,
+    "bp_systolic": 61.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      61.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 4,
+    "hits": [
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (0 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "A.SBP_PALS_1_12M@69": {
+   "request": {
+    "age_years": 0,
+    "age_months": 1,
+    "bp_systolic": 69.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      69.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 1,
+    "hits": [
+     [
+      "A.SBP_PALS_1_12M",
+      1,
+      "Systolic BP 69 < 70 at 1–12 months (PALS hypotension) → Level 1"
+     ],
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (1 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "A.SBP_PALS_1_12M@70": {
+   "request": {
+    "age_years": 0,
+    "age_months": 1,
+    "bp_systolic": 70.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      70.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 4,
+    "hits": [
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (1 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "A.SBP_PALS_1_12M@71": {
+   "request": {
+    "age_years": 0,
+    "age_months": 1,
+    "bp_systolic": 71.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      71.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 4,
+    "hits": [
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (1 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "A.SBP_PALS_1_10Y@71": {
+   "request": {
+    "age_years": 1,
+    "bp_systolic": 71.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      71.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 1,
+    "hits": [
+     [
+      "A.SBP_PALS_1_10Y",
+      1,
+      "Systolic BP 71 < 72 (70 + 2 × age) at age 1 (PALS hypotension) → Level 1"
+     ]
+    ]
+   }
+  },
+  "A.SBP_PALS_1_10Y@72": {
+   "request": {
+    "age_years": 1,
+    "bp_systolic": 72.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      72.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "A.SBP_PALS_1_10Y@73": {
+   "request": {
+    "age_years": 1,
+    "bp_systolic": 73.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      73.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "A.HR_LT_60_UNDER_8@59": {
+   "request": {
+    "age_years": 7,
+    "pulse_bpm": 59.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      59.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 1,
+    "hits": [
+     [
+      "A.HR_LT_60_UNDER_8",
+      1,
+      "Heart rate 59 < 60 in a child under 8 → Level 1"
+     ]
+    ]
+   }
+  },
+  "A.HR_LT_60_UNDER_8@60": {
+   "request": {
+    "age_years": 7,
+    "pulse_bpm": 60.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      60.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "A.HR_LT_60_UNDER_8@61": {
+   "request": {
+    "age_years": 7,
+    "pulse_bpm": 61.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      61.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "B.SPO2_LT_92@91": {
+   "request": {
+    "age_years": 40,
+    "spo2_pct": 91.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "ok",
+      91.0,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.SPO2_LT_92",
+      2,
+      "SpO2 91 < 92 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.SPO2_LT_92@92": {
+   "request": {
+    "age_years": 40,
+    "spo2_pct": 92.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "ok",
+      92.0,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.SPO2_92_93",
+      3,
+      "SpO2 92 in 92–93 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "B.SPO2_LT_92@93": {
+   "request": {
+    "age_years": 40,
+    "spo2_pct": 93.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "ok",
+      93.0,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.SPO2_92_93",
+      3,
+      "SpO2 93 in 92–93 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "B.TEMP_LE_35@34.9": {
+   "request": {
+    "age_years": 40,
+    "temp_c": 34.9
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "ok",
+      34.9,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.TEMP_LE_35",
+      2,
+      "Temperature 34.9 °C ≤ 35.0 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.TEMP_LE_35@35": {
+   "request": {
+    "age_years": 40,
+    "temp_c": 35.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "ok",
+      35.0,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.TEMP_LE_35",
+      2,
+      "Temperature 35 °C ≤ 35.0 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.TEMP_LE_35@35.1": {
+   "request": {
+    "age_years": 40,
+    "temp_c": 35.1
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "ok",
+      35.1,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "B.HR_LT3M_GT_180@179": {
+   "request": {
+    "age_years": 0,
+    "age_months": 1,
+    "pulse_bpm": 179.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      179.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 4,
+    "hits": [
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (1 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "B.HR_LT3M_GT_180@180": {
+   "request": {
+    "age_years": 0,
+    "age_months": 1,
+    "pulse_bpm": 180.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      180.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 4,
+    "hits": [
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (1 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "B.HR_LT3M_GT_180@181": {
+   "request": {
+    "age_years": 0,
+    "age_months": 1,
+    "pulse_bpm": 181.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      181.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.HR_LT3M_GT_180",
+      2,
+      "Heart rate 181 > 180 under 3 months → at least Level 2"
+     ],
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (1 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "B.HR_3M_3Y_GT_160@159": {
+   "request": {
+    "age_years": 1,
+    "pulse_bpm": 159.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      159.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "B.HR_3M_3Y_GT_160@160": {
+   "request": {
+    "age_years": 1,
+    "pulse_bpm": 160.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      160.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "B.HR_3M_3Y_GT_160@161": {
+   "request": {
+    "age_years": 1,
+    "pulse_bpm": 161.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      161.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.HR_3M_3Y_GT_160",
+      2,
+      "Heart rate 161 > 160 at 3 months–3 years → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.HR_3_8Y_GT_140@139": {
+   "request": {
+    "age_years": 3,
+    "pulse_bpm": 139.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      139.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "B.HR_3_8Y_GT_140@140": {
+   "request": {
+    "age_years": 3,
+    "pulse_bpm": 140.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      140.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "B.HR_3_8Y_GT_140@141": {
+   "request": {
+    "age_years": 3,
+    "pulse_bpm": 141.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      141.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.HR_3_8Y_GT_140",
+      2,
+      "Heart rate 141 > 140 at 3–8 years → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.HR_8_16Y_GT_120@119": {
+   "request": {
+    "age_years": 8,
+    "pulse_bpm": 119.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      119.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "B.HR_8_16Y_GT_120@120": {
+   "request": {
+    "age_years": 8,
+    "pulse_bpm": 120.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      120.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "B.HR_8_16Y_GT_120@121": {
+   "request": {
+    "age_years": 8,
+    "pulse_bpm": 121.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      121.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.HR_8_16Y_GT_120",
+      2,
+      "Heart rate 121 > 120 at 8–16 years → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.HR_8_16Y_LE_40@39": {
+   "request": {
+    "age_years": 8,
+    "pulse_bpm": 39.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      39.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.HR_8_16Y_LE_40",
+      2,
+      "Heart rate 39 ≤ 40 at 8–16 years → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.HR_8_16Y_LE_40@40": {
+   "request": {
+    "age_years": 8,
+    "pulse_bpm": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.HR_8_16Y_LE_40",
+      2,
+      "Heart rate 40 ≤ 40 at 8–16 years → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.HR_8_16Y_LE_40@41": {
+   "request": {
+    "age_years": 8,
+    "pulse_bpm": 41.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      41.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "B.HR_ADULT_GE_131@130": {
+   "request": {
+    "age_years": 16,
+    "pulse_bpm": 130.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      130.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.HR_ADULT_111_130",
+      3,
+      "Heart rate 130 in 111–130 (adult) → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "B.HR_ADULT_GE_131@131": {
+   "request": {
+    "age_years": 16,
+    "pulse_bpm": 131.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      131.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.HR_ADULT_GE_131",
+      2,
+      "Heart rate 131 ≥ 131 (adult) → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.HR_ADULT_GE_131@132": {
+   "request": {
+    "age_years": 16,
+    "pulse_bpm": 132.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      132.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.HR_ADULT_GE_131",
+      2,
+      "Heart rate 132 ≥ 131 (adult) → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.HR_ADULT_LE_40@39": {
+   "request": {
+    "age_years": 16,
+    "pulse_bpm": 39.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      39.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.HR_ADULT_LE_40",
+      2,
+      "Heart rate 39 ≤ 40 (adult) → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.HR_ADULT_LE_40@40": {
+   "request": {
+    "age_years": 16,
+    "pulse_bpm": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.HR_ADULT_LE_40",
+      2,
+      "Heart rate 40 ≤ 40 (adult) → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.HR_ADULT_LE_40@41": {
+   "request": {
+    "age_years": 16,
+    "pulse_bpm": 41.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      41.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "B.SBP_LE_90@89": {
+   "request": {
+    "age_years": 10,
+    "bp_systolic": 89.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      89.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.SBP_LE_90",
+      2,
+      "Systolic BP 89 ≤ 90 at age ≥ 10 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.SBP_LE_90@90": {
+   "request": {
+    "age_years": 10,
+    "bp_systolic": 90.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      90.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.SBP_LE_90",
+      2,
+      "Systolic BP 90 ≤ 90 at age ≥ 10 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.SBP_LE_90@91": {
+   "request": {
+    "age_years": 10,
+    "bp_systolic": 91.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      91.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "B.SBP_GE_220@219": {
+   "request": {
+    "age_years": 16,
+    "bp_systolic": 219.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      219.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "B.SBP_GE_220@220": {
+   "request": {
+    "age_years": 16,
+    "bp_systolic": 220.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      220.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.SBP_GE_220",
+      2,
+      "Systolic BP 220 ≥ 220 (adult) → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.SBP_GE_220@221": {
+   "request": {
+    "age_years": 16,
+    "bp_systolic": 221.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      221.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.SBP_GE_220",
+      2,
+      "Systolic BP 221 ≥ 220 (adult) → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.PREG_SBP_GE_160@159": {
+   "request": {
+    "age_years": 40,
+    "pregnant": "Y",
+    "bp_systolic": 159.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      159.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.PREG_SBP_140_159",
+      3,
+      "Pregnant, systolic BP 159 in 140–159 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "B.PREG_SBP_GE_160@160": {
+   "request": {
+    "age_years": 40,
+    "pregnant": "Y",
+    "bp_systolic": 160.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      160.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.PREG_SBP_GE_160",
+      2,
+      "Pregnant, systolic BP 160 ≥ 160 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.PREG_SBP_GE_160@161": {
+   "request": {
+    "age_years": 40,
+    "pregnant": "Y",
+    "bp_systolic": 161.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      161.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.PREG_SBP_GE_160",
+      2,
+      "Pregnant, systolic BP 161 ≥ 160 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "B.PREG_DBP_GE_110@109": {
+   "request": {
+    "age_years": 40,
+    "pregnant": "Y",
+    "bp_diastolic": 109.0,
+    "bp_systolic": 150.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      150.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      109.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.PREG_SBP_140_159",
+      3,
+      "Pregnant, systolic BP 150 in 140–159 → at least Level 3"
+     ],
+     [
+      "C.PREG_DBP_90_109",
+      3,
+      "Pregnant, diastolic BP 109 in 90–109 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "B.PREG_DBP_GE_110@110": {
+   "request": {
+    "age_years": 40,
+    "pregnant": "Y",
+    "bp_diastolic": 110.0,
+    "bp_systolic": 150.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      150.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      110.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.PREG_DBP_GE_110",
+      2,
+      "Pregnant, diastolic BP 110 ≥ 110 → at least Level 2"
+     ],
+     [
+      "C.PREG_SBP_140_159",
+      3,
+      "Pregnant, systolic BP 150 in 140–159 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "B.PREG_DBP_GE_110@111": {
+   "request": {
+    "age_years": 40,
+    "pregnant": "Y",
+    "bp_diastolic": 111.0,
+    "bp_systolic": 150.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      150.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      111.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.PREG_DBP_GE_110",
+      2,
+      "Pregnant, diastolic BP 111 ≥ 110 → at least Level 2"
+     ],
+     [
+      "C.PREG_SBP_140_159",
+      3,
+      "Pregnant, systolic BP 150 in 140–159 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "B.INFANT_FEVER_GE_38@37.9": {
+   "request": {
+    "age_years": 0,
+    "age_months": 1,
+    "temp_c": 37.9
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "ok",
+      37.9,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 4,
+    "hits": [
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (1 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "B.INFANT_FEVER_GE_38@38": {
+   "request": {
+    "age_years": 0,
+    "age_months": 1,
+    "temp_c": 38.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "ok",
+      38.0,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.INFANT_FEVER_GE_38",
+      2,
+      "Infant under 3 months, temperature 38 °C ≥ 38.0 → at least Level 2"
+     ],
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (1 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "B.INFANT_FEVER_GE_38@38.1": {
+   "request": {
+    "age_years": 0,
+    "age_months": 1,
+    "temp_c": 38.1
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "ok",
+      38.1,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.INFANT_FEVER_GE_38",
+      2,
+      "Infant under 3 months, temperature 38.1 °C ≥ 38.0 → at least Level 2"
+     ],
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (1 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "B.INFANT_TEMP_LT_36@35.9": {
+   "request": {
+    "age_years": 0,
+    "age_months": 1,
+    "temp_c": 35.9
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "ok",
+      35.9,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.INFANT_TEMP_LT_36",
+      2,
+      "Infant under 3 months, temperature 35.9 °C < 36.0 → at least Level 2"
+     ],
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (1 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "B.INFANT_TEMP_LT_36@36": {
+   "request": {
+    "age_years": 0,
+    "age_months": 1,
+    "temp_c": 36.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "ok",
+      36.0,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 4,
+    "hits": [
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (1 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "B.INFANT_TEMP_LT_36@36.1": {
+   "request": {
+    "age_years": 0,
+    "age_months": 1,
+    "temp_c": 36.1
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "ok",
+      36.1,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 4,
+    "hits": [
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (1 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "C.SPO2_92_93@91": {
+   "request": {
+    "age_years": 40,
+    "spo2_pct": 91.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "ok",
+      91.0,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.SPO2_LT_92",
+      2,
+      "SpO2 91 < 92 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "C.SPO2_92_93@92": {
+   "request": {
+    "age_years": 40,
+    "spo2_pct": 92.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "ok",
+      92.0,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.SPO2_92_93",
+      3,
+      "SpO2 92 in 92–93 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "C.SPO2_92_93@93": {
+   "request": {
+    "age_years": 40,
+    "spo2_pct": 93.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "ok",
+      93.0,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.SPO2_92_93",
+      3,
+      "SpO2 93 in 92–93 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "C.SPO2_92_93@94": {
+   "request": {
+    "age_years": 40,
+    "spo2_pct": 94.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "ok",
+      94.0,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "C.TEMP_GE_39_1@39": {
+   "request": {
+    "age_years": 1,
+    "temp_c": 39.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "ok",
+      39.0,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "C.TEMP_GE_39_1@39.1": {
+   "request": {
+    "age_years": 1,
+    "temp_c": 39.1
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "ok",
+      39.1,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.TEMP_GE_39_1",
+      3,
+      "Temperature 39.1 °C ≥ 39.1 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "C.TEMP_GE_39_1@39.2": {
+   "request": {
+    "age_years": 1,
+    "temp_c": 39.2
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "ok",
+      39.2,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.TEMP_GE_39_1",
+      3,
+      "Temperature 39.2 °C ≥ 39.1 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "C.HR_ADULT_111_130@110": {
+   "request": {
+    "age_years": 16,
+    "pulse_bpm": 110.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      110.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "C.HR_ADULT_111_130@111": {
+   "request": {
+    "age_years": 16,
+    "pulse_bpm": 111.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      111.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.HR_ADULT_111_130",
+      3,
+      "Heart rate 111 in 111–130 (adult) → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "C.HR_ADULT_111_130@130": {
+   "request": {
+    "age_years": 16,
+    "pulse_bpm": 130.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      130.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.HR_ADULT_111_130",
+      3,
+      "Heart rate 130 in 111–130 (adult) → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "C.HR_ADULT_111_130@131": {
+   "request": {
+    "age_years": 16,
+    "pulse_bpm": 131.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      131.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.HR_ADULT_GE_131",
+      2,
+      "Heart rate 131 ≥ 131 (adult) → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "C.PREG_SBP_140_159@139": {
+   "request": {
+    "age_years": 40,
+    "pregnant": "Y",
+    "bp_systolic": 139.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      139.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "C.PREG_SBP_140_159@140": {
+   "request": {
+    "age_years": 40,
+    "pregnant": "Y",
+    "bp_systolic": 140.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      140.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.PREG_SBP_140_159",
+      3,
+      "Pregnant, systolic BP 140 in 140–159 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "C.PREG_SBP_140_159@159": {
+   "request": {
+    "age_years": 40,
+    "pregnant": "Y",
+    "bp_systolic": 159.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      159.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.PREG_SBP_140_159",
+      3,
+      "Pregnant, systolic BP 159 in 140–159 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "C.PREG_SBP_140_159@160": {
+   "request": {
+    "age_years": 40,
+    "pregnant": "Y",
+    "bp_systolic": 160.0,
+    "bp_diastolic": 40.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      160.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.PREG_SBP_GE_160",
+      2,
+      "Pregnant, systolic BP 160 ≥ 160 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "C.PREG_DBP_90_109@89": {
+   "request": {
+    "age_years": 40,
+    "pregnant": "Y",
+    "bp_diastolic": 89.0,
+    "bp_systolic": 150.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      150.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      89.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.PREG_SBP_140_159",
+      3,
+      "Pregnant, systolic BP 150 in 140–159 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "C.PREG_DBP_90_109@90": {
+   "request": {
+    "age_years": 40,
+    "pregnant": "Y",
+    "bp_diastolic": 90.0,
+    "bp_systolic": 150.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      150.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      90.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.PREG_SBP_140_159",
+      3,
+      "Pregnant, systolic BP 150 in 140–159 → at least Level 3"
+     ],
+     [
+      "C.PREG_DBP_90_109",
+      3,
+      "Pregnant, diastolic BP 90 in 90–109 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "C.PREG_DBP_90_109@109": {
+   "request": {
+    "age_years": 40,
+    "pregnant": "Y",
+    "bp_diastolic": 109.0,
+    "bp_systolic": 150.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      150.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      109.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.PREG_SBP_140_159",
+      3,
+      "Pregnant, systolic BP 150 in 140–159 → at least Level 3"
+     ],
+     [
+      "C.PREG_DBP_90_109",
+      3,
+      "Pregnant, diastolic BP 109 in 90–109 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "C.PREG_DBP_90_109@110": {
+   "request": {
+    "age_years": 40,
+    "pregnant": "Y",
+    "bp_diastolic": 110.0,
+    "bp_systolic": 150.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      150.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      110.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.PREG_DBP_GE_110",
+      2,
+      "Pregnant, diastolic BP 110 ≥ 110 → at least Level 2"
+     ],
+     [
+      "C.PREG_SBP_140_159",
+      3,
+      "Pregnant, systolic BP 150 in 140–159 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "infant_never_l5": {
+   "request": {
+    "age_years": 0,
+    "age_months": 2
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 4,
+    "hits": [
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (2 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "doubt_spo2_8_8": {
+   "request": {
+    "age_years": 40,
+    "spo2_pct": 8.8
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "implausible",
+      null,
+      "8.8 % outside 50–100: re-measure"
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.DOUBT_ESCALATE",
+      2,
+      "Implausible reading may be critical (SpO2 8.8 looks like 88 % (decimal slip) -> re-measure) → at least Level 2, re-measure"
+     ]
+    ]
+   }
+  },
+  "temp_f_102": {
+   "request": {
+    "age_years": 30,
+    "temp_c": 102.0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "recovered",
+      38.9,
+      "102 read as °F → 38.9 °C"
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "temp_slip_3_95": {
+   "request": {
+    "age_years": 30,
+    "temp_c": 3.95
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "recovered",
+      39.5,
+      "3.95 decimal slip ×10 → 39.5 °C"
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.TEMP_GE_39_1",
+      3,
+      "Temperature 39.5 °C ≥ 39.1 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "temp_slip_392": {
+   "request": {
+    "age_years": 30,
+    "temp_c": 392
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "recovered",
+      39.2,
+      "392 decimal slip ÷10 → 39.2 °C"
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 3,
+    "hits": [
+     [
+      "C.TEMP_GE_39_1",
+      3,
+      "Temperature 39.2 °C ≥ 39.1 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "temp_nonsense": {
+   "request": {
+    "age_years": 30,
+    "temp_c": 70
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "implausible",
+      null,
+      "70 is not a believable temperature: re-measure"
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "bp_swapped": {
+   "request": {
+    "age_years": 50,
+    "bp_systolic": 60,
+    "bp_diastolic": 120
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "recovered",
+      120.0,
+      "swapped 60/120 → 120/60"
+     ],
+     "bp_diastolic": [
+      "recovered",
+      60.0,
+      "swapped 60/120 → 120/60"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "bp_half_blank": {
+   "request": {
+    "age_years": 50,
+    "bp_systolic": 70
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "bp_implausible": {
+   "request": {
+    "age_years": 50,
+    "bp_systolic": 300,
+    "bp_diastolic": 80
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "implausible",
+      null,
+      "300 mmHg outside 20–260: re-measure"
+     ],
+     "bp_diastolic": [
+      "ok",
+      80.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "pulse_zero": {
+   "request": {
+    "age_years": 50,
+    "pulse_bpm": 0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "implausible",
+      null,
+      "0 bpm outside 25–250: re-measure"
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "all_normal": {
+   "request": {
+    "age_years": 35,
+    "bp_systolic": 120,
+    "bp_diastolic": 80,
+    "pulse_bpm": 80,
+    "temp_c": 36.8,
+    "spo2_pct": 98
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      120.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      80.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "ok",
+      80.0,
+      ""
+     ],
+     "temp_c": [
+      "ok",
+      36.8,
+      ""
+     ],
+     "spo2_pct": [
+      "ok",
+      98.0,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "everything_bad": {
+   "request": {
+    "age_years": 70,
+    "bp_systolic": 70,
+    "bp_diastolic": 40,
+    "pulse_bpm": 150,
+    "temp_c": 40.2,
+    "spo2_pct": 82
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      70.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      40.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "ok",
+      150.0,
+      ""
+     ],
+     "temp_c": [
+      "ok",
+      40.2,
+      ""
+     ],
+     "spo2_pct": [
+      "ok",
+      82.0,
+      ""
+     ]
+    },
+    "level": 1,
+    "hits": [
+     [
+      "A.SPO2_LT_85",
+      1,
+      "SpO2 82 < 85 → Level 1"
+     ],
+     [
+      "A.SBP_LT_80",
+      1,
+      "Systolic BP 70 < 80 at age ≥ 10 → Level 1"
+     ],
+     [
+      "B.SPO2_LT_92",
+      2,
+      "SpO2 82 < 92 → at least Level 2"
+     ],
+     [
+      "B.HR_ADULT_GE_131",
+      2,
+      "Heart rate 150 ≥ 131 (adult) → at least Level 2"
+     ],
+     [
+      "B.SBP_LE_90",
+      2,
+      "Systolic BP 70 ≤ 90 at age ≥ 10 → at least Level 2"
+     ],
+     [
+      "C.TEMP_GE_39_1",
+      3,
+      "Temperature 40.2 °C ≥ 39.1 → at least Level 3"
+     ]
+    ]
+   }
+  },
+  "pregnant_bp": {
+   "request": {
+    "age_years": 28,
+    "pregnant": "Y",
+    "bp_systolic": 165,
+    "bp_diastolic": 112
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "ok",
+      165.0,
+      ""
+     ],
+     "bp_diastolic": [
+      "ok",
+      112.0,
+      ""
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.PREG_SBP_GE_160",
+      2,
+      "Pregnant, systolic BP 165 ≥ 160 → at least Level 2"
+     ],
+     [
+      "B.PREG_DBP_GE_110",
+      2,
+      "Pregnant, diastolic BP 112 ≥ 110 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "child_3_pulse": {
+   "request": {
+    "age_years": 3,
+    "pulse_bpm": 175
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "ok",
+      175.0,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.HR_3_8Y_GT_140",
+      2,
+      "Heart rate 175 > 140 at 3–8 years → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "fixture:spo2_88": {
+   "request": {
+    "age_years": 40,
+    "spo2_pct": 88
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "ok",
+      88.0,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.SPO2_LT_92",
+      2,
+      "SpO2 88 < 92 → at least Level 2"
+     ]
+    ]
+   }
+  },
+  "fixture:bp_0_0": {
+   "request": {
+    "age_years": 40,
+    "bp_systolic": 0,
+    "bp_diastolic": 0
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "fixture:temp_101_3": {
+   "request": {
+    "age_years": 40,
+    "temp_c": 101.3
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "recovered",
+      38.5,
+      "101.3 read as °F → 38.5 °C"
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  },
+  "fixture:infant_2m_38_4": {
+   "request": {
+    "age_years": 0,
+    "age_months": 2,
+    "temp_c": 38.4
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "missing",
+      null,
+      ""
+     ],
+     "temp_c": [
+      "ok",
+      38.4,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 2,
+    "hits": [
+     [
+      "B.INFANT_FEVER_GE_38",
+      2,
+      "Infant under 3 months, temperature 38.4 °C ≥ 38.0 → at least Level 2"
+     ],
+     [
+      "D.INFANT_NEVER_L5",
+      4,
+      "Infant under 3 months (2 months) is never Level 5 → at least Level 4"
+     ]
+    ]
+   }
+  },
+  "fixture:pulse_722": {
+   "request": {
+    "age_years": 40,
+    "pulse_bpm": 722
+   },
+   "expect": {
+    "readings": {
+     "bp_systolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "bp_diastolic": [
+      "missing",
+      null,
+      "BP not measured (blank or 0)"
+     ],
+     "pulse_bpm": [
+      "implausible",
+      null,
+      "722 bpm outside 25–250: re-measure"
+     ],
+     "temp_c": [
+      "missing",
+      null,
+      ""
+     ],
+     "spo2_pct": [
+      "missing",
+      null,
+      ""
+     ]
+    },
+    "level": 5,
+    "hits": []
+   }
+  }
+ }
+}

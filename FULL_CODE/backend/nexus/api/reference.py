@@ -19,6 +19,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
 from nexus.config import get_settings
+from nexus.features.l1.offline import offline_rules
 from nexus.features.l1.risk import Bands, vital_bands
 from nexus.llm.qa import _sections
 
@@ -133,3 +134,12 @@ def bands(
     pregnant: bool = False,
 ) -> dict[str, Bands]:
     return vital_bands(age_years, age_months, pregnant, get_settings())
+
+
+@router.get(
+    "/reference/offline-rules",
+    summary="The vital-only rules, cleaning settings and doubt policy in machine form, for the offline cache (F29)",
+    description="GET /api/rules gives the rules in words; this is what the console's TypeScript rule check runs.",
+)
+def offline() -> dict[str, Any]:
+    return offline_rules(get_settings())

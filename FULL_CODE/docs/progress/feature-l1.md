@@ -324,3 +324,44 @@ All 57 rows now fire what they should; the table is in the commit report.
 - The existing IntakeForm and scan tests now render inside a QueryClientProvider, and the bands request is mocked so they still assert that nothing is sent.
 
 **Known gaps:** the mock API keeps no triage history, so the deterioration block only appears with the real backend. The bands draw the rules, so a vital with no rule at an age (diastolic, unless pregnant) has no bar.
+
+## Phase 9: F29 offline fallback, outbox and autosave; F40 ambulance pre-alert (18 Dec, branch `feat/l1-tier4`)
+
+**F29:**
+- **Cache:** `web/src/lib/offline/` keeps three responses in IndexedDB while the server answers: `GET /api/rules`, `GET /api/config`, and a new read-only `GET /api/reference/offline-rules`. The overlay refreshes them every 10 minutes.
+  - The new endpoint is needed because `/api/rules` gives the rules in words, with no numbers. It serves the vital and age rules in machine form (steps A–D, without `red_flag`, `text_sign` or `requires_flag` rules), the `vitals.yaml` cleaning settings and `policy.escalate_on_doubt`.
+- **TypeScript port** (`lib/offline/rules.ts`): it mirrors `nexus/vitals.py` (BP zero and swap, °F and decimal slips, plausibility, doubt) and the vital part of `nexus/rules.py`, down to the reason strings. It never runs the models or reads the complaint.
+- **Agreement:** `python -m nexus.features.l1.offline` writes `lib/offline/agreement.json` with 101 cases:
+  - values just under, at and just over every vital rule;
+  - temperature slips, BP oddities and doubt cases;
+  - all 5 `mocks/fixtures/rules_test.json` cases.
+
+  The backend test posts every case to `POST /api/rules/test` and requires the same readings, level and hits. The vitest runs the port on the same cases, plus the 5 fixture responses directly. All agree. If someone edits `rules.yaml`, the backend test fails and names the command to rerun.
+- **Console fallback:** when `/api/triage` fails and a `/api/health` probe also fails, the card reads "Server offline: rule check only. Level at least N. Full triage when back online." It lists the rules that fired and saves the form to the outbox with its entry time as `arrival_ts`.
+- **Outbox:** the overlay chip (bottom left) shows how many forms wait. When health is back it sends them in entry order and toasts each result.
+  - A 4xx refusal is reported and dropped; any other failure stops the run and keeps the rest.
+  - The chip is a separate overlay because `OfflineBanner.tsx` is not L1's file.
+- **Autosave:** every form change goes to localStorage, and on the next load the console asks "Restore unsaved form?". Not asked for `?load=` or `?prealert=`; cleared after a triage, after an offline save, or on Clear.
+
+**F40:**
+- **API** (`api/prealert.py`): `POST /api/prealerts` creates a `feature_records(kind=prealert)` row, publishes `prealert.created` and is audited as `prealert_create`. `GET /api/prealerts` lists the soonest ETA first (`status=en_route|all`); `GET /api/prealerts/{id}` returns one.
+- **Arrival:** `POST /api/prealerts/{id}/arrived` is idempotent and audited once as `prealert_arrived`.
+- **`pages/Prealert.tsx`:** the form (ETA, age, sex, what happened, vitals if known, a "Demo pre-alert" box ticked by default) and the on-the-way list with countdowns.
+- **Overlay banner:** "Ambulance in 8 min: 45 M, road accident" counts down on the server's clock and carries the Simulated pill.
+- **Start triage:** marks the pre-alert arrived, then opens `/console?prealert=<id>` with the form filled, arrival mode `ambulance-referred`, as a new visit.
+
+**Live test** (real backend and models, headless Chrome, ports 8765/5174):
+1. The console cached all three responses.
+2. I killed my API process and triaged a man of 40, walk-in, SpO2 88, pulse 124. The card read "Level at least 2" with B.SPO2_LT_92 and C.HR_ADULT_111_130, and the chip showed 1 form waiting.
+3. Autosave worked while offline: reload → "Restore unsaved form?" → Restore brought back the values.
+4. I restarted the API. The outbox emptied 16 s later with the toast "Sent offline form OPD-G1WIE1UB: Level 2 (offline floor 2)". The queue row kept the offline entry time.
+5. Pre-alert: the page and the banner showed "Ambulance in 8 min: 45 M, road accident, head injury" with the Simulated pill. **Start triage** filled the console (45, SpO2 93, pulse 118, ambulance-referred), which triaged to Level 2 (RF_TRAUMA_MAJOR). The audit has `prealert_create` and `prealert_arrived`, each marked [simulated].
+
+No page errors.
+
+**Tests:**
+- Backend (5): the rule set is vital-only; the agreement file matches `POST /api/rules/test`; every fixture case is included; pre-alert create, list, arrive and audit; validation and 404.
+- Web: 107 agreement checks, plus 6 tests for outbox order, refusal and stop, autosave restore and discard, the console with no server, pre-alert form mapping, and the banner countdown with Start triage.
+- Totals: web 232 pass. Backend 929 pass, with `tests/scan/test_phrases.py` deselected (its 4 known failures happen only with the real models). The CI-like features run is 114 passed, 3 skipped.
+
+**Merge:** `git fetch && git merge origin/main` changed nothing, because main is still f4c5a79. #12, #17 and #19 are not merged yet.

@@ -12,6 +12,7 @@ import { useLabels } from '@/i18n/labels'
 import { useUi } from '@/store/ui'
 import { cleanVitals, VITAL_LABELS } from '@/lib/vitals'
 import { hasRule, useVitalBands, type BandVital } from '@/api/features/l1-risk'
+import { clearSaved, loadSaved, saveForm, type Saved } from '@/lib/offline/autosave'
 import { PregnancyPrompts } from './PregnancyPrompts'
 import { VoiceButton } from './VoiceButton'
 import { ZoneBar } from './ZoneBar'
@@ -121,6 +122,24 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
 
   useEffect(() => setFocus('age_years'), [setFocus])
 
+  // F29 autosave: every change goes to localStorage; on load, offer to restore (not when the URL loads a
+  // stored visit or a pre-alert). Nothing is saved until the offer is answered.
+  const [saved, setSaved] = useState<Saved | null>(() => (/[?&](load|prealert)=/.test(window.location.search) ? null : loadSaved()))
+  const allValues = useWatch({ control })
+  useEffect(() => {
+    if (saved) return
+    const timer = setTimeout(() => saveForm(allValues as IntakeInput), 250)
+    return () => clearTimeout(timer)
+  }, [allValues, saved])
+  const restore = () => {
+    if (saved) load(saved.values)
+    setSaved(null)
+  }
+  const discard = () => {
+    clearSaved()
+    setSaved(null)
+  }
+
   const { t, vital } = useLabels()
   const lang = useUi((s) => s.lang)
   const complaint = useWatch({ control, name: 'chief_complaint' })
@@ -140,6 +159,13 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
       aria-label="Intake form"
       className="space-y-5"
     >
+      {saved && (
+        <div role="alert" data-restore className="flex flex-wrap items-center gap-2 rounded-lg border border-accent/50 bg-accent/10 px-3 py-2 text-sm">
+          <span className="mr-auto">{t('f.offline.restore', { time: new Date(saved.saved_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })}</span>
+          <Button size="sm" variant="primary" onClick={restore}>{t('f.offline.restoreYes')}</Button>
+          <Button size="sm" variant="ghost" onClick={discard}>{t('f.offline.restoreNo')}</Button>
+        </div>
+      )}
       <fieldset className="grid grid-cols-[1fr_1fr] gap-3">
         <legend className="sr-only">{t('form.patient')}</legend>
         <div>
