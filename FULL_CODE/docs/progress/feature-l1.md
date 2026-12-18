@@ -129,3 +129,24 @@
 - **Live journey vs simulation:** the live replay's called and seen times come from real clicks, not the simulation, so they are a different measure from minutes saved.
 - **Language label:** the pipeline labels some Hinglish as "English" (`text.language`, Part C).
 - **Hindi and Telugu** strings need proofreading.
+
+## Phase 3: tier 1 wrap-up and PR (18 Dec, branch `feat/l1-tier1`)
+
+- `git merge origin/main`: already up to date. PR #12 (scaffold) is not merged yet, so this branch still carries the scaffold commits. Merge #12 first; then this PR's diff is tier 1 only.
+- Checks:
+  - **Backend:** ruff, format and mypy clean; 876 passed. The 4 known failures in `tests/scan/test_phrases.py` fail only when real model binaries are installed; CI has none.
+  - **Web:** lint, typecheck, 89 tests and the build pass.
+- **Walk-through of demo spine steps 2 and 4** on the real backend: headless Chrome (Playwright) driving `vite --mode real`, 25 Aug replayed at 60× from the Queue page.
+  - **Step 2 was broken; fixed.** The chest-pain case typed in on the console during the replay got its alert timed on the replayed clock. It escalated within 2 real seconds and the simulated responder acknowledged it, so the presenter never got to click.
+    - Rule now: an alert whose visit did not arrive on the queue clock's day (a live patient typed in during a replay) counts down in wall-clock seconds and is never auto-acknowledged. This is the rule F3's journey already uses.
+    - Changed in `features/l1/alerts.py` (`time_for`) and `api/alerts.py`, with a test.
+    - After the fix: "Escalates in 2:00", still 1:57 four seconds later, acknowledged by the nurse click after 4.2 s (`simulated: false`), audited.
+  - **Step 2, the rest:** Level 2, Emergency/Casualty, RF_CHEST_PAIN_CARDIAC; the handover copied seven lines; the Journey link opened the live visit's timeline with "no comparison" and its reason.
+  - **Step 4:** the board listed 34–50 cases. `OPD-LECPT6RK`: "Seen 37 min earlier than first-come-first-served" (FCFS 11:00:09 from the pack, Nexus 10:23:09 simulated). Journey through to seen; Replay animated 1 → 6 steps; the "not yet seen" filter and the queue-row Journey links work. No browser console errors.
+  - **Display fix:** the timeline's "+N s" gaps were computed from minutes rounded to 0.1, so 4 s showed as "+6 s". They now come from the timestamps.
+- **Still not working in the demo spine:**
+  - The token display call in step 2 needs F6, which is L2's.
+  - The doctor view's "call next" in step 3 is L2's (F17). Here, call and seen were sent through the API.
+  - The live chest-pain case can't show minutes saved: its pack day is 12 Aug, and it was typed in live. The demo script uses a replayed emergency (`OPD-LECPT6RK`) for the card.
+- `docs/demo-script.md`: added the L1 tier 1 section (steps, lines, real vs simulated, troubleshooting).
+- `docs/screenshots/`: `alert-overlay.jpg`, `handover.jpg`, `emergency-timeline.jpg`.

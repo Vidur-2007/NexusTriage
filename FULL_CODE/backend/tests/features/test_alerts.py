@@ -245,3 +245,25 @@ def test_visit_leaving_the_queue_closes_its_alerts(client: TestClient) -> None:
     assert _alerts(client, status="all")[0]["status"] == "closed"
     client.post("/api/triage", json=form)
     assert len(_alerts(client)) == 1  # a fresh alert for the returning visit
+
+
+def test_live_patient_during_a_replay_is_timed_in_real_seconds_and_left_to_staff(client: TestClient) -> None:
+    """Demo step 2: the replay clock runs 60x on 25 Aug; a patient typed in on the console arrives today.
+    Their alert must count down in real seconds and wait for a person, not the simulated responder."""
+    clock = _clock(client)
+    clock.replaying = True
+    client.post("/api/triage", json=make_record(visit_id="OPD-REPLAY1", **L1_VITALS).model_dump(mode="json"))
+    live = make_record(visit_id="OPD-LIVE01", **L1_VITALS).model_dump(mode="json", exclude={"arrival_ts"})
+    live["arrival_ts"] = datetime.now().replace(microsecond=0).isoformat()
+    client.post("/api/triage", json=live)
+    clock.t = T0 + timedelta(minutes=30)  # half an hour of replayed time later
+    alerts_api._tick(client.app)  # type: ignore[arg-type]
+    by_visit = {a["visit_id"]: a for a in _alerts(client, status="all")}
+    assert by_visit["OPD-REPLAY1"]["status"] == "acked"  # replayed visit: simulated responder
+    assert by_visit["OPD-REPLAY1"]["simulated"] is True
+    mine = by_visit["OPD-LIVE01"]
+    assert mine["status"] == "open"  # live visit: not escalated by replayed time, not auto-acknowledged
+    assert 20 < mine["remaining_s"] <= 30  # critical: 30 real seconds
+    acked = client.post(f"/api/alerts/{mine['id']}/ack", json={"role": "nurse"}).json()
+    assert (acked["acked_role"], acked["simulated"]) == ("nurse", False)
+    assert 0 <= acked["ack_s"] < 10

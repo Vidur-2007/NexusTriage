@@ -109,6 +109,12 @@ def _audit(s: Any, action: str, row: AlertRow, actor: Actor, role: str, reason: 
     )  # fmt: skip
 
 
+def time_for(raised_at: datetime, now: datetime, wall: datetime | None) -> datetime:
+    """The "now" an alert is timed against: the queue clock, unless the alert was raised on another day
+    than the clock shows (a live patient typed in while a replay runs) and a wall-clock time is given."""
+    return now if wall is None or raised_at.date() == now.date() else wall
+
+
 def raise_alert(
     db: Database, visit_id: str, level: str, now: datetime, cfg: dict[str, Any]
 ) -> tuple[Alert | None, list[Alert]]:
@@ -138,23 +144,32 @@ def raise_alert(
 
 
 def ack_alert(
-    db: Database, alert_id: int, role: str, now: datetime, actor: Actor, cfg: dict[str, Any]
+    db: Database,
+    alert_id: int,
+    role: str,
+    now: datetime,
+    actor: Actor,
+    cfg: dict[str, Any],
+    wall: datetime | None = None,
 ) -> Alert:
-    """Acknowledge an open or escalated alert (audited ``alert_ack``)."""
+    """Acknowledge an open or escalated alert (audited ``alert_ack``); ``wall`` as in ``time_for``."""
     with db.write_lock, db.sessions() as s, s.begin():
         row = s.get(AlertRow, alert_id)
         if row is None:
             raise AlertError(404, f"alert {alert_id} not found")
         if row.status not in OPEN_STATES:
             raise AlertError(409, f"alert {alert_id} is already {row.status}")
-        row.acked_at, row.acked_role, row.status = max(now, row.raised_at), role, "acked"
+        at = time_for(row.raised_at, now, wall)
+        row.acked_at, row.acked_role, row.status = max(at, row.raised_at), role, "acked"
         secs = (row.acked_at - row.raised_at).total_seconds()
         _audit(s, "alert_ack", row, actor, role, f"{row.severity} alert acknowledged after {secs:.0f} s")
         return to_alert(row, cfg, s.get(QueueItemRow, row.visit_id))
 
 
-def escalate_due(db: Database, cfg: dict[str, Any], now: datetime, actor: Actor) -> list[Alert]:
-    """Escalate every open alert past its timeout (audited ``alert_escalate``).
+def escalate_due(
+    db: Database, cfg: dict[str, Any], now: datetime, actor: Actor, wall: datetime | None = None
+) -> list[Alert]:
+    """Escalate every open alert past its timeout (audited ``alert_escalate``); ``wall`` as in ``time_for``.
 
     ``escalated_at`` is the moment the timeout ran out (not when this check ran), so a coarse check
     interval during a fast replay does not inflate the times.
@@ -163,7 +178,7 @@ def escalate_due(db: Database, cfg: dict[str, Any], now: datetime, actor: Actor)
     with db.write_lock, db.sessions() as s, s.begin():
         for row in s.scalars(select(AlertRow).where(AlertRow.status == "open")):
             due = row.raised_at + timedelta(seconds=float(cfg["ack_timeout_s"][row.severity]))
-            if now >= due:
+            if time_for(row.raised_at, now, wall) >= due:
                 row.status, row.escalated_at = "escalated", due
                 to = cfg["escalate_to"][row.severity]
                 _audit(
@@ -181,10 +196,15 @@ def simulated_ack_delay(alert_id: int, cfg: dict[str, Any]) -> float:
 
 
 def auto_ack_due(db: Database, cfg: dict[str, Any], now: datetime, actor: Actor) -> list[Alert]:
-    """During a replay: acknowledge alerts whose simulated delay has passed (``simulated=True``)."""
+    """During a replay: acknowledge alerts whose simulated delay has passed (``simulated=True``).
+
+    Only alerts raised on the replayed day: a live patient typed in during the replay is left to staff.
+    """
     out: list[Alert] = []
     with db.write_lock, db.sessions() as s, s.begin():
         for row in s.scalars(select(AlertRow).where(AlertRow.status.in_(OPEN_STATES))):
+            if row.raised_at.date() != now.date():
+                continue
             at = row.raised_at + timedelta(seconds=simulated_ack_delay(row.id, cfg))
             if now >= at:
                 row.acked_at, row.acked_role, row.status, row.simulated = at, "simulated", "acked", True

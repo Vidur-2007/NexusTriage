@@ -50,7 +50,7 @@ export function Steps({ events }: { events: TimelineEvent[] }) {
       <ol className="relative space-y-3 border-l hairline pl-5" aria-live={playing ? 'polite' : undefined}>
         <AnimatePresence initial={false}>
           {events.slice(0, shown).map((e, i) => {
-            const gap = i > 0 ? e.minutes_from_arrival - events[i - 1]!.minutes_from_arrival : 0
+            const gap = i > 0 ? (Date.parse(e.ts) - Date.parse(events[i - 1]!.ts)) / 60_000 : 0 // from the times, not the rounded minutes
             return (
               <motion.li
                 key={`${e.kind}-${e.ts}-${i}`}
@@ -66,7 +66,7 @@ export function Steps({ events }: { events: TimelineEvent[] }) {
                 </div>
                 <div className="tabular text-xs text-muted">
                   {t('f.emergency.fromArrival', { min: fmtMinutes(e.minutes_from_arrival) })}
-                  {i > 0 && gap >= 0.05 && <> · +{gap < 1 ? `${Math.round(gap * 60)} s` : fmtMinutes(gap)}</>}
+                  {i > 0 && gap * 60 >= 1 && <> · +{gap < 1 ? `${Math.round(gap * 60)} s` : fmtMinutes(gap)}</>}
                 </div>
               </motion.li>
             )

@@ -36,6 +36,7 @@ from nexus.features.l1.alerts import (
     escalate_due,
     list_alerts,
     raise_alert,
+    time_for,
 )
 
 log = logging.getLogger(__name__)
@@ -65,7 +66,8 @@ def _enabled() -> bool:
 
 
 def _view(alert: Alert, now: datetime) -> AlertView:
-    remaining = (alert.deadline - now).total_seconds() if alert.status == "open" else None
+    at = time_for(alert.raised_at, now, datetime.now())
+    remaining = (alert.deadline - at).total_seconds() if alert.status == "open" else None
     return AlertView(**alert.model_dump(), remaining_s=None if remaining is None else max(remaining, 0.0))
 
 
@@ -74,8 +76,15 @@ def _publish(app: FastAPI, verb: str, alerts: list[Alert]) -> None:
         app.state.hub.publish({"type": f"alerts.{verb}", "alert": alert.model_dump(mode="json")})
 
 
-def _raise(app: FastAPI, visit_id: str, level: str) -> None:
-    new, closed = raise_alert(app.state.db, visit_id, level, app.state.clock.now(), _cfg())
+def _when(app: FastAPI, row: QueueItemRow) -> datetime:
+    """Queue-clock time, or wall time for a visit that did not arrive on the clock's day (a live patient
+    typed in while a replay runs), so its alert counts down in real seconds and staff acknowledge it."""
+    now: datetime = app.state.clock.now()
+    return now if row.arrival_ts.date() == now.date() else datetime.now()
+
+
+def _raise(app: FastAPI, row: QueueItemRow) -> None:
+    new, closed = raise_alert(app.state.db, row.visit_id, row.level, _when(app, row), _cfg())
     _publish(app, "closed", closed)
     if new is not None:
         _publish(app, "raised", [new])
@@ -104,7 +113,14 @@ async def acknowledge(alert_id: int, req: AckRequest, request: Request) -> Alert
     actor = deps.actor(request, req.role)
     try:
         alert = await run_in_threadpool(
-            ack_alert, deps.database(request), alert_id, req.role, deps.now(request), actor, _cfg()
+            ack_alert,
+            deps.database(request),
+            alert_id,
+            req.role,
+            deps.now(request),
+            actor,
+            _cfg(),
+            datetime.now(),
         )
     except AlertError as exc:
         raise HTTPException(status_code=exc.status, detail=exc.detail) from exc
@@ -129,7 +145,7 @@ def _on_triaged(
     app: FastAPI, record: IntakeRecord, result: TriageResult, row: QueueItemRow, source: str
 ) -> None:
     if _enabled():
-        _raise(app, row.visit_id, row.level)  # the queue level (kept more urgent on re-triage)
+        _raise(app, row)  # the queue level (kept more urgent on re-triage)
 
 
 @events.on_action
@@ -137,7 +153,7 @@ def _on_action(app: FastAPI, row: QueueItemRow, action: str, actor: Actor) -> No
     if not _enabled():
         return
     if action in ("escalate", "override") and row.level in ("1", "2"):
-        _raise(app, row.visit_id, row.level)
+        _raise(app, row)
     elif action == "seen":
         _publish(app, "closed", close_alerts(app.state.db, [row.visit_id], _cfg()))
 
@@ -147,7 +163,7 @@ def _tick(app: FastAPI) -> None:
     cfg, clock = _cfg(), app.state.clock
     actor = deps.actor_for_app(app, "system")
     now = clock.now()
-    _publish(app, "escalated", escalate_due(app.state.db, cfg, now, actor))
+    _publish(app, "escalated", escalate_due(app.state.db, cfg, now, actor, datetime.now()))
     if clock.replaying and cfg.get("replay_auto_ack", {}).get("enabled", False):
         _publish(app, "acked", auto_ack_due(app.state.db, cfg, now, actor))
 
