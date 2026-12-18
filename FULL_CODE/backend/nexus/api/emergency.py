@@ -21,6 +21,7 @@ from nexus.config import get_settings
 from nexus.contracts import IntakeRecord, TriageResult
 from nexus.db.models import QueueItemRow
 from nexus.db.queue import Actor
+from nexus.features.l1.deterioration import VisitHistory, history_with_findings
 from nexus.features.l1.emergency import (
     ACTION_LABELS,
     BoardCase,
@@ -140,3 +141,16 @@ async def _on_action(app: FastAPI, row: QueueItemRow, action: str, actor: Actor)
         record_journey, app.state.db, row.visit_id, kind, _when(app, row), label=label, actor=actor.role,
         level=row.level,
     )  # fmt: skip
+
+
+@router.get(
+    "/visits/{visit_id}/history",
+    response_model=VisitHistory,
+    summary="Every triage of a visit (time, source, level, vitals) and what got worse since the first (F28)",
+    responses={404: {"description": "visit never triaged"}},
+)
+def visit_history(visit_id: str, request: Request) -> VisitHistory:
+    out = history_with_findings(deps.database(request), visit_id, _cfg())
+    if not out.entries:
+        raise HTTPException(status_code=404, detail=f"{visit_id} has no triage history")
+    return out

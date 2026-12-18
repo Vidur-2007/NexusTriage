@@ -91,6 +91,25 @@ What is real and what is simulated here:
 - **Simulated:** the injected second registration (purple pill in the menu).
 - **Replays are not checked for duplicates:** every replayed visit is a different synthetic patient, so any match there would be false (on 10 Aug, 7 pairs among 1,165 visits would match).
 
+## Feature packs, Laptop 1 tier 4: reference, risk and re-check, offline, ambulance pre-alert
+
+Run this after tiers 2–3. Open **Ambulance pre-alerts** on a second tab or a phone before you start.
+
+| Time | Where | Do | Say |
+|---|---|---|---|
+| +0:00 | Console | Click any red-flag pill or a rule banner on a result | "Every code links to the primer section it comes from (**Reference**): the nurse can check the rule, not trust us." |
+| +0:10 | Console | Age **3**, Female, Family | "Under 12 the form switches to **paediatric mode**: normal ranges for this age beside each vital, BP behind **BP measured?** for under-5s, and 'Parent's words'." Type pulse **175**: the zone bar turns red. |
+| +0:25 | Queue → Console | On a Level 3 visit, **Re-check**; enter SpO2 **91**, pulse **112**, **Triage** | "**Worse since <first triage time>: SpO2 96 → 91.** The sparklines show the trend; **Escalate** is one click and audited. A better re-check never lowers the level." |
+| +0:45 | Pre-alert tab | ETA **8**, 45, M, "road accident, head injury", SpO2 93, **Demo pre-alert** ticked, **Send pre-alert** | "The crew or the phone desk sends this from the road." On the console a banner counts down: **Ambulance in 8 min: 45 M, road accident** (purple **Simulated** pill). |
+| +1:00 | Banner | **Start triage** | "On arrival the form is already filled, arrival mode **Ambulance**; the nurse checks it and triages. Both steps are in the audit log (`prealert_create`, `prealert_arrived`)." |
+| +1:15 | Terminal + Console | Stop the API (Ctrl+C), then triage Male 40, walk-in, SpO2 **88**, pulse 124 | "**Server offline: rule check only. Level at least 2.** Only the hard vital thresholds run in the browser, from rules cached while the server was up. The form waits in the outbox (bottom left)." |
+| +1:30 | Terminal | Start the API again | Within about 15 s the outbox sends the form: toast "**Sent offline form OPD-…: Level 2 (offline floor 2)**". Its queue arrival time is when it was entered offline. |
+
+What is real and what is simulated here:
+- **Real:** the bands and zones (from `config/rules.yaml`), the deterioration check (the visit's own triage history), the offline rule check (agrees with `POST /api/rules/test` on 101 cases in CI) and the outbox.
+- **Simulated:** the pre-alert (no real ambulance crew; purple pill).
+- **Offline is a floor, not a triage:** no complaint text, no models. The full triage runs when the server answers.
+
 ## If something breaks
 
 - **The web app won't start:** use `http://localhost:8000/docs` and run the same calls (`/api/demo-cases`,

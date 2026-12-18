@@ -265,3 +265,103 @@ All 57 rows now fire what they should; the table is in the commit report.
 - Vitest (5): the badge on both rows; the decision is sent with the current role; no badge without a suspicion; the respelling; the DemoMenu item is disabled until a case was triaged.
 
 **Not done:** a browser walk-through of F22. It is covered by the API and component tests; the demo-script steps are untested live.
+
+## Phase 7: F25 reference panel, F26 structured complaint (18 Dec, branch `feat/l1-tier4`)
+
+`feat/l1-tier4` is branched from `feat/l1-tier23`, because #19 isn't merged yet. It needs `git merge origin/main` once #12, #17 and #19 land.
+
+**F25 reference panel:**
+- **API (`api/reference.py`):** `GET /api/reference/{primer,red-flags,departments,glossary}`, read-only and offline. The primer comes from `nexus.llm.qa`'s section parser, with "Step A–D" as anchors `3A`–`3D`; the others come from the pack's CSVs. Without the data pack the endpoints return 503.
+- **Glossary:** 9 terms in `config/features/reference.yaml`. Hindi and Telugu are marked as needing proofreading, on the page as well.
+- **Page (`pages/Reference.tsx`):** search, primer rendered from markdown, flag rows with `id=RF_…`, departments and the glossary. It scrolls to the `#hash` in the link.
+- **Console links:** every rule hit's "Primer 3B" label links to `/reference#3B`, and every flag pill on the result card links to its definition.
+  - `components/RuleBanner.tsx` and `components/FlagPill.tsx` belong to Part D, so I didn't edit them. The console now uses an L1 copy, `pages/console/RuleBanner.tsx`, and `ResultCard` wraps the pills in links.
+  - The landing and rules pages keep the unlinked versions.
+  - The printed slip isn't linked: `api/slip.py` is a frozen scaffold file, and links don't work on paper.
+
+**F26 structured complaint:**
+- **Module (`features/l1/structure.py`):** splits the complaint on commas, full stops, "+", "&", "and", "aur" and "mariyu", using whole words only. Each part becomes a chip with its span, the flag whose phrase it contains, and whether the text reader marked it negated. It also extracts the duration ("3 din", "2 rojulu", "since morning"), the severity words (from the YAML), the top-3 `dept_probs`, and the candidate flags not raised.
+- **API:** `GET /api/quality/{id}/structure`.
+- **Web (`slots/result/l1-structure.tsx`):** red chips for parts that raised a flag, negated parts struck through, "Other possible departments" (excluding the chosen one) with percentages, and "Possible, not confirmed" flags greyed out with "ask the patient", each linking to its definition.
+
+**Tests:**
+- Backend (15): 8 splitting cases (commas, and, aur, mariyu, +, full stop; "sand" is not split); symptoms, duration, severity and negation; a flag placed on the part that raised it; departments and possible flags; the structure endpoint and its 404; the glossary; the reference endpoints on the pack (skipped without it); 503 without the pack.
+- Vitest (4): anchors, hash scroll and search; the Hindi glossary with the proofreading note; the primer-ref link; the structure slot.
+
+**Known gaps:**
+- Candidate flags can look odd: for an adult with fever, RF_HIGH_FEVER_INFANT shows as "possible". It is the reader's own weak hit, shown as the spec asks.
+- No browser walk-through this phase.
+
+## Phase 8: F27 risk badges and paediatric mode, F28 visit history and deterioration (18 Dec, branch `feat/l1-tier4`)
+
+**F27, UI only (no pipeline change):**
+- **Bands (`features/l1/risk.py`):** red (steps A/B) and amber (step C) zones per vital at one age, plus the "normal for age" gap, derived from the `config/rules.yaml` thresholds with the same age windows as `nexus/rules.py`, inside the plausible ranges from `config/vitals.yaml`. Served at `GET /api/reference/vital-bands?age_years=&age_months=&pregnant=`.
+  - `vitals.yaml` has no age ranges of its own, so the bands come from the rules.
+  - Checked: infant temperature 36–38, 3-year-old pulse 60–140, 7-year-old systolic ≥ 84 (PALS), pregnancy BP up to 140/90.
+- **Risk badges** at `GET /api/quality/{id}/risk`: infant < 3 months, child < 5, elderly ≥ 65 (thresholds in `reference.yaml`), pregnant, postpartum, insulin/sulfonylurea, chemotherapy, ambulance-referred. Shown by the result slot `l1-badges.tsx`.
+- **Paediatric mode** in `IntakeForm`, for age < 12:
+  - "for age 60–140" beside each vital that has a rule;
+  - under 5, the BP pair sits behind "BP measured?";
+  - the complaint label becomes "Parent's words".
+- **Pregnancy prompts** (`PregnancyPrompts.tsx`) with pregnant = Y: headache, blurred vision, bleeding and "baby moving less" append phrases; the BP prompt rings and focuses the BP fields.
+  - Phrase check (throwaway script, since deleted), three base complaints each: bleeding raises RF_PREGNANCY_BLEEDING and "baby movements reduced" raises RF_REDUCED_FETAL_MOVEMENT. Headache or blurred vision alone raises nothing; together they raise RF_ECLAMPSIA_SIGNS, which is the lexicon's own rule.
+- **Zone bars** (`ZoneBar.tsx`) under every vital chip, in the form and on the result card, with a tick at the reading and the rule ID in the tooltip.
+
+**F28:**
+- **History:** `features/l1/deterioration.py` reads `triage_history` (time, source, level, flags, cleaned vitals) and compares the latest triage with the first. It flags a SpO2 drop ≥ 3, pulse rise ≥ 20, systolic drop ≥ 20, new fever ≥ 38 °C and new red flags; the thresholds are in `emergency.yaml`.
+- **API:** `GET /api/visits/{id}/history` in `api/emergency.py`.
+- **Result slot `l1-deterioration.tsx`:** "Worse since 10:12: SpO2 96 → 91", a sparkline per vital, and **Escalate**, which uses the existing queue action, so it is audited with the reason.
+
+**Live re-check** (real backend and models, headless Chrome):
+- A man of 45 with "khansi aur bukhar 3 din se", SpO2 96 and pulse 88 came out Level 3.
+- `/console?load=…&recheck=1` cleared and ringed the vitals. SpO2 91 and pulse 112 gave "Worse since 22:27: SpO2 96 → 91, pulse 88 → 112", and the queue showed Level 2. **Escalate** took it to Level 1.
+- A better re-check (SpO2 98, pulse 84) left the queue at Level 1. The audit shows `triage ->3 | triage 3->2 | escalate 2->1 | triage 1->1`: the level never went down.
+- Paediatric mode for a 3-year-old showed the ranges, the BP button and "Parent's words". No console errors.
+
+**Tests:**
+- Backend (10): bands at each age; six badge cases; deterioration thresholds, including just-under values and a missing reading; the re-check flow through the API (findings, level never down, the escalate audit reason); the risk and band endpoints. They pass with and without models.
+- Vitest (7): the under-5 form (ranges, BP gate and focus, "Parent's words", red zone); the adult form; the pregnancy prompts; the green zone; badges; deterioration with escalate; hidden with one triage.
+- The existing IntakeForm and scan tests now render inside a QueryClientProvider, and the bands request is mocked so they still assert that nothing is sent.
+
+**Known gaps:** the mock API keeps no triage history, so the deterioration block only appears with the real backend. The bands draw the rules, so a vital with no rule at an age (diastolic, unless pregnant) has no bar.
+
+## Phase 9: F29 offline fallback, outbox and autosave; F40 ambulance pre-alert (18 Dec, branch `feat/l1-tier4`)
+
+**F29:**
+- **Cache:** `web/src/lib/offline/` keeps three responses in IndexedDB while the server answers: `GET /api/rules`, `GET /api/config`, and a new read-only `GET /api/reference/offline-rules`. The overlay refreshes them every 10 minutes.
+  - The new endpoint is needed because `/api/rules` gives the rules in words, with no numbers. It serves the vital and age rules in machine form (steps A–D, without `red_flag`, `text_sign` or `requires_flag` rules), the `vitals.yaml` cleaning settings and `policy.escalate_on_doubt`.
+- **TypeScript port** (`lib/offline/rules.ts`): it mirrors `nexus/vitals.py` (BP zero and swap, °F and decimal slips, plausibility, doubt) and the vital part of `nexus/rules.py`, down to the reason strings. It never runs the models or reads the complaint.
+- **Agreement:** `python -m nexus.features.l1.offline` writes `lib/offline/agreement.json` with 101 cases:
+  - values just under, at and just over every vital rule;
+  - temperature slips, BP oddities and doubt cases;
+  - all 5 `mocks/fixtures/rules_test.json` cases.
+
+  The backend test posts every case to `POST /api/rules/test` and requires the same readings, level and hits. The vitest runs the port on the same cases, plus the 5 fixture responses directly. All agree. If someone edits `rules.yaml`, the backend test fails and names the command to rerun.
+- **Console fallback:** when `/api/triage` fails and a `/api/health` probe also fails, the card reads "Server offline: rule check only. Level at least N. Full triage when back online." It lists the rules that fired and saves the form to the outbox with its entry time as `arrival_ts`.
+- **Outbox:** the overlay chip (bottom left) shows how many forms wait. When health is back it sends them in entry order and toasts each result.
+  - A 4xx refusal is reported and dropped; any other failure stops the run and keeps the rest.
+  - The chip is a separate overlay because `OfflineBanner.tsx` is not L1's file.
+- **Autosave:** every form change goes to localStorage, and on the next load the console asks "Restore unsaved form?". Not asked for `?load=` or `?prealert=`; cleared after a triage, after an offline save, or on Clear.
+
+**F40:**
+- **API** (`api/prealert.py`): `POST /api/prealerts` creates a `feature_records(kind=prealert)` row, publishes `prealert.created` and is audited as `prealert_create`. `GET /api/prealerts` lists the soonest ETA first (`status=en_route|all`); `GET /api/prealerts/{id}` returns one.
+- **Arrival:** `POST /api/prealerts/{id}/arrived` is idempotent and audited once as `prealert_arrived`.
+- **`pages/Prealert.tsx`:** the form (ETA, age, sex, what happened, vitals if known, a "Demo pre-alert" box ticked by default) and the on-the-way list with countdowns.
+- **Overlay banner:** "Ambulance in 8 min: 45 M, road accident" counts down on the server's clock and carries the Simulated pill.
+- **Start triage:** marks the pre-alert arrived, then opens `/console?prealert=<id>` with the form filled, arrival mode `ambulance-referred`, as a new visit.
+
+**Live test** (real backend and models, headless Chrome, ports 8765/5174):
+1. The console cached all three responses.
+2. I killed my API process and triaged a man of 40, walk-in, SpO2 88, pulse 124. The card read "Level at least 2" with B.SPO2_LT_92 and C.HR_ADULT_111_130, and the chip showed 1 form waiting.
+3. Autosave worked while offline: reload → "Restore unsaved form?" → Restore brought back the values.
+4. I restarted the API. The outbox emptied 16 s later with the toast "Sent offline form OPD-G1WIE1UB: Level 2 (offline floor 2)". The queue row kept the offline entry time.
+5. Pre-alert: the page and the banner showed "Ambulance in 8 min: 45 M, road accident, head injury" with the Simulated pill. **Start triage** filled the console (45, SpO2 93, pulse 118, ambulance-referred), which triaged to Level 2 (RF_TRAUMA_MAJOR). The audit has `prealert_create` and `prealert_arrived`, each marked [simulated].
+
+No page errors.
+
+**Tests:**
+- Backend (5): the rule set is vital-only; the agreement file matches `POST /api/rules/test`; every fixture case is included; pre-alert create, list, arrive and audit; validation and 404.
+- Web: 107 agreement checks, plus 6 tests for outbox order, refusal and stop, autosave restore and discard, the console with no server, pre-alert form mapping, and the banner countdown with Start triage.
+- Totals: web 232 pass. Backend 929 pass, with `tests/scan/test_phrases.py` deselected (its 4 known failures happen only with the real models). The CI-like features run is 114 passed, 3 skipped.
+
+**Merge:** `git fetch && git merge origin/main` changed nothing, because main is still f4c5a79. #12, #17 and #19 are not merged yet.
