@@ -16,11 +16,12 @@
 ![React](https://img.shields.io/badge/UI-React%2019%20·%20Vite%20·%20Tailwind%20v4-61DAFB?logo=react&logoColor=black)
 ![Languages](https://img.shields.io/badge/Complaints-English%20·%20Hinglish%20·%20Hindi%20·%20Telugu%20·%20Tamil%20·%20Bengali%20·%20Marathi-2F6B4F)
 ![Offline](https://img.shields.io/badge/Runs-fully%20offline%20on%20a%20laptop%20CPU-brightgreen)
-![Tests](https://img.shields.io/badge/Tests-762%20pytest%20·%2053%20Vitest%20·%20Playwright-blueviolet)
+![Tests](https://img.shields.io/badge/Tests-1%2C167%20pytest%20·%20362%20Vitest%20·%20Playwright-blueviolet)
+![Features](https://img.shields.io/badge/Feature%20packs-50%20on%20main-0EA5E9)
 
-![The Nexus Triage landing page: "800 patients. 2 doctors. Who goes first?" An unsorted grey stream of patients passes through a triage core and leaves sorted into five coloured level lanes and a magenta "nurse now" lane](FULL_CODE/docs/screenshots/landing-hero.jpg)
+![The Nexus Triage landing page: "800 patients. Two doctors. Every second matters." A particle heart beside live cards for patients today, a Level 1 emergency token, a pulse trace and the 95.8 % holdout emergency recall](FULL_CODE/docs/screenshots/landing-hero.jpg)
 
-_The landing page: one particle per OPD visit, sorted by urgency in the real level mix of the training data._
+_The landing page: a scroll story from one patient to the triage decision, nurse oversight and the OPD queue._
 
 </div>
 
@@ -42,6 +43,7 @@ _The landing page: one particle per OPD visit, sorted by urgency in the real lev
 | **Emergency wait in the OPD queue** (simulation, 2 doctors) | median **21.2 min → 0.3 min** against first-come-first-served |
 | **Speed** | `POST /api/triage` p50 123 ms, p95 237 ms, with the full explanation |
 | **Submission** | [`submission/H1_predictions.csv`](submission/H1_predictions.csv): 8,872 rows, passes the official format checks |
+| **Around the triage** | 50 feature packs on top of the core: emergency alerts and board, tokens and waiting-area display, doctor view, kiosk, referrals, forecasts, a scenario lab, model monitoring and more ([Feature packs](#feature-packs-v2)) |
 
 ---
 
@@ -109,9 +111,11 @@ We split the work into four parts, each built on its own branch from one shared 
 | **A · Safety core and API** | Vidur Bandaru | Vital cleaning, the unassessable gate, the 31 primer rules, the expected-cost decision, departments, the FastAPI backend, queue and audit, CLI, packaging, integration |
 | **B · Machine learning and explainability** | Vishwak | Feature pipeline, the six-model ensemble, calibration, blend selection, conformal sets, SHAP, counterfactuals, similar cases, surrogate tree, model card |
 | **C · Language and simulation** | Anugnya S | Text normalisation, language detection, the 30-code multilingual red-flag lexicon, negation and context rules, the FCFS-vs-Nexus queue simulation, the optional LLM layer |
-| **D · Frontend** | Murari Geddam | The landing page with the 3D patient stream, the nurse console, queue, safety, rules, lab, model card, batch and audit pages, i18n, PWA |
+| **D · Frontend** | Murari Geddam | The landing page, the nurse console, queue, safety, rules, lab, model card, batch and audit pages, i18n, PWA |
 
 Each part ran on its own, against stubs or recorded API examples, until integration, so nobody waited on anybody.
+
+**The feature build (v2).** After the core was on `main`, three laptops added 50 feature packs in parallel, from one spec ([`docs/specs/features/`](FULL_CODE/docs/specs/features)). Laptop 1 built the scaffold (feature slots, records, audit and feed helpers), emergency coordination and clinical input safety; Laptop 2 patient flow, the front desk and the doctor workflow; Laptop 3 operations, analytics, simulation and governance. Each laptop owned its own files and merged one PR per tier. The models, the rules and the scored pipeline were frozen during this work, so the scores above are unchanged.
 
 ---
 
@@ -136,7 +140,7 @@ Each part ran on its own, against stubs or recorded API examples, until integrat
 15. [Limitations](#15-limitations)
 16. [Repository structure](#16-repository-structure)
 17. [Packaging the submission](#17-packaging-the-submission)
-18. [Future scope](#18-future-scope)
+18. [Roadmap and future scope](#18-roadmap-and-future-scope)
 
 ---
 
@@ -239,7 +243,7 @@ Principles that drove every decision:
 <details open>
 <summary><b>Web app (Part D)</b></summary>
 
-- **Landing page `/`:** a 3D stream of patients sorted into level lanes (Three.js), the problem in numbers, "One real form, six steps, under a second", safety first, explainability, the queue race, and responsibility.
+- **Landing page `/`:** a scroll story on 2D canvas and Motion: a first-visit intro, a beating-heart hero with live cards, one patient turning into a triage decision, the five levels, a nurse-oversight demo card and the queue lanes.
 - **Nurse console `/console`**, the main screen:
   - the intake form in the pack's column order, keyboard-first (`Enter` submits, `Alt+1…8` loads a demo case, `Esc` clears, `Ctrl+K` palette);
   - live vital chips as you type ("102.7 → 39.3 °C");
@@ -255,6 +259,79 @@ Principles that drove every decision:
 - **Model card `/model-card`, Batch `/batch`** (drag in a CSV, download predictions), **Audit `/audit`** (with a "chain valid" check).
 - **English, हिन्दी and తెలుగు** UI; nurse and doctor roles; dark and light themes; reduced-motion support; phone layout with a bottom tab bar.
 - **Installable offline shell (PWA):** the app opens with no network; triage results always come from the API and are never cached.
+
+</details>
+
+### Feature packs (v2)
+
+50 packs landed on `main` (F1–F51; F14 is folded into F10 and F41 into F3; F11, the paper-form scan, was built before v2). Each pack is a backend module, its page or panel, tests and en/hi/te text, switched on by `config/features/<name>.yaml`. Staff actions are written to the audit log as `<feature>_<verb>`.
+
+> [!NOTE]
+> **Simulated** marks data the pack does not contain: doctor rooms and rosters, staffing beyond the brief's 2 doctors, alert acknowledgements during a replay, department capacity, re-check intervals beyond the primer's targets, injected duplicates, ambulance pre-alerts, kiosk sessions, feedback, incidents, referrals made in a demo, and every what-if scenario. The UI shows a **Simulated** tag on them. Wait-time claims come from the queue simulator and say so.
+
+<details open>
+<summary><b>Emergency coordination and clinical input safety (Laptop 1)</b></summary>
+
+- **F1 Emergency alert:** a Level 1/2 result pops an alert on every screen, with acknowledgement and an escalation timer. Acknowledgements during a replay are _simulated_.
+- **F2 Doctor handover summary:** a template summary of the case, built offline with no LLM.
+- **F3 Emergency board `/emergencies`:** today's Level 1/2 cases, each with a timeline, a replay and "seen N minutes earlier than first-come-first-served" (from the simulator).
+- **F10 Input quality:** a form quality score, an out-of-distribution warning and a contradiction checker (F14), for example a pregnant male.
+- **F13 Follow-up questions:** up to three targeted questions when the form is thin, then re-triage. The level can only go up.
+- **F22 Duplicate registrations:** a heuristic match on age, sex, complaint and time. The demo's duplicates are _simulated_ (injected).
+- **F25 Reference `/reference`:** the primer, the 30 red-flag codes and the departments, searchable.
+- **F26 Structured complaint:** the complaint as symptom, site and duration, alternative departments, and "possible" flags below the threshold.
+- **F27 Risk badges:** paediatric mode and pregnancy prompts.
+- **F28 Visit history:** the vitals trend and a deterioration check across re-checks of the same visit.
+- **F29 Offline fallback:** with the server down, the console runs the hard vital rules in the browser (a TypeScript port checked case by case against the API), queues the form in an outbox that syncs in order on reconnect, and autosaves the form.
+- **F40 Ambulance pre-alerts `/prealert`:** the crew sends age, sex, complaint and ETA; a countdown banner shows on every screen; "Start triage" opens the console as ambulance-referred. Pre-alerts are _simulated_.
+- **F44 FHIR R4 export:** "Download FHIR JSON" writes a Bundle (Patient, Encounter, vital Observations with LOINC codes and UCUM units, the level, flags). A file only; no FHIR server.
+- **F46 Allergies and medicines:** an allergy field (stored separately, never sent to the models), allergy–medicine class conflicts and duplicate medicine classes, worded "Check with the doctor".
+- **F48 Read prescription:** a photo of a prescription fills current medicines as a draft for the nurse to check. Shown only when the optional LLM layer is on.
+
+</details>
+
+<details open>
+<summary><b>Patient flow, front desk and doctor workflow (Laptop 2)</b></summary>
+
+- **F4 Predicted wait:** an estimated wait per patient on the console, the queue and the printed slip, from the queue model.
+- **F5 Re-check reminders:** "N due for re-check" when a patient waits past the level's target; re-entered vitals can raise the level. Intervals beyond the primer's targets are team-chosen.
+- **F6 Tokens and display `/display`:** token numbers, "call next", and a waiting-area screen in English, Telugu and Hindi with spoken calls.
+- **F12 Voice input:** the browser's speech-to-text for the complaint, as a fallback to the LLM voice layer.
+- **F16 Self-registration kiosk `/kiosk`:** large text, en/te/hi; the nurse reviews each draft. Kiosk sessions are _simulated_.
+- **F17 Doctor view `/doctor`:** room, "call next" (emergencies first), the current patient with the handover, a consult note and "mark seen". Rooms and rosters are _simulated_.
+- **F18 Sign-in `/login`:** nurse, doctor and admin PINs, an idle timeout and a lockout, all audited. Off by default (`sign_in: false`) so the demo keeps the role switch.
+- **F30 Patient status page `/status/:token`:** a QR on the slip opens the place in the queue, directions and a feedback form (feedback is _simulated_).
+- **F31 Missed tokens:** recall, room reassignment and the least-loaded room.
+- **F32 Referral board `/referrals`:** referrals between departments with acknowledgement and a transfer checklist. Demo referrals are _simulated_.
+- **F33 Tasks `/tasks`:** tasks and visit notes between nurses and doctors.
+- **F34 Wait model v2:** quantile models for the wait, with accuracy monitoring and delay reasons.
+- **F42 Accessibility:** large-text mode, an accessibility pass and spoken announcements.
+- **F43 Privacy:** consent capture, a data-access log, name masking on public screens and a failed-PIN alert.
+- **F47 Kiosk FAQ:** an offline helpdesk on the kiosk.
+- **F49 Consult note:** a template prefilled from the vitals, a completeness check, and identity and handover confirmation.
+- **F50 Thermal token:** a 58 mm printer token.
+
+</details>
+
+<details open>
+<summary><b>Operations, analytics, simulation and governance (Laptop 3)</b></summary>
+
+- **F7 Staffing what-if:** 1–5 doctors on the queue simulator. Anything other than 2 doctors is _simulated_.
+- **F8 Operations `/ops`:** one OPD day: arrivals by hour, levels, waits and how the triage order changed them.
+- **F9 Department load:** load per department with overload alerts. Capacity and thresholds are team-chosen (_simulated_).
+- **F15 Staff vs AI:** a dashboard of nurse decisions that differ from the suggestion.
+- **F19 Ask the data:** natural-language analytics through fixed query templates (the optional LLM only picks a template).
+- **F20 Trends:** fever, dengue and monsoon complaints over time, with a spike alert.
+- **F21 Daily briefing:** a printable OPD summary for the day.
+- **F23 Side-by-side replay `/replay-compare`:** one whole day, the same arrivals, FCFS and Nexus side by side, with the cost to Level 5 shown.
+- **F24 Model monitor `/monitor`:** input drift and abstain rate against the holdout.
+- **F35 Scenario lab `/twin`:** a digital twin of an OPD day for what-if questions. Every scenario is _simulated_.
+- **F36 Forecast `/forecast`:** arrivals by hour from the weekday profiles, remaining capacity and a staffing recommendation.
+- **F37 Data quality:** a data-quality dashboard over the pack.
+- **F38 Safety board `/safety-board`:** one card per safety source for the day, and incident and near-miss reports (_simulated_ in the demo).
+- **F39 System `/system`:** health, latency, backup and restore, and a retention purge.
+- **F45 Ops extras:** a patient-flow Sankey, CSV export, measured triage time and room statistics.
+- **F51 Search and audit filters:** visit search and filters on `/audit`.
 
 </details>
 
@@ -454,8 +531,8 @@ Seeing emergencies first means mild cases wait longer. The optional aging rule (
 | `POST /api/triage` with explanation, queue write and audit (200 holdout records, Windows laptop) | p50 **123 ms**, p95 **237 ms**, p99 304 ms ([`results/latency.json`](FULL_CODE/results/latency.json)) |
 | The pipeline stages alone | p50 114 ms, p95 223 ms |
 | Lighthouse, desktop, 15 Dec (`docs/lighthouse/`) | Console: performance 99, accessibility 100 · Landing: 96, 96 |
-| Backend tests (pytest, offline) | **762**: core 245, text 442, ML 36, LLM 29, simulation 10 |
-| Web tests | 53 Vitest unit tests, 1 Playwright end-to-end flow |
+| Backend tests (pytest, offline) | **1,167**: core 247, text 442, ML 36, LLM 29, simulation 10, paper-form scan 84, feature packs 319 |
+| Web tests | 362 Vitest tests in 49 files, 2 Playwright end-to-end specs |
 | Static checks | ruff, ruff format, `mypy --strict` on `nexus/`, ESLint, TypeScript strict; all run in CI on every push |
 
 Tests include one per primer rule (just inside and just outside its threshold), every vital-cleaning pattern, the gate on all 21,455 training rows, Hypothesis property tests (the final level is never less urgent than the rule floor; Level 1/2 always go to Emergency/Casualty; ABSTAIN always has a blank department), SHAP additivity, counterfactuals never below the floor, the simulation reproducing the pack's FCFS times, every API endpoint, the audit chain and packaging.
@@ -494,10 +571,11 @@ flowchart LR
         A --> B
     end
     MOD[("models/<version>/bundle.joblib<br/>+ manifest.yaml")]
-    API["FastAPI :8000 /api<br/>triage · batch · whatif · rules · queue (WS) ·<br/>replay · simulation · metrics · audit · models · config"]
-    DB[("SQLite (WAL)<br/>queue + hash-chained audit")]
+    FEAT["nexus/features/l1 · l2 · l3<br/>50 feature packs<br/>(config/features/*.yaml)"]
+    API["FastAPI :8000 /api<br/>triage · batch · whatif · rules · queue (WS) ·<br/>replay · simulation · metrics · audit · models · config ·<br/>alerts · emergency · tokens · doctor · referrals · ops · twin · …"]
+    DB[("SQLite (WAL)<br/>queue + feature records +<br/>hash-chained audit")]
     CLI["CLI: run · train · baseline ·<br/>bench · ladder · package"]
-    WEB["React 19 web app :5173<br/>landing · console · queue · safety ·<br/>rules · lab · model card · batch · audit"]
+    WEB["React 19 web app :5173<br/>console · queue · safety · rules · lab ·<br/>emergencies · doctor · display · kiosk ·<br/>ops · forecast · twin · monitor · …"]
     SUB["submission/H1_predictions.csv"]
     TR --> B
     TE --> CLI
@@ -506,6 +584,8 @@ flowchart LR
     CFG --> CORE
     MOD --> B
     CORE --> API
+    CORE --> FEAT
+    FEAT --> API
     CORE --> CLI
     API --> DB
     CLI --> SUB
@@ -519,6 +599,7 @@ flowchart LR
 - **Config over code.** Everything a judge might change in a surprise round lives in YAML, is validated, hashed (the hash is on every result and audit row) and reloads live with `POST /api/config/reload`.
 - **Reproducible models.** `manifest.yaml` records the version, options, blend weights, the selection metrics and a signature of the feature code and config. A bundle whose signature does not match the code is refused ("retrain models"). The signature ignores line endings, so a Windows and a Linux checkout agree.
 - **Offline first.** No external API is called. The optional LLM layer is off by default and sits outside the decision path.
+- **Features plug in, the pipeline stays frozen.** Feature packs live in `nexus/features/l1|l2|l3` with their own routers and `config/features/*.yaml`. They store their data as typed feature records in SQLite, write audit rows through the same hash chain, and push live events on one feed. In the web app they fill fixed slots (result cards, overlays, nav entries), so 50 packs landed without touching the console's core. The models, rules and scored pipeline were not changed by any pack.
 
 ---
 
@@ -534,9 +615,9 @@ All free and open source. The scored pipeline runs offline on a laptop CPU.
 | **Simulation** | SimPy |
 | **Optional LLM layer** (off) | Groq or Gemini free tiers, local Ollama |
 | **Frontend** | React 19, TypeScript, Vite 8, Tailwind CSS v4, React Router, TanStack Query, Zustand, Radix UI (shadcn/ui), lucide-react, cmdk; a small built-in i18n module (en, hi, te) |
-| **Charts and motion** | Recharts, React Flow (`@xyflow/react`), Motion, Lenis |
-| **3D** | Three.js, React Three Fiber, drei, postprocessing (landing page only, lazy-loaded) |
-| **Offline** | A hand-written service worker and web app manifest |
+| **Charts and motion** | Recharts, React Flow (`@xyflow/react`), Motion, Lenis; the landing page draws on 2D canvas |
+| **Patient-facing** | `qrcode` (status-page QR on the slip and display), the browser's Web Speech API (voice input, spoken token calls) |
+| **Offline** | A hand-written service worker and web app manifest; IndexedDB for the offline rule cache, the outbox and form autosave |
 | **Testing and quality** | pytest, Hypothesis, ruff, mypy (strict), Vitest, Testing Library, MSW, Playwright, ESLint, GitHub Actions |
 | **Packaging** | Docker Compose, `start.ps1` / `start.sh`, `python -m nexus package` |
 
@@ -729,6 +810,10 @@ Copy `FULL_CODE/backend/.env.example` to `FULL_CODE/backend/.env`. Never commit 
 | The browser blocks API calls (CORS) | The API allows only `http://localhost:5173` and `http://127.0.0.1:5173` (`config/policy.yaml: cors_origins`). Use port 5173. |
 | Port 8000 or 5173 is in use | Another server is running; stop it first. |
 | The API feels slow on Windows | Use `127.0.0.1` instead of `localhost`; Windows tries IPv6 first. |
+| A page says "This page is being built" | You are running an older branch. `git checkout main && git pull`, then `npm ci` in `FULL_CODE/web` and restart both servers. |
+| The browser still shows an old version after a pull | The offline shell cached it. Hard-reload (`Cmd+Shift+R` / `Ctrl+Shift+R`). |
+| `Failed to resolve import "qrcode"` | New web packages arrived with the pull: run `npm ci` in `FULL_CODE/web`. |
+| The sign-in page appears | Sign-in (F18) is on: `AUTH_ENABLED` or `sign_in` in `config/features/auth.yaml`. Set the PINs in `backend/.env`, or turn it off for demos. |
 
 ---
 
@@ -760,7 +845,20 @@ All eight pass end to end against the real API, with the network blocked too.
 | 3:50–4:30 | `/queue` | Replay 25 Aug: emergencies seen 39 minutes sooner; Level 5 waits longer, shown honestly |
 | 4:30–5:00 | Live config | Raise the missed-emergency cost in `config/costs.yaml` → `POST /api/config/reload` → the decisions change with no code change |
 
-The full script, with what to say, is in [`docs/demo-script.md`](FULL_CODE/docs/demo-script.md).
+### The feature tour (about 6 minutes, after the story)
+
+| Step | Screen | What you see |
+|---|---|---|
+| 1 | `/queue` + `/display` on a second screen | Replay a holdout Monday at 60×; the queue fills and the waiting-area display calls tokens |
+| 2 | Console | The chest-pain-as-"gas" case (`Alt+2`): Level 2, the alert pops on every screen, the timer runs, a nurse acknowledges (F1); the display calls the token (F6) |
+| 3 | `/doctor` | "Call next" brings the emergency first, with the handover summary (F2, F17) |
+| 4 | `/emergencies` | That case's timeline and "seen N minutes earlier than first-come-first-served" (F3) |
+| 5 | Console | A routine patient waits past target: re-check, vitals re-entered, the level goes up (F5, F28) |
+| 6 | `/ops`, `/replay-compare` | Emergency median wait FCFS vs Nexus, with the cost to Level 5 shown honestly (F8, F23); the staffing slider from 2 to 3 doctors (F7) |
+| 7 | `/monitor` | Drift and abstain rate against the holdout, and staff-vs-AI disagreements (F24, F15) |
+| 8 | `/audit` | Every action of the tour, hash-chained |
+
+The full script, with what to say and the clicks for every pack, is in [`docs/demo-script.md`](FULL_CODE/docs/demo-script.md).
 
 ### Try these yourself
 
@@ -793,6 +891,7 @@ The full script, with what to say, is in [`docs/demo-script.md`](FULL_CODE/docs/
 | The whole triage pipeline, the API, every page of the web app | The optional LLM layer (Groq, Gemini), unless a local Ollama is used |
 | Training, scoring, the submission and packaging | – |
 | The console shell after one visit (PWA) | – |
+| With the API down: the hard vital rules in the browser, an outbox that syncs on reconnect, form autosave (F29) | Reading a prescription photo (F48), the LLM side of "Ask the data" (F19) |
 
 ---
 
@@ -826,7 +925,7 @@ Everything a judge might change in a surprise round lives in YAML under `FULL_CO
 
 ## 13. API
 
-FastAPI on port 8000, every route under `/api`. The full schema is in [`FULL_CODE/docs/api/openapi.json`](FULL_CODE/docs/api/openapi.json) (interactive docs at http://127.0.0.1:8000/docs), and example payloads are in [`FULL_CODE/docs/api/examples/`](FULL_CODE/docs/api/examples).
+FastAPI on port 8000, every route under `/api` (122 paths). The full schema is in [`FULL_CODE/docs/api/openapi.json`](FULL_CODE/docs/api/openapi.json) (interactive docs at http://127.0.0.1:8000/docs), and example payloads are in [`FULL_CODE/docs/api/examples/`](FULL_CODE/docs/api/examples).
 
 | Area | Endpoints |
 |---|---|
@@ -837,6 +936,10 @@ FastAPI on port 8000, every route under `/api`. The full schema is in [`FULL_COD
 | Models | `GET /models`, `GET /model-card` |
 | Config | `GET /config`, `POST /config/reload` |
 | Other | `GET /health`, `GET /demo-cases` |
+| Emergency (L1) | `/alerts`, `/emergency`, `/prealerts`, `GET /queue/{visit_id}/handover` |
+| Clinical input (L1) | `/quality` (incl. allergies, medicines, prescription read), `/followup`, `/duplicates`, `/reference`, `GET /visits/{id}/fhir` |
+| Patient flow (L2) | `/waits`, `/reassess`, `/tokens`, `/display`, `/doctor`, `/kiosk`, `/status`, `/referrals`, `/tasks`, `/auth`, `/consent` |
+| Operations and governance (L3) | `/ops`, `/forecast`, `/twin`, `/simulation`, `/monitor`, `/trends`, `/briefing`, `/analytics`, `/dataquality`, `/safetyboard`, `/incidents`, `/system` |
 
 ```bash
 curl -s -X POST http://127.0.0.1:8000/api/triage -H "Content-Type: application/json" -d '{
@@ -881,7 +984,9 @@ The full list is in [`FULL_CODE/docs/limitations.md`](FULL_CODE/docs/limitations
 - **It sees only the registration form:** no respiratory rate, examination or history beyond the free text.
 - **Small-group fairness gaps:** Bengali-script emergencies and young children had lower recall on the holdout (4–8 emergencies per group).
 - **The final models have no holdout score of their own** (they trained on the holdout week). The quoted numbers are from the models trained on 3–22 Aug, which the demo app runs.
-- **The roles are only declared.** Nurse and doctor are a field in the request, not a login: demos only.
+- **Sign-in is a demo, off by default.** F18 adds PINs, an idle timeout and a lockout, but sessions live in memory and the demo uses the role switch. Real identity belongs to the hospital's system.
+- **Many operational features run on simulated inputs.** Rooms, rosters, capacity, pre-alerts, kiosk sessions, referrals, feedback, incidents and twin scenarios are not in the pack; they carry a Simulated tag ([Feature packs](#feature-packs-v2)).
+- **Hindi and Telugu UI text still needs a native speaker's proofread**, including the feature packs' strings.
 - **The audit log detects tampering but cannot prevent it.**
 - **One machine.** SQLite and one API process suit one OPD desk, not several hospitals.
 
@@ -898,7 +1003,8 @@ FULL_CODE/
 │  │  ├─ contracts.py                    the shared typed contract (Pydantic)
 │  │  ├─ vitals.py gate.py rules.py      Part A: cleaning, unassessable gate, primer rules
 │  │  ├─ decide.py departments.py flags.py pipeline.py output.py
-│  │  ├─ api/                            FastAPI routes: triage, batch, whatif, rules, queue, replay, sim, metrics, audit, slip
+│  │  ├─ api/                            FastAPI routes: the core (triage, batch, whatif, rules, queue, replay, sim, metrics, audit, slip) and one module per feature area
+│  │  ├─ features/l1 · l2 · l3/          the 50 feature packs (logic behind the feature routes)
 │  │  ├─ db/  audit.py                   SQLite queue and the hash-chained audit log
 │  │  ├─ ml/                             Part B: features, model zoo, fitting, calibration, blend, conformal, reports, train
 │  │  ├─ explain/                        Part B: SHAP merge, counterfactuals, similar cases, surrogate, cost view
@@ -906,21 +1012,25 @@ FULL_CODE/
 │  │  ├─ sim/                            Part C: queue model, replay, simulation report
 │  │  ├─ llm/                            Part C: optional LLM layer (translate, Q&A, voice), off by default
 │  │  └─ cli.py                          run · baseline · train · bench · ladder · package · serve
-│  ├─ config/                            costs, vitals, rules, departments, policy, models, sim, llm, lexicon/RF_* (30), text/*
+│  ├─ config/                            costs, vitals, rules, departments, policy, models, sim, llm, lexicon/RF_* (30), text/*,
+│  │                                     features/*.yaml (one switch and settings file per feature)
 │  ├─ reports/                           calibration, comparison, conformal, fairness, lexicon_eval, missed emergencies, …
-│  ├─ tests/                             762 tests: core, ml, text, sim, llm
+│  ├─ tests/                             1,167 tests: core, ml, text, sim, llm, scan, features
 │  └─ tools/                             evaluate_official.py, baseline_official.py (unchanged copies)
 ├─ web/                                  React 19 app
-│  ├─ src/pages/                         Landing, Console, Queue, Safety, Rules, Lab, ModelCard, Batch, Audit
+│  ├─ src/pages/                         Landing, Console, Queue, Safety, Rules, Lab, ModelCard, Batch, Audit,
+│  │                                     Emergencies, Reference, Prealert, Doctor, Display, Kiosk, Login, Status,
+│  │                                     Referrals, Tasks, Ops, Forecast, Twin, ReplayCompare, Monitor, SafetyBoard, System
 │  ├─ src/components/                    RuleBanner, LevelBadge, AbstainCard, HighlightedComplaint, ShapBars, CostChart, TriageSlip, …
-│  ├─ src/three/                         the landing page's 3D patient stream
-│  ├─ src/i18n/                          en, hi, te
+│  │                                     slots/ (result cards and overlays the feature packs plug into)
+│  ├─ src/lib/offline/                   offline rule check, outbox and autosave (F29)
+│  ├─ src/i18n/                          en, hi, te (features/ holds one file per pack)
 │  ├─ src/mocks/                         recorded API responses (MSW)
 │  ├─ public/sw.js                       the offline service worker
 │  └─ e2e/                               Playwright
 ├─ docs/
-│  ├─ specs/                             master spec, one spec per part, prompts
-│  ├─ progress/                          part-a … part-d progress logs
+│  ├─ specs/                             master spec, one spec per part, prompts; features/ for the v2 packs
+│  ├─ progress/                          part-a … part-d and feature-l1 … feature-l3 progress logs
 │  ├─ api/                               openapi.json and example payloads
 │  ├─ model-card.md  limitations.md  demo-script.md  qa-ml.md
 │  ├─ screenshots/  lighthouse/  bundle-report.html
@@ -945,7 +1055,7 @@ This builds `ZE26H01_H1.zip` from a fresh `git clone` of the current commit, so 
 
 ---
 
-## 18. Future scope
+## 18. Roadmap and future scope
 
 **None of this is built yet.**
 
@@ -954,11 +1064,21 @@ This builds `ZE26H01_H1.zip` from a fresh `git clone` of the current commit, so 
 | **A prospective study** against nurse and doctor triage on real, consented data | The only way to know clinical accuracy, not agreement with a synthetic rule set |
 | **More vocabulary, checked by native speakers**, for Bengali, Tamil, Telugu and Marathi | The remaining misses are mostly unseen wordings in these languages |
 | **Respiratory rate and a mental-status check** on the intake form | The primer's breathing and consciousness rules could then fire directly |
-| **Real logins and roles** from the hospital's identity system | Replaces the declared role, so the override policy is enforced per person |
+| **Real logins and roles** from the hospital's identity system | Replaces the demo PIN sign-in, so the override policy is enforced per person |
 | **An audit hash anchored outside the system** | Makes the log tamper-proof, not only tamper-evident |
-| **Drift monitoring** on case mix, calibration and ABSTAIN rate | Seasons and new desks change the data; the models should say when they are out of their depth |
+| **Calibration drift alerts** on real outcomes | `/monitor` already tracks input drift and ABSTAIN rate; real outcomes would let it check calibration too |
 | **Queue aging tuned with the OPD** | Balances emergency speed against how long mild cases can fairly wait |
 | **Several OPD desks and hospitals** | A shared database and API service in place of SQLite on one laptop |
+
+**Roadmap: needs external systems or real data the pack lacks**
+
+- ABHA/ABDM identity, FHIR server exchange, HL7, HMIS/EHR, lab, pharmacy, radiology, ambulance and inter-hospital integrations. F44 already exports a FHIR-shaped file to show the data model is ready.
+- SMS and app notifications; the status page (F30) covers this offline.
+- Longitudinal patient records, previous visits and document storage: the pack has no patient identity.
+- Equipment, inventory and stock tracking, real-time location tracking and indoor maps.
+- MFA, encryption at rest and TLS, as deployment steps.
+- Drug interaction checks and medication reconciliation need a licensed drug database. Differential-diagnosis prompts and discharge instructions are out of scope for a triage assistant.
+- Report and voice summarisation by LLM, and rapid-response-team paging.
 
 ---
 
