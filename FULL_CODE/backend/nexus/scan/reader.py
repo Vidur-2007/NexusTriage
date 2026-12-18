@@ -2,7 +2,8 @@
 
 Steps (numpy, scipy.ndimage, Pillow only; no network):
 1. Load, apply EXIF orientation, greyscale, shrink to ``read.max_side_px``.
-2. Find the four black corner markers: blur, Otsu threshold, connected components filtered by size,
+2. Find the four black corner markers: blur, local-contrast threshold (shadow- and desk-proof),
+   connected components filtered by size,
    aspect and compactness (rotation-invariant); the extreme four, checked for A4 proportions and size.
 3. Solve the homography that puts the marker centres back at their printed millimetre positions and warp
    the photo onto the whole A4 page at ``read.warp_px_per_mm`` (the page canvas, not just the area between
@@ -70,19 +71,24 @@ def load_grey(image_bytes: bytes, max_side: int, max_bytes: int) -> Image.Image:
 # 2. markers
 
 
-def otsu_threshold(values: NDArray[np.uint8]) -> int:
-    """Otsu's threshold on an 8-bit image."""
-    hist = np.bincount(values.ravel(), minlength=256).astype(np.float64)
-    total = hist.sum()
-    levels = np.arange(256, dtype=np.float64)
-    w0 = np.cumsum(hist)
-    w1 = total - w0
-    m0 = np.cumsum(hist * levels)
-    mean_all = m0[-1]
-    with np.errstate(divide="ignore", invalid="ignore"):
-        between = (mean_all * w0 / total - m0) ** 2 / (w0 * w1 / total)
-    between[~np.isfinite(between)] = 0.0
-    return int(np.argmax(between))
+def local_dark(grey: Image.Image, ratio: float) -> NDArray[np.bool_]:
+    """Pixels much darker than the brightest paper around them (``pixel < ratio * local background``).
+
+    Unlike one global threshold this survives a shadow across the page (shadowed paper stays near its
+    surroundings) and any desk colour (a uniform desk is not dark relative to itself). The background is
+    a max filter over about 6 % of the image, wider than a marker, computed at quarter size for speed.
+    """
+    arr = np.asarray(grey, dtype=np.float64)
+    blurred = ndimage.gaussian_filter(arr, max(1.0, max(arr.shape) / 1500))
+    small = blurred[::4, ::4]
+    window = max(9, round(max(arr.shape) * 0.06 / 4))
+    bg_small = ndimage.uniform_filter(ndimage.maximum_filter(small, size=window), size=window)
+    bg = np.asarray(
+        Image.fromarray(bg_small.astype(np.float32)).resize(grey.size, Image.Resampling.BILINEAR),
+        dtype=np.float64,
+    )
+    dark: NDArray[np.bool_] = blurred < ratio * np.maximum(bg, 1.0)
+    return dark
 
 
 def find_markers(grey: Image.Image, cfg: dict[str, Any]) -> NDArray[np.float64] | None:
@@ -91,16 +97,12 @@ def find_markers(grey: Image.Image, cfg: dict[str, Any]) -> NDArray[np.float64] 
     Which printed corner each one is gets decided later (``orient``): the photo may be sideways.
     """
     read = cfg["read"]
-    arr = np.asarray(grey, dtype=np.float64)
-    sigma = max(1.0, max(arr.shape) / 1500)
-    blurred = ndimage.gaussian_filter(arr, sigma)
-    thresh = otsu_threshold(np.clip(blurred, 0, 255).astype(np.uint8))
-    dark = blurred < thresh
+    dark = local_dark(grey, float(read["marker_max_ratio"]))
     labels, n = ndimage.label(dark)
     if n == 0:
         return None
     areas = np.bincount(labels.ravel())[1:]
-    min_area = float(read["marker_min_area_frac"]) * arr.size
+    min_area = float(read["marker_min_area_frac"]) * dark.size
     keep: list[int] = []
     for idx, sl in enumerate(ndimage.find_objects(labels)):
         if sl is None or areas[idx] < min_area:
@@ -350,7 +352,8 @@ def build_draft(
     complaint = ", ".join(problem_phrases)
     days = fields.get("days", FieldGuess()).value
     if complaint and days is not None:
-        complaint += " since today" if int(days) == 0 else f" for {int(days)} days"
+        n = int(days)
+        complaint += " since today" if n == 0 else f" for {n} day" if n == 1 else f" for {n} days"
     complaint = ", ".join(p for p in [complaint, *by_target["complaint"]] if p)
 
     def val(name: str) -> str:
@@ -415,11 +418,16 @@ def _read_marks(
         scores = {e.value: _disc_mean(dark, e.cx, e.cy, r, ppm) for e in bubbles.get(name, [])}
         fields[name] = pick_one(scores, read, "choices")
 
-    tick_min, inner = float(read["tick_min"]), 0.35 * float(read["checkbox_mm"])
+    # A tick is a thin stroke: the share of the box interior covered by real ink separates ticked from
+    # empty far better than mean darkness (pencil included). The inset keeps the printed outline out.
+    tick_min, ink, inner = float(read["tick_min"]), float(read["tick_ink"]), 0.4 * float(read["checkbox_mm"])
     ticked: dict[str, list[str]] = {}
+    h, w = dark.shape
     for e in layout.by_kind("checkbox"):
-        score = _mean_rect(dark, e.cx - inner, e.cy - inner, e.cx + inner, e.cy + inner, ppm)
-        if score >= tick_min:
+        r0, r1 = max(0, round((e.cy - inner) * ppm)), min(h, round((e.cy + inner) * ppm))
+        c0, c1 = max(0, round((e.cx - inner) * ppm)), min(w, round((e.cx + inner) * ppm))
+        cell = dark[r0:r1, c0:c1]
+        if cell.size and float((cell >= ink).mean()) >= tick_min:
             ticked.setdefault(e.group, []).append(e.value)
     return fields, ticked
 

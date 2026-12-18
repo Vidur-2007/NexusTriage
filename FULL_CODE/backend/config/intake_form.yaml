@@ -19,8 +19,10 @@ read:
   checkbox_mm: 4.4
   mark_min: 0.28              # inner darkness (0 white .. 1 black) that counts as a mark
   mark_gap: 0.14              # in a pick-one group the chosen option must beat the runner-up by this
-  tick_min: 0.16              # a tick-box counts as ticked above this darkness (ticks are thinner)
+  tick_min: 0.05              # a tick-box counts as ticked when this share of its interior is ink
+  tick_ink: 0.25              # darkness (0 white .. 1 black) a pixel needs to count as ink in a tick-box
   marker_min_area_frac: 0.00015   # of the photo area
+  marker_max_ratio: 0.45      # marker pixels are darker than this fraction of the paper around them
   marker_min_fill: 0.80       # compactness: 1.0 = filled square at any rotation; outlines, bars, text score far lower
   bar_min_darkness: 0.45
 
