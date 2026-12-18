@@ -159,7 +159,7 @@ export function StatusPage() {
     <div lang={lang} className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 bg-bg p-4 text-text">
       <header className="flex items-center justify-between gap-2">
         <h1 className="text-lg font-semibold">{s('f.status.title')}</h1>
-        <div role="radiogroup" aria-label="Language" className="flex gap-1">
+        <div role="radiogroup" aria-label={s('f.status.language')} className="flex gap-1">
           {LANGS.map((l) => (
             <button key={l.lang} type="button" role="radio" aria-checked={lang === l.lang} lang={l.lang} onClick={() => setLang(l.lang)} className={cn('rounded-full border px-2.5 py-1 text-xs', lang === l.lang ? 'border-accent bg-accent text-bg' : 'hairline text-muted')}>
               {l.label}

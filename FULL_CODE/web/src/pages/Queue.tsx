@@ -71,25 +71,25 @@ export function Component() {
       { date, speed, clear: true },
       {
         onSuccess: () => {
-          toast.success(`Replaying ${date} at ${speed}×`, { description: 'Arrivals stream into the queue as they happened' })
+          toast.success(t('f.queue.replaying', { date, speed }), { description: t('f.queue.replayingHint') })
         },
-        onError: () => toast.error('Replay needs the data pack on the server'),
+        onError: () => toast.error(t('f.queue.replayNeedsData')),
       },
     )
   const stop = () =>
     request('/queue/replay', { method: 'DELETE' })
       .then(() => status.refetch())
-      .catch(() => toast.error('Could not stop the replay'))
+      .catch(() => toast.error(t('f.queue.replayStopFailed')))
 
   return (
     <div className="mx-auto max-w-[1440px]">
       <header className="mb-6 flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto font-display text-3xl font-semibold tracking-tight">Live queue</h1>
+        <h1 className="mr-auto font-display text-3xl font-semibold tracking-tight">{t('f.queue.title')}</h1>
         <span className={cn('flex items-center gap-1.5 text-xs', stream === 'live' ? 'text-l4' : 'text-muted')} aria-live="polite">
           {stream === 'live' ? <Wifi aria-hidden className="size-3.5" /> : <WifiOff aria-hidden className="size-3.5" />}
-          {stream === 'live' ? 'live' : stream === 'connecting' ? 'connecting…' : 'reconnecting…'}
+          {stream === 'live' ? t('f.queue.live') : stream === 'connecting' ? t('f.queue.connecting') : t('f.queue.reconnecting')}
         </span>
-        <span className="tabular text-sm text-muted">{items.length} waiting{overdue > 0 && <> · <span className="text-l1">{overdue} overdue</span></>}</span>
+        <span className="tabular text-sm text-muted">{t('f.queue.waiting', { n: items.length })}{overdue > 0 && <> · <span className="text-l1">{t('f.queue.overdue', { n: overdue })}</span></>}</span>
         {avg != null && (
           <p className="tabular w-full text-sm text-muted" data-testid="l2-wait-header">
             {t('f.waits.header', { min: fmtMinutes(avg) })}
@@ -111,7 +111,7 @@ export function Component() {
         )}
       </header>
 
-      <section aria-label="Call next" className="mb-6 flex flex-wrap items-center gap-2">
+      <section aria-label={t('f.queue.callNext')} className="mb-6 flex flex-wrap items-center gap-2">
         <BellRing aria-hidden className="size-5 text-accent" />
         {(tokens.data?.rooms ?? []).map((room) => {
           const suggested = tokens.data?.suggested_room === room
@@ -140,15 +140,15 @@ export function Component() {
         </div>
       </section>
 
-      <section aria-label="Replay a day" className="mb-6 flex flex-wrap items-end gap-3 rounded-[14px] border hairline bg-surface/60 p-4">
+      <section aria-label={t('f.queue.replayDay')} className="mb-6 flex flex-wrap items-end gap-3 rounded-[14px] border hairline bg-surface/60 p-4">
         <History aria-hidden className="mb-2.5 size-5 text-accent" />
         <label className="text-xs text-muted">
-          Day
+          {t('f.queue.day')}
           <input type="date" min={FIRST_DAY} max={LAST_DAY} value={date} onChange={(e) => setDate(e.target.value)} className="tabular mt-1 block h-10 rounded-lg border hairline bg-surface px-3 text-sm text-text [color-scheme:inherit]" />
         </label>
         <div className="text-xs text-muted">
-          Speed
-          <div role="radiogroup" aria-label="Replay speed" className="mt-1 flex rounded-lg border hairline p-1">
+          {t('f.queue.speed')}
+          <div role="radiogroup" aria-label={t('f.queue.replaySpeed')} className="mt-1 flex rounded-lg border hairline p-1">
             {SPEEDS.map((s) => (
               <button key={s} role="radio" aria-checked={speed === s} onClick={() => setSpeed(s)} className={cn('tabular rounded-md px-3 py-1.5 text-sm', speed === s ? 'bg-accent text-bg' : 'text-muted hover:text-text')}>
                 {s}×
@@ -156,12 +156,12 @@ export function Component() {
             ))}
           </div>
         </div>
-        <Button variant="primary" onClick={startReplay} disabled={start.isPending}>Replay this day</Button>
-        {running && <Button onClick={stop}><Square aria-hidden className="size-3.5" /> Stop</Button>}
+        <Button variant="primary" onClick={startReplay} disabled={start.isPending}>{t('f.queue.replayThisDay')}</Button>
+        {running && <Button onClick={stop}><Square aria-hidden className="size-3.5" /> {t('f.queue.stop')}</Button>}
         {replay && replay.status !== 'idle' && (
           <div className="ml-auto min-w-48 flex-1 sm:flex-none">
             <p className="tabular text-xs text-muted">
-              {replay.status} · {replay.n_done}/{replay.n_total} arrivals{replay.queue_time && <> · queue clock {replay.queue_time.slice(11, 16)}</>}
+              {t('f.queue.replayProgress', { status: replay.status, done: replay.n_done, total: replay.n_total })}{replay.queue_time && <> · {t('f.queue.queueClock', { time: replay.queue_time.slice(11, 16) })}</>}
             </p>
             <div className="mt-1 h-1.5 rounded-full bg-track"><div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${replay.n_total ? (replay.n_done / replay.n_total) * 100 : 0}%` }} /></div>
           </div>
@@ -169,11 +169,11 @@ export function Component() {
       </section>
 
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_30rem]">
-        <section aria-label="Queue lanes" aria-busy={queue.isPending}>
+        <section aria-label={t('f.queue.lanes')} aria-busy={queue.isPending}>
           {queue.isPending ? <div className="space-y-2">{Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton h-12" />)}</div> : <QueueLanes items={shown} />}
         </section>
-        <aside aria-label="FCFS vs Nexus simulation" className="rounded-[14px] border hairline bg-surface/60 p-5 xl:sticky xl:top-20 xl:self-start">
-          <h2 className="mb-4 font-display text-xl font-semibold">FCFS vs Nexus · {date}</h2>
+        <aside aria-label={t('f.queue.simTitle', { date })} className="rounded-[14px] border hairline bg-surface/60 p-5 xl:sticky xl:top-20 xl:self-start">
+          <h2 className="mb-4 font-display text-xl font-semibold">{t('f.queue.simTitle', { date })}</h2>
           <SimPanel date={date} />
         </aside>
       </div>

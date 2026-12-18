@@ -48,7 +48,9 @@
     "f.status.day6": "Sunday",
     "f.status.willBeCalled": "Please wait. Your token will be called on the screen.",
     "f.status.printScan": "Scan to follow your token",
-    "f.status.printToken": "Print token {token}"
+    "f.status.printToken": "Print token {token}",
+    "f.status.print": "Print",
+    "f.status.language": "Language"
   },
   "hi": {
     "f.status.title": "आपका OPD टोकन",
@@ -99,7 +101,9 @@
     "f.status.day6": "रविवार",
     "f.status.willBeCalled": "कृपया प्रतीक्षा करें। आपका टोकन स्क्रीन पर बुलाया जाएगा।",
     "f.status.printScan": "टोकन देखने के लिए स्कैन करें",
-    "f.status.printToken": "टोकन {token} प्रिंट करें"
+    "f.status.printToken": "टोकन {token} प्रिंट करें",
+    "f.status.print": "प्रिंट",
+    "f.status.language": "भाषा"
   },
   "te": {
     "f.status.title": "మీ OPD టోకెన్",
@@ -150,6 +154,8 @@
     "f.status.day6": "ఆదివారం",
     "f.status.willBeCalled": "దయచేసి వేచి ఉండండి. మీ టోకెన్‌ను స్క్రీన్‌పై పిలుస్తారు.",
     "f.status.printScan": "టోకెన్ చూడటానికి స్కాన్ చేయండి",
-    "f.status.printToken": "టోకెన్ {token} ప్రింట్ చేయండి"
+    "f.status.printToken": "టోకెన్ {token} ప్రింట్ చేయండి",
+    "f.status.print": "ప్రింట్",
+    "f.status.language": "భాష"
   }
 }

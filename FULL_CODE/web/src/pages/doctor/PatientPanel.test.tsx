@@ -42,6 +42,7 @@ describe('doctor PatientPanel', () => {
     expect(screen.getByText('B.HR_GT_130')).toBeInTheDocument()
     expect(screen.getByText('102.7 read as °F → 39.3 °C', { exact: false })).toBeInTheDocument()
     expect(document.getElementById('tpl-complaint')).toHaveValue('chest pain since morning, sweating') // F49 prefill
+    expect(document.getElementById('tpl-findings')).toHaveValue('Vitals: HR 135, T 39.3 °C')
     expect(screen.getByRole('button', { name: 'Save note and mark Seen' })).toBeDisabled()
   })
 

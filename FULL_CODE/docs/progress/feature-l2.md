@@ -509,3 +509,18 @@ Branched from `feat/l2-tier4`, not `main`: #12, #13, #16 and #18 are not merged 
 **Screenshots:** `docs/screenshots/l2-kiosk-questions.jpg`, `l2-consult-template.jpg`, `l2-console-consent-print-notes.jpg`, `l2-print-token-58mm.jpg`, `l2-status-dept-te.jpg`.
 
 **Not rehearsed in the browser:** sign-in (step 9). Its API tests pass, and it was checked live in Phase 7.
+
+### Gap review against the L2 spec (all features)
+
+**Checked**
+- Every spec item for F4–F6, F12, F16–F18, F30–F34 and the T5 packs is built.
+- Every L2 endpoint has a summary and a response model.
+- State-changing staff actions are audited.
+- Display speech uses Hindi and Telugu voices when the browser has them.
+
+**Fixed**
+- **Queue page and lanes:** these L2-owned pages still had English-only text (title, replay controls, toasts, lane headings, statuses, "Nobody waiting"). It now goes through i18n (`l2-queue.json`, en/hi/te). Level names and targets use the core labels.
+- **Patient-facing labels:** the kiosk number pad, the print button and the status page's language switch had English-only labels. They are translated now.
+- **F49:** the template prefilled only the complaint. Findings now start from the vitals, using the handover's "Vitals:" line or the stored readings. Plan stays empty and required, so the doctor still writes something before Seen.
+
+**Left as documented:** the display QR opens `/status/find`, not a per-token page; the console card and printed slip carry the per-token QR. The new hi/te strings in `l2-queue.json` join the proofread list.

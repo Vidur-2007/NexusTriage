@@ -126,7 +126,7 @@ export function KioskApp() {
         <p className="text-lg text-muted">{k('f.kiosk.ageHint')}</p>
         <output aria-label={k('f.kiosk.age')} className="tabular min-h-24 min-w-48 rounded-2xl border-2 border-accent px-8 py-2 text-center text-7xl font-semibold">{a.age || '–'}</output>
         {a.age !== '' && !ageOk && <p className="text-xl text-l1">{k('f.kiosk.ageTooHigh')}</p>}
-        <NumberPad value={a.age} onChange={(age) => setA({ ...a, age })} max={999} clearLabel={k('f.kiosk.clear')} />
+        <NumberPad value={a.age} onChange={(age) => setA({ ...a, age })} max={999} clearLabel={k('f.kiosk.clear')} padLabel={k('f.kiosk.numberPad')} backLabel={k('f.kiosk.backspace')} />
         <Next label={k('f.kiosk.next')} onClick={next} disabled={!ageOk} />
       </div>
     )

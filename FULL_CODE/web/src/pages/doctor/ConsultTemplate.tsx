@@ -1,6 +1,6 @@
 /**
- * F49 consult note template (SOAP-style): complaint, findings, plan, follow-up, prefilled from the handover
- * (or the stored complaint). Submitting saves the note and marks the patient seen; the server refuses (422)
+ * F49 consult note template (SOAP-style): complaint, findings, plan, follow-up. Complaint and findings (the
+ * vitals) are prefilled from the handover, or from the stored complaint and readings. Submitting saves the note and marks the patient seen; the server refuses (422)
  * until the required fields and the "Identity checked" tick are there. Both ticks are audited.
  */
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -20,6 +20,19 @@ type Field = (typeof FIELDS)[number]
 function prefill(patient: CurrentPatient, lines: string[] | undefined): string {
   const co = lines?.find((l) => l.startsWith('C/O'))
   return (co ? co.replace(/^C\/O:\s*/, '').replace(/^"|"$/g, '') : patient.complaint).slice(0, 1000)
+}
+
+const VITAL_SHORT: Record<string, [string, string]> = { pulse_bpm: ['HR', ''], temp_c: ['T', ' °C'], spo2_pct: ['SpO2', '%'] }
+
+/** Findings start from the vitals: the handover's "Vitals:" line, else the stored readings. */
+function vitalsLine(patient: CurrentPatient, lines: string[] | undefined): string {
+  const v = lines?.find((l) => l.startsWith('Vitals:'))
+  if (v) return v
+  const by = Object.fromEntries(patient.vitals.map((x) => [x.name, x.value]))
+  const parts: string[] = []
+  if (by.bp_systolic != null && by.bp_diastolic != null) parts.push(`BP ${by.bp_systolic}/${by.bp_diastolic}`)
+  for (const [name, [label, unit]] of Object.entries(VITAL_SHORT)) if (by[name] != null) parts.push(`${label} ${by[name]}${unit}`)
+  return parts.length ? `Vitals: ${parts.join(', ')}` : ''
 }
 
 export function ConsultTemplate({ patient }: { patient: CurrentPatient }) {
@@ -42,7 +55,7 @@ export function ConsultTemplate({ patient }: { patient: CurrentPatient }) {
     },
     onError: (e) => toast.error(e instanceof ApiError ? String(e.detail) : t('f.doctor.noteFailed')),
   })
-  const value = (f: Field) => values[f] ?? (f === 'complaint' ? prefill(patient, handover.data?.lines) : '')
+  const value = (f: Field) => values[f] ?? (f === 'complaint' ? prefill(patient, handover.data?.lines) : f === 'findings' ? vitalsLine(patient, handover.data?.lines) : '')
   const ready = [...REQUIRED].every((f) => value(f as Field).trim()) && identity
 
   return (

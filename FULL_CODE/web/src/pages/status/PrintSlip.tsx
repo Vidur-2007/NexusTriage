@@ -29,7 +29,7 @@ export function PrintSlip({ token, date, auto }: { token: number; date: string; 
       {(['te', 'hi', 'en'] as const).map((l) => (
         <p key={l} lang={l} className="mt-[1mm] text-[8.5pt] font-semibold leading-snug">{str(l, 'f.status.willBeCalled')}</p>
       ))}
-      <button type="button" onClick={() => window.print()} className="no-print mt-4 rounded border border-black px-3 py-1 text-sm">Print</button>
+      <button type="button" onClick={() => window.print()} className="no-print mt-4 rounded border border-black px-3 py-1 text-sm">{str('en', 'f.status.print')}</button>
     </div>
   )
 }
