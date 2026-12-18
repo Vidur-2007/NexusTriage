@@ -2,9 +2,11 @@ import { ClipboardPlus } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ApiError } from '@/api/client'
+import { RESULT_REPLACED_EVENT, type ResultReplaced } from '@/api/features/l1-followup'
 import { useDemoCases, useTriage } from '@/api/hooks'
 import type { DemoCase, IntakeRecord, LevelOrAbstain, QueueAction, QueueItem, TriageRequest, TriageResult, TriageSource, VitalName } from '@/api/types'
 import { FocusModeToggle } from '@/components/FocusModeToggle'
+import { urgency } from '@/design/levels'
 import { cn } from '@/lib/cn'
 import { translate, useT } from '@/i18n'
 import { useLabels } from '@/i18n/labels'
@@ -203,6 +205,21 @@ export function Component() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [demo.data, loadCase, clear])
+
+  // F13: "Use updated triage" re-triages the same visit; the card shows the new result. The queue keeps
+  // the more urgent of the new and the current level, and so does the card.
+  useEffect(() => {
+    const onReplaced = (e: Event) => {
+      const { result: r, record: rec } = (e as CustomEvent<ResultReplaced>).detail
+      setResult(r)
+      setRecord(rec)
+      setLevel((prev) => (prev != null && urgency(prev) < urgency(r.level) ? prev : r.level))
+      setNote(undefined)
+      setAnnounce(r.level === 'ABSTAIN' ? t('announce.abstain') : t('announce.level', { n: r.level, name: levelName(r.level), department: r.department }))
+    }
+    window.addEventListener(RESULT_REPLACED_EVENT, onReplaced)
+    return () => window.removeEventListener(RESULT_REPLACED_EVENT, onReplaced)
+  }, [t, levelName])
 
   const onChanged = (item: QueueItem, action: QueueAction) => {
     if (!result) return

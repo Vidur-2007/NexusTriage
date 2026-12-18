@@ -199,3 +199,48 @@ Many of the 56 rows are rarely-worded emergencies (anaphylaxis, poisoning). The 
 **Known gaps:**
 - Item messages come from the server in English; the codes are stable, so they can be translated by code later. The chip's own strings are in en/hi/te and need proofreading.
 - The 0.442 threshold is tied to the holdout model bundle's fitted vocabulary. Rerun `tools/quality_reference.py --write` after a retrain.
+
+## Phase 5: F13 adaptive follow-up questions, then re-triage (18 Dec, branch `feat/l1-tier23`)
+
+**What was built:**
+- **The question bank (`config/features/followup.yaml`):** 8 questions in en/hi/te: chest, fever duration, fever signs, child under 5 with diarrhoea, headache, pregnancy, injury, bite. At most 3 per visit, in bank order.
+- **When a question is asked:** `when` blocks use the spec's keys (`complaint_category`, `candidate_flag`, `fever_days_missing_with_fever`, `age_below`, `level_in`), plus `words_any`, `not_flag`, `fever`, `sex`, `pregnant` and `any`. A question is skipped once its flag is already raised, and Level 1, Level 2 and ABSTAIN visits get no questions.
+- **What an answer does:** each option appends a phrase the lexicon reads, changes a field (the pregnancy options set `pregnant: Y`), or does nothing ("None of these", "Not sure", "No injury").
+- **The module (`nexus/features/l1/followup.py`):**
+  - `pick_questions(result, record, cfg)` chooses the questions.
+  - `apply_answers(record, answers, cfg)` appends the phrases in bank order and skips any already in the complaint. Unknown ids, or two answers to a single-choice question, raise ValueError.
+  - `preview(before, after, record, current_level)` builds the comparison.
+  - `bank(cfg)` validates the YAML: `when` keys, form fields, all three languages.
+- **The API (`nexus/api/followup.py`):**
+  - `POST /api/followup/questions {visit_id}`.
+  - `POST /api/followup/preview {visit_id, answers}` goes through `/api/whatif`, so nothing is queued. It returns `{before, after, changed, summary, new_flags, kept_level, record}`; a bad answer is a 422.
+  - Using the update is `POST /api/triage` with `source=followup`. An `on_triaged` handler then writes a `followup_apply` audit entry with the before and after levels, next to the scaffold's triage entry.
+- **Web:**
+  - `slots/result/l1-followup.tsx` shows "Ask N quick questions". The dialog is in the screen language, with tap targets at least 48 px tall, checklists or single choice, and "None of these" clears the other ticks.
+  - The preview reads "Level 3 → Level 2: RF_DENGUE_WARNING", shows the updated complaint and says when the queue keeps a more urgent current level. "Use updated triage" and "Keep" follow.
+  - `pages/Console.tsx` listens for `nexus:result-replaced`, so the card shows the re-triaged result. The card keeps the more urgent level, as the queue does.
+
+**Phrase check:** a throwaway script, since deleted, ran every append phrase in the context its question targets (2–3 base complaints each, 50 rows), with the holdout models loaded. Three phrases missed at first and were changed in the YAML only; the lexicon was not touched:
+- "vomiting again and again" became "vomiting everything" (the lexicon's persistent-vomiting concept).
+- "road traffic accident" did not fire: the lexicon only counts high-energy accidents or ones with a head injury. It is now two options, "hit by car" and "road accident with head injury".
+- "scorpion sting" alone is correctly not a flag in an adult. It is now two options: "scorpion sting with sweating" fires RF_SCORPION_STING; "scorpion sting" alone does not, except in a child, where it does.
+
+All 50 rows now fire what they should; the table is in the commit report.
+
+**Live check** (real backend with the holdout models, headless Chrome):
+- **The form:** male, 32, 39.3 °C, "bukhar hai 4 din se, body pain". It triaged to Level 3 and showed "Ask 1 quick question" (fever signs).
+- **The preview:** ticking "Bleeding from gums or nose" gave "Level 3 → Level 2: RF_DENGUE_WARNING". The queue still showed Level 3 during the preview.
+- **"Use updated triage":** the card and the queue went to Level 2 with the flag. The audit log had `triage 3→2` and `followup_apply 3→2`, and the button went away because the flag is now raised.
+- **The Telugu screen:** "bukhar hai, kuch ne kaat liya pair pe" gave "3 చిన్న ప్రశ్నలు అడగండి", and the dialog was in Telugu. No console errors.
+
+**Tests:**
+- Backend (19): the bank is complete in three languages, and bad YAML is rejected. Each starter question is picked for its case. Nothing is asked once the flag is raised, for an adult with diarrhoea, or for a man. The fever-duration question appears only when the duration is missing. At most 3 questions, in bank order.
+- `apply_answers`: phrase order, fields set, the input record left unchanged, "None of these", no repeated phrases, an empty complaint, and bad answers.
+- Answers raise their target flag. The preview handles "No change" and the kept level.
+- The endpoints, end to end: a 404, a 422, the preview queues nothing, and "Use" lands at Level 2 with one `followup_apply` entry.
+- These pass with and without the model binaries.
+- Vitest (5): nothing shown with no questions; the screen language and tap targets; preview, then "Use" posts `/triage` with `source: followup` and replaces the card; "Keep" posts nothing and shows the kept-level note; and the toggle rules.
+
+**Known gaps:**
+- **Mock mode:** the mock bank (3 questions) simulates the flag in its preview. The mock engine reads vitals only, so after "Use" the card shows the mock engine's level. The real server raises the same flag in `/triage` as in its preview.
+- **Translation:** the summary's flag codes and the "Complaint now reads" text are not translated. The Hindi and Telugu wording needs a native speaker's proofreading.

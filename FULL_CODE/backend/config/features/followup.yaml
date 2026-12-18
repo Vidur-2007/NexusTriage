@@ -1,2 +1,165 @@
-# Owner: L1. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L1. F13 adaptive follow-up questions (docs/specs/features/01-LAPTOP-1-SPEC.md F13).
+# The nurse asks; each answer adds a phrase the lexicon already reads (English or Hinglish) to the
+# complaint, or changes a form field; then the form is re-triaged through the what-if path. Nothing
+# here decides a level: the pipeline does. Telugu and Hindi wording: proofread by a native speaker.
 enabled: true
+max_questions: 3
+
+# `when`: every key given must hold.
+#   complaint_category: one or a list (TextAnalysis.complaint_category)
+#   candidate_flag: one or a list (a weak hit kept as a model feature, never emitted alone)
+#   fever_days_missing_with_fever: true (fever in the complaint, but no duration)
+#   fever: true (fever_days set or a fever word below)
+#   age_below: years (age in months counts)
+#   level_in: list of levels ("1".."5", "ABSTAIN")
+#   words_any: list of words or phrases in the complaint (case-insensitive)
+#   not_flag: one or a list of red flags that must not already be raised
+#   sex / pregnant: the form value
+#   any: a list of `when` blocks, one of which must hold
+# Options: `append` (a phrase added to the complaint) and/or `set` (form fields). `none: true` marks
+# "None of these". `multi: true` lets the nurse tick several.
+fever_words: [fever, bukhar, bukhaar, taap, jwaram, jvaram, jwar, "बुखार", "జ్వరం"]
+
+questions:
+  - id: Q.CHEST
+    when:
+      level_in: ["3", "4", "5"]
+      not_flag: RF_CHEST_PAIN_CARDIAC
+      words_any: [chest, seena, seene, chhati, chaati, gas, acidity, jalan, ghabrahat, heaviness, bhaari]
+    multi: true
+    text:
+      en: "With this chest or upper-belly discomfort, is there any of these?"
+      hi: "सीने या पेट के ऊपर की इस तकलीफ़ के साथ, क्या इनमें से कुछ है?"
+      te: "ఈ ఛాతీ లేదా పై పొట్ట ఇబ్బందితో పాటు, వీటిలో ఏదైనా ఉందా?"
+    options:
+      - {id: sweating, append: "chest pain with cold sweat",
+         label: {en: "Cold sweat", hi: "ठंडा पसीना", te: "చల్లని చెమట"}}
+      - {id: arm_jaw, append: "chest pain going to left arm",
+         label: {en: "Pain spreads to the arm or jaw", hi: "दर्द बाँह या जबड़े तक जाता है", te: "నొప్పి చేయి లేదా దవడ వరకు వెళ్తుంది"}}
+      - {id: breathless, append: "chest pain with breathlessness",
+         label: {en: "Short of breath", hi: "साँस फूल रही है", te: "ఊపిరి ఆడటం లేదు"}}
+      - {id: none, none: true, label: {en: "None of these", hi: "इनमें से कोई नहीं", te: "వీటిలో ఏదీ లేదు"}}
+
+  - id: Q.FEVER_DAYS
+    when: {fever_days_missing_with_fever: true, level_in: ["3", "4", "5"]}
+    text:
+      en: "For how many days has the fever been there?"
+      hi: "बुखार कितने दिन से है?"
+      te: "జ్వరం ఎన్ని రోజులుగా ఉంది?"
+    options:
+      - {id: d1, append: "fever since 1 day", label: {en: "Today or 1 day", hi: "आज से या 1 दिन", te: "ఈరోజు లేదా 1 రోజు"}}
+      - {id: d2_3, append: "fever since 3 days", label: {en: "2 to 3 days", hi: "2 से 3 दिन", te: "2 నుండి 3 రోజులు"}}
+      - {id: d4_plus, append: "fever since 5 days", label: {en: "4 days or more", hi: "4 दिन या उससे ज़्यादा", te: "4 రోజులు లేదా అంతకంటే ఎక్కువ"}}
+
+  - id: Q.FEVER_SIGNS
+    when: {fever: true, level_in: ["3", "4", "5"], not_flag: RF_DENGUE_WARNING}
+    multi: true
+    text:
+      en: "With the fever, is there any of these?"
+      hi: "बुखार के साथ, क्या इनमें से कुछ है?"
+      te: "జ్వరంతో పాటు, వీటిలో ఏదైనా ఉందా?"
+    options:
+      - {id: gums, append: "bleeding gums",
+         label: {en: "Bleeding from gums or nose", hi: "मसूड़ों या नाक से खून", te: "చిగుళ్ళు లేదా ముక్కు నుండి రక్తం"}}
+      - {id: rash, append: "red spots on skin",
+         label: {en: "Red spots or rash on the skin", hi: "त्वचा पर लाल दाने", te: "చర్మంపై ఎర్రని మచ్చలు"}}
+      - {id: vomiting, append: "vomiting everything",
+         label: {en: "Vomits everything, keeps nothing down", hi: "जो भी खाए-पिए, उल्टी हो जाती है", te: "ఏది తిన్నా తాగినా వాంతి అవుతుంది"}}
+      - {id: none, none: true, label: {en: "None of these", hi: "इनमें से कोई नहीं", te: "వీటిలో ఏదీ లేదు"}}
+
+  - id: Q.CHILD_DIARRHOEA
+    when:
+      level_in: ["3", "4", "5"]
+      age_below: 5
+      words_any: [loose, motion, dast, diarrhoea, diarrhea, ulti, vomit, potty, latrine]
+      not_flag: [RF_SEVERE_DEHYDRATION, RF_CHILD_DANGER_SIGNS]
+    multi: true
+    text:
+      en: "Is the child doing any of these?"
+      hi: "क्या बच्चे में इनमें से कुछ है?"
+      te: "బిడ్డలో వీటిలో ఏదైనా ఉందా?"
+    options:
+      - {id: not_drinking, append: "not drinking anything",
+         label: {en: "Not drinking at all", hi: "कुछ भी नहीं पी रहा", te: "ఏమీ తాగడం లేదు"}}
+      - {id: no_urine, append: "no urine since morning",
+         label: {en: "No urine for many hours", hi: "कई घंटों से पेशाब नहीं", te: "చాలా గంటలుగా మూత్రం రాలేదు"}}
+      - {id: sleepy, append: "very drowsy, difficult to wake",
+         label: {en: "Very sleepy, hard to wake", hi: "बहुत सुस्त, मुश्किल से जागता है", te: "చాలా మగతగా, లేపడం కష్టం"}}
+      - {id: none, none: true, label: {en: "None of these", hi: "इनमें से कोई नहीं", te: "వీటిలో ఏదీ లేదు"}}
+
+  - id: Q.HEADACHE
+    when:
+      level_in: ["3", "4", "5"]
+      words_any: [headache, "sar dard", "sir dard", "sar mein dard", "sir mein dard", "sar me dard", migraine, "talanoppi"]
+      not_flag: [RF_THUNDERCLAP_HEADACHE, RF_MENINGITIS_SIGNS]
+    multi: true
+    text:
+      en: "About the headache: is there any of these?"
+      hi: "सिरदर्द के बारे में: क्या इनमें से कुछ है?"
+      te: "తలనొప్పి గురించి: వీటిలో ఏదైనా ఉందా?"
+    options:
+      - {id: sudden, append: "sudden worst headache of my life",
+         label: {en: "Sudden, the worst headache ever", hi: "अचानक, अब तक का सबसे तेज़ सिरदर्द", te: "అకస్మాత్తుగా, ఇంతవరకూ లేనంత తీవ్రమైన తలనొప్పి"}}
+      - {id: neck, append: "neck stiffness with fever",
+         label: {en: "Stiff neck", hi: "गर्दन अकड़ गई है", te: "మెడ బిగుసుకుపోయింది"}}
+      - {id: none, none: true, label: {en: "None of these", hi: "इनमें से कोई नहीं", te: "వీటిలో ఏదీ లేదు"}}
+
+  - id: Q.PREGNANCY
+    when:
+      level_in: ["3", "4", "5"]
+      sex: F
+      any: [{pregnant: "Y"}, {complaint_category: obg}]
+      not_flag: [RF_PREGNANCY_BLEEDING, RF_REDUCED_FETAL_MOVEMENT, RF_ECLAMPSIA_SIGNS]
+    multi: true
+    text:
+      en: "In this pregnancy, is there any of these?"
+      hi: "इस गर्भावस्था में, क्या इनमें से कुछ है?"
+      te: "ఈ గర్భంలో, వీటిలో ఏదైనా ఉందా?"
+    options:
+      - {id: bleeding, append: "bleeding per vagina in pregnancy", set: {pregnant: "Y"},
+         label: {en: "Bleeding from the vagina", hi: "योनि से खून आना", te: "యోని నుండి రక్తస్రావం"}}
+      - {id: movements, append: "baby movements reduced", set: {pregnant: "Y"},
+         label: {en: "Baby moving less than usual", hi: "बच्चा पहले से कम हिल रहा है", te: "బిడ్డ కదలికలు తగ్గాయి"}}
+      - {id: headache_vision, append: "severe headache with blurred vision", set: {pregnant: "Y"},
+         label: {en: "Headache with blurred vision", hi: "सिरदर्द के साथ धुंधला दिखना", te: "తలనొప్పితో పాటు మసకగా కనిపించడం"}}
+      - {id: none, none: true, label: {en: "None of these", hi: "इनमें से कोई नहीं", te: "వీటిలో ఏదీ లేదు"}}
+
+  - id: Q.INJURY
+    when:
+      level_in: ["3", "4", "5"]
+      not_flag: RF_TRAUMA_MAJOR
+      any: [{complaint_category: injury}, {candidate_flag: RF_TRAUMA_MAJOR}, {words_any: [accident, injury, chot, gir]}]
+    text:
+      en: "How did the injury happen?"
+      hi: "चोट कैसे लगी?"
+      te: "గాయం ఎలా అయింది?"
+    options:
+      - {id: height, append: "fell from height",
+         label: {en: "Fall from a height (roof, tree, stairs)", hi: "ऊँचाई से गिरे (छत, पेड़, सीढ़ी)", te: "ఎత్తు నుండి పడ్డారు (మేడ, చెట్టు, మెట్లు)"}}
+      - {id: road_hit, append: "hit by car",
+         label: {en: "Hit by a vehicle, or thrown off a bike", hi: "गाड़ी ने टक्कर मारी, या बाइक से उछलकर गिरे", te: "వాహనం ఢీకొట్టింది, లేదా బైక్ నుండి ఎగిరి పడ్డారు"}}
+      - {id: road_head, append: "road accident with head injury",
+         label: {en: "Road accident with a head injury", hi: "सड़क दुर्घटना में सिर पर चोट", te: "రోడ్డు ప్రమాదంలో తలకు గాయం"}}
+      - {id: minor, append: "fell while walking",
+         label: {en: "Fell while walking, or a knock", hi: "चलते हुए गिरे, या हल्की चोट", te: "నడుస్తూ పడ్డారు, లేదా చిన్న దెబ్బ"}}
+      - {id: none, none: true, label: {en: "No injury", hi: "कोई चोट नहीं लगी", te: "గాయం ఏమీ కాలేదు"}}
+
+  - id: Q.BITE
+    when:
+      level_in: ["3", "4", "5"]
+      words_any: [bite, bitten, kaat, kaata, kaati, katu, kutta, sting, dank, dasa, keeda, keede]
+      not_flag: [RF_SNAKEBITE, RF_SCORPION_STING]
+    text:
+      en: "What bit or stung?"
+      hi: "किसने काटा या डंक मारा?"
+      te: "ఏది కుట్టింది లేదా కరిచింది?"
+    options:
+      - {id: snake, append: "snake bite",
+         label: {en: "Snake", hi: "साँप", te: "పాము"}}
+      - {id: scorpion_signs, append: "scorpion sting with sweating",
+         label: {en: "Scorpion, with sweating, vomiting or cold limbs", hi: "बिच्छू, साथ में पसीना, उल्टी या ठंडे हाथ-पैर", te: "తేలు, దానితో పాటు చెమట, వాంతులు లేదా చల్లని కాళ్ళు చేతులు"}}
+      - {id: scorpion, append: "scorpion sting",
+         label: {en: "Scorpion, nothing else", hi: "बिच्छू, और कुछ नहीं", te: "తేలు, ఇంకేమీ లేదు"}}
+      - {id: dog, append: "dog bite",
+         label: {en: "Dog", hi: "कुत्ता", te: "కుక్క"}}
+      - {id: unknown, none: true, label: {en: "Not sure", hi: "पता नहीं", te: "తెలియదు"}}
