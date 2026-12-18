@@ -1,0 +1,110 @@
+/**
+ * F6 waiting-area display (L2), full screen and readable at 5 m: "Now calling: Token 47 → Room 2" rotating
+ * through English, Telugu and Hindi; the next tokens; the "emergencies first" line in all three languages;
+ * a clock. Tokens and rooms only: the payload has no complaint, level or flag. Polls every 5 s (the live
+ * feed is added on top once the scaffold's useFeed lands). Optional chime and speech, switched on by a tap
+ * because browsers only play sound after a user gesture.
+ */
+import { useState } from 'react'
+import { roomLabel, tr, useDisplay, type DisplayPayload } from '@/api/features/l2-tokens'
+import type { Lang } from '@/store/ui'
+import { callKey, useAnnouncer, useClock, useRotatingLang } from './displayHooks'
+
+const STALE_MS = 20_000
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+export function DisplayView({ payload, lang, now, stale }: { payload: DisplayPayload | undefined; lang: Lang; now: Date; stale: boolean }) {
+  const calling = payload?.now_calling ?? []
+  return (
+    <div className="flex min-h-screen flex-col bg-black p-[3vw] text-white" data-testid="display">
+      <header className="flex items-baseline justify-between gap-6">
+        <h1 className="text-[3vw] font-semibold text-neutral-300">{tr(lang, 'f.l2-tokens.title')}</h1>
+        <time className="font-mono text-[4vw] font-bold tabular-nums" aria-label="clock">
+          {pad(now.getHours())}:{pad(now.getMinutes())}:{pad(now.getSeconds())}
+        </time>
+      </header>
+
+      <main className="flex flex-1 flex-col justify-center gap-[2vw]" aria-live="polite">
+        <p className="text-[4.5vw] font-bold uppercase tracking-wide text-amber-300" lang={lang}>
+          {tr(lang, 'f.l2-tokens.nowCalling')}
+        </p>
+        {calling.length === 0 ? (
+          <p className="text-[4vw] text-neutral-200" lang={lang}>
+            {tr(lang, 'f.l2-tokens.noneCalled')}
+          </p>
+        ) : (
+          <ul className="grid gap-[1.5vw]">
+            {calling.map((c) => (
+              <li key={callKey(c)} className="flex flex-wrap items-baseline gap-x-[3vw] rounded-2xl border-4 border-amber-300 px-[2vw] py-[1vw]">
+                <span className="text-[9vw] font-black leading-none tabular-nums" lang={lang}>
+                  {tr(lang, 'f.l2-tokens.token', { token: c.token })}
+                </span>
+                <span className="text-[7vw] font-bold leading-none text-amber-300" lang={lang}>
+                  → {roomLabel(lang, c.room)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {payload && payload.next_tokens.length > 0 && (
+          <div className="flex flex-wrap items-baseline gap-[2vw]">
+            <span className="text-[3vw] font-semibold text-neutral-300" lang={lang}>
+              {tr(lang, 'f.l2-tokens.next')}:
+            </span>
+            {payload.next_tokens.map((t) => (
+              <span key={t} className="rounded-xl bg-neutral-800 px-[1.2vw] text-[4vw] font-bold tabular-nums">
+                {t}
+              </span>
+            ))}
+          </div>
+        )}
+        {payload && (
+          <p className="text-[2.5vw] text-neutral-300" lang={lang}>
+            {tr(lang, 'f.l2-tokens.waiting', { n: payload.waiting })}
+            {payload.typical_wait_min !== null &&
+              ` · ${tr(lang, 'f.l2-tokens.typicalWait', { min: Math.round(payload.typical_wait_min) })}`}
+          </p>
+        )}
+      </main>
+
+      <footer className="mt-[2vw] space-y-[0.6vw] border-t-2 border-neutral-700 pt-[1.5vw]">
+        {(['en', 'te', 'hi'] as const).map((l) => (
+          <p key={l} lang={l} className="text-[2.2vw] font-semibold text-white">
+            {tr(l, 'f.l2-tokens.emergencyFirst')}
+          </p>
+        ))}
+        <p className="text-[1.2vw] text-neutral-500">{tr('en', 'f.l2-tokens.simulatedRooms')}</p>
+        {stale && (
+          <p role="status" className="text-[1.6vw] font-bold text-red-400">
+            {tr('en', 'f.l2-tokens.stale')}
+          </p>
+        )}
+      </footer>
+    </div>
+  )
+}
+
+export function DisplayBoard() {
+  const { data, dataUpdatedAt, isError } = useDisplay()
+  const now = useClock()
+  const lang = useRotatingLang(data?.rotate_languages_s ?? 8)
+  const [sound, setSound] = useState(false)
+  useAnnouncer(data, sound)
+  const stale = isError || (dataUpdatedAt > 0 && now.getTime() - dataUpdatedAt > STALE_MS)
+  return (
+    <div className="relative">
+      <DisplayView payload={data} lang={lang} now={now} stale={stale} />
+      {data?.announce !== false && (
+        <button
+          type="button"
+          onClick={() => setSound((s) => !s)}
+          className="absolute right-[3vw] bottom-[1vw] rounded-lg border border-neutral-600 px-3 py-1 text-sm text-neutral-300 hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-amber-300"
+          aria-pressed={sound}
+        >
+          {tr('en', sound ? 'f.l2-tokens.soundOff' : 'f.l2-tokens.soundOn')}
+        </button>
+      )}
+    </div>
+  )
+}
