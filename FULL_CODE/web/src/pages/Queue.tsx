@@ -76,7 +76,7 @@ export function Component() {
             <p className="tabular text-xs text-muted">
               {replay.status} · {replay.n_done}/{replay.n_total} arrivals{replay.queue_time && <> · queue clock {replay.queue_time.slice(11, 16)}</>}
             </p>
-            <div className="mt-1 h-1.5 rounded-full bg-white/5"><div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${replay.n_total ? (replay.n_done / replay.n_total) * 100 : 0}%` }} /></div>
+            <div className="mt-1 h-1.5 rounded-full bg-track"><div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${replay.n_total ? (replay.n_done / replay.n_total) * 100 : 0}%` }} /></div>
           </div>
         )}
       </section>

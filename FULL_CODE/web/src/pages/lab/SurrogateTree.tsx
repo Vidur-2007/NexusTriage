@@ -12,7 +12,7 @@ function TreeCard({ data }: NodeProps<Node<Data>>) {
       <Handle type="target" position={Position.Top} className="!bg-muted" />
       {n.feature ? <p className="font-medium">{n.feature} ≤ {n.threshold}</p> : <p className="font-medium">leaf</p>}
       <p className="tabular mt-1 text-muted">P(E) {(n.value * 100).toFixed(1)}% · n {n.samples.toLocaleString()}</p>
-      <div className="mt-1.5 h-1 rounded-full bg-white/10"><div className="h-full rounded-full" style={{ width: `${Math.min(n.value * 100 * 1.6, 100)}%`, backgroundColor: hot ? 'var(--color-l1)' : 'var(--color-accent)' }} /></div>
+      <div className="mt-1.5 h-1 rounded-full bg-track-strong"><div className="h-full rounded-full" style={{ width: `${Math.min(n.value * 100 * 1.6, 100)}%`, backgroundColor: hot ? 'var(--color-l1)' : 'var(--color-accent)' }} /></div>
       <Handle type="source" position={Position.Bottom} className="!bg-muted" />
     </div>
   )

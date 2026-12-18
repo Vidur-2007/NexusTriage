@@ -152,3 +152,21 @@ Phase 5 assumes Part A is integrating on main; it isn't yet (main = Part A only)
 - New: `VoiceButton` (mic on the complaint box) and `TranslatedReasons` ("show reasons in my language"), both
   hidden unless `GET /api/llm/status` says the LLM layer is on; hooks `useLlmStatus`, `useTranslateReasons`,
   `useTranscribe`; MSW returns the layer as off. Typecheck, lint, Vitest (47) and Playwright (mocks) green.
+
+## Pre-demo work (18 Dec, branch `fix/pre-demo`, by the integration laptop)
+- **Printable triage slip** (Wave 3): `components/TriageSlip.tsx` portals an A5 slip into `<body>`; it is hidden on
+  screen, and the print stylesheet in `index.css` prints only the slip whenever one exists (Ctrl+P or the new
+  "Print slip" button in the result actions, translated in en/hi/te). The slip shows the level as number + name +
+  target time (the colour is only a border, so a monochrome printer works), department, patient line, red flags,
+  hard rules, complaint, the other "why" reasons, vitals, confidence, a nurse signature line and the disclaimer.
+- **PWA offline shell** (Wave 3): `public/sw.js` + `public/manifest.webmanifest`; a small build plugin in
+  `vite.config.ts` writes `dist/precache.json` (no new dependency). Registered only by production builds against
+  the real API (`npm run build:real && npm run preview:real`); dev and mock builds skip it (MSW owns the scope).
+  Shell files are cache-first (lookups ignore `Vary: Origin`, or module imports miss), navigations network-first
+  with the cached shell as fallback, `/api` never cached. `OfflineBanner` shows when `/api/health` fails (polled
+  every 15 s), not merely when the network adapter is off, because the API usually runs on localhost.
+- **Light theme polish**: empty bar tracks, slider tracks and hover fills used `white/5`–`white/10`, which vanish
+  on the light background; they now use theme tokens `track` / `track-strong` (`design/tokens.css`). The `glass`
+  utility reads `--glass-bg` / `--glass-border`, which the light theme sets to a frosted white. Dialogs (override)
+  use a solid `bg-surface` panel: the glass background overrode it, so the override dialog's text sat on the
+  blurred page in light mode. Hover borders use `text/30` instead of `white/30`. Dark-theme values are unchanged.

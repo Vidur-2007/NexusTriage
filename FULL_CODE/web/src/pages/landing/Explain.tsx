@@ -26,7 +26,7 @@ export function Explain() {
               return (
                 <li key={s.feature} className="grid grid-cols-[10rem_1fr_3rem] items-center gap-3 text-sm">
                   <span className="truncate">{s.feature}</span>
-                  <span className="relative h-3 rounded-full bg-white/5">
+                  <span className="relative h-3 rounded-full bg-track">
                     <span className="absolute inset-y-0 left-1/2 w-px bg-hairline" />
                     <motion.span
                       className={up ? 'absolute inset-y-0 left-1/2 rounded-r-full bg-l2' : 'absolute inset-y-0 right-1/2 rounded-l-full bg-l5'}

@@ -4,6 +4,7 @@ import { NavLink } from 'react-router'
 import { useHealth, useMetrics } from '@/api/hooks'
 import { USE_MOCKS } from '@/api/client'
 import { Disclaimer } from '@/components/Disclaimer'
+import { OfflineBanner } from '@/components/OfflineBanner'
 import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { useMotionLevel } from '@/lib/useMotionLevel'
@@ -160,6 +161,7 @@ export function AppLayout() {
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />
+        <OfflineBanner />
         <main id="main" className="flex-1 px-4 py-6 md:px-6 xl:px-10">
           <AnimatedOutlet level={level} />
         </main>

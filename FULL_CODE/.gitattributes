@@ -1,2 +1,20 @@
-# Shell scripts must keep LF endings, also on Windows checkouts (core.autocrlf).
-*.sh text eol=lf
+# Source and config keep LF endings on every checkout, also on Windows (core.autocrlf), so a fresh
+# clone hashes the same as the machine that trained the models (nexus/ml/artifacts.py also
+# normalises CRLF -> LF before hashing, as a second guard).
+*.py    text eol=lf
+*.pyi   text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.toml  text eol=lf
+*.cfg   text eol=lf
+*.ini   text eol=lf
+*.json  text eol=lf
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.js    text eol=lf
+*.mjs   text eol=lf
+*.cjs   text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+# Shell scripts must keep LF endings, also on Windows checkouts.
+*.sh    text eol=lf

@@ -35,6 +35,8 @@
   "action.escalate": "बढ़ाएँ",
   "action.remeasure": "फिर से मापें",
   "action.override": "बदलें",
+  "action.print": "पर्ची प्रिंट करें",
+  "offline.banner": "ऑफ़लाइन: ट्राइएज सर्वर तक नहीं पहुँच पा रहे। खुले पेज चलते रहेंगे; नई ट्राइएज के लिए सर्वर चाहिए।",
   "llm.record": "शिकायत बोलें",
   "llm.stop": "रिकॉर्डिंग रोकें",
   "llm.transcribing": "लिखा जा रहा है…",

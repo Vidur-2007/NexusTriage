@@ -24,18 +24,27 @@ from nexus.ml.tasks import TaskHead, prepare
 
 
 def feature_signature(cfg: Settings) -> str:
-    """Invalidate deterministic evidence when its code or non-model configuration changes."""
+    """Invalidate deterministic evidence when its code or non-model configuration changes.
+
+    Line endings are normalised (CRLF -> LF) before hashing, so a Windows checkout with
+    ``core.autocrlf`` and a Linux or macOS clone of the same commit give the same signature.
+    """
     digest = hashlib.sha256()
     sources = [Path(__file__).with_name("features.py")]
     sources.extend((BACKEND_DIR / "nexus" / "text").rglob("*.py"))
     sources.extend(BACKEND_DIR / "nexus" / f"{name}.py" for name in ("vitals", "rules", "contracts"))
     for path in sorted(sources):
-        digest.update(path.read_bytes())
+        digest.update(_text_bytes(path))
     for path in sorted(cfg.config_dir.rglob("*.yaml")):
         relative = path.relative_to(cfg.config_dir)
         if path.stem in ("vitals", "rules") or relative.parts[0] in ("text", "lexicon"):
-            digest.update(path.read_bytes())
+            digest.update(_text_bytes(path))
     return digest.hexdigest()
+
+
+def _text_bytes(path: Path) -> bytes:
+    """File bytes with CRLF line endings converted to LF, independent of the checkout."""
+    return path.read_bytes().replace(b"\r\n", b"\n")
 
 
 def cached_features(df: pd.DataFrame, cfg: Settings) -> FeatureFrame:

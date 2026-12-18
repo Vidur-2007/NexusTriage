@@ -6,7 +6,7 @@ const STATES: Record<VitalState, { label: string; icon: typeof CheckCircle2; cls
   ok: { label: 'ok', icon: CheckCircle2, cls: 'text-l4 bg-l4/12' },
   recovered: { label: 'recovered', icon: Wand2, cls: 'text-accent bg-accent/12' },
   implausible: { label: 'implausible', icon: AlertOctagon, cls: 'text-l1 bg-l1/12' },
-  missing: { label: 'missing', icon: CircleDashed, cls: 'text-muted bg-white/5' },
+  missing: { label: 'missing', icon: CircleDashed, cls: 'text-muted bg-track' },
 }
 
 /** Cleaning state of one vital, e.g. "recovered · 102.7 read as °F → 39.3 °C". */

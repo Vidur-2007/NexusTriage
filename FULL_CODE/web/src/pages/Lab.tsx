@@ -70,7 +70,7 @@ export function Component() {
             <ul className="space-y-2">{m.shap_summary.map((s) => (
               <li key={s.feature} className="grid grid-cols-[minmax(0,10rem)_1fr_3rem] items-center gap-3 text-sm">
                 <span className="truncate">{s.feature}</span>
-                <span className="h-2 rounded-full bg-white/5"><span className="block h-full rounded-full bg-l2" style={{ width: `${(s.mean_abs / maxShap) * 100}%` }} /></span>
+                <span className="h-2 rounded-full bg-track"><span className="block h-full rounded-full bg-l2" style={{ width: `${(s.mean_abs / maxShap) * 100}%` }} /></span>
                 <span className="tabular text-right text-xs text-muted">{s.mean_abs.toFixed(2)}</span>
               </li>))}</ul>
           ) : <Empty what="The SHAP summary" />}

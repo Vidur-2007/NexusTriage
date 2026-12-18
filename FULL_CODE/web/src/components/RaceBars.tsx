@@ -22,7 +22,7 @@ export function RaceBars({ rows, unit = 'min', duration = 1.6 }: { rows: Row[]; 
             <span>{r.label}</span>
             <span className="tabular font-semibold">{r.value.toFixed(r.value < 10 ? 1 : 0)} {unit}</span>
           </div>
-          <div className="h-3 overflow-hidden rounded-full bg-white/5">
+          <div className="h-3 overflow-hidden rounded-full bg-track">
             <motion.div
               className="h-full rounded-full"
               style={{ backgroundColor: r.color }}

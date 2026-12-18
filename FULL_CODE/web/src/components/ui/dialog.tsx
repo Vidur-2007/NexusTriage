@@ -13,7 +13,7 @@ export function DialogContent({ title, description, children, className }: { tit
       <D.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-in" />
       <D.Content
         className={cn(
-          'glass fixed left-1/2 top-1/2 z-50 w-[min(92vw,28rem)] -translate-x-1/2 -translate-y-1/2 rounded-[14px] bg-surface/95 p-6 shadow-2xl',
+          'fixed left-1/2 top-1/2 z-50 w-[min(92vw,28rem)] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border hairline bg-surface p-6 shadow-2xl',
           className,
         )}
       >

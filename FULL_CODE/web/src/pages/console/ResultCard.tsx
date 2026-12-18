@@ -10,6 +10,7 @@ import { LevelBadge } from '@/components/LevelBadge'
 import { ModelVotes } from '@/components/ModelVotes'
 import { RuleBanner } from '@/components/RuleBanner'
 import { ShapBars } from '@/components/ShapBars'
+import { PrintSlipButton, TriageSlip } from '@/components/TriageSlip'
 import { SimilarCases } from '@/components/SimilarCases'
 import { doubtfulVitals, similarSummary } from '@/lib/result'
 import { Accordion, AccordionItem } from '@/components/ui/accordion'
@@ -55,19 +56,24 @@ export function ResultCard({ result, record, level, note, focusMode, onChanged, 
   const meta = levelMeta(level)
   const summary = ex ? similarSummary(ex.similar_cases) : null
   const doubtful = doubtfulVitals(result)
-  const actions = <Actions visitId={result.visit_id} level={level} doubtful={doubtful} onChanged={onChanged} onRemeasure={onRemeasure} />
+  const actions = (
+    <Actions visitId={result.visit_id} level={level} doubtful={doubtful} onChanged={onChanged} onRemeasure={onRemeasure} trailing={<PrintSlipButton />} />
+  )
+  const slip = <TriageSlip result={result} record={record} level={level} suggested={note?.from} />
 
   if (focusMode) {
     return (
       <div className="space-y-4">
         {abstain ? <AbstainCard result={result} /> : <LevelBadge level={level} size="lg" layoutId={`level-${result.visit_id}`} />}
         {actions}
+        {slip}
       </div>
     )
   }
 
   return (
     <article className="space-y-5" aria-label={`Triage result for ${result.visit_id}`}>
+      {slip}
       <RuleBanner floor={result.rule_floor} />
 
       {abstain ? (

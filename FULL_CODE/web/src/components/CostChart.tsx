@@ -22,7 +22,7 @@ export function CostChart({ decision }: { decision: Decision }) {
                 {isChosen ? <Check aria-label="chosen" className="size-3.5" /> : <span className="size-3.5" />}
                 {k === 'ABSTAIN' ? 'Nurse' : `Level ${k}`}
               </span>
-              <span className="h-2.5 rounded-full bg-white/5" aria-hidden>
+              <span className="h-2.5 rounded-full bg-track" aria-hidden>
                 <span
                   className="block h-full rounded-full transition-[width] duration-200"
                   style={{ width: `${Math.max((v / max) * 100, 2)}%`, backgroundColor: meta.color, opacity: isChosen ? 1 : 0.4 }}

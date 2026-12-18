@@ -7,6 +7,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router'
 import { ApiError, USE_MOCKS } from './api/client'
+import { registerServiceWorker } from './lib/pwa'
 import { router } from './router'
 
 const queryClient = new QueryClient({
@@ -34,3 +35,4 @@ async function start() {
 }
 
 void start()
+registerServiceWorker()

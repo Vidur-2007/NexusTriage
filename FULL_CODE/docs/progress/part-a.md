@@ -124,3 +124,9 @@ pipeline; `triage_chest_pain.json` stays the master-spec example D's mocks use.
   `20261215-183046-holdout-baseline` (0.4569), 1 = `20261215-183306-holdout` (rules + cost, 0.4275).
 - [x] Submission refreshed from the current pipeline: `submission/H1_predictions.csv`, 8,872 rows,
   validator clean. It was still the Phase 0 stub output; 650 rows changed.
+
+## Pre-demo (18 Dec, branch `fix/pre-demo`, by the integration laptop)
+- [x] Submission regenerated with the final models (`20261217T191212396681Z-final`):
+  `submission/H1_predictions.csv`, 8,872 rows, validator clean, 8,669 rows changed. Levels 1/2/3/4/5/ABSTAIN =
+  70 / 364 / 1,433 / 4,146 / 2,636 / 223; 13 departments (blank only on ABSTAIN); 289 rows with red flags
+  (29 codes). `nexus package` builds the zip from this commit (team ID still needed for the real one).

@@ -1,9 +1,30 @@
 /// <reference types="vitest/config" />
+import { createHash } from 'node:crypto'
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { visualizer } from 'rollup-plugin-visualizer'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
+
+/**
+ * Writes dist/precache.json, the app-shell file list public/sw.js caches for the PWA offline shell
+ * (Part D spec Wave 3). Hashed names make the version change whenever the build does; no plugin dependency.
+ */
+function precacheList(): Plugin {
+  return {
+    name: 'nexus-precache-list',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const built = Object.keys(bundle)
+        .filter((f) => !f.endsWith('.map') && f !== 'index.html')
+        .map((f) => `/${f}`)
+        .sort()
+      const files = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg', ...built]
+      const version = createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 12)
+      this.emitFile({ type: 'asset', fileName: 'precache.json', source: JSON.stringify({ version, files }) })
+    },
+  }
+}
 
 // Part D spec "Performance budgets": `npm run build:report` writes the bundle treemap to docs/.
 const report = process.env.BUNDLE_REPORT === '1'
@@ -17,6 +38,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      precacheList(),
       report &&
         visualizer({
           filename: '../docs/bundle-report.html',
