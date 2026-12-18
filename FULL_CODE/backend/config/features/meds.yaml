@@ -1,0 +1,64 @@
+# Owner: L1. F46 allergy and medicine checks (docs/specs/features/01-LAPTOP-1-SPEC.md F46).
+# A small class dictionary, not an interaction database (roadmap). Members are matched as whole words in
+# current_medications and in the allergy field, case-insensitive, "-" read as a space. Brand spellings
+# are the data pack's fictional brands from config/text/medicines.yaml (Part C) where present.
+# allergy_words: extra words that name the class itself in an allergy ("penicillin allergy", "sulfa").
+enabled: true
+wording: "Check with the doctor"
+classes:
+  penicillins:
+    label: penicillins
+    members: [amoxicillin, amoxycillin, ampicillin, cloxacillin, penicillin, benzathine penicillin, amoxiclav, amoxyclav, co-amoxiclav]
+    allergy_words: [penicillin, penicillins]
+  cephalosporins:
+    label: cephalosporins
+    members: [cefalexin, cephalexin, cefixime, ceftriaxone, cefuroxime, cefpodoxime]
+    allergy_words: [cephalosporin, cephalosporins]
+  sulfonamides:
+    label: sulfonamide antibiotics
+    members: [cotrimoxazole, co-trimoxazole, sulfamethoxazole, septran]
+    allergy_words: [sulfa, sulpha, sulfonamide, sulphonamide]
+  macrolides:
+    label: macrolides
+    members: [azithromycin, erythromycin, clarithromycin]
+    allergy_words: [macrolide]
+  fluoroquinolones:
+    label: fluoroquinolones
+    members: [ciprofloxacin, levofloxacin, ofloxacin, norfloxacin]
+    allergy_words: [quinolone, fluoroquinolone]
+  nsaids:
+    label: NSAIDs (painkillers)
+    members: [ibuprofen, diclofenac, naproxen, aspirin, mefenamic acid, aceclofenac, ketorolac, piroxicam]
+    allergy_words: [nsaid, nsaids]
+  sulfonylureas:
+    label: sulfonylureas (sugar tablets)
+    members: [glimepiride, gliclazide, glibenclamide, glipizide, glucochand g1]
+    allergy_words: [sulfonylurea]
+  biguanides:
+    label: metformin
+    members: [metformin, glucochand, glucochand 500, glucochand g1]
+    allergy_words: []
+  insulins:
+    label: insulin
+    members: [insulin, insulin injection, insulin pen, insuchand]
+    allergy_words: []
+  ace_inhibitors:
+    label: ACE inhibitors (BP)
+    members: [enalapril, ramipril, lisinopril, perindopril, captopril]
+    allergy_words: [ace inhibitor]
+  arbs:
+    label: ARBs (BP)
+    members: [telmisartan, losartan, olmesartan, valsartan, telmichand]
+    allergy_words: []
+  calcium_channel_blockers:
+    label: calcium channel blockers (BP)
+    members: [amlodipine, nifedipine, amlochand]
+    allergy_words: []
+  antiplatelets:
+    label: antiplatelets (blood thinners)
+    members: [aspirin, clopidogrel, cardichand]
+    allergy_words: []
+  statins:
+    label: statins
+    members: [atorvastatin, rosuvastatin, simvastatin]
+    allergy_words: [statin]

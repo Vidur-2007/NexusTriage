@@ -1,0 +1,9 @@
+# Owner: L2. F32 internal referral board.
+enabled: true
+ack_warn_min: 15            # a referral still "sent" after this long is highlighted on the board
+urgencies: [routine, urgent, immediate]
+# The transfer checklist: every item must be ticked before "Patient sent" (status completed).
+checklist: [identity_checked, handover_given, escort_arranged]
+# In a demo the receiving department is a teammate clicking: the board labels it simulated.
+receiving_simulated: true
+handover_fallback_reasons: 3   # stored triage reasons in the note while L1's handover endpoint is not merged

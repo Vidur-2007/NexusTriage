@@ -14,7 +14,7 @@ from html import escape
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
-from nexus.api import deps
+from nexus.api import deps, slip_extras
 from nexus.config import get_settings
 from nexus.contracts import TriageResult
 from nexus.db.queue import QueueItem, get_item, get_result
@@ -71,8 +71,8 @@ def _rules(result: TriageResult) -> str:
     return f"<table><tr><th>Rule</th><th>Why</th><th>Primer</th></tr>{rows}</table>"
 
 
-def render_slip(result: TriageResult, item: QueueItem | None, printed: datetime) -> str:
-    """The slip as one HTML document."""
+def render_slip(result: TriageResult, item: QueueItem | None, printed: datetime, extras: str = "") -> str:
+    """The slip as one HTML document; ``extras`` (already escaped HTML from feature packs) follows "Decision"."""
     level = str(item.level if item else result.level)
     changed = item is not None and str(item.level) != str(result.level)
     flags = ", ".join(result.red_flags) or "none"
@@ -99,6 +99,7 @@ def render_slip(result: TriageResult, item: QueueItem | None, printed: datetime)
 <h2>Vitals</h2>{_vitals(result)}
 <h2>Escalation rules</h2>{_rules(result)}
 <h2>Decision</h2><p>{escape(result.decision.reason)}</p>
+{extras}
 {f"<h2>Reasons</h2><ul>{reasons_html}</ul>" if reasons_html else ""}
 <p class="disclaimer">Clinician-assisting suggestion only: the triage nurse decides. Synthetic data, not for
 clinical use. Pipeline {escape(result.versions.get("pipeline", ""))}, config {escape(result.versions.get("config", ""))},
@@ -119,4 +120,5 @@ def slip(visit_id: str, request: Request) -> HTMLResponse:
     if result is None:
         raise HTTPException(status_code=404, detail=f"{visit_id} has no stored triage")
     item = get_item(db, visit_id, get_settings().policy, deps.now(request))
-    return HTMLResponse(render_slip(result, item, deps.now(request)))
+    extras = slip_extras.render(result, item, request)
+    return HTMLResponse(render_slip(result, item, deps.now(request), extras))

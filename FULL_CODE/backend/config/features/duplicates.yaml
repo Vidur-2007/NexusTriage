@@ -1,0 +1,14 @@
+# Owner: L1. F22 duplicate-registration detection (docs/specs/features/01-LAPTOP-1-SPEC.md F22).
+# The pack has no patient identity, so this is a heuristic and is labelled as such: it suggests, a nurse
+# decides. A match needs every check below against a visit of the same day that is still in the queue.
+enabled: true
+window_min: 120            # arrivals at most this far apart
+age_tolerance: 1           # years
+min_text_similarity: 0.75  # difflib.SequenceMatcher ratio of the normalised complaints
+require_same_sex: true
+min_complaint_chars: 6     # shorter complaints ("fever") match too many different patients
+# Triage sources that are checked. A replayed day holds only different synthetic patients, so every
+# match there is false: on 10 Aug, 7 pairs among 1165 visits pass these checks (similar templated
+# complaints). Replays and batch files are left out; a console registration is checked against
+# every visit in the queue, replayed ones included.
+sources: [console, recheck, followup]

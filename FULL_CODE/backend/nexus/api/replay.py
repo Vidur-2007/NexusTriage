@@ -26,7 +26,7 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict, Field
 
-from nexus.api import deps
+from nexus.api import deps, events
 from nexus.config import Settings, get_settings
 from nexus.contracts import IntakeRecord
 from nexus.db.queue import clear_queue, record_triage, to_item
@@ -127,6 +127,7 @@ class Replayer:
                 hub.publish(
                     {"type": "upsert", "item": to_item(row, policy, clock.now()).model_dump(mode="json")}
                 )
+                await events.emit_triaged(app, rec, result, row, "replay")
                 self.state.n_done += 1
             self.state.status = "done"
         except asyncio.CancelledError:

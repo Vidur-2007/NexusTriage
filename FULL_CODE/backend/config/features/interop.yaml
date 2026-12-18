@@ -1,0 +1,11 @@
+# Owner: L1. F44 FHIR R4 export (docs/specs/features/01-LAPTOP-1-SPEC.md F44). Export file only: no server
+# exchange. Codes and UCUM units from the spec; arrival times in the data pack are local (IST).
+enabled: true
+timezone_offset: "+05:30"
+vitals:
+  bp_systolic: {loinc: "8480-6", display: "Systolic blood pressure", unit: "mmHg", ucum: "mm[Hg]"}
+  bp_diastolic: {loinc: "8462-4", display: "Diastolic blood pressure", unit: "mmHg", ucum: "mm[Hg]"}
+  pulse_bpm: {loinc: "8867-4", display: "Heart rate", unit: "beats/minute", ucum: "/min"}
+  temp_c: {loinc: "8310-5", display: "Body temperature", unit: "°C", ucum: "Cel"}
+  spo2_pct: {loinc: "59408-5", display: "Oxygen saturation in Arterial blood by Pulse oximetry", unit: "%", ucum: "%"}
+age_extension_url: "https://nexus-triage.example/fhir/StructureDefinition/patient-age"

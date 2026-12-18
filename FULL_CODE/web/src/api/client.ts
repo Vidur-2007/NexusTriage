@@ -3,7 +3,9 @@
  * VITE_USE_MOCKS=false talks to the FastAPI backend through the dev/preview server's /api proxy
  * (target VITE_API_URL, default http://localhost:8000), so calls are same-origin. VITE_API_BASE, if set,
  * makes the browser call that origin directly instead (a static host with no proxy; needs backend CORS).
+ * When signed in (L2 F18), every request carries `Authorization: Bearer <token>`.
  */
+import { authHeader } from './features/l2-auth-token'
 
 export const USE_MOCKS = import.meta.env.MODE !== 'real' && import.meta.env.VITE_USE_MOCKS !== 'false'
 export const API_URL: string = USE_MOCKS ? '' : (import.meta.env.VITE_API_BASE ?? '')
@@ -37,7 +39,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   const isForm = init.body instanceof FormData
   const res = await fetch(apiUrl(path), {
     ...init,
-    headers: isForm ? init.headers : { 'Content-Type': 'application/json', ...init.headers },
+    headers: isForm ? { ...authHeader(), ...init.headers } : { 'Content-Type': 'application/json', ...authHeader(), ...init.headers },
   })
   const body = await parse(res)
   if (!res.ok) {

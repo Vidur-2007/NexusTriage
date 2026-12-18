@@ -1,0 +1,48 @@
+# Owner: L1. F10 input quality score, out-of-distribution warning, contradiction checker
+# (docs/specs/features/01-LAPTOP-1-SPEC.md F10). Team-chosen weights; the score never changes a level.
+enabled: true
+
+# Score = 100 minus these penalties (floored at 0).
+weights:
+  missing_vital: 10        # per vital not usable, of 4 (BP pair, pulse, temperature, SpO2)
+  implausible_vital: 10    # per implausible reading (the nurse is asked to re-measure)
+  junk_complaint: 35       # one of the 20 uninformative strings ("OPD", "checkup", ...)
+  empty_complaint: 35
+  short_complaint: 10      # fewer than short_complaint_words words
+  unknown_language: 10
+  out_of_distribution: 20  # complaint unlike anything in the fitting data
+  contradiction: 10        # per contradiction below
+short_complaint_words: 3
+
+bands: {good: 80, check: 50}   # good >= 80, check 50-79, poor < 50
+
+# Top-1 similar-case cosine similarity below this = unusual input. Written by
+# tools/quality_reference.py: the 1st percentile over the holdout split (23-29 Aug).
+ood_similarity_threshold: 0.442
+
+# "fever_in_text": text.fever_days is set, a fever red-flag hit, or one of these words.
+fever_words: [fever, bukhar, bukhaar, taap, jwaram, jvaram, jwar, jvar, kaichal, "बुखार", "జ్వరం"]
+
+# "child_words": the complaint talks about a baby or child.
+child_words: [baby, infant, newborn, toddler, bachcha, bacha, bachchi, baccha, munna, munni, shishu, "बच्चा", "बच्ची", "శిశువు", pilla]
+# Left out on purpose: papa (father), babu (also "sir"), jor (Hinglish "jor se" = hard).
+
+# Declarative contradiction checks. Each `when` key must hold; `say` may use {age}, {age_years}, {sys},
+# {dia}, {temp}. `fields` are the form fields ringed amber for the nurse to check.
+contradictions:
+  - {id: C.PREG_MALE, when: {sex: M, pregnant: Y}, say: "Pregnant marked for a male patient",
+     fields: [sex, pregnant]}
+  - {id: C.PREG_AGE, when: {pregnant: Y, age_outside: [10, 55]}, say: "Pregnant marked at age {age}",
+     fields: [pregnant, age_years]}
+  - {id: C.MONTHS_AGE, when: {age_months_set: true, age_years_min: 2},
+     say: "Age in months given for a child aged {age_years}", fields: [age_months, age_years]}
+  - {id: C.BP_ORDER, when: {diastolic_ge_systolic: true}, say: "Diastolic {dia} is not below systolic {sys}",
+     fields: [bp_systolic, bp_diastolic]}
+  - {id: C.FEVER_NO_TEMP, when: {fever_in_text: true, temp_below: 37.5},
+     say: "Complaint says fever but recorded temperature is {temp} °C (antipyretic taken? re-measure)",
+     fields: [temp_c]}
+  - {id: C.UNCONSCIOUS_WALK, when: {level1_sign: unresponsive, arrival_mode: walk-in},
+     say: "Complaint says unresponsive but the patient walked in", fields: [arrival_mode, chief_complaint]}
+  - {id: C.CHILD_WORDS_ADULT, when: {child_words: true, age_years_min: 16},
+     say: "Complaint reads like a child's (baby/bachcha) but age is {age_years}",
+     fields: [age_years, chief_complaint]}

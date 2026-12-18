@@ -1,0 +1,11 @@
+# Owner: L2. F17 doctor view.
+enabled: true
+# Simulated: the brief gives two doctors, not their names or rooms. Rooms match tokens.yaml.
+roster:
+  - {room: "Room 1", name: "Doctor A"}
+  - {room: "Room 2", name: "Doctor B"}
+breaks: []                 # simulated breaks per room (F34 delay reasons read them later)
+note_max_chars: 4000       # consult note length limit (the audit stores only the length)
+# F49 consult note template (SOAP-style), filled before "Seen" on the doctor view.
+note_required: [complaint, findings, plan]       # follow_up is optional
+required_checks: [identity_checked]              # "Identity checked (token and age)" must be ticked; "Handover read" is audited

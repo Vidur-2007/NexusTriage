@@ -1,0 +1,5 @@
+{
+  "en": { "f.consent.tick": "Patient agreed to digital triage support", "f.consent.hint": "Recorded and audited. A patient who does not agree is still triaged.", "f.consent.recorded": "Consent recorded: {answer}", "f.consent.yes": "agreed", "f.consent.no": "not agreed", "f.consent.failed": "Could not record the consent answer" },
+  "hi": { "f.consent.tick": "मरीज़ डिजिटल ट्रायज सहायता के लिए सहमत हैं", "f.consent.hint": "दर्ज और ऑडिट किया जाता है। सहमत न होने वाले मरीज़ का भी ट्रायज होता है।", "f.consent.recorded": "सहमति दर्ज: {answer}", "f.consent.yes": "सहमत", "f.consent.no": "सहमत नहीं", "f.consent.failed": "सहमति दर्ज नहीं हो सकी" },
+  "te": { "f.consent.tick": "రోగి డిజిటల్ ట్రయాజ్ సహాయానికి అంగీకరించారు", "f.consent.hint": "నమోదు చేసి ఆడిట్ చేస్తారు. అంగీకరించని రోగికి కూడా ట్రయాజ్ చేస్తారు.", "f.consent.recorded": "సమ్మతి నమోదైంది: {answer}", "f.consent.yes": "అంగీకరించారు", "f.consent.no": "అంగీకరించలేదు", "f.consent.failed": "సమ్మతి నమోదు కాలేదు" }
+}

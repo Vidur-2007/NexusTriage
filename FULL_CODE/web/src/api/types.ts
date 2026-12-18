@@ -31,9 +31,13 @@ export interface IntakeRecord {
 }
 
 /** POST /api/triage body: visit_id and arrival_ts are optional (the server fills them). */
+export type TriageSource = 'console' | 'recheck' | 'followup' | 'batch'
+
 export type TriageRequest = Omit<IntakeRecord, 'visit_id' | 'arrival_ts'> & {
   visit_id?: string | null
   arrival_ts?: string | null
+  /** Where this triage came from (triage_history); the server defaults to console. */
+  source?: TriageSource | null
 }
 
 export interface VitalReading {
@@ -320,7 +324,8 @@ export interface WhatIfRequest {
   changes: Record<string, unknown>
 }
 
-export type QueueAction = 'accept' | 'escalate' | 'override' | 'remeasure'
+/** call (to a room) and seen (consult done) change only the status; seen leaves the queue. */
+export type QueueAction = 'accept' | 'escalate' | 'override' | 'remeasure' | 'call' | 'seen'
 export type Role = 'nurse' | 'doctor'
 
 export interface ActionRequest {

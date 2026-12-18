@@ -1,0 +1,11 @@
+# Owner: L2. F43 consent tick on the kiosk and the console, stored (feature_records kind=consent) and audited.
+# Recorded, not enforced: a patient who does not agree is still triaged by the nurse on paper.
+# Telugu and Hindi: proofread by a native speaker before real use.
+enabled: true
+text:
+  en: "Patient agreed to digital triage support"
+  hi: "मरीज़ डिजिटल ट्रायज सहायता के लिए सहमत हैं"
+  te: "రోగి డిజిటల్ ట్రయాజ్ సహాయానికి అంగీకరించారు"
+# With sign-in on, GETs of these per-visit pages are written to the audit log as "view" entries.
+view_logged: [slip, handover, record]
+view_dedupe_min: 5          # one view entry per person, visit and page every 5 minutes

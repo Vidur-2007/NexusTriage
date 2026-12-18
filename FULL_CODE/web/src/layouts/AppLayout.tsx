@@ -3,14 +3,18 @@ import { motion } from 'motion/react'
 import { NavLink } from 'react-router'
 import { useHealth, useMetrics } from '@/api/hooks'
 import { USE_MOCKS } from '@/api/client'
+import { useAuthMe } from '@/api/features/l2-auth'
 import { Disclaimer } from '@/components/Disclaimer'
 import { OfflineBanner } from '@/components/OfflineBanner'
+import { OverlaySlots } from '@/components/slots/OverlaySlots'
 import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { useMotionLevel } from '@/lib/useMotionLevel'
+import { LargeTextToggle } from '@/pages/login/LargeTextToggle'
+import { SessionBadge } from '@/pages/login/SessionBadge'
 import { useUi, type Lang } from '@/store/ui'
 import { AnimatedOutlet } from './AnimatedOutlet'
-import { NAV } from './nav'
+import { NAV, NAV_GROUPS } from './nav'
 
 function RoleSwitch() {
   const { role, setRole } = useUi()
@@ -36,6 +40,7 @@ function RoleSwitch() {
 function TopBar() {
   const { theme, setTheme, lang, setLang, setPaletteOpen } = useUi()
   const t = useT()
+  const signIn = useAuthMe().data?.enabled // L2 F18: name and role instead of the role switch
   return (
     <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-3 border-b hairline bg-bg/80 px-4 backdrop-blur-md">
       <NavLink to="/" className="font-display text-lg font-semibold tracking-tight lg:hidden">
@@ -66,7 +71,8 @@ function TopBar() {
           <option value="hi">हिं</option>
           <option value="te">తె</option>
         </select>
-        <RoleSwitch />
+        {signIn ? <SessionBadge /> : <RoleSwitch />}
+        <LargeTextToggle />
         <button
           aria-label={t('theme.toggle')}
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
@@ -87,26 +93,33 @@ function Sidebar() {
         Nexus<span className="text-accent">.</span>
         <span className="ml-1 text-sm font-normal text-muted">Triage</span>
       </NavLink>
-      <ul className="flex flex-col gap-0.5">
-        {NAV.filter((n) => n.to !== '/').map(({ to, label, icon: Icon }) => (
-          <li key={to}>
-            <NavLink
-              to={to}
-              className={({ isActive }) =>
-                cn('relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors', isActive ? 'text-text' : 'text-muted hover:text-text')
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-lg bg-raised" transition={{ type: 'spring', stiffness: 400, damping: 30 }} />}
-                  <Icon aria-hidden className={cn('relative size-4', isActive && 'text-accent')} />
-                  <span className="relative">{t(label)}</span>
-                </>
-              )}
-            </NavLink>
-          </li>
+      <div className="-mx-1 flex flex-col gap-4 overflow-y-auto px-1">
+        {NAV_GROUPS.map((g) => (
+          <section key={g.id} aria-labelledby={`nav-${g.id}`}>
+            <h2 id={`nav-${g.id}`} className="mb-1 px-3 text-[10px] font-medium uppercase tracking-wider text-muted/80">{t(g.label)}</h2>
+            <ul className="flex flex-col gap-0.5">
+              {NAV.filter((n) => n.group === g.id).map(({ to, label, icon: Icon }) => (
+                <li key={to}>
+                  <NavLink
+                    to={to}
+                    className={({ isActive }) =>
+                      cn('relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm transition-colors', isActive ? 'text-text' : 'text-muted hover:text-text')
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        {isActive && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-lg bg-raised" transition={{ type: 'spring', stiffness: 400, damping: 30 }} />}
+                        <Icon aria-hidden className={cn('relative size-4', isActive && 'text-accent')} />
+                        <span className="relative">{t(label)}</span>
+                      </>
+                    )}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
+      </div>
       <NavLink to="/" className="mt-auto rounded-lg px-3 py-2 text-xs text-muted hover:text-text">
         ← {t('nav.landing')}
       </NavLink>
@@ -168,6 +181,7 @@ export function AppLayout() {
         <Footer />
       </div>
       <BottomTabs />
+      <OverlaySlots />
     </div>
   )
 }

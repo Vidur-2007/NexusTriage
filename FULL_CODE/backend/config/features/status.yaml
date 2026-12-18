@@ -1,0 +1,20 @@
+# Owner: L2. F30 patient status page (/status/<token>). Never shows a complaint, level or flag.
+enabled: true
+poll_s: 10                           # the phone page refreshes this often
+feedback_comment_max: 300
+# Directions per department: SIMULATED room and floor numbers (the pack has no building plan).
+# Shown only after the nurse accepted the triage; the department, never the level.
+directions:
+  "General Medicine":         {room: "OPD 1",  floor: 0, en: "Ground floor, left corridor",   te: "గ్రౌండ్ ఫ్లోర్, ఎడమ కారిడార్",   hi: "भूतल, बाईं गलियारा"}
+  "Paediatrics":              {room: "OPD 4",  floor: 0, en: "Ground floor, right corridor",  te: "గ్రౌండ్ ఫ్లోర్, కుడి కారిడార్",   hi: "भूतल, दाईं गलियारा"}
+  "Obstetrics & Gynaecology": {room: "OPD 6",  floor: 1, en: "First floor, near the lift",    te: "మొదటి అంతస్తు, లిఫ్ట్ దగ్గర",    hi: "पहली मंज़िल, लिफ़्ट के पास"}
+  "General Surgery":          {room: "OPD 7",  floor: 1, en: "First floor, left corridor",    te: "మొదటి అంతస్తు, ఎడమ కారిడార్",   hi: "पहली मंज़िल, बाईं गलियारा"}
+  "Orthopaedics":             {room: "OPD 8",  floor: 1, en: "First floor, right corridor",   te: "మొదటి అంతస్తు, కుడి కారిడార్",   hi: "पहली मंज़िल, दाईं गलियारा"}
+  "ENT":                      {room: "OPD 10", floor: 2, en: "Second floor, left corridor",   te: "రెండో అంతస్తు, ఎడమ కారిడార్",   hi: "दूसरी मंज़िल, बाईं गलियारा"}
+  "Ophthalmology":            {room: "OPD 11", floor: 2, en: "Second floor, right corridor",  te: "రెండో అంతస్తు, కుడి కారిడార్",   hi: "दूसरी मंज़िल, दाईं गलियारा"}
+  "Dermatology":              {room: "OPD 12", floor: 2, en: "Second floor, end of corridor", te: "రెండో అంతస్తు, కారిడార్ చివర",   hi: "दूसरी मंज़िल, गलियारे के अंत में"}
+  "Psychiatry":               {room: "OPD 14", floor: 3, en: "Third floor, quiet wing",       te: "మూడో అంతస్తు, నిశ్శబ్ద విభాగం",  hi: "तीसरी मंज़िल, शांत विंग"}
+  "Dental":                   {room: "OPD 15", floor: 3, en: "Third floor, near the stairs",  te: "మూడో అంతస్తు, మెట్ల దగ్గర",      hi: "तीसरी मंज़िल, सीढ़ियों के पास"}
+  "Cardiology":               {room: "OPD 2",  floor: 0, en: "Ground floor, next to the ECG room", te: "గ్రౌండ్ ఫ్లోర్, ECG గది పక్కన", hi: "भूतल, ECG कक्ष के बगल में"}
+  "Pulmonology/Chest & TB":   {room: "OPD 3",  floor: 0, en: "Ground floor, separate entrance on the left", te: "గ్రౌండ్ ఫ్లోర్, ఎడమ వైపు వేరే ద్వారం", hi: "भूतल, बाईं ओर अलग प्रवेश"}
+  "Emergency/Casualty":       {room: "Casualty", floor: 0, en: "Ground floor, main entrance, red door", te: "గ్రౌండ్ ఫ్లోర్, ప్రధాన ద్వారం, ఎర్ర తలుపు", hi: "भूतल, मुख्य द्वार, लाल दरवाज़ा"}

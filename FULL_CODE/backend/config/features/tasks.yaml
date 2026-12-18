@@ -1,0 +1,8 @@
+# Owner: L2. F33 staff tasks and visit notes.
+enabled: true
+# Default minutes until a task is due, per type (the sender may give another due_min).
+due_min: {recheck: 15, bring_report: 30, escort: 10, other: 30}
+due_soon_min: 5             # the inbox marks a task "due soon" this long before it is due
+note_max_chars: 500         # visit note length (the audit log stores only the length)
+# A nurse's re-check triage (console ?recheck=1) closes the visit's open re-check tasks.
+close_recheck_on_triage: true

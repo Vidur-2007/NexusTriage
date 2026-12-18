@@ -1,0 +1,26 @@
+# Owner: L1. F25 reference panel and F26 structured complaint (docs/specs/features/01-LAPTOP-1-SPEC.md).
+enabled: true
+
+# F25 glossary hints on the reference page. The Hindi and Telugu wording is a first draft:
+# NEEDS PROOFREADING by a native speaker before any real use (shown as such on the page).
+glossary_needs_proofreading: [hi, te]
+glossary:
+  - {term: triage, en: "Sorting patients by how urgently they need care", hi: "मरीज़ों को इलाज की ज़रूरत की जल्दी के हिसाब से छाँटना", te: "రోగులకు చికిత్స ఎంత అత్యవసరమో దాని ప్రకారం వరుస చేయడం"}
+  - {term: red flag, en: "A sign that the patient may be seriously ill: at least Level 2", hi: "गंभीर बीमारी का संकेत: कम से कम स्तर 2", te: "తీవ్రమైన అనారోగ్య సూచన: కనీసం స్థాయి 2"}
+  - {term: resource, en: "A test or treatment the visit needs (lab, X-ray, IV fluids, a specialist)", hi: "जाँच या इलाज जिसकी ज़रूरत है (लैब, एक्स-रे, ड्रिप, विशेषज्ञ)", te: "అవసరమైన పరీక్ష లేదా చికిత్స (ల్యాబ్, ఎక్స్-రే, సెలైన్, నిపుణుడు)"}
+  - {term: danger-zone vital, en: "A vital sign bad enough for Level 2 on its own", hi: "इतना खराब वाइटल साइन कि अकेले उससे स्तर 2", te: "ఒక్కటే స్థాయి 2 కి సరిపోయేంత ప్రమాదకర వైటల్ సైన్"}
+  - {term: amber vital, en: "A worrying vital sign: at least Level 3", hi: "चिंताजनक वाइटल साइन: कम से कम स्तर 3", te: "ఆందోళన కలిగించే వైటల్ సైన్: కనీసం స్థాయి 3"}
+  - {term: SpO2, en: "Oxygen saturation from the finger probe, in %", hi: "उंगली की मशीन से ऑक्सीजन का स्तर, % में", te: "వేలి పరికరంతో ఆక్సిజన్ స్థాయి, % లో"}
+  - {term: ABSTAIN, en: "Cannot assess from the form: send to a nurse now", hi: "फ़ॉर्म से आकलन नहीं हो सकता: अभी नर्स के पास भेजें", te: "ఫారం నుండి అంచనా వేయలేం: వెంటనే నర్సు దగ్గరకు పంపండి"}
+  - {term: rule floor, en: "The least urgent level a hard rule allows; no model can go below it", hi: "नियम द्वारा तय सबसे कम ज़रूरी स्तर; मॉडल इससे नीचे नहीं जा सकता", te: "నియమం అనుమతించే కనిష్ఠ అత్యవసర స్థాయి; మోడల్ దానికంటే తగ్గించలేదు"}
+  - {term: department, en: "Where the patient goes after triage", hi: "ट्राइएज के बाद मरीज़ किस विभाग में जाएगा", te: "ట్రయాజ్ తర్వాత రోగి వెళ్ళే విభాగం"}
+
+# F26 severity words, matched as whole words in the complaint (English, Hinglish, Telugu in Latin script).
+severity_words: [bahut, bohot, bahot, tez, zyada, jyada, thoda, halka, halki, severe, very, mild, unbearable,
+                 sahan nahi, chala, konchem, ekkuva, worst, sudden, achanak]
+
+# F27 risk badges.
+risk_badges:
+  infant_below_months: 3
+  child_below: 5
+  elderly_min_age: 65

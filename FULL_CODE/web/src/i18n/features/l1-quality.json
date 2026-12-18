@@ -1,0 +1,35 @@
+{
+  "en": {
+    "f.quality.title": "Form quality",
+    "f.quality.chip": "Form quality {score}",
+    "f.quality.band.good": "good",
+    "f.quality.band.check": "check",
+    "f.quality.band.poor": "poor",
+    "f.quality.contradictions": "{n} to check",
+    "f.quality.unusual": "Unusual input",
+    "f.quality.showOnForm": "Show on form",
+    "f.quality.neverChanges": "A guide for the nurse: it never changes the level."
+  },
+  "hi": {
+    "f.quality.title": "फ़ॉर्म की गुणवत्ता",
+    "f.quality.chip": "फ़ॉर्म गुणवत्ता {score}",
+    "f.quality.band.good": "अच्छा",
+    "f.quality.band.check": "जाँचें",
+    "f.quality.band.poor": "कमज़ोर",
+    "f.quality.contradictions": "{n} जाँचने हैं",
+    "f.quality.unusual": "असामान्य जानकारी",
+    "f.quality.showOnForm": "फ़ॉर्म पर दिखाएँ",
+    "f.quality.neverChanges": "नर्स के लिए संकेत: इससे लेवल कभी नहीं बदलता।"
+  },
+  "te": {
+    "f.quality.title": "ఫారం నాణ్యత",
+    "f.quality.chip": "ఫారం నాణ్యత {score}",
+    "f.quality.band.good": "బాగుంది",
+    "f.quality.band.check": "సరిచూడండి",
+    "f.quality.band.poor": "బలహీనం",
+    "f.quality.contradictions": "{n} సరిచూడాలి",
+    "f.quality.unusual": "అసాధారణ సమాచారం",
+    "f.quality.showOnForm": "ఫారంలో చూపించు",
+    "f.quality.neverChanges": "నర్సు కోసం సూచన మాత్రమే: ఇది లెవల్‌ను ఎప్పుడూ మార్చదు."
+  }
+}

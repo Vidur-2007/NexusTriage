@@ -4,12 +4,17 @@ import { AbstainCard } from '@/components/AbstainCard'
 import { ConformalSet } from '@/components/ConformalSet'
 import { CostChart } from '@/components/CostChart'
 import { CounterfactualList } from '@/components/CounterfactualList'
+import { Link } from 'react-router'
 import { FlagPill } from '@/components/FlagPill'
+import { referenceHref } from '@/api/features/l1-reference'
+import { RuleBanner } from './RuleBanner'
+import { ZoneBar } from './ZoneBar'
+import { hasRule, useVitalBands, type BandVital } from '@/api/features/l1-risk'
 import { HighlightedComplaint } from '@/components/HighlightedComplaint'
 import { LevelBadge } from '@/components/LevelBadge'
 import { ModelVotes } from '@/components/ModelVotes'
-import { RuleBanner } from '@/components/RuleBanner'
 import { ShapBars } from '@/components/ShapBars'
+import { ResultSlots } from '@/components/slots/ResultSlots'
 import { PrintSlipButton, TriageSlip } from '@/components/TriageSlip'
 import { SimilarCases } from '@/components/SimilarCases'
 import { doubtfulVitals, similarSummary } from '@/lib/result'
@@ -50,7 +55,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 const BAND: Record<string, string> = { High: 'text-l4', Medium: 'text-l3', Low: 'text-l2' }
-const DONE: Record<QueueAction, MessageKey> = { accept: 'result.accept', escalate: 'result.escalate', remeasure: 'result.remeasure', override: 'result.override' }
+const DONE: Record<QueueAction, MessageKey> = { accept: 'result.accept', escalate: 'result.escalate', remeasure: 'result.remeasure', override: 'result.override', call: 'result.call', seen: 'result.seen' }
 
 /** Fixed order (Part D spec, Console): rule banner, level, complaint, reasons, counterfactual, similar, details. */
 export function ResultCard({ result, record, level, note, focusMode, onChanged, onRemeasure }: Props) {
@@ -63,6 +68,7 @@ export function ResultCard({ result, record, level, note, focusMode, onChanged, 
   const actions = (
     <Actions visitId={result.visit_id} level={level} doubtful={doubtful} onChanged={onChanged} onRemeasure={onRemeasure} trailing={<PrintSlipButton />} />
   )
+  const bands = useVitalBands(record.age_years, record.age_months ?? null, record.pregnant === 'Y').data
   const slip = <TriageSlip result={result} record={record} level={level} suggested={note?.from} />
 
   if (focusMode) {
@@ -114,7 +120,7 @@ export function ResultCard({ result, record, level, note, focusMode, onChanged, 
       )}
       {result.red_flags.length > 0 && (
         <div className="flex flex-wrap gap-2" aria-label={t('result.redFlags')}>
-          {result.red_flags.map((c) => <FlagPill key={c} code={c} title={result.text.flags.find((f) => f.code === c)?.context_rule} />)}
+          {result.red_flags.map((c) => <Link key={c} to={referenceHref(c)} aria-label={`${c}: definition`} className="rounded-full"><FlagPill code={c} title={result.text.flags.find((f) => f.code === c)?.context_rule} /></Link>)}
         </div>
       )}
 
@@ -152,6 +158,8 @@ export function ResultCard({ result, record, level, note, focusMode, onChanged, 
 
       <WhatIf key={result.visit_id + result.latency_ms} record={record} result={result} />
 
+      <ResultSlots result={result} />
+
       <Accordion type="multiple" className="rounded-[14px] border hairline px-4">
         <AccordionItem value="votes" title={t('result.votes')}>
           <ModelVotes model={result.model} />
@@ -188,7 +196,10 @@ export function ResultCard({ result, record, level, note, focusMode, onChanged, 
                     <td className="py-1.5">{vital(n)}</td>
                     <td className="tabular">{r.raw == null ? '—' : g(r.raw)}</td>
                     <td className="tabular">{r.value == null ? '—' : `${g(r.value)} ${VITAL_LABELS[n].unit}`}</td>
-                    <td><VitalChip reading={r} /></td>
+                    <td>
+                      <VitalChip reading={r} />
+                      {bands?.[n as BandVital] && hasRule(bands[n as BandVital]) && r.value != null && <ZoneBar vital={n as BandVital} bands={bands[n as BandVital]} value={r.value} className="mt-1 max-w-40" />}
+                    </td>
                   </tr>
                 )
               })}

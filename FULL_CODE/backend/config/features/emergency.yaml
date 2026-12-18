@@ -1,0 +1,11 @@
+# Owner: L1. F3 emergency board, case timeline, minutes saved vs FCFS (01-LAPTOP-1-SPEC.md F3).
+enabled: true
+levels: ["1", "2"]     # a visit is on the board when its triaged or current level is one of these
+show_abstain: true     # also list "nurse now" (ABSTAIN) visits
+
+# F28 deterioration check: the latest vitals against the first triage of the visit.
+deterioration:
+  spo2_drop: 3          # % points
+  pulse_rise: 20        # bpm
+  systolic_drop: 20     # mmHg
+  fever_c: 38.0         # "new fever": first reading below this, latest at or above
