@@ -53,8 +53,9 @@ def run_queue(
 ) -> pd.DataFrame:
     """Serve every visit of ``arrival_log``; return it sorted by arrival with ``start_ts`` and ``wait_min``.
 
-    Adds ``day_start`` (opd_start of that date), ``level`` (from ``levels``, "" when missing) and
-    ``rank`` (the priority rank used before aging). Each ``opd_date`` is an independent day.
+    Adds ``day_start`` (opd_start of that date), ``level`` (from ``levels``, "" when missing),
+    ``rank`` (the priority rank used before aging) and ``end_ts`` (when that consult ends). Each
+    ``opd_date`` is an independent day. ``utilisation`` turns the frame into busy / available minutes.
     """
     log = arrival_log.copy()
     log["arrival"] = pd.to_datetime(log["arrival_ts"])
@@ -76,7 +77,22 @@ def run_queue(
         )
     log["start_ts"] = log["day_start"] + pd.to_timedelta(start_ms, unit="ms")
     log["wait_min"] = (start_ms - arr_ms) / _MS_PER_MIN
+    log["end_ts"] = log["start_ts"] + pd.to_timedelta(dur_ms, unit="ms")
     return log
+
+
+def utilisation(served: pd.DataFrame, doctors: int) -> float:
+    """Busy minutes / available minutes over every day of a ``run_queue`` frame.
+
+    A doctor is available from ``opd_start`` until the day's last consult ends (the OPD has no fixed
+    closing time in the pack), so 1.0 means no doctor was ever idle while the OPD was open.
+    """
+    if served.empty:
+        return 0.0
+    busy = float(served["consult_minutes"].astype(float).sum())
+    span = served.groupby("opd_date")["end_ts"].max() - served.groupby("opd_date")["day_start"].first()
+    available = float(span.dt.total_seconds().sum()) / 60.0 * max(1, doctors)
+    return round(busy / available, 4) if available > 0 else 0.0
 
 
 def _serve_day(
@@ -120,4 +136,4 @@ def _pick_aged(waiting: list[tuple[int, int, int]], t: int, qcfg: QueueConfig) -
     return item[2]
 
 
-__all__ = ["QueueConfig", "run_queue"]
+__all__ = ["QueueConfig", "run_queue", "utilisation"]

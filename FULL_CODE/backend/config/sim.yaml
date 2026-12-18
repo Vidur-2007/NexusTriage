@@ -18,4 +18,5 @@ aging:
 
 timeline:
   date: null               # null = first day of the log; otherwise "YYYY-MM-DD"
-  max_rows: 1000           # one OPD day is about 800 arrivals
+  max_rows: 1500           # the busiest pack day (10 Aug) has 1,165 arrivals (L3 F23)
+  include_end: false       # true adds end_min (consult end) per row; /api/simulation?include_end=true

@@ -1,2 +1,20 @@
-# Owner: L3. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L3. OPD operations dashboard (F8). Team-chosen display settings; the counts come from the pack
+# (arrival_log) and from our pipeline (reports/ops_visits.csv).
 enabled: true
+holidays:                  # reduced sessions that are not Sundays
+  "2026-08-15": Independence Day
+top_flags: 10              # red-flag codes listed per day
+age_bands:                 # [from, to) in years; the label is what the page shows
+  - [0, 1, "<1"]
+  - [1, 5, "1-4"]
+  - [5, 15, "5-14"]
+  - [15, 50, "15-49"]
+  - [50, 65, "50-64"]
+  - [65, 200, "65+"]
+# F45 ops extras
+flow_min_link: 1           # Sankey links with fewer visits than this are dropped (keeps the chart readable)
+unassigned_room: unassigned  # label for calls without a room on the token
+# F51 visit search and audit filters
+search_limit: 25           # visits returned per search
+search_min_id_chars: 3     # a visit-id substring needs at least this many characters
+audit_limit: 500           # newest matching audit entries returned by /api/ops/audit

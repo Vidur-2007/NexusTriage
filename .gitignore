@@ -44,3 +44,10 @@ Thumbs.db
 # --- Batch uploads (POST /api/triage/batch) and packaged zips
 FULL_CODE/results/batch/
 *_H1.zip
+
+# --- L3: shared ops precompute (tools/ops_precompute.py), rebuilt from the pack
+FULL_CODE/backend/reports/ops_visits.csv
+FULL_CODE/backend/reports/ops_visits.meta.json
+FULL_CODE/backend/reports/monitor_reference.json
+FULL_CODE/backend/reports/forecast.json
+FULL_CODE/backend/backups/

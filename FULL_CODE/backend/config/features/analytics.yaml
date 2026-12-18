@@ -1,2 +1,45 @@
-# Owner: L3. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L3. Natural-language analytics (F19): questions map to one of 12 fixed templates; the server runs
+# the template and writes the answer from the numbers. The LLM (when on) only picks {template, params}.
 enabled: true
+default_date: "2026-08-25"   # when a question names no day
+max_question_chars: 300
+
+# Offline matcher: the first template (in this order) with a keyword in the question wins.
+# Lower-case substrings; Hinglish/Hindi words included for the common questions.
+keywords:
+  compare_days: ["compare", " vs ", " versus ", "difference between", "tulna"]
+  median_wait: ["wait", "waiting time", "intezaar", "प्रतीक्षा"]
+  overload_episodes: ["overload", "overcrowd", "bheed", "भीड़", "capacity"]
+  alert_stats: ["alert", "acknowledg"]
+  abstain_rate: ["abstain", "nurse now", "sent to nurse", "nurse to assess"]
+  top_flags: ["red flag", "flags", "flag "]
+  trend: ["trend", "spike", "outbreak", "fever", "dengue", "diarrhoea", "diarrhea", "vomit", "snake", "scorpion", "dog bite", "heat", "bukhar"]
+  department_load: ["department", "dept", "speciality", "specialty", "vibhag", "विभाग"]
+  busiest_hour: ["busiest", "peak", "rush", "most crowded"]
+  arrivals_by_hour: ["by hour", "per hour", "hourly", "each hour", "every hour"]
+  emergencies: ["emergenc", "level 1", "level 2", "critical", "aapat", "आपात"]
+  level_mix: ["level mix", "levels", "triage level", "level split", "how sick", "acuity", "स्तर"]
+
+series_words:
+  fever: ["fever", "bukhar", "बुखार", "jwar"]
+  dengue_warning: ["dengue"]
+  diarrhoea_vomiting: ["diarrhoea", "diarrhea", "vomit", "loose motion", "dast"]
+  snakebite: ["snake"]
+  scorpion: ["scorpion"]
+  dog_bite: ["dog"]
+  heat: ["heat"]
+
+# The 12 example questions shown in the UI (sent in English); tests check each maps to its template.
+examples:
+  - {q: "How many patients came each hour on 25 Aug?", template: arrivals_by_hour}
+  - {q: "What was the busiest hour on 10 Aug?", template: busiest_hour}
+  - {q: "Show the level mix for the holdout week", template: level_mix}
+  - {q: "Which departments were busiest on 25 Aug?", template: department_load}
+  - {q: "How many emergencies from 23 Aug to 29 Aug?", template: emergencies}
+  - {q: "What was the median emergency wait under FCFS on 25 Aug?", template: median_wait}
+  - {q: "Is fever trending up in August?", template: trend}
+  - {q: "What is the abstain rate in the test days?", template: abstain_rate}
+  - {q: "Top red flags on 18 Aug", template: top_flags}
+  - {q: "Compare 10 Aug and 16 Aug", template: compare_days}
+  - {q: "How many alerts were raised on 25 Aug?", template: alert_stats}
+  - {q: "Any department overload on 25 Aug?", template: overload_episodes}

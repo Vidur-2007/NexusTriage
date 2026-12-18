@@ -53,7 +53,7 @@ def _timeline(served: pd.DataFrame, level: pd.Series, spec: dict[str, Any]) -> l
     day = str(spec.get("date") or served["opd_date"].astype(str).min())
     rows = served.index[served["opd_date"].astype(str) == day][: int(spec.get("max_rows", 1000))]
     base = served["day_start"]
-    return [
+    out = [
         {
             "visit_id": str(served.at[i, "visit_id"]),
             "arrival_min": round((served.at[i, "arrival"] - base[i]).total_seconds() / 60.0, 2),
@@ -63,6 +63,10 @@ def _timeline(served: pd.DataFrame, level: pd.Series, spec: dict[str, Any]) -> l
         }
         for i in rows
     ]
+    if spec.get("include_end"):  # F23 side-by-side replay: when each consult ends
+        for row, i in zip(out, rows, strict=True):
+            row["end_min"] = round((served.at[i, "end_ts"] - base[i]).total_seconds() / 60.0, 2)
+    return out
 
 
 __all__ = ["simulate"]

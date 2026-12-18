@@ -1,2 +1,7 @@
-# Owner: L3. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L3. System status, backup and retention (F39).
 enabled: true
+backups_dir: backups          # relative to backend/ (gitignored)
+backup_every_min: 60          # automatic online backup from a startup task; 0 = off
+keep_backups: 24              # older nexus-*.db files in backups_dir are deleted after a new backup
+latency_window: 2000          # most recent HTTP requests kept for p50/p95
+integrity_check: full         # full = PRAGMA integrity_check, quick = PRAGMA quick_check

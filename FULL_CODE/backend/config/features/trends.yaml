@@ -1,2 +1,40 @@
-# Owner: L3. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L3. Fever, dengue and monsoon-complaint trends with a spike alert (F20).
 enabled: true
+
+# A visit counts in a series when any of its rules match: `fever_days` = the pipeline read a fever duration;
+# `flags` = our pipeline raised one of these red flags; `words` = a regex (case-insensitive) on the complaint.
+series:
+  fever:
+    fever_days: true
+    words: '\b(?:fever|feverish|bukhar|bukhaar|jwar|jvar|jwaram|taap|tap)\b|बुखार|జ్వరం'
+  dengue_warning:
+    flags: [RF_DENGUE_WARNING]
+  diarrhoea_vomiting:
+    flags: [RF_SEVERE_DEHYDRATION]
+    words: '\b(?:loose motions?|diarrh\w*|watery stools?|vomit\w*|ulti(?:yan|yaan)?|dast|dasth)\b|उल्टी|दस्त|వాంతులు|విరేచనాలు'
+  snakebite:
+    flags: [RF_SNAKEBITE]
+  scorpion:
+    flags: [RF_SCORPION_STING]
+  dog_bite:
+    words: '\b(?:dog|dogs|kukka|kutta|kutte)\b.{0,40}\b(?:bit|bite|bitten|scratch\w*|kaata|kata)\b|\b(?:bit|bitten)\b.{0,20}\bdogs?\b'
+  heat:
+    flags: [RF_HEAT_STROKE]
+
+# Rates are per 100 arrivals that day, so a busy Monday does not look like an outbreak.
+# A day is a spike when its count >= min_count and its rate > mean + sd * stdev of the previous
+# baseline_days OPD days (the stdev never below min_sd, so a flat baseline does not alarm on +1).
+# Reduced sessions (Sundays, the holidays in ops.yaml) have a different case mix: they are shown but
+# neither judged nor used as baseline. Spike days are left out of later baselines (an outbreak must not
+# raise its own bar).
+spike:
+  baseline_days: 7
+  sd: 2.0
+  min_count: 5
+  min_sd: 0.25
+
+# "Simulate outbreak" (UI toggle, ?simulate_outbreak=true): synthetic extra visits added to one series over
+# the last days of the range, labelled simulated in the API and the UI. Not pack data.
+outbreak:
+  series: dengue_warning
+  extra_per_day: [3, 6, 10, 15, 20]

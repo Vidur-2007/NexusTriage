@@ -1,2 +1,9 @@
-# Owner: L3. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L3. Patient-safety board and incident reporting (F38).
 enabled: true
+first_assessment_target_min: 15   # Level 1-2: arrival -> first staff contact (call, accept, escalate, override)
+unattended_min: 10                # Level 1-2 waiting this long with no staff action counts as unattended
+lwbs_missed_calls: 3              # a token missed this many times and never seen = left without being seen
+incident_types: [near_miss, wrong_level, delay, equipment, communication, other]
+severities: [none, low, moderate, severe]
+review_statuses: [open, reviewing, closed]
+trend_days: 30

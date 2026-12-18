@@ -1,0 +1,98 @@
+{
+  "fixture/api_default@stub": {
+    "fcfs": {
+      "all_wait_p90_min": 0.0,
+      "emergency_wait_median_min": 0.0,
+      "emergency_wait_p90_min": 0.0,
+      "n_patients": 8,
+      "sha256": "8c1f343c90ad373b4dcafab7ae686b43c62297b0dc6746a5ce869b68d2c68084"
+    },
+    "nexus": {
+      "all_wait_p90_min": 0.0,
+      "emergency_wait_median_min": 0.0,
+      "emergency_wait_p90_min": 0.0,
+      "n_patients": 8,
+      "sha256": "3ee06c32f26de6001bd436a79e310fab71c3500ac53dae074c19a48badc443ed"
+    }
+  },
+  "fixture/true_levels/2026-08-25": {
+    "fcfs": {
+      "all_wait_p90_min": 0.0,
+      "emergency_wait_median_min": 0.0,
+      "emergency_wait_p90_min": 0.0,
+      "n_patients": 8,
+      "sha256": "1e2d3f5569116b959c0c21ef98ed324f8b6eac74bfaa6c6979269e75b4e936c9"
+    },
+    "nexus": {
+      "all_wait_p90_min": 0.0,
+      "emergency_wait_median_min": 0.0,
+      "emergency_wait_p90_min": 0.0,
+      "n_patients": 8,
+      "sha256": "485ed069a2e4623f93d6441450ac48f6b51b73b1934f8b7ea6f93aeed6422f8b"
+    }
+  },
+  "fixture/true_levels/all_days": {
+    "fcfs": {
+      "all_wait_p90_min": 0.0,
+      "emergency_wait_median_min": 0.0,
+      "emergency_wait_p90_min": 0.0,
+      "n_patients": 200,
+      "sha256": "898e850008ae50ea4895ce66adbfa4b3444ffc91a8bb2c1d28285f2fdae9cae1"
+    },
+    "nexus": {
+      "all_wait_p90_min": 0.0,
+      "emergency_wait_median_min": 0.0,
+      "emergency_wait_p90_min": 0.0,
+      "n_patients": 200,
+      "sha256": "c9351eabc386e23249fe89cd75e4ce91362c3757b9b7ffc0f9a4b95ec8faad6d"
+    }
+  },
+  "fixture/true_levels/busy_day": {
+    "fcfs": {
+      "all_wait_p90_min": 16.0,
+      "emergency_wait_median_min": 9.65,
+      "emergency_wait_p90_min": 16.0,
+      "n_patients": 200,
+      "sha256": "c13a9f68af5f50ecd77863081a85196c3afd00a8aaa0c4403020465ea8b1aae2"
+    },
+    "nexus": {
+      "all_wait_p90_min": 19.22,
+      "emergency_wait_median_min": 1.0,
+      "emergency_wait_p90_min": 3.37,
+      "n_patients": 200,
+      "sha256": "10b26a22eb05f9e8e35eaa6efdb7fb8927de298dce26e18ad58464ff60a109ea"
+    }
+  },
+  "pack/api_default@stub": {
+    "fcfs": {
+      "all_wait_p90_min": 62.64,
+      "emergency_wait_median_min": 37.75,
+      "emergency_wait_p90_min": 63.01,
+      "n_patients": 907,
+      "sha256": "44a8a016087ddd4569e82886a6665d741276eae28701b6e4b432682beb0857e5"
+    },
+    "nexus": {
+      "all_wait_p90_min": 76.52,
+      "emergency_wait_median_min": 0.23,
+      "emergency_wait_p90_min": 0.84,
+      "n_patients": 907,
+      "sha256": "5fcd9660b67853fdb711bc02216f4620839b2e24ec5b2156b1805e0d0145a9ce"
+    }
+  },
+  "pack/true_levels/2026-08-25": {
+    "fcfs": {
+      "all_wait_p90_min": 62.64,
+      "emergency_wait_median_min": 39.48,
+      "emergency_wait_p90_min": 63.22,
+      "n_patients": 907,
+      "sha256": "6e124fe0099db536999746f5f9b048d61e52cbd4a2ad738f2b2069fbe5e69bfd"
+    },
+    "nexus": {
+      "all_wait_p90_min": 142.01,
+      "emergency_wait_median_min": 0.37,
+      "emergency_wait_p90_min": 0.88,
+      "n_patients": 907,
+      "sha256": "7c31f981ac2068d9fc399074b6539b64ae91d4a4262f7faa9dd599905e719293"
+    }
+  }
+}
