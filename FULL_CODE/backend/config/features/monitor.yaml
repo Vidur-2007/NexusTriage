@@ -1,2 +1,10 @@
-# Owner: L3. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L3. Model monitoring (F24) and staff-vs-AI disagreement (F15).
 enabled: true
+window: 200            # live window: the last N triages in triage_history (console, replay, re-check)
+min_live: 30           # fewer live triages than this: statuses say "too few" instead of guessing
+psi_watch: 0.10        # population stability index: < watch = ok, < drift = watch (amber), else drift (red)
+psi_drift: 0.25
+abstain_band: 0.05     # abstain rate within ±0.05 of the holdout = ok, within ±0.10 = watch, else drift
+p_emergency_bins: 10
+reference_split: holdout
+top_reasons: 8         # F15: most frequent (grouped) override reasons

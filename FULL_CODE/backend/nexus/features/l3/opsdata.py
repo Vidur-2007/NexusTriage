@@ -86,9 +86,17 @@ def _rows(df: pd.DataFrame) -> pd.DataFrame:
 
 def pipeline_hash(cfg: Settings) -> str:
     """Hash of every setting except the feature packs' ``config/features/*.yaml`` (which do not change
-    how a visit is triaged), so tuning a feature does not invalidate the precompute."""
+    how a visit is triaged), plus the model files present (names and sizes: stub vs real bundle), so
+    tuning a feature does not invalidate the precompute but other models do."""
     dumped = cfg.model_dump(mode="json", exclude={"features", "config_hash", "config_dir"})
-    return hashlib.sha256(json.dumps(dumped, sort_keys=True, default=str).encode()).hexdigest()[:12]
+    mdir = cfg.resolved_models_dir
+    models = (
+        sorted((str(f.relative_to(mdir)), f.stat().st_size) for f in mdir.rglob("*") if f.is_file())
+        if mdir.is_dir()
+        else []
+    )
+    blob = json.dumps({"config": dumped, "models": models}, sort_keys=True, default=str)
+    return hashlib.sha256(blob.encode()).hexdigest()[:12]
 
 
 def _stamp(cfg: Settings) -> dict[str, str]:
