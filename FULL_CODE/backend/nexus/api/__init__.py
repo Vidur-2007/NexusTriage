@@ -1,6 +1,6 @@
 """FastAPI backend (master spec Section 8): ``create_app()`` builds the app; every route is under ``/api``.
 
-Every Section 8 route (plus replay status/stop, batch download and the printable slip). At startup the lifespan
+Every Section 8 route (plus replay status/stop, batch download, the printable slip and the paper intake form). At startup the lifespan
 loads the models (a warm-up triage), opens the SQLite queue/audit database (WAL) and reads the demo-case
 records from intake_train.csv. CORS is limited to the web origins in ``policy.yaml``.
 Run with ``python -m nexus serve``; export the schema with ``python -m nexus openapi``.
@@ -28,6 +28,7 @@ from nexus.api import (
     queue,
     replay,
     rules,
+    scan,
     sim,
     slip,
     store,
@@ -56,8 +57,12 @@ TAGS = [
         "name": "llm",
         "description": "Optional LLM layer (off by default): translate reasons, primer Q&A, voice",
     },
+    {
+        "name": "scan",
+        "description": "Paper intake form: printable template and photo reader; fills the form for the nurse, never triages",
+    },
 ]
-ROUTERS = (health, triage, batch, rules, metrics, demo, queue, replay, slip, sim, config, audit, llm)
+ROUTERS = (health, triage, batch, rules, metrics, demo, queue, replay, slip, sim, config, audit, llm, scan)
 
 _WARMUP = IntakeRecord(
     visit_id="WARMUP",
