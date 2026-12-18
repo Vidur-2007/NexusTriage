@@ -1,2 +1,7 @@
-# Owner: L1. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L1. Team-chosen timings (not from the primer); shown as such in the UI.
 enabled: true
+severities: {"1": critical, "2": high, "ABSTAIN": nurse}
+ack_timeout_s: {critical: 30, high: 120, nurse: 180}   # queue-clock seconds before escalation
+escalate_to: {critical: "doctor on duty", high: "doctor on duty", nurse: "senior nurse"}
+check_every_s: 2
+replay_auto_ack: {enabled: true, delay_s: [20, 150], seed: 7}  # simulated responder during replays

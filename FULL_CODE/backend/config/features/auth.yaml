@@ -1,2 +1,16 @@
-# Owner: L2. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L2. F18 sign-in with roles and session timeout.
+# Sign-in is OFF by default (sign_in: false) so demos and tests keep the role toggle. AUTH_ENABLED
+# (environment or backend/.env) overrides sign_in. Read when the server starts: restart after changing it.
+# enabled: true only says the feature pack is installed (every config/features/*.yaml has it).
+# PINs are NURSE_PIN, DOCTOR_PIN and ADMIN_PIN in backend/.env (never here; never logged). A role with no
+# PIN set cannot sign in. Sessions live in memory: a server restart signs everyone out.
 enabled: true
+sign_in: false              # the switch: true = every non-GET /api call needs a signed-in session
+idle_timeout_min: 15        # signed out after this long with no action, ping or other change (reads don't count)
+warn_before_min: 2          # the web warns "Session ends in 2 min"
+lockout: {failures: 5, window_min: 5, lock_min: 5}   # 5 wrong PINs for a role within 5 min lock that role for 5 min
+# Non-GET calls that need no sign-in: the login itself and the patient-facing pages (patients have no PIN):
+# the kiosk and the status page feedback. A trailing * means "this path and everything under it".
+public_posts: ["/api/auth/login", "/api/kiosk/drafts", "/api/status/*"]
+# Admin can read everything but cannot act on patients: non-GET calls under these paths get 403 for admin.
+admin_blocked: ["/api/queue", "/api/triage", "/api/tokens", "/api/doctor", "/api/kiosk/drafts/", "/api/referrals", "/api/tasks", "/api/visits", "/api/consent"]

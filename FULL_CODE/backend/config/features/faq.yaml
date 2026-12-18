@@ -1,2 +1,26 @@
-# Owner: L2. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L2. F47 kiosk "Questions": offline answers in en/hi/te. Hours are from the pack README
+# (H1_OPD_Triage_Assistant/README.md). Department locations come from status.yaml directions (SIMULATED).
+# Telugu and Hindi: proofread by a native speaker before real use.
 enabled: true
+items:
+  - id: hours
+    q: {en: "When is the OPD open?", hi: "OPD कब खुला रहता है?", te: "OPD ఎప్పుడు తెరిచి ఉంటుంది?"}
+    a: {en: "08:00 to 14:00, Monday to Saturday. On Sundays and on Independence Day there is a short session, 08:00 to 11:00.",
+        hi: "सोमवार से शनिवार, सुबह 08:00 से दोपहर 14:00 तक। रविवार और स्वतंत्रता दिवस पर छोटा सत्र, 08:00 से 11:00 तक।",
+        te: "సోమవారం నుండి శనివారం వరకు, ఉదయం 08:00 నుండి మధ్యాహ్నం 14:00 వరకు. ఆదివారాలు మరియు స్వాతంత్ర్య దినోత్సవం రోజు 08:00 నుండి 11:00 వరకు చిన్న సెషన్."}
+  - id: tokens
+    q: {en: "How do tokens work?", hi: "टोकन कैसे काम करते हैं?", te: "టోకెన్లు ఎలా పని చేస్తాయి?"}
+    a: {en: "Every patient gets a token number. The screen in the waiting area calls tokens to a room. Emergencies are called first, so numbers are not always in order. Scan the QR code to follow your token on your phone.",
+        hi: "हर मरीज़ को एक टोकन नंबर मिलता है। प्रतीक्षा क्षेत्र की स्क्रीन टोकन को कमरे में बुलाती है। आपातकालीन मरीज़ों को पहले बुलाया जाता है, इसलिए नंबर हमेशा क्रम में नहीं होते। अपने फ़ोन पर टोकन देखने के लिए QR कोड स्कैन करें।",
+        te: "ప్రతి రోగికి ఒక టోకెన్ నంబర్ ఇస్తారు. నిరీక్షణ ప్రాంతంలోని స్క్రీన్ టోకెన్లను గదికి పిలుస్తుంది. అత్యవసర రోగులను ముందు పిలుస్తారు, కాబట్టి నంబర్లు ఎప్పుడూ వరుసలో ఉండవు. మీ ఫోన్‌లో టోకెన్ చూడటానికి QR కోడ్ స్కాన్ చేయండి."}
+  - id: worse
+    q: {en: "What if I feel worse while waiting?", hi: "इंतज़ार करते समय तबीयत बिगड़े तो क्या करूँ?", te: "వేచి ఉండగా ఆరోగ్యం బాగోలేకపోతే ఏమి చేయాలి?"}
+    a: {en: "Tell the nurse at the desk at once. Chest pain, trouble breathing, fits, heavy bleeding or fainting: do not wait in the queue.",
+        hi: "तुरंत डेस्क पर नर्स को बताएँ। सीने में दर्द, साँस की तकलीफ़, दौरा, ज़्यादा खून बहना या बेहोशी हो तो कतार में इंतज़ार न करें।",
+        te: "వెంటనే డెస్క్ వద్ద నర్సుకు చెప్పండి. ఛాతీ నొప్పి, ఊపిరి ఆడకపోవడం, ఫిట్స్, ఎక్కువ రక్తస్రావం లేదా స్పృహ తప్పడం ఉంటే క్యూలో వేచి ఉండవద్దు."}
+  - id: departments
+    q: {en: "Where is each department?", hi: "कौन सा विभाग कहाँ है?", te: "ఏ విభాగం ఎక్కడ ఉంది?"}
+    a: {en: "Rooms and floors below are a demo layout (simulated). Ask at the desk if you cannot find your room.",
+        hi: "नीचे दिए कमरे और मंज़िलें डेमो लेआउट हैं (सिम्युलेटेड)। कमरा न मिले तो डेस्क पर पूछें।",
+        te: "కింది గదులు మరియు అంతస్తులు డెమో లేఅవుట్ (అనుకరణ). మీ గది కనిపించకపోతే డెస్క్‌లో అడగండి."}
+    departments: true       # the answer lists status.yaml directions

@@ -1,0 +1,108 @@
+{
+  "what": "top-1 similar-case cosine similarity (char TF-IDF) per holdout row",
+  "split": {
+    "start": "2026-08-23",
+    "end": "2026-08-29"
+  },
+  "models": "20261217T145603719272Z-holdout",
+  "n": 5533,
+  "n_without_neighbour": 0,
+  "percentiles": {
+    "p0.5": 0.4031,
+    "p1": 0.442,
+    "p2": 0.4789,
+    "p5": 0.5359,
+    "p10": 0.5863,
+    "p25": 0.6623,
+    "p50": 0.7586,
+    "p75": 0.8542,
+    "p90": 0.9495,
+    "p99": 1.0
+  },
+  "ood_similarity_threshold": 0.442,
+  "threshold_percentile": 1,
+  "n_below_threshold": 56,
+  "share_below_threshold": 0.0101,
+  "lowest": [
+    {
+      "visit_id": "OPD-I3WK8A76",
+      "similarity": 0.168
+    },
+    {
+      "visit_id": "OPD-5MWREJFG",
+      "similarity": 0.2773
+    },
+    {
+      "visit_id": "OPD-JPNZZ2YX",
+      "similarity": 0.3021
+    },
+    {
+      "visit_id": "OPD-UCO2E43X",
+      "similarity": 0.3076
+    },
+    {
+      "visit_id": "OPD-WY7JOJFX",
+      "similarity": 0.3182
+    },
+    {
+      "visit_id": "OPD-XCD3XECF",
+      "similarity": 0.3321
+    },
+    {
+      "visit_id": "OPD-2CYM6YL1",
+      "similarity": 0.3419
+    },
+    {
+      "visit_id": "OPD-HK7FZKA9",
+      "similarity": 0.3434
+    },
+    {
+      "visit_id": "OPD-EY0SELHJ",
+      "similarity": 0.345
+    },
+    {
+      "visit_id": "OPD-37MW89PL",
+      "similarity": 0.3499
+    },
+    {
+      "visit_id": "OPD-9GEE3T7D",
+      "similarity": 0.3521
+    },
+    {
+      "visit_id": "OPD-OF5OAL0Y",
+      "similarity": 0.3543
+    },
+    {
+      "visit_id": "OPD-GLH9CIGE",
+      "similarity": 0.3568
+    },
+    {
+      "visit_id": "OPD-D0FY0WO7",
+      "similarity": 0.3592
+    },
+    {
+      "visit_id": "OPD-NIWMTWHO",
+      "similarity": 0.3608
+    },
+    {
+      "visit_id": "OPD-9KS3VU0Q",
+      "similarity": 0.3697
+    },
+    {
+      "visit_id": "OPD-3HVZZEBE",
+      "similarity": 0.374
+    },
+    {
+      "visit_id": "OPD-Z2HPVB6J",
+      "similarity": 0.3768
+    },
+    {
+      "visit_id": "OPD-BP4IDZWP",
+      "similarity": 0.3777
+    },
+    {
+      "visit_id": "OPD-98W3O3RG",
+      "similarity": 0.3792
+    }
+  ]
+}

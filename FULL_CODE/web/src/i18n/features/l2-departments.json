@@ -1,0 +1,47 @@
+{
+  "en": {
+    "f.departments.emergency_casualty": "Emergency/Casualty",
+    "f.departments.general_medicine": "General Medicine",
+    "f.departments.paediatrics": "Paediatrics",
+    "f.departments.obstetrics_gynaecology": "Obstetrics & Gynaecology",
+    "f.departments.general_surgery": "General Surgery",
+    "f.departments.orthopaedics": "Orthopaedics",
+    "f.departments.ent": "ENT",
+    "f.departments.ophthalmology": "Ophthalmology",
+    "f.departments.dermatology": "Dermatology",
+    "f.departments.psychiatry": "Psychiatry",
+    "f.departments.dental": "Dental",
+    "f.departments.cardiology": "Cardiology",
+    "f.departments.pulmonology_chest_tb": "Pulmonology/Chest & TB"
+  },
+  "hi": {
+    "f.departments.emergency_casualty": "आपातकालीन / कैज़ुअल्टी",
+    "f.departments.general_medicine": "सामान्य चिकित्सा",
+    "f.departments.paediatrics": "बाल रोग",
+    "f.departments.obstetrics_gynaecology": "प्रसूति एवं स्त्री रोग",
+    "f.departments.general_surgery": "सामान्य शल्य चिकित्सा",
+    "f.departments.orthopaedics": "हड्डी रोग",
+    "f.departments.ent": "कान, नाक, गला (ENT)",
+    "f.departments.ophthalmology": "नेत्र रोग",
+    "f.departments.dermatology": "त्वचा रोग",
+    "f.departments.psychiatry": "मनोरोग",
+    "f.departments.dental": "दंत चिकित्सा",
+    "f.departments.cardiology": "हृदय रोग",
+    "f.departments.pulmonology_chest_tb": "छाती एवं टीबी"
+  },
+  "te": {
+    "f.departments.emergency_casualty": "అత్యవసర / క్యాజువాలిటీ",
+    "f.departments.general_medicine": "జనరల్ మెడిసిన్",
+    "f.departments.paediatrics": "పిల్లల వైద్యం",
+    "f.departments.obstetrics_gynaecology": "ప్రసూతి మరియు స్త్రీ వైద్యం",
+    "f.departments.general_surgery": "జనరల్ సర్జరీ",
+    "f.departments.orthopaedics": "ఎముకల వైద్యం",
+    "f.departments.ent": "చెవి, ముక్కు, గొంతు (ENT)",
+    "f.departments.ophthalmology": "కంటి వైద్యం",
+    "f.departments.dermatology": "చర్మ వైద్యం",
+    "f.departments.psychiatry": "మానసిక వైద్యం",
+    "f.departments.dental": "దంత వైద్యం",
+    "f.departments.cardiology": "గుండె వైద్యం",
+    "f.departments.pulmonology_chest_tb": "ఛాతీ మరియు టీబీ"
+  }
+}

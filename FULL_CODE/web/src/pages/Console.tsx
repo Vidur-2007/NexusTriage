@@ -2,12 +2,20 @@ import { ClipboardPlus } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ApiError } from '@/api/client'
+import { useInjectDuplicate } from '@/api/features/l1-duplicates'
+import { useSaveAllergies } from '@/api/features/l1-meds'
+import { RESULT_REPLACED_EVENT, type ResultReplaced } from '@/api/features/l1-followup'
 import { useDemoCases, useTriage } from '@/api/hooks'
 import type { DemoCase, IntakeRecord, LevelOrAbstain, QueueAction, QueueItem, TriageRequest, TriageResult, TriageSource, VitalName } from '@/api/types'
 import { FocusModeToggle } from '@/components/FocusModeToggle'
+import { urgency } from '@/design/levels'
 import { cn } from '@/lib/cn'
 import { translate, useT } from '@/i18n'
 import { useLabels } from '@/i18n/labels'
+import { clearSaved } from '@/lib/offline/autosave'
+import { cachedRules } from '@/lib/offline/cache'
+import { addToOutbox, isUnreachable } from '@/lib/offline/outbox'
+import { offlineFloor } from '@/lib/offline/rules'
 import { useUi } from '@/store/ui'
 import { DemoMenu } from './console/DemoMenu'
 import { DemoStrip } from './console/DemoStrip'
@@ -16,6 +24,8 @@ import { ScanFormButton } from './console/ScanFormButton'
 import { VITALS } from './console/scanDraft'
 import { IntakeForm, type IntakeFormHandle } from './console/IntakeForm'
 import { recheckValues, useLoadParam } from './console/loadParam'
+import { OfflineResult, type OfflineOutcome } from './console/OfflineResult'
+import { usePrealertParam } from './console/prealertParam'
 import { ResultCard, type ActionNote } from './console/ResultCard'
 import { toFormValues, type IntakeInput } from './console/schema'
 
@@ -57,14 +67,33 @@ export function Component() {
   const [note, setNote] = useState<ActionNote>()
   const [highlight, setHighlight] = useState<VitalName[]>([])
   const [announce, setAnnounce] = useState('')
+  const [offline, setOffline] = useState<OfflineOutcome | null>(null)
   /** Same visit for a loaded demo case or a re-measure: the server updates that queue row instead of adding one. */
   const visitId = useRef<string | null>(null)
   /** A form loaded from the queue (?load=) keeps its arrival time; a re-check is sent as source "recheck". */
   const arrivalTs = useRef<string | null>(null)
   const source = useRef<TriageSource | null>(null)
 
+  /** F29: no server. Run the cached vital rules (a floor only) and keep the form in the outbox for later. */
+  const triageOffline = async (sent: TriageRequest) => {
+    const cached = await cachedRules()
+    const floor = cached ? offlineFloor(sent, cached.data) : null
+    await addToOutbox(sent, floor?.level ?? null)
+    clearSaved()
+    setOffline({ level: floor?.level ?? null, hits: floor?.hits ?? [], cachedAt: cached?.saved_at ?? null })
+    setAnnounce(floor && floor.level < 5 ? t('f.offline.atLeast', { n: floor.level }) : t('f.offline.title'))
+    toast.warning(t('f.offline.saved'))
+    visitId.current = null
+    arrivalTs.current = null
+    source.current = null
+  }
+
+  const saveAllergies = useSaveAllergies()
+
   const submit = (req: TriageRequest) => {
     setHighlight([])
+    setOffline(null)
+    const allergies = formRef.current?.getAllergies() ?? ''
     const sent: TriageRequest = visitId.current ? { ...req, visit_id: visitId.current } : req
     if (visitId.current && arrivalTs.current) sent.arrival_ts = arrivalTs.current
     if (visitId.current && source.current) sent.source = source.current
@@ -74,6 +103,9 @@ export function Component() {
         setRecord({ ...sent, visit_id: r.visit_id })
         setLevel(r.level)
         setNote(undefined)
+        clearSaved()
+        // F46: the allergy field is stored apart from the intake record (never sent to the models).
+        if (allergies) saveAllergies.mutate({ visitId: r.visit_id, allergies, role: useUi.getState().role }, { onError: () => toast.error(t('f.meds.saveFailed')) })
         // Never reuse an id by default: the next form may be a different patient.
         visitId.current = null
         arrivalTs.current = null
@@ -86,7 +118,12 @@ export function Component() {
           if (el && (top < 56 || top > window.innerHeight * 0.6)) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
         })
       },
-      onError: (e) => toast.error(e instanceof ApiError ? t('triage.failed', { detail: String(e.detail) }) : t('triage.noServer')),
+      onError: (e) => {
+        void isUnreachable(e).then((down) => {
+          if (down) return triageOffline(sent)
+          toast.error(e instanceof ApiError ? t('triage.failed', { detail: String(e.detail) }) : t('triage.noServer'))
+        })
+      },
     })
   }
 
@@ -97,6 +134,7 @@ export function Component() {
     source.current = null
     setResult(null)
     setLevel(null)
+    setOffline(null)
     setHighlight([])
     useUi.getState().setDemoCase(c.id)
     // In demo mode the strip already says which case this is.
@@ -117,12 +155,30 @@ export function Component() {
       useUi.getState().setDemoCase(null)
       setResult(null)
       setLevel(null)
+      setOffline(null)
       setHighlight([])
       triage.reset()
       toast.message(t(recheck ? 'console.recheck' : 'console.loadedRecord', { id: rec.visit_id }))
       if (recheck) requestAnimationFrame(() => formRef.current?.focusVital(VITALS[0]!))
     },
     (id) => toast.error(t('console.loadFailed', { id })),
+  )
+
+  /** F40 ?prealert=<id>: an arrived ambulance pre-alert in the form (a new visit, arrival mode ambulance-referred). */
+  usePrealertParam(
+    (values) => {
+      formRef.current?.load(values)
+      visitId.current = null
+      arrivalTs.current = null
+      source.current = null
+      useUi.getState().setDemoCase(null)
+      setResult(null)
+      setLevel(null)
+      setOffline(null)
+      triage.reset()
+      toast.message(t('f.prealert.loaded'))
+    },
+    (id) => toast.error(t('f.prealert.loadFailed', { id })),
   )
 
   /** A reviewed paper-form scan pre-fills the form: a new patient, nothing submitted, vitals left blank. */
@@ -153,6 +209,7 @@ export function Component() {
     source.current = null
     setResult(null)
     setLevel(null)
+    setOffline(null)
     setHighlight([])
     triage.reset()
   }, [triage])
@@ -204,6 +261,31 @@ export function Component() {
     return () => window.removeEventListener('keydown', onKey)
   }, [demo.data, loadCase, clear])
 
+  // F13: "Use updated triage" re-triages the same visit; the card shows the new result. The queue keeps
+  // the more urgent of the new and the current level, and so does the card.
+  useEffect(() => {
+    const onReplaced = (e: Event) => {
+      const { result: r, record: rec } = (e as CustomEvent<ResultReplaced>).detail
+      setResult(r)
+      setRecord(rec)
+      setLevel((prev) => (prev != null && urgency(prev) < urgency(r.level) ? prev : r.level))
+      setNote(undefined)
+      setAnnounce(r.level === 'ABSTAIN' ? t('announce.abstain') : t('announce.level', { n: r.level, name: levelName(r.level), department: r.department }))
+    }
+    window.addEventListener(RESULT_REPLACED_EVENT, onReplaced)
+    return () => window.removeEventListener(RESULT_REPLACED_EVENT, onReplaced)
+  }, [t, levelName])
+
+  // F22 demo: the last triaged case registered again with small spelling changes (a new visit).
+  const inject = useInjectDuplicate()
+  const injectDuplicate = record
+    ? () =>
+        inject.mutate(record, {
+          onSuccess: (r) => toast.message(t('f.duplicates.injected', { id: r.visit_id })),
+          onError: (e) => toast.error(e instanceof ApiError ? t('triage.failed', { detail: String(e.detail) }) : t('triage.noServer')),
+        })
+    : undefined
+
   const onChanged = (item: QueueItem, action: QueueAction) => {
     if (!result) return
     setNote({ action, from: result.level, to: item.level })
@@ -226,7 +308,7 @@ export function Component() {
       <header className="mb-6 flex flex-wrap items-center gap-3">
         <h1 className="mr-auto font-display text-3xl font-semibold tracking-tight">{t('console.title')}</h1>
         <ScanFormButton onFill={fillFromScan} />
-        <DemoMenu cases={demo.data} onPick={loadCase} error={demoError} />
+        <DemoMenu cases={demo.data} onPick={loadCase} error={demoError} onInjectDuplicate={injectDuplicate} />
         <FocusModeToggle />
       </header>
       <div className={cn('grid gap-8', focusMode ? 'lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)]')}>
@@ -235,7 +317,9 @@ export function Component() {
         </section>
         <section id="result" aria-label="Result" aria-busy={triage.isPending} className="min-h-[36rem] scroll-mt-20 lg:sticky lg:top-20 lg:self-start">
           <p aria-live="polite" className="sr-only">{announce}</p>
-          {triage.isPending ? <Skeleton /> : result && record && level != null ? (
+          {triage.isPending ? <Skeleton /> : offline ? (
+            <OfflineResult outcome={offline} />
+          ) : result && record && level != null ? (
             <ResultCard result={result} record={record} level={level} note={note} focusMode={focusMode} onChanged={onChanged} onRemeasure={onRemeasure} />
           ) : (
             <Empty />

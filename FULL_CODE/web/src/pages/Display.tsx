@@ -1,6 +1,6 @@
-/** Display page. Owner: L2 (docs/specs/features/00-OVERALL-SPEC.md Section 5). Scaffold stub until the pack lands. */
-import { StubPage } from '@/components/StubPage'
+/** Waiting-area display (F6). Owner: L2. Full screen, outside the app layout: tokens and rooms only. */
+import { DisplayBoard } from './display/DisplayBoard'
 
 export function Component() {
-  return <StubPage title="nav.display" owner="L2" fullScreen />
+  return <DisplayBoard />
 }

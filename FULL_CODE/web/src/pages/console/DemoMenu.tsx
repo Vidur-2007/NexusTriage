@@ -1,11 +1,20 @@
 import * as Popover from '@radix-ui/react-dialog'
-import { ListChecks } from 'lucide-react'
+import { Copy, ListChecks } from 'lucide-react'
 import type { DemoCase } from '@/api/types'
 import { LevelBadge } from '@/components/LevelBadge'
+import { SimulatedTag } from '@/components/SimulatedTag'
 import { useT } from '@/i18n'
 
+interface Props {
+  cases: DemoCase[] | undefined
+  onPick: (c: DemoCase) => void
+  error?: string
+  /** F22: re-register the last triaged case with small spelling changes (simulated); undefined = no case yet. */
+  onInjectDuplicate?: () => void
+}
+
 /** Demo cases (master Section 12): menu + Alt+1..8. Uses a non-modal dialog as a lightweight popover. */
-export function DemoMenu({ cases, onPick, error }: { cases: DemoCase[] | undefined; onPick: (c: DemoCase) => void; error?: string }) {
+export function DemoMenu({ cases, onPick, error, onInjectDuplicate }: Props) {
   const t = useT()
   return (
     <Popover.Root modal={false}>
@@ -36,6 +45,23 @@ export function DemoMenu({ cases, onPick, error }: { cases: DemoCase[] | undefin
               </li>
             ))}
           </ul>
+          <div className="mt-1 border-t hairline pt-1">
+            <Popover.Close asChild>
+              <button
+                onClick={() => onInjectDuplicate?.()}
+                disabled={!onInjectDuplicate}
+                title={onInjectDuplicate ? t('f.duplicates.injectHint') : t('f.duplicates.injectNeedsCase')}
+                className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Copy aria-hidden className="size-4 shrink-0 text-muted" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{t('f.duplicates.inject')}</span>
+                  <span className="block truncate text-xs text-muted">{onInjectDuplicate ? t('f.duplicates.injectHint') : t('f.duplicates.injectNeedsCase')}</span>
+                </span>
+                <SimulatedTag tooltip={t('f.duplicates.injectHint')} />
+              </button>
+            </Popover.Close>
+          </div>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

@@ -7,6 +7,7 @@ import shutil
 import time
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -212,20 +213,28 @@ def test_override_policy_over_http(client: TestClient) -> None:
     assert audit["entries"][1]["reason"] == "probe artefact"
 
 
+def _next_queue_event(ws: Any) -> dict[str, Any]:
+    """The next upsert/remove; feature events (``alerts.raised``, ...) share the stream and are skipped."""
+    while True:
+        event: dict[str, Any] = ws.receive_json()
+        if event["type"] in ("upsert", "remove"):
+            return event
+
+
 def test_queue_stream(client: TestClient) -> None:
     _post_triage(client, "OPD-API00006")
     with client.websocket_connect("/api/queue/stream") as ws:
         snapshot = ws.receive_json()
         assert (snapshot["type"], snapshot["item"]["visit_id"]) == ("upsert", "OPD-API00006")
         _post_triage(client, "OPD-API00007", **L1_VITALS)
-        event = ws.receive_json()
+        event = _next_queue_event(ws)
         assert (event["type"], event["item"]["visit_id"], event["item"]["level"]) == (
             "upsert",
             "OPD-API00007",
             1,
         )
         client.post("/api/queue/OPD-API00006/action", json={"action": "accept"})
-        accepted = ws.receive_json()
+        accepted = _next_queue_event(ws)
         assert (accepted["item"]["visit_id"], accepted["item"]["status"]) == ("OPD-API00006", "accepted")
 
 

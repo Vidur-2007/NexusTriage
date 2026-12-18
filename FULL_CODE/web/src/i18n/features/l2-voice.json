@@ -1,0 +1,29 @@
+{
+  "en": {
+    "f.voice.dictate": "Dictate (browser)",
+    "f.voice.stop": "Stop dictation",
+    "f.voice.listening": "Listening…",
+    "f.voice.tooltip": "Browser speech-to-text ({lang}, stops after {max} s). Chrome sends the audio to its online speech service: use synthetic speech only in the demo, never a real patient's voice. Read and edit the text before triage.",
+    "f.voice.failed": "Dictation stopped. Type the complaint instead.",
+    "f.voice.network": "Dictation needs the browser's online speech service. Type the complaint instead.",
+    "f.voice.denied": "Microphone permission was refused."
+  },
+  "hi": {
+    "f.voice.dictate": "बोलकर लिखें (ब्राउज़र)",
+    "f.voice.stop": "बोलना बंद करें",
+    "f.voice.listening": "सुन रहा है…",
+    "f.voice.tooltip": "ब्राउज़र स्पीच-टू-टेक्स्ट ({lang}, {max} सेकंड बाद रुकता है)। Chrome आवाज़ अपनी ऑनलाइन स्पीच सेवा को भेजता है: डेमो में केवल कृत्रिम आवाज़ का उपयोग करें, किसी असली मरीज़ की आवाज़ नहीं। ट्रायज से पहले टेक्स्ट पढ़ें और ठीक करें।",
+    "f.voice.failed": "बोलकर लिखना रुक गया। शिकायत टाइप करें।",
+    "f.voice.network": "बोलकर लिखने के लिए ब्राउज़र की ऑनलाइन स्पीच सेवा चाहिए। शिकायत टाइप करें।",
+    "f.voice.denied": "माइक्रोफ़ोन की अनुमति नहीं मिली।"
+  },
+  "te": {
+    "f.voice.dictate": "మాట్లాడి రాయండి (బ్రౌజర్)",
+    "f.voice.stop": "మాట్లాడటం ఆపండి",
+    "f.voice.listening": "వింటోంది…",
+    "f.voice.tooltip": "బ్రౌజర్ స్పీచ్-టు-టెక్స్ట్ ({lang}, {max} సెకన్ల తర్వాత ఆగుతుంది). Chrome ఆడియోను తన ఆన్‌లైన్ స్పీచ్ సేవకు పంపుతుంది: డెమోలో కృత్రిమ స్వరాన్ని మాత్రమే వాడండి, నిజమైన రోగి స్వరాన్ని కాదు. ట్రయాజ్‌కు ముందు టెక్స్ట్ చదివి సరిచేయండి.",
+    "f.voice.failed": "మాట్లాడి రాయడం ఆగిపోయింది. ఫిర్యాదును టైప్ చేయండి.",
+    "f.voice.network": "మాట్లాడి రాయడానికి బ్రౌజర్ ఆన్‌లైన్ స్పీచ్ సేవ అవసరం. ఫిర్యాదును టైప్ చేయండి.",
+    "f.voice.denied": "మైక్రోఫోన్ అనుమతి నిరాకరించబడింది."
+  }
+}
