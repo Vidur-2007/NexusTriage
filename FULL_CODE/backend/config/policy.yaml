@@ -5,7 +5,7 @@ drop_flags_when_level_ge_3: true  # labels never carry red flags on L3-5
 escalate_on_doubt: true           # implausible-but-critical readings fire B.DOUBT_ESCALATE
 default_flag_threshold: 0.5       # used when models.yaml has no per-code threshold
 llm_enabled: false                # optional LLM layer (Wave 3), never in the decision path
-roles: [nurse, doctor]
+roles: [nurse, doctor, admin]      # admin signs in and views; queue actions stay nurse|doctor
 deescalation_requires_role: doctor
 override_requires_reason: true
 pipeline_version: "1.0.0"

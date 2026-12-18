@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ApiError } from '@/api/client'
 import { useDemoCases, useTriage } from '@/api/hooks'
-import type { DemoCase, LevelOrAbstain, QueueAction, QueueItem, TriageRequest, TriageResult, VitalName } from '@/api/types'
+import type { DemoCase, IntakeRecord, LevelOrAbstain, QueueAction, QueueItem, TriageRequest, TriageResult, TriageSource, VitalName } from '@/api/types'
 import { FocusModeToggle } from '@/components/FocusModeToggle'
 import { cn } from '@/lib/cn'
 import { translate, useT } from '@/i18n'
@@ -15,6 +15,7 @@ import { MiniBar } from './console/MiniBar'
 import { ScanFormButton } from './console/ScanFormButton'
 import { VITALS } from './console/scanDraft'
 import { IntakeForm, type IntakeFormHandle } from './console/IntakeForm'
+import { recheckValues, useLoadParam } from './console/loadParam'
 import { ResultCard, type ActionNote } from './console/ResultCard'
 import { toFormValues, type IntakeInput } from './console/schema'
 
@@ -58,10 +59,15 @@ export function Component() {
   const [announce, setAnnounce] = useState('')
   /** Same visit for a loaded demo case or a re-measure: the server updates that queue row instead of adding one. */
   const visitId = useRef<string | null>(null)
+  /** A form loaded from the queue (?load=) keeps its arrival time; a re-check is sent as source "recheck". */
+  const arrivalTs = useRef<string | null>(null)
+  const source = useRef<TriageSource | null>(null)
 
   const submit = (req: TriageRequest) => {
     setHighlight([])
-    const sent = visitId.current ? { ...req, visit_id: visitId.current } : req
+    const sent: TriageRequest = visitId.current ? { ...req, visit_id: visitId.current } : req
+    if (visitId.current && arrivalTs.current) sent.arrival_ts = arrivalTs.current
+    if (visitId.current && source.current) sent.source = source.current
     triage.mutate(sent, {
       onSuccess: (r) => {
         setResult(r)
@@ -70,6 +76,8 @@ export function Component() {
         setNote(undefined)
         // Never reuse an id by default: the next form may be a different patient.
         visitId.current = null
+        arrivalTs.current = null
+        source.current = null
         setAnnounce(r.level === 'ABSTAIN' ? t('announce.abstain') : t('announce.level', { n: r.level, name: levelName(r.level), department: r.department }))
         // Bring the level badge into view if it isn't (stacked layout on phones; a scrolled page on a 768 px projector).
         requestAnimationFrame(() => {
@@ -85,6 +93,8 @@ export function Component() {
   const loadCase = useCallback((c: DemoCase) => {
     formRef.current?.load(toFormValues(c.record))
     visitId.current = c.record.visit_id
+    arrivalTs.current = null
+    source.current = null
     setResult(null)
     setLevel(null)
     setHighlight([])
@@ -97,11 +107,31 @@ export function Component() {
     requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('form[aria-label="Intake form"] button[type="submit"]')?.focus())
   }, [])
 
+  /** ?load=<visit_id>[&recheck=1]: the stored form of a queued visit, for a re-check or a follow-up. */
+  useLoadParam(
+    (rec: IntakeRecord, recheck: boolean) => {
+      formRef.current?.load(recheck ? recheckValues(rec) : toFormValues(rec), recheck ? { check: [...VITALS] } : undefined)
+      visitId.current = rec.visit_id
+      arrivalTs.current = rec.arrival_ts
+      source.current = recheck ? 'recheck' : null
+      useUi.getState().setDemoCase(null)
+      setResult(null)
+      setLevel(null)
+      setHighlight([])
+      triage.reset()
+      toast.message(t(recheck ? 'console.recheck' : 'console.loadedRecord', { id: rec.visit_id }))
+      if (recheck) requestAnimationFrame(() => formRef.current?.focusVital(VITALS[0]!))
+    },
+    (id) => toast.error(t('console.loadFailed', { id })),
+  )
+
   /** A reviewed paper-form scan pre-fills the form: a new patient, nothing submitted, vitals left blank. */
   const fillFromScan = (values: IntakeInput, check: string[]) => {
     formRef.current?.load(values, { check })
     useUi.getState().setDemoCase(null)
     visitId.current = null
+    arrivalTs.current = null
+    source.current = null
     setResult(null)
     setLevel(null)
     setHighlight([])
@@ -119,6 +149,8 @@ export function Component() {
     formRef.current?.clear()
     useUi.getState().setDemoCase(null)
     visitId.current = null
+    arrivalTs.current = null
+    source.current = null
     setResult(null)
     setLevel(null)
     setHighlight([])

@@ -33,8 +33,9 @@ TOOLS_DIR = BACKEND_DIR / "tools"
 _TYPED_FILES = {"paths", "costs", "vitals", "rules", "departments", "policy", "demo"}
 # Other known top-level files (owners B and C, plus the paper-form scan); missing files default to {}.
 _DICT_FILES = {"models", "sim", "llm", "intake_form"}
-# Sub-directories loaded as {file stem: content} (owner C).
-_DICT_DIRS = {"lexicon", "text"}
+# Sub-directories loaded as {file stem: content}: owner C (lexicon, text) and the feature packs
+# (features/<name>.yaml, one per pack config; owners L1-L3, docs/specs/features/00-OVERALL-SPEC.md).
+_DICT_DIRS = {"lexicon", "text", "features"}
 
 
 class SplitRange(BaseModel):
@@ -146,7 +147,7 @@ class PolicyConfig(BaseModel):
     escalate_on_doubt: bool = True
     default_flag_threshold: float = 0.5
     llm_enabled: bool = False
-    roles: list[str] = Field(default_factory=lambda: ["nurse", "doctor"])
+    roles: list[str] = Field(default_factory=lambda: ["nurse", "doctor", "admin"])
     deescalation_requires_role: str = "doctor"
     override_requires_reason: bool = True
     pipeline_version: str = "1.0.0"
@@ -197,6 +198,7 @@ class Settings(BaseSettings):
     intake_form: dict[str, Any] = Field(default_factory=dict)  # paper form layout + reader (nexus/scan)
     lexicon: dict[str, Any] = Field(default_factory=dict)
     text: dict[str, Any] = Field(default_factory=dict)
+    features: dict[str, Any] = Field(default_factory=dict)  # config/features/<name>.yaml by stem
     extra: dict[str, Any] = Field(default_factory=dict)
     config_hash: str = ""
 
