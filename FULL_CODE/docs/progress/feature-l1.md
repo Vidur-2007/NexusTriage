@@ -244,3 +244,24 @@ All 57 rows now fire what they should; the table is in the commit report.
 **Known gaps:**
 - **Mock mode:** the mock bank (3 questions) simulates the flag in its preview. The mock engine reads vitals only, so after "Use" the card shows the mock engine's level. The real server raises the same flag in `/triage` as in its preview.
 - **Translation:** the summary's flag codes and the "Complaint now reads" text are not translated. The Hindi and Telugu wording needs a native speaker's proofreading.
+
+## Phase 6: F22 duplicate-registration detection, tier 2–3 PR (18 Dec, branch `feat/l1-tier23`)
+
+**Built:**
+- **Config:** `config/features/duplicates.yaml` has the spec values (120 min, ±1 y, ratio 0.75, same sex). I added two settings: `min_complaint_chars: 6`, because a bare "fever" matches too many people, and `sources: [console, recheck, followup]`.
+- **Checking (`features/l1/duplicates.py`):** an `on_triaged` handler compares each new form with the same day's visits still in the queue. It normalises the complaints (letters, digits and Devanagari/Telugu vowel signs kept) and scores them with difflib. A match is stored once per pair in `feature_records` (`kind=duplicate`) and published as `duplicates.suspected`.
+- **API (`api/duplicates.py`):**
+  - `GET /api/duplicates?status=open` lists the suspicions.
+  - `POST /api/duplicates/{id} {decision, role}`. "Same patient" keeps the more urgent visit (the earlier one on a tie) and marks the other seen with "duplicate of …"; "different" only closes the suspicion. Both are audited as `duplicates_decide`. A second decision gets a 409 and an unknown id a 404.
+- **Web:**
+  - The queue-row badge "Possible duplicate of OPD-…" shows on both rows of the pair, with **Same patient** and **Different**. Hovering shows the reasons and says it is a heuristic.
+  - One overlay listener refreshes the list on `duplicates.*` feed events.
+  - The DemoMenu item **Inject duplicate** (simulated pill) re-registers the last case with small spelling changes as a new visit.
+
+**Why replays are left out:** every replayed visit is a different synthetic patient, so any match there is false. On 10 Aug (a training day), 7 pairs among 1,165 visits pass the checks; examples are "came for pregnancy check up and iron tablets" twice, and two different girls with "bachchi ko … din se khansi hai".
+
+**Tests:**
+- Backend (12): normalisation (including Hindi) and similarity; each check can rule a pair out; the window and day limits; the feed event; a pair is stored only once; batch is not checked; "same patient" with the more urgent later visit and on a tie; "different"; 409 and 404. They pass with and without the models.
+- Vitest (5): the badge on both rows; the decision is sent with the current role; no badge without a suspicion; the respelling; the DemoMenu item is disabled until a case was triaged.
+
+**Not done:** a browser walk-through of F22. It is covered by the API and component tests; the demo-script steps are untested live.
