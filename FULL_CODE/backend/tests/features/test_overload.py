@@ -95,9 +95,16 @@ def test_most_loaded_departments_come_first() -> None:
 
 
 @pytest.fixture
-def app(tmp_path: Path) -> Iterator[FastAPI]:
+def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[FastAPI]:
+    async def idle(self: OverloadWatcher, app: FastAPI, stop: asyncio.Event) -> None:
+        await stop.wait()
+
+    # The lifespan starts the real watcher; keep it idle so only the test's own watcher audits.
+    real_run = OverloadWatcher.run
+    monkeypatch.setattr(OverloadWatcher, "run", idle)
     app = create_app(db_path=tmp_path / "overload.db")
     with TestClient(app):
+        monkeypatch.setattr(OverloadWatcher, "run", real_run)  # started idle; tests get the real loop
         yield app
 
 

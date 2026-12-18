@@ -1,11 +1,13 @@
 /** OPD operations dashboard (L3 F8): one pack day, with each panel saying where its numbers come from. */
-import { Activity, Clock, Hand, Siren, Timer, Users } from 'lucide-react'
+import { Activity, Clock, Hand, Printer, Siren, Timer, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useOpsDay, useOpsOverview, type OpsDay, type Source } from '@/api/features/l3-ops'
+import { briefingUrl } from '@/api/features/l3-trends'
 import { useLabels } from '@/i18n/labels'
 import { BarList, DayStrip, Heatmap, HourBars, LevelMix } from './ops/charts'
 import { hh } from './ops/format'
 import { LivePanel } from './ops/LivePanel'
+import { TrendsPanel } from './ops/TrendsPanel'
 import { Panel, SourceChip } from './ops/Panel'
 import { useT, type MessageKey } from '@/i18n'
 
@@ -61,6 +63,9 @@ export function Component() {
             ))}
           </select>
         </label>
+        <a href={briefingUrl(date)} target="_blank" rel="noopener" title={t('f.briefing.hint')} className="inline-flex h-9 items-center gap-2 rounded-lg border hairline px-3 text-sm hover:border-accent">
+          <Printer aria-hidden className="size-4" /> {t('f.briefing.print')}
+        </a>
       </header>
 
       <LivePanel />
@@ -96,6 +101,7 @@ export function Component() {
             <Panel title={t('f.ops.panel.languages')} source={d.language_mix.source}><BarList items={d.language_mix.items} label={lang} color="var(--color-violet)" /></Panel>
             <Panel title={t('f.ops.panel.ages')} source={d.age_bands.source}><BarList items={d.age_bands.items} color="var(--color-l5)" /></Panel>
             <Panel title={t('f.ops.panel.modes')} source={d.arrival_modes.source}><BarList items={d.arrival_modes.items} label={option} color="var(--color-l4)" /></Panel>
+            <TrendsPanel />
           </div>
         </>
       )}

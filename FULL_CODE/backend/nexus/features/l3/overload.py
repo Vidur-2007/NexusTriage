@@ -29,13 +29,14 @@ from sqlalchemy import select
 from nexus.api import deps
 from nexus.audit import append_entry
 from nexus.config import PolicyConfig, Settings, get_settings
-from nexus.db.models import IntakeRecordRow, QueueItemRow, TriageHistoryRow
+from nexus.db.models import FeatureRecordRow, IntakeRecordRow, QueueItemRow, TriageHistoryRow
 from nexus.db.queue import to_item
 from nexus.features.l3.config import feature_cfg
 
 log = logging.getLogger(__name__)
 Status = Literal["ok", "busy", "overloaded"]
 RANK: dict[Status, int] = {"ok": 0, "busy": 1, "overloaded": 2}
+EPISODE_KIND = "overload_episode"  # feature_records kind: one row per status change, payload has queue_time
 
 
 class DepartmentLoad(BaseModel):
@@ -183,6 +184,7 @@ class OverloadWatcher:
         self.last = {d.department: d.status for d in current.departments}
         if changes:
             actor = deps.actor_for_app(app, "system")
+            wall = datetime.now()
             db = app.state.db
             with db.write_lock, db.sessions() as s, s.begin():
                 for c in changes:
@@ -193,6 +195,18 @@ class OverloadWatcher:
                         config_hash=actor.config_hash,
                         manifest_version=actor.manifest_version,
                         reason=f"{c.department}: {c.before} -> {c.after} ({c.in_window} in {current.window_min} min, capacity {c.capacity:g}, simulated)",
+                    )
+                    s.add(  # queue time, so the daily briefing can find a replayed day's episodes
+                        FeatureRecordRow(
+                            kind=EPISODE_KIND,
+                            visit_id="",
+                            status=c.after,
+                            created_at=wall,
+                            updated_at=wall,
+                            payload_json=json.dumps(
+                                {**c.model_dump(), "queue_time": current.now.isoformat()}
+                            ),
+                        )
                     )
         return changes, current
 
@@ -221,4 +235,12 @@ class OverloadWatcher:
                 await asyncio.wait_for(stop.wait(), timeout=every)
 
 
-__all__ = ["DepartmentLoad", "LiveLoad", "OverloadWatcher", "StatusChange", "department_load", "live_load"]
+__all__ = [
+    "EPISODE_KIND",
+    "DepartmentLoad",
+    "LiveLoad",
+    "OverloadWatcher",
+    "StatusChange",
+    "department_load",
+    "live_load",
+]

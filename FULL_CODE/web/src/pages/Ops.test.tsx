@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { mockDay, mockOverview } from '@/mocks/features/l3-ops'
 import { mockLive } from '@/mocks/features/l3-overload'
+import { mockTrends } from '@/mocks/features/l3-trends'
 import { useUi } from '@/store/ui'
 import { Component as Ops } from './Ops'
 
@@ -18,6 +19,15 @@ vi.mock('@/api/features/l3-ops', () => ({
 vi.mock('@/api/features/l3-overload', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/features/l3-overload')>()),
   useOpsLive: () => ({ data: mockLive(), isError: false }),
+}))
+
+const trendsAsked = vi.hoisted(() => ({ simulate: [] as boolean[] }))
+vi.mock('@/api/features/l3-trends', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/features/l3-trends')>()),
+  useTrends: (simulate: boolean) => {
+    trendsAsked.simulate.push(simulate)
+    return { data: mockTrends(simulate), isError: false }
+  },
 }))
 
 class NoopObserver {
@@ -70,6 +80,18 @@ describe('Ops dashboard', () => {
     expect(rows[1]).toHaveAttribute('data-status', 'busy')
     expect(rows.at(-1)).toHaveAttribute('data-status', 'ok')
     expect(within(panel).getByText('Queue time 10:42')).toBeInTheDocument()
+  })
+
+  it('shows the trends with the honest spike line, the outbreak toggle and the briefing link', async () => {
+    render(<Ops />)
+    const panel = screen.getByRole('region', { name: 'Fever, dengue and monsoon complaints' })
+    expect(panel.querySelectorAll('figure[data-series]')).toHaveLength(7)
+    expect(within(panel).queryAllByText('Simulated')).toHaveLength(0)
+    await userEvent.click(within(panel).getByRole('checkbox', { name: 'Simulate outbreak' }))
+    expect(trendsAsked.simulate.at(-1)).toBe(true)
+    expect(within(panel).getByText(/Simulated outbreak: Dengue warning signs above the band/)).toBeInTheDocument()
+    expect(within(panel).getAllByText('Simulated').length).toBeGreaterThanOrEqual(2)
+    expect(screen.getByRole('link', { name: /Print briefing/ })).toHaveAttribute('href', expect.stringContaining('/briefing?date=2026-08-25'))
   })
 
   it('is translated into Hindi', () => {

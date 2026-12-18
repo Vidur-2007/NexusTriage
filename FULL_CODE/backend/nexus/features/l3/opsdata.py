@@ -11,6 +11,7 @@ departments, flags, language and vital states come from our pipeline, not from t
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import time
@@ -83,8 +84,15 @@ def _rows(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=COLUMNS)
 
 
+def pipeline_hash(cfg: Settings) -> str:
+    """Hash of every setting except the feature packs' ``config/features/*.yaml`` (which do not change
+    how a visit is triaged), so tuning a feature does not invalidate the precompute."""
+    dumped = cfg.model_dump(mode="json", exclude={"features", "config_hash", "config_dir"})
+    return hashlib.sha256(json.dumps(dumped, sort_keys=True, default=str).encode()).hexdigest()[:12]
+
+
 def _stamp(cfg: Settings) -> dict[str, str]:
-    return {"data_dir": str(cfg.resolved_data_dir), "config_hash": cfg.config_hash}
+    return {"data_dir": str(cfg.resolved_data_dir), "pipeline_hash": pipeline_hash(cfg)}
 
 
 def write_visits(cfg: Settings, visits: pd.DataFrame, path: Path = VISITS_PATH) -> None:
@@ -114,7 +122,7 @@ def load_visits(cfg: Settings, date: str | None = None, path: Path = VISITS_PATH
             cached = _file_cache[path]
         visits = cached[1]
         return visits if date is None else visits[visits["opd_date"] == date].reset_index(drop=True)
-    key = (str(cfg.resolved_data_dir), cfg.config_hash, date or "*")
+    key = (str(cfg.resolved_data_dir), pipeline_hash(cfg), date or "*")
     if key not in _day_cache:
         start = time.perf_counter()
         _day_cache[key] = compute_visits(cfg, None if date is None else {date})

@@ -1,0 +1,14 @@
+{
+  "en": {
+    "f.briefing.print": "Print briefing",
+    "f.briefing.hint": "A4 daily briefing for this day, also the shift handover record."
+  },
+  "hi": {
+    "f.briefing.print": "ब्रीफ़िंग प्रिंट करें",
+    "f.briefing.hint": "इस दिन की A4 दैनिक ब्रीफ़िंग, शिफ़्ट हैंडओवर रिकॉर्ड भी।"
+  },
+  "te": {
+    "f.briefing.print": "బ్రీఫింగ్ ప్రింట్ చేయండి",
+    "f.briefing.hint": "ఈ రోజుకు A4 రోజువారీ బ్రీఫింగ్, షిఫ్ట్ హ్యాండోవర్ రికార్డ్ కూడా."
+  }
+}
