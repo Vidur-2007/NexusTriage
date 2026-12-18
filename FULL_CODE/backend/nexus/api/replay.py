@@ -3,7 +3,8 @@
 Each arrival goes through ``pipeline.triage`` and into the queue (audited, pushed to WebSocket clients)
 at its historical time, compressed ``speed`` times (60 = one OPD hour per wall minute). A background
 asyncio task does the work; starting a new replay cancels the running one. While replaying, the queue
-clock follows the replayed day (``deps.QueueClock``) so waits and overdue flags are that day's.
+clock follows the replayed day (``deps.QueueClock``) so waits and overdue flags are that day's; when the
+replay ends (done, stopped or failed) the clock freezes there, so the replayed queue keeps that day's waits.
 
 Records come from Part C's ``nexus.sim.replay.replay_day(date, cfg)`` when it exists; until then
 ``read_day`` below, with the same signature, reads the CSVs directly: it yields ``(sim_minute,
@@ -134,6 +135,8 @@ class Replayer:
         except Exception as exc:  # a broken record must not kill the server; report it on GET
             log.exception("replay of %s failed", req.date)
             self.state.status, self.state.error = "failed", str(exc)
+        finally:
+            clock.freeze()  # a new replay re-anchors it; until then waits stay on the replayed day
 
 
 def _replayer(request: Request) -> Replayer:
@@ -189,9 +192,9 @@ def replay_status(request: Request) -> ReplayStatus:
 @router.delete(
     "/queue/replay",
     response_model=ReplayStatus,
-    summary="Stop the replay and return the queue clock to wall time",
+    summary="Stop the replay; the queue clock stays frozen at the replayed time it reached",
 )
 async def stop_replay(request: Request) -> ReplayStatus:
     await _replayer(request).cancel()
-    deps.clock(request).reset()
+    deps.clock(request).freeze()  # also when the task was cancelled before it ever ran
     return _status(request)

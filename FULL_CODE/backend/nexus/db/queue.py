@@ -14,7 +14,7 @@ from datetime import datetime
 from typing import Literal, cast
 
 from pydantic import BaseModel
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 
 from nexus.audit import append_entry
 from nexus.config import PolicyConfig, Settings
@@ -197,6 +197,13 @@ def clear_queue(
             config_hash=actor.config_hash, manifest_version=actor.manifest_version,
         )  # fmt: skip
     return removed
+
+
+def latest_arrival(db: Database) -> datetime | None:
+    """Arrival time of the newest queued visit, or None for an empty queue."""
+    with db.sessions() as s:
+        latest: datetime | None = s.scalar(select(func.max(QueueItemRow.arrival_ts)))
+        return latest
 
 
 def get_item(db: Database, visit_id: str, policy: PolicyConfig, now: datetime) -> QueueItem | None:

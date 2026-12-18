@@ -11,6 +11,7 @@ from __future__ import annotations
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -39,6 +40,7 @@ from nexus.api.replay import Replayer
 from nexus.config import get_settings
 from nexus.contracts import IntakeRecord
 from nexus.db import open_database
+from nexus.db.queue import latest_arrival
 from nexus.pipeline import triage as run_triage
 
 log = logging.getLogger(__name__)
@@ -83,6 +85,10 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.db = open_database(app.state.db_path or cfg.resolved_db_path)
     app.state.hub = QueueHub()
     app.state.clock = QueueClock()
+    latest = latest_arrival(app.state.db)
+    if latest is not None and latest.date() < datetime.now().date():
+        # The saved queue is from an earlier day (a replay before the restart): keep its waits on that day.
+        app.state.clock.freeze(latest)
     app.state.replayer = Replayer(app)
     app.state.demo_records = store.records_by_id(cfg, tuple(c.visit_id for c in cfg.demo.cases))
     log.info(

@@ -37,9 +37,11 @@ class QueueHub:
 class QueueClock:
     """The time the queue measures waits against.
 
-    Wall-clock time normally. While a replay runs (and after it, until stopped) it is the replayed
-    day's time, advancing ``speed`` times faster than the wall clock, so waits and overdue flags in a
-    replay look like that day's.
+    Wall-clock time normally. While a replay runs it is the replayed day's time, advancing ``speed``
+    times faster than the wall clock, so waits and overdue flags in a replay look like that day's.
+    When the replay ends (done, stopped or failed) the clock freezes at that moment of the replayed
+    day: measuring the replayed queue against today's wall clock would show waits of months, and a
+    clock left running at ``speed`` would grow them by hours every wall minute.
     """
 
     def __init__(self) -> None:
@@ -54,11 +56,16 @@ class QueueClock:
     def follow(self, start: datetime, speed: float) -> None:
         self._anchor = (start, time.monotonic(), speed)
 
+    def freeze(self, at: datetime | None = None) -> None:
+        """Stop the clock at ``at`` (default: its current time)."""
+        self._anchor = (at or self.now(), time.monotonic(), 0.0)
+
     def reset(self) -> None:
         self._anchor = None
 
     @property
     def replaying(self) -> bool:
+        """True while the queue is on a replayed day's time (running or frozen), not the wall clock."""
         return self._anchor is not None
 
 
