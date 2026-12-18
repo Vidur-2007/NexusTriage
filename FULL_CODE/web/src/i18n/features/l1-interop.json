@@ -1,0 +1,17 @@
+{
+  "en": {
+    "f.interop.download": "Download FHIR JSON",
+    "f.interop.fileOnly": "Export file only (FHIR R4): nothing is sent to any other system.",
+    "f.interop.failed": "FHIR export failed"
+  },
+  "hi": {
+    "f.interop.download": "FHIR JSON डाउनलोड करें",
+    "f.interop.fileOnly": "केवल एक्सपोर्ट फ़ाइल (FHIR R4): किसी दूसरे सिस्टम को कुछ नहीं भेजा जाता।",
+    "f.interop.failed": "FHIR एक्सपोर्ट नहीं हुआ"
+  },
+  "te": {
+    "f.interop.download": "FHIR JSON డౌన్‌లోడ్",
+    "f.interop.fileOnly": "ఎగుమతి ఫైల్ మాత్రమే (FHIR R4): ఏ ఇతర వ్యవస్థకూ ఏమీ పంపబడదు.",
+    "f.interop.failed": "FHIR ఎగుమతి విఫలమైంది"
+  }
+}
