@@ -12,9 +12,10 @@ import { useUi } from '@/store/ui'
 import { DemoMenu } from './console/DemoMenu'
 import { DemoStrip } from './console/DemoStrip'
 import { MiniBar } from './console/MiniBar'
+import { ScanFormButton } from './console/ScanFormButton'
 import { IntakeForm, type IntakeFormHandle } from './console/IntakeForm'
 import { ResultCard, type ActionNote } from './console/ResultCard'
-import { toFormValues } from './console/schema'
+import { toFormValues, type IntakeInput } from './console/schema'
 
 function Skeleton() {
   return (
@@ -92,6 +93,19 @@ export function Component() {
     if (!useUi.getState().demoMode) toast.message(`Demo case ${c.id} loaded`, { description: `${c.title} · press Enter to triage` })
     requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('form[aria-label="Intake form"] button[type="submit"]')?.focus())
   }, [])
+
+  /** A reviewed paper-form scan pre-fills the form: a new patient, nothing submitted, vitals left blank. */
+  const fillFromScan = (values: IntakeInput, check: string[]) => {
+    formRef.current?.load(values, { check })
+    useUi.getState().setDemoCase(null)
+    visitId.current = null
+    setResult(null)
+    setLevel(null)
+    setHighlight([])
+    triage.reset()
+    toast.message(t('scan.filled'))
+    requestAnimationFrame(() => formRef.current?.focusVital('bp_systolic'))
+  }
 
   const clear = useCallback(() => {
     formRef.current?.clear()
@@ -171,6 +185,7 @@ export function Component() {
     <div className="mx-auto min-h-[calc(100dvh-4rem)] max-w-[1440px]">
       <header className="mb-6 flex flex-wrap items-center gap-3">
         <h1 className="mr-auto font-display text-3xl font-semibold tracking-tight">{t('console.title')}</h1>
+        <ScanFormButton onFill={fillFromScan} />
         <DemoMenu cases={demo.data} onPick={loadCase} error={demoError} />
         <FocusModeToggle />
       </header>

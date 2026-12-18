@@ -7,6 +7,7 @@ import type {
   BatchResponse,
   ConfigResponse,
   DemoCase,
+  FormScan,
   HealthResponse,
   LlmStatus,
   MetricsResponse,
@@ -17,6 +18,7 @@ import type {
   RuleInfo,
   RulesTestRequest,
   RulesTestResponse,
+  ScanStatus,
   SimulationResponse,
   TriageRequest,
   TranslateResponse,
@@ -27,6 +29,7 @@ import type {
 export const keys = {
   health: ['health'] as const,
   llm: ['llm-status'] as const,
+  scanStatus: ['scan-status'] as const,
   rules: ['rules'] as const,
   metrics: ['metrics'] as const,
   models: ['models'] as const,
@@ -76,6 +79,18 @@ export const useTranscribe = () =>
       const form = new FormData()
       form.append('file', audio, 'complaint.webm')
       return post<{ text: string }>('/llm/transcribe', form)
+    },
+  })
+/** Which readers a paper-form scan will use (offline always; Gemini when the LLM layer is on). */
+export const useScanStatus = () =>
+  useQuery({ queryKey: keys.scanStatus, queryFn: () => get<ScanStatus>('/intake-form/status'), staleTime: 60_000, retry: false })
+/** A photo of a filled paper form → a draft for the nurse to check (never triages). */
+export const useScanForm = () =>
+  useMutation({
+    mutationFn: (photo: Blob) => {
+      const form = new FormData()
+      form.append('file', photo, 'form.jpg')
+      return post<FormScan>('/intake-form/scan', form)
     },
   })
 export const useTriage = () => useMutation({ mutationFn: (rec: TriageRequest) => post<TriageResult>('/triage', rec) })

@@ -24,6 +24,7 @@ import metricsJson from './fixtures/metrics.json'
 import { LAB_MANIFEST } from './fixtures/labManifest'
 import rulesJson from './fixtures/rules.json'
 import rulesTestJson from './fixtures/rules_test.json'
+import { SCAN_FIXTURE, SCAN_STATUS } from './fixtures/scan'
 import { MODEL_CARD } from './modelCard'
 
 const LATENCY = 40
@@ -69,6 +70,13 @@ function stopReplay(status: ReplayStatus['status']) {
 }
 
 export const handlers = [
+  http.get(api('/intake-form/status'), async () => (await delay(LATENCY), HttpResponse.json(SCAN_STATUS))),
+  http.post(api('/intake-form/scan'), async ({ request }) => {
+    const file = (await request.formData()).get('file')
+    await delay(600) // the real reader takes ~0.3 s plus upload
+    if (!(file instanceof Blob) || file.size === 0) return HttpResponse.json({ detail: 'not a readable image (send a JPEG or PNG photo)' }, { status: 422 })
+    return HttpResponse.json(SCAN_FIXTURE)
+  }),
   http.get(api('/llm/status'), async () => (await delay(LATENCY), HttpResponse.json({ enabled: false, languages: [], voice: false }))),
   http.get(api('/health'), async () => (await delay(LATENCY), HttpResponse.json({ ...healthJson, versions: { ...healthJson.versions, models: 'mock-2026-12-16', stubs: '' }, models_loaded: true }))),
 
