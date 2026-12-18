@@ -32,6 +32,9 @@ INTAKE_EXAMPLE: dict[str, Any] = {
 }
 
 
+TriageSource = Literal["console", "recheck", "followup", "batch"]
+
+
 class TriageRequest(IntakeRecord):
     """An ``IntakeRecord`` whose ``visit_id`` and ``arrival_ts`` are optional (the server fills them)."""
 
@@ -39,9 +42,12 @@ class TriageRequest(IntakeRecord):
 
     visit_id: str | None = None  # type: ignore[assignment]
     arrival_ts: datetime | None = None  # type: ignore[assignment]
+    source: TriageSource | None = Field(
+        default=None, description="where this triage came from (triage_history); default console"
+    )
 
     def to_record(self) -> IntakeRecord:
-        data = self.model_dump()
+        data = self.model_dump(exclude={"source"})
         data["visit_id"] = self.visit_id or "OPD-" + "".join(secrets.choice(_ID_ALPHABET) for _ in range(8))
         data["arrival_ts"] = self.arrival_ts or datetime.now().replace(microsecond=0)
         return IntakeRecord.model_validate(data)
@@ -127,7 +133,9 @@ class ActionRequest(BaseModel):
         }
     )
 
-    action: Literal["accept", "escalate", "override", "remeasure"]
+    action: Literal["accept", "escalate", "override", "remeasure", "call", "seen"] = Field(
+        description="call (to a room) and seen (consult done) change the status only, never the level"
+    )
     new_level: LevelOrAbstain | None = None
     reason: str = Field(default="", max_length=1000)
     role: Literal["nurse", "doctor"] = "nurse"

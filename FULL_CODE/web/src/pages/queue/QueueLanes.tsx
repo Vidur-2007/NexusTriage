@@ -2,11 +2,12 @@ import { AnimatePresence, motion } from 'motion/react'
 import type { QueueItem } from '@/api/types'
 import { FlagPill } from '@/components/FlagPill'
 import { LevelBadge } from '@/components/LevelBadge'
+import { QueueRowSlots } from '@/components/slots/QueueRowSlots'
 import { LANE_ORDER, LEVELS, type LevelKey } from '@/design/levels'
 import { springs } from '@/design/motion'
 import { cn } from '@/lib/cn'
 
-const STATUS: Record<string, string> = { waiting: 'waiting', accepted: 'accepted', escalated: 'escalated', overridden: 'overridden', remeasure: 're-measure' }
+const STATUS: Record<string, string> = { waiting: 'waiting', accepted: 'accepted', escalated: 'escalated', overridden: 'overridden', remeasure: 're-measure', called: 'called' }
 
 function fmtWait(min: number) {
   if (min < 60) return `${Math.round(min)} min`
@@ -40,6 +41,7 @@ function Row({ item }: { item: QueueItem }) {
         {item.overdue && <span className="sr-only">Overdue: </span>}
         {fmtWait(item.waited_min)}
       </span>
+      <QueueRowSlots item={item} />
     </motion.li>
   )
 }

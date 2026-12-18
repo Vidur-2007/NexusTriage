@@ -4,6 +4,7 @@ import { useEffect, useImperativeHandle, useState, type Ref } from 'react'
 import { useForm, useWatch, type UseFormReturn } from 'react-hook-form'
 import type { TriageRequest, VitalName } from '@/api/types'
 import { Button } from '@/components/ui/button'
+import { IntakeSlots } from '@/components/slots/IntakeSlots'
 import { VitalChip } from '@/components/VitalChip'
 import { cn } from '@/lib/cn'
 import type { MessageKey } from '@/i18n'
@@ -65,7 +66,7 @@ function Segmented<T extends string>({ form, name, options, check = false }: { f
 
 export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
   const form = useForm<IntakeInput, unknown, TriageRequest>({ resolver: zodResolver(intakeSchema), defaultValues: EMPTY_FORM, mode: 'onSubmit' })
-  const { register, handleSubmit, formState, setValue, reset, setFocus, control } = form
+  const { register, handleSubmit, formState, setValue, reset, setFocus, control, getValues } = form
   const [ageYears, sex, ...vitalValues] = useWatch({ control, name: ['age_years', 'sex', 'bp_systolic', 'bp_diastolic', 'pulse_bpm', 'temp_c', 'spo2_pct'] })
   const age = /^\d+$/.test(ageYears) ? Number(ageYears) : NaN
   const showMonths = Number.isFinite(age) && age < 2
@@ -87,11 +88,18 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
     setFocus('age_years')
   }
 
+  const load = (values: IntakeInput, options?: LoadOptions) => {
+    reset(values)
+    setCheck(new Set(options?.check ?? []))
+  }
+  /** The form as a request, or null while it is not valid yet (feature slots read it; nothing is submitted). */
+  const currentRequest = (): TriageRequest | null => {
+    const parsed = intakeSchema.safeParse(getValues())
+    return parsed.success ? parsed.data : null
+  }
+
   useImperativeHandle(ref, () => ({
-    load: (values, options) => {
-      reset(values)
-      setCheck(new Set(options?.check ?? []))
-    },
+    load,
     clear: clearForm,
     focusVital: (name) => setFocus(name),
   }))
@@ -199,6 +207,7 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
         />
         <div className="mt-2 flex flex-wrap gap-1.5" aria-label={t('form.quickPicks')}>
           <VoiceButton onText={(text) => setValue('chief_complaint', complaint ? `${complaint}, ${text}` : text, { shouldDirty: true })} />
+          <IntakeSlots getValues={currentRequest} load={load} />
           {QUICK_PICKS.map((p) => {
             const label = t(`pick.${p}` as MessageKey)
             return (

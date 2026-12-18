@@ -1,8 +1,13 @@
-/** MSW handlers for every endpoint in master spec Section 8, with a 40 ms fake latency. */
-import { delay, http, HttpResponse, ws } from 'msw'
+/**
+ * MSW handlers for every endpoint in master spec Section 8, with a 40 ms fake latency.
+ * Feature packs add `mocks/features/<feature>.ts` exporting `handlers`; they are spread after the core
+ * handlers below (docs/specs/features/00-OVERALL-SPEC.md Section 4.2).
+ */
+import { delay, http, HttpResponse, ws, type RequestHandler, type WebSocketHandler } from 'msw'
 import type {
   ActionRequest,
   AuditEntry,
+  IntakeRecord,
   BatchResponse,
   LevelOrAbstain,
   QueueEvent,
@@ -36,6 +41,8 @@ const state = {
   audit: [] as AuditEntry[],
   replay: { status: 'idle', date: null, speed: null, n_total: 0, n_done: 0, queue_time: null, error: '' } as ReplayStatus,
   replayTimer: undefined as ReturnType<typeof setInterval> | undefined,
+  /** Stored intake forms (GET /queue/:id/record), like the server's intake_records table. */
+  records: new Map<string, IntakeRecord>(),
 }
 
 for (const item of state.queue.values())
@@ -63,13 +70,18 @@ function upsert(item: QueueItem) {
   publish({ type: 'upsert', item })
 }
 
+/** Feature mocks publish their own `{ type: '<feature>.<verb>', … }` events on the queue stream. */
+export function publishFeed(event: { type: string; [key: string]: unknown }) {
+  queueLink.broadcast(JSON.stringify(event))
+}
+
 function stopReplay(status: ReplayStatus['status']) {
   if (state.replayTimer) clearInterval(state.replayTimer)
   state.replayTimer = undefined
   if (state.replay.status === 'running') state.replay = { ...state.replay, status }
 }
 
-export const handlers = [
+const coreHandlers = [
   http.get(api('/intake-form/status'), async () => (await delay(LATENCY), HttpResponse.json(SCAN_STATUS))),
   http.post(api('/intake-form/scan'), async ({ request }) => {
     const file = (await request.formData()).get('file')
@@ -84,9 +96,15 @@ export const handlers = [
     const body = (await request.json()) as TriageRequest
     const result = mockTriage(body)
     await delay(LATENCY)
-    const item = queueItem(result.visit_id, result.level, 0, new Date(), result.department, result.red_flags)
+    // Re-triage of a queued visit keeps the more urgent of the new and the current level (as the server does).
+    const current = state.queue.get(result.visit_id)
+    const kept = current && urgency(current.level) < urgency(result.level) ? current.level : result.level
+    const item = { ...queueItem(result.visit_id, kept, 0, new Date(), result.department, result.red_flags), triaged_level: result.level }
     upsert(item)
-    audit({ visit_id: result.visit_id, actor_role: 'system', action: 'triage', before_level: '', after_level: String(result.level), reason: result.decision.reason })
+    const form: TriageRequest = { ...body }
+    delete form.source
+    state.records.set(result.visit_id, { ...form, visit_id: result.visit_id, arrival_ts: body.arrival_ts ?? localIso(new Date()) } as IntakeRecord)
+    audit({ visit_id: result.visit_id, actor_role: 'system', action: 'triage', before_level: current ? String(current.level) : '', after_level: String(kept), reason: result.decision.reason })
     return HttpResponse.json(result)
   }),
 
@@ -151,6 +169,11 @@ export const handlers = [
   http.post(api('/config/reload'), async () => (await delay(LATENCY), HttpResponse.json({ previous_hash: configJson.config_hash, config_hash: configJson.config_hash, changed: false }))),
 
   http.get(api('/queue'), async () => (await delay(LATENCY), HttpResponse.json(sortedQueue()))),
+  http.get(api('/queue/:visitId/record'), async ({ params }) => {
+    await delay(LATENCY)
+    const rec = state.records.get(String(params.visitId))
+    return rec ? HttpResponse.json(rec) : HttpResponse.json({ detail: `${String(params.visitId)} has no stored intake form` }, { status: 404 })
+  }),
   http.post(api('/queue/:visitId/action'), async ({ params, request }) => {
     const body = (await request.json()) as ActionRequest
     const item = state.queue.get(String(params.visitId))
@@ -164,9 +187,12 @@ export const handlers = [
       if (urgency(after) > urgency(item.level) && body.role !== 'doctor')
         return HttpResponse.json({ detail: 'only a doctor can make a case less urgent' }, { status: 403 })
     }
-    const status = { accept: 'accepted', escalate: 'escalated', override: 'overridden', remeasure: 'remeasure' }[body.action]
+    const status = { accept: 'accepted', escalate: 'escalated', override: 'overridden', remeasure: 'remeasure', call: 'called', seen: 'seen' }[body.action]
     const next: QueueItem = { ...item, level: after, status, lane: after === 'ABSTAIN' ? 'nurse_now' : 'main' }
-    upsert(next)
+    if (body.action === 'seen') {
+      state.queue.delete(item.visit_id) // seen leaves the queue
+      publish({ type: 'remove', item: next })
+    } else upsert(next)
     audit({ visit_id: item.visit_id, actor_role: body.role, action: body.action, before_level: String(item.level), after_level: String(after), reason: body.reason })
     return HttpResponse.json(next)
   }),
@@ -235,3 +261,8 @@ export const handlers = [
     new HttpResponse(`<!doctype html><title>Slip ${String(params.visitId)}</title><p>Mock slip for ${String(params.visitId)}</p>`, { headers: { 'Content-Type': 'text/html' } }),
   ),
 ]
+
+type Handler = RequestHandler | WebSocketHandler
+const featureModules = import.meta.glob<{ handlers?: Handler[] }>(['./features/*.ts', '!./features/*.test.ts'], { eager: true })
+
+export const handlers: Handler[] = [...coreHandlers, ...Object.keys(featureModules).sort().flatMap((k) => featureModules[k]?.handlers ?? [])]

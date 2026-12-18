@@ -16,6 +16,11 @@ export function sortQueue(items: QueueItem[]): QueueItem[] {
   )
 }
 
+/** Queue events only: feature events on the same stream (`alerts.raised`, …; see feed.ts) never touch the queue cache. */
+export function isQueueEvent(event: { type?: unknown; item?: unknown }): event is QueueEvent {
+  return (event.type === 'upsert' || event.type === 'remove') && typeof event.item === 'object' && event.item !== null
+}
+
 export function applyQueueEvent(items: QueueItem[], event: QueueEvent): QueueItem[] {
   const rest = items.filter((i) => i.visit_id !== event.item.visit_id)
   return sortQueue(event.type === 'remove' ? rest : [...rest, event.item])
@@ -39,7 +44,8 @@ export function useQueueStream(enabled = true): StreamState {
         setStatus('live')
       }
       socket.onmessage = (msg) => {
-        const event = JSON.parse(String(msg.data)) as QueueEvent
+        const event = JSON.parse(String(msg.data)) as { type?: unknown; item?: unknown }
+        if (!isQueueEvent(event)) return
         qc.setQueryData<QueueItem[]>(keys.queue, (old) => applyQueueEvent(old ?? [], event))
       }
       socket.onclose = () => {
