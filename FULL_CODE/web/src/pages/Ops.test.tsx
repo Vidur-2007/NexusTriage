@@ -31,6 +31,7 @@ vi.mock('@/api/features/l3-trends', async (importOriginal) => ({
 }))
 
 vi.mock('./ops/AskPanel', () => ({ AskPanel: () => null }))
+vi.mock('./ops/Extras', () => ({ FlowPanel: () => null, TimesPanel: () => null, SummariesPanel: () => null, VisitSearchBox: () => null }))
 
 class NoopObserver {
   observe() {}
@@ -57,6 +58,13 @@ describe('Ops dashboard', () => {
     expect(source('Arrival mode')).toBe('pack')
     expect(screen.getAllByText('simulation')[0]).toHaveAttribute('data-source', 'simulation')
     expect(within(screen.getByRole('region', { name: 'Complaint language' })).getByText('Hinglish')).toBeInTheDocument()
+  })
+
+  it('offers every ops table as CSV', () => {
+    render(<Ops />)
+    for (const name of ['days', 'hours-2026-08-25', 'levels-2026-08-25', 'departments-2026-08-25', 'weekday-hour', 'flags-2026-08-25', 'languages-2026-08-25', 'ages-2026-08-25', 'arrival-modes-2026-08-25', 'live-departments', 'trends']) {
+      expect(screen.getByRole('button', { name: `Download ${name} as CSV` })).toBeEnabled()
+    }
   })
 
   it('opens another day from the day strip and marks reduced sessions', async () => {

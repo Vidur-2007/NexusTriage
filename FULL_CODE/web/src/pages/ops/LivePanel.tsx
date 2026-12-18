@@ -22,7 +22,7 @@ export function LivePanel() {
   )
 
   return (
-    <Panel title={t('f.overload.panel')} source="queue" tags={tag}>
+    <Panel title={t('f.overload.panel')} source="queue" tags={tag} csv={{ name: 'live-departments', rows: (d?.departments ?? []).map((r) => ({ ...r })) }}>
       {live.isError ? (
         <p className="text-sm text-l2">{t('f.overload.error')}</p>
       ) : !d ? (

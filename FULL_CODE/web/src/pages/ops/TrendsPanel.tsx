@@ -62,7 +62,7 @@ export function TrendsPanel() {
   const realSpikes = d?.series.filter((s) => s.points.some((p) => p.spike && p.synthetic === 0)) ?? []
   const simSpikes = d?.simulated ? d.series.filter((s) => s.key === d.simulated_series && s.points.some((p) => p.spike && p.synthetic > 0)) : []
   return (
-    <Panel title={t('f.trends.title')} source="pipeline" className="lg:col-span-2" tags={d?.simulated ? <SimulatedTag tooltip={t('f.trends.simHint')} /> : undefined}>
+    <Panel title={t('f.trends.title')} source="pipeline" className="lg:col-span-2" tags={d?.simulated ? <SimulatedTag tooltip={t('f.trends.simHint')} /> : undefined} csv={{ name: d?.simulated ? 'trends-simulated' : 'trends', rows: (d?.series ?? []).flatMap((s) => s.points.map((p) => ({ series: s.key, ...p }))) }}>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-3xl space-y-1 text-sm">
           {d && (realSpikes.length === 0 ? (

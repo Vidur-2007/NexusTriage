@@ -153,3 +153,19 @@
 - **Retention:** `tools/purge.py --older-than-days N [--dry-run] [--backup]` deletes queue, actions, triage history, intake, alerts, feature records and tokens older than N days. It never deletes audit rows (the hash chain would break) and appends a `purge` audit entry with the counts. Checked on a copy of a live DB: rows removed, `verify_chain` still true.
 - `pages/System.tsx`: status tiles, "Back up now", downtime and events lists. en/hi/te. Screenshot `docs/screenshots/l3-system.jpg`.
 - Tests: status fields, backup file row counts match the live DB, restart → downtime, 403 for non-admin when auth routes exist, keep-newest pruning, clean/unclean downtime, purge keeps the audit chain verifiable. Web: 4 tests.
+
+## Phase 12 (18 Dec): F45 ops extras, F51 visit search and audit filters
+
+- **F45** `nexus/features/l3/opsextra.py`:
+  - `GET /api/ops/flow?date=`: Sankey nodes and links, arrival mode (pack) → level → department (our pipeline). ABSTAIN visits have no department and show as "No department (nurse decides)". 25 Aug: 809 walk-in, 87 family, 11 ambulance; 710 Level 4, 93 nurse now.
+  - `GET /api/ops/summaries`: Monday-start weeks and calendar months over the pack days, partial ones marked. Weeks of 3, 10, 17, 24 and 31 Aug have 5,496 / 5,194 / 5,489 / 5,532 / 5,652 arrivals. August (29 days, partial) has 22,845, about 788 a day.
+  - `GET /api/ops/times`: registration → call (token `called_at` or the first `call` action) and call → seen (the `seen` action), median and p90, and consults and median consult minutes per room. All of it comes from the live database (real clicks), and the endpoint says "no calls recorded yet" until there are some.
+  - CSV download on every ops table: days, hours, levels, departments, weekday × hour, flags, languages, ages, arrival modes, live departments, trends, flow links, rooms, summaries. Quoting follows RFC 4180, with a UTF-8 BOM for Excel, and text starting with = + - @ is kept as text (formula-injection guard).
+- **F51** `nexus/features/l3/search.py`:
+  - `GET /api/ops/search?q=`: visits on today's queue-clock date, matched by visit-id substring (3+ characters), token number (`3`, `#3`, `T3`) or complaint words (all of them, any order). Newest first; each hit links to `/emergencies?visit=`.
+  - `GET /api/ops/audit?action=&role=&visit=&date=&tz_offset_min=`: the filtered audit log. The chain check runs over the whole log, so a filter never hides a broken chain.
+  - `pages/Audit.tsx` has action / role / visit / date filters, reads `?visit=` from links, and is now translated (en/hi/te).
+- `api/audit.py` is not an L3 file, so the filtered query lives in `api/ops.py`.
+- Checked live: three console triages, two calls and one seen. Times, search ("chest pain") and the audit role filter all match, and the chain is valid.
+- Tests: flow links add up at both stages; weeks and months cover every day; measured times on a fixed queue (7.5 / 8.0 min, rooms); search by id / token / words / other day; audit filters plus tampering still reported; local-date offset. Web: CSV quoting, times, summaries, flow, search (Hindi), audit filters (3), CSV buttons on the Ops page.
+- Screenshots `l3-flow.jpg`, `l3-summaries.jpg`, `l3-search.jpg`, `l3-audit-filters.jpg`.

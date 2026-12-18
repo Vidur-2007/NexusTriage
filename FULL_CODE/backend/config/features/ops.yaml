@@ -11,3 +11,10 @@ age_bands:                 # [from, to) in years; the label is what the page sho
   - [15, 50, "15-49"]
   - [50, 65, "50-64"]
   - [65, 200, "65+"]
+# F45 ops extras
+flow_min_link: 1           # Sankey links with fewer visits than this are dropped (keeps the chart readable)
+unassigned_room: unassigned  # label for calls without a room on the token
+# F51 visit search and audit filters
+search_limit: 25           # visits returned per search
+search_min_id_chars: 3     # a visit-id substring needs at least this many characters
+audit_limit: 500           # newest matching audit entries returned by /api/ops/audit
