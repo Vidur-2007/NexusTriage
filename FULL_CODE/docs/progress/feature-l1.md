@@ -365,3 +365,48 @@ No page errors.
 - Totals: web 232 pass. Backend 929 pass, with `tests/scan/test_phrases.py` deselected (its 4 known failures happen only with the real models). The CI-like features run is 114 passed, 3 skipped.
 
 **Merge:** `git fetch && git merge origin/main` changed nothing, because main is still f4c5a79. #12, #17 and #19 are not merged yet.
+
+## Phase 10: F44 FHIR export, F46 allergy and medicine checks, F48 prescription photo (18 Dec, branch `feat/l1-tier5`)
+
+PR #23 (tier 4) is not merged yet, so `feat/l1-tier5` branches from `feat/l1-tier4`, as the prompt file says.
+
+**F44:**
+- **Endpoint:** `GET /api/visits/{id}/fhir` in `api/interop.py`. `features/l1/fhir.py` builds a FHIR R4 Bundle (type `collection`) by hand:
+  - an anonymous Patient (gender, and age as a UCUM `valueAge` extension; no name or identifier);
+  - an Encounter (class AMB, arrival time with +05:30, arrival mode, complaint);
+  - one vital-signs Observation per usable cleaned reading, with the LOINC codes and UCUM units from the spec (in `config/features/interop.yaml`);
+  - an Observation for the level (the queue's current level);
+  - a Flag per red flag.
+- **References:** every reference is a `urn:uuid` that is another entry's `fullUrl`; ids are deterministic (uuid5 of the visit).
+- **Response:** served as `application/fhir+json` with an attachment filename, and audited as `fhir_export`.
+- **Result slot:** "Download FHIR JSON" plus "Export file only (FHIR R4): nothing is sent to any other system."
+
+**F46:**
+- **Allergies field** in the console form, outside the request schema. After a successful triage the console sends it to `PUT /api/visits/{id}/allergies`, which stores it as `feature_records(kind=intake_extra)` and audits it as `meds_allergies_save`.
+- **Medicine check:** `GET /api/quality/{id}/meds` splits current_medications into items and finds each one's classes in `config/features/meds.yaml` (14 classes; whole-word matches). The fictional brands come from Part C's `config/text/medicines.yaml`: Glucochand, Glucochand-G1, Insuchand, Telmichand, Amlochand, Cardichand.
+- **Highlights:** an allergy that matches a current medicine's class, and two items of the same class, both ending "Check with the doctor".
+- **Result slot:** shows the allergies (editable) and the highlights.
+
+**F48:**
+- **Reader:** `features/l1/prescription.py` reuses `nexus.llm.vision`'s call, key handling, guard, cache and image shrinking with a prescription prompt. `vision.py` itself is unchanged.
+- **Endpoint:** `POST /api/quality/prescription` returns a draft, or 503 when the LLM layer is off or doesn't answer in time.
+- **Console:** a "Read prescription" link beside Current medicines, hidden unless `/api/intake-form/status` reports `any_form`. It appends the draft and rings the field amber.
+
+**Live check** (real backend, headless Chrome):
+1. A man of 52 with amoxicillin, ibuprofen and diclofenac and a penicillin allergy. The card showed the penicillin-class allergy match and the NSAID duplicate, both with "Check with the doctor".
+2. **Download FHIR JSON** gave Patient, Encounter and 3 Observations (no BP entered), and all 7 references resolve. The live run found a bug: the API client returns `application/fhir+json` as text, so the first download was a quoted string. Fixed; the test now serves text.
+3. The audit has `meds_allergies_save` and `fhir_export`. The Read prescription button was hidden with the LLM layer off. No page errors.
+
+**Tests:**
+- Backend (14):
+  - the bundle's shape, codes and units (101.3 °F → 38.5 Cel), every reference resolving inside the bundle, and the audit;
+  - missing vitals skipped, infant age in months, 404;
+  - 8 medicine cases, including a whole-word check;
+  - allergies stored apart and absent from the stored intake record; audit; 404s;
+  - the prescription endpoint: off → 503, a Gemini MockTransport draft, a guard failure → 503.
+- Web (5): the allergy field is not in the triage request; Read prescription hidden when off, and filling a ringed draft when on; result-card highlights and allergy edit; the FHIR download.
+- Totals: web 239 pass; lint, typecheck and build clean. Backend 943 pass with `tests/scan/test_phrases.py` deselected (its 4 failures need real models). The CI-like features run is 128 passed, 3 skipped.
+
+**Known gaps:**
+- An allergy typed while the server is offline is not in the outbox (only the triage request is); enter it on the result card later.
+- Prescription reading was tested against a mocked Gemini only (no key here).

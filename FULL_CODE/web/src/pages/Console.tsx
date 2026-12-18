@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ApiError } from '@/api/client'
 import { useInjectDuplicate } from '@/api/features/l1-duplicates'
+import { useSaveAllergies } from '@/api/features/l1-meds'
 import { RESULT_REPLACED_EVENT, type ResultReplaced } from '@/api/features/l1-followup'
 import { useDemoCases, useTriage } from '@/api/hooks'
 import type { DemoCase, IntakeRecord, LevelOrAbstain, QueueAction, QueueItem, TriageRequest, TriageResult, TriageSource, VitalName } from '@/api/types'
@@ -87,9 +88,12 @@ export function Component() {
     source.current = null
   }
 
+  const saveAllergies = useSaveAllergies()
+
   const submit = (req: TriageRequest) => {
     setHighlight([])
     setOffline(null)
+    const allergies = formRef.current?.getAllergies() ?? ''
     const sent: TriageRequest = visitId.current ? { ...req, visit_id: visitId.current } : req
     if (visitId.current && arrivalTs.current) sent.arrival_ts = arrivalTs.current
     if (visitId.current && source.current) sent.source = source.current
@@ -100,6 +104,8 @@ export function Component() {
         setLevel(r.level)
         setNote(undefined)
         clearSaved()
+        // F46: the allergy field is stored apart from the intake record (never sent to the models).
+        if (allergies) saveAllergies.mutate({ visitId: r.visit_id, allergies, role: useUi.getState().role }, { onError: () => toast.error(t('f.meds.saveFailed')) })
         // Never reuse an id by default: the next form may be a different patient.
         visitId.current = null
         arrivalTs.current = null

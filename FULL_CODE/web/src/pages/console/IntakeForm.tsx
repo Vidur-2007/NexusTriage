@@ -13,6 +13,7 @@ import { useUi } from '@/store/ui'
 import { cleanVitals, VITAL_LABELS } from '@/lib/vitals'
 import { hasRule, useVitalBands, type BandVital } from '@/api/features/l1-risk'
 import { clearSaved, loadSaved, saveForm, type Saved } from '@/lib/offline/autosave'
+import { PrescriptionButton } from './PrescriptionButton'
 import { PregnancyPrompts } from './PregnancyPrompts'
 import { VoiceButton } from './VoiceButton'
 import { ZoneBar } from './ZoneBar'
@@ -27,6 +28,8 @@ export interface IntakeFormHandle {
   load: (values: IntakeInput, options?: LoadOptions) => void
   clear: () => void
   focusVital: (name: VitalName) => void
+  /** F46: the optional allergy field. Not part of the request: stored apart after triage, never sent to the models. */
+  getAllergies: () => string
 }
 
 interface Props {
@@ -96,7 +99,10 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
   const checkCls = (name: string) => check.has(name) && ring
   const checkAttr = (name: string) => (check.has(name) ? { 'data-check': true } : {})
 
+  const [allergies, setAllergies] = useState('')
+
   const clearForm = () => {
+    setAllergies('')
     reset(EMPTY_FORM)
     setCheck(new Set())
     setBpShown(false)
@@ -104,6 +110,7 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
   }
 
   const load = (values: IntakeInput, options?: LoadOptions) => {
+    setAllergies('')
     reset(values)
     setCheck(new Set(options?.check ?? []))
     setBpShown(false)
@@ -118,7 +125,15 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
     load,
     clear: clearForm,
     focusVital: (name) => setFocus(name),
+    getAllergies: () => allergies.trim(),
   }))
+
+  /** F48: the medicines read from a prescription photo, as a draft the nurse checks (ringed). */
+  const fillMedicines = (text: string) => {
+    const now = getValues('current_medications')?.trim()
+    setValue('current_medications', now ? `${now}; ${text}` : text, { shouldDirty: true })
+    setCheck((c) => new Set([...c, 'current_medications']))
+  }
 
   useEffect(() => setFocus('age_years'), [setFocus])
 
@@ -292,8 +307,15 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
           <input id="known_conditions" autoComplete="off" placeholder={t('form.conditionsHint')} className={cn(field, checkCls('known_conditions'))} {...checkAttr('known_conditions')} {...register('known_conditions')} />
         </div>
         <div>
-          <label htmlFor="current_medications" className={labelCls}>{t('form.medicines')}</label>
+          <div className="flex items-baseline justify-between gap-2">
+            <label htmlFor="current_medications" className={labelCls}>{t('form.medicines')}</label>
+            <PrescriptionButton onDraft={fillMedicines} />
+          </div>
           <input id="current_medications" autoComplete="off" placeholder={t('form.medicinesHint')} className={cn(field, checkCls('current_medications'))} {...checkAttr('current_medications')} {...register('current_medications')} />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="allergies" className={labelCls}>{t('f.meds.allergies')} <span className="font-normal">({t('f.meds.allergiesNote')})</span></label>
+          <input id="allergies" autoComplete="off" maxLength={300} placeholder={t('f.meds.allergiesHint')} className={field} value={allergies} onChange={(e) => setAllergies(e.target.value)} />
         </div>
       </div>
 

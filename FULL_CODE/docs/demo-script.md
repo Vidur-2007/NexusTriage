@@ -110,6 +110,14 @@ What is real and what is simulated here:
 - **Simulated:** the pre-alert (no real ambulance crew; purple pill).
 - **Offline is a floor, not a triage:** no complaint text, no models. The full triage runs when the server answers.
 
+## Feature packs, Laptop 1 tier 5: FHIR export, allergy and medicine checks, prescription photo
+
+| Time | Where | Do | Say |
+|---|---|---|---|
+| +0:00 | Console | Male, 52, walk-in, "daant mein dard aur sujan 3 din se", Current medicines "Amoxicillin 500 mg TDS, ibuprofen 400, diclofenac gel", Allergies "penicillin (rash)", **Triage** | "The allergy is kept apart from the intake record and never goes to the models. The card says: **Allergy: penicillin. Amoxicillin is in the same class (penicillins). Check with the doctor.** It also notes two painkillers of the same class. It's a small class list, not an interaction database." |
+| +0:20 | Result card | **Download FHIR JSON** | "The visit as a FHIR R4 Bundle: anonymous Patient, the Encounter, vitals with LOINC codes and UCUM units, the level and a Flag per red flag. **Export file only:** nothing is sent anywhere, and the export is in the audit log." |
+| +0:35 | Console (LLM layer on only) | **Read prescription** next to Current medicines, pick a synthetic prescription photo | "The medicines come back as a draft, ringed amber for the nurse to check. With the LLM layer off the button isn't there." Only synthetic or blank prescriptions. |
+
 ## If something breaks
 
 - **The web app won't start:** use `http://localhost:8000/docs` and run the same calls (`/api/demo-cases`,
