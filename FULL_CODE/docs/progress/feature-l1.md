@@ -150,3 +150,52 @@
   - The live chest-pain case can't show minutes saved: its pack day is 12 Aug, and it was typed in live. The demo script uses a replayed emergency (`OPD-LECPT6RK`) for the card.
 - `docs/demo-script.md`: added the L1 tier 1 section (steps, lines, real vs simulated, troubleshooting).
 - `docs/screenshots/`: `alert-overlay.jpg`, `handover.jpg`, `emergency-timeline.jpg`.
+
+## Phase 4: F10 input quality, unusual-input warning, contradictions (18 Dec, branch `feat/l1-tier23`)
+
+**Branch:** branched from `feat/l1-tier1`, because the tier 1 PR (#17) and the scaffold (#12) aren't merged yet. Run `git merge origin/main` once they land.
+
+**Built:**
+- **`config/features/quality.yaml`:**
+  - Weights: 10 per vital not usable (of 4); 10 per implausible reading; 35 junk or empty complaint; 10 complaint under 3 words; 10 unknown language; 20 unusual input; 10 per contradiction.
+  - Bands: good ≥ 80, check 50–79, poor < 50.
+  - Fever and child word lists. Ambiguous words are left out: "papa" (father), "babu" (also "sir"), "jor".
+  - The seven declarative contradiction rules from the spec, each with the form fields to ring.
+- **`tools/quality_reference.py`:** runs the pipeline over the holdout (23–29 Aug, 5,533 rows). It takes the top-1 similar fitting case per row (Part B's `similar_cases`, without SHAP, about 30 s) and writes `reports/quality_reference.json`: percentiles plus the 20 lowest visit IDs, with no complaint text. With `--write` it sets the threshold in `quality.yaml`.
+  - **Threshold `ood_similarity_threshold`:** 0.442 (the 1st percentile; median 0.759).
+  - **Rows below it:** 56 of 5,533 (1.0%).
+- **`nexus/features/l1/quality.py` `assess_quality(record, result, cfg)`:** score, band, items (code, severity, message, penalty, fields), contradictions, and the unusual-input check (`similarity`, `threshold`, `unusual`).
+  - A poor band with Level 3–5 puts "Check the form before accepting…" first.
+  - It never changes a level.
+  - With stub models or no explanation there is nothing to compare with, so unusual is false and a note says why.
+- **API:** `GET /api/quality/{visit_id}`, from the stored record and result.
+- **Web (`slots/result/l1-quality.tsx`):** a chip with score and band; click to expand; contradictions in amber. "Show on form" fires an event that `slots/intake/l1-quality-ring.tsx` turns into `load(values, { check })`, so the fields are ringed amber like a paper-form scan.
+
+**Live check** (real backend, headless Chrome on the console):
+- **A form with BP 80/120, "bukhar hai 3 din se" and 36.4 °C:** "Form quality 80 · good · 2 to check". C.BP_ORDER and C.FEVER_NO_TEMP show in amber; "Show on form" ringed `bp_systolic`, `bp_diastolic` and `temp_c`; the level stayed 4.
+- **The complaint "xqzv blorpt kkkk wwww":** "Form quality 70 · check" with "Unusual input".
+- **Fixed:** the swapped-BP note was printed twice (once per BP reading).
+
+**Holdout rows below the threshold:**
+
+| Visit | Top-1 similarity | True label | Our pipeline | Unusual |
+|---|---|---|---|---|
+| `OPD-I3WK8A76` | 0.168 | Level 5, O&G | Level 4, O&G | yes |
+| `OPD-5MWREJFG` | 0.277 | Level 2, RF_SUICIDAL | Level 2, RF_SUICIDAL | yes |
+| `OPD-JPNZZ2YX` | 0.302 | Level 2, RF_TRAUMA_MAJOR | Level 2, RF_TRAUMA_MAJOR | yes |
+
+Many of the 56 rows are rarely-worded emergencies (anaphylaxis, poisoning). The warning means "read it yourself", not "low risk".
+
+**Tests:**
+- Each of the seven rules fires and stays quiet.
+- Every configured rule is covered; messages fill in.
+- An unknown condition is a configuration error.
+- Bands: good 100, check 70, poor 15 (ABSTAIN, so no "check before accepting" line). A poor Level 4 puts that line first.
+- Fahrenheit is noted without a penalty; swapped BP is noted once and still counts as a contradiction.
+- Gibberish is unusual: in a unit test, and with the real models (skipped without them); a normal complaint is not.
+- The API leaves the queue level alone.
+- Web: chip, expand, amber contradictions, "Show on form" rings the fields; no ring while the form is invalid.
+
+**Known gaps:**
+- Item messages come from the server in English; the codes are stable, so they can be translated by code later. The chip's own strings are in en/hi/te and need proofreading.
+- The 0.442 threshold is tied to the holdout model bundle's fitted vocabulary. Rerun `tools/quality_reference.py --write` after a retrain.
