@@ -1,0 +1,269 @@
+{
+  "description": "FCFS vs Nexus queue on the holdout week (23-29 Aug), using this run's predictions (holdout bundle 20261217T145603719272Z-holdout). Same method as nexus.sim.report.",
+  "config_hash": "b61524d971a3",
+  "sim": {
+    "doctors": 2,
+    "opd_start": "08:00",
+    "priority_rank": {
+      "1": 0,
+      "ABSTAIN": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4,
+      "5": 5
+    },
+    "aging": {
+      "enabled": false,
+      "minutes_per_rank": 30,
+      "floor_rank": 3
+    }
+  },
+  "holdout": {
+    "fcfs": {
+      "n_patients": 5533,
+      "n_emergency": 215,
+      "emergency_wait_median_min": 21.23,
+      "emergency_wait_p90_min": 87.87,
+      "emergency_wait_mean_min": 34.98,
+      "all_wait_median_min": 28.15,
+      "all_wait_p90_min": 95.25,
+      "all_wait_mean_min": 37.11,
+      "wait_by_true_level": {
+        "1": {
+          "n": 20,
+          "median_min": 49.33,
+          "p90_min": 80.01,
+          "max_min": 123.82
+        },
+        "2": {
+          "n": 195,
+          "median_min": 19.48,
+          "p90_min": 87.87,
+          "max_min": 135.47
+        },
+        "3": {
+          "n": 1046,
+          "median_min": 24.18,
+          "p90_min": 84.13,
+          "max_min": 135.43
+        },
+        "4": {
+          "n": 2483,
+          "median_min": 28.98,
+          "p90_min": 102.46,
+          "max_min": 136.43
+        },
+        "5": {
+          "n": 1789,
+          "median_min": 29.28,
+          "p90_min": 96.23,
+          "max_min": 135.83
+        }
+      }
+    },
+    "true_labels": {
+      "nexus": {
+        "n_patients": 5533,
+        "n_emergency": 215,
+        "emergency_wait_median_min": 0.27,
+        "emergency_wait_p90_min": 0.69,
+        "emergency_wait_mean_min": 0.31,
+        "all_wait_median_min": 1.4,
+        "all_wait_p90_min": 145.4,
+        "all_wait_mean_min": 37.76,
+        "wait_by_true_level": {
+          "1": {
+            "n": 20,
+            "median_min": 0.23,
+            "p90_min": 0.43,
+            "max_min": 0.57
+          },
+          "2": {
+            "n": 195,
+            "median_min": 0.27,
+            "p90_min": 0.74,
+            "max_min": 2.02
+          },
+          "3": {
+            "n": 1046,
+            "median_min": 0.27,
+            "p90_min": 0.78,
+            "max_min": 2.5
+          },
+          "4": {
+            "n": 2483,
+            "median_min": 1.4,
+            "p90_min": 22.76,
+            "max_min": 36.55
+          },
+          "5": {
+            "n": 1789,
+            "median_min": 117.38,
+            "p90_min": 253.2,
+            "max_min": 281.75
+          }
+        },
+        "level5_cost_vs_fcfs": {
+          "median_wait_fcfs_min": 29.28,
+          "median_wait_min": 117.38,
+          "extra_median_min": 88.1,
+          "extra_p90_min": 156.97,
+          "mean_extra_per_patient_min": 70.07,
+          "share_waiting_longer": 0.87
+        }
+      },
+      "nexus_aging": {
+        "n_patients": 5533,
+        "n_emergency": 215,
+        "emergency_wait_median_min": 0.22,
+        "emergency_wait_p90_min": 0.63,
+        "emergency_wait_mean_min": 0.28,
+        "all_wait_median_min": 28.68,
+        "all_wait_p90_min": 96.87,
+        "all_wait_mean_min": 37.35,
+        "wait_by_true_level": {
+          "1": {
+            "n": 20,
+            "median_min": 0.25,
+            "p90_min": 0.44,
+            "max_min": 0.47
+          },
+          "2": {
+            "n": 195,
+            "median_min": 0.2,
+            "p90_min": 0.65,
+            "max_min": 2.02
+          },
+          "3": {
+            "n": 1046,
+            "median_min": 0.55,
+            "p90_min": 90.52,
+            "max_min": 137.97
+          },
+          "4": {
+            "n": 2483,
+            "median_min": 22.18,
+            "p90_min": 109.81,
+            "max_min": 138.97
+          },
+          "5": {
+            "n": 1789,
+            "median_min": 60.05,
+            "p90_min": 103.23,
+            "max_min": 138.37
+          }
+        },
+        "level5_cost_vs_fcfs": {
+          "median_wait_fcfs_min": 29.28,
+          "median_wait_min": 60.05,
+          "extra_median_min": 30.77,
+          "extra_p90_min": 7.0,
+          "mean_extra_per_patient_min": 11.93,
+          "share_waiting_longer": 0.87
+        }
+      }
+    },
+    "predictions": {
+      "nexus": {
+        "n_patients": 5533,
+        "n_emergency": 215,
+        "emergency_wait_median_min": 0.27,
+        "emergency_wait_p90_min": 0.67,
+        "emergency_wait_mean_min": 1.53,
+        "all_wait_median_min": 1.57,
+        "all_wait_p90_min": 156.83,
+        "all_wait_mean_min": 37.77,
+        "wait_by_true_level": {
+          "1": {
+            "n": 20,
+            "median_min": 0.21,
+            "p90_min": 0.55,
+            "max_min": 1.15
+          },
+          "2": {
+            "n": 195,
+            "median_min": 0.27,
+            "p90_min": 0.67,
+            "max_min": 262.82
+          },
+          "3": {
+            "n": 1046,
+            "median_min": 0.3,
+            "p90_min": 1.01,
+            "max_min": 284.03
+          },
+          "4": {
+            "n": 2483,
+            "median_min": 1.73,
+            "p90_min": 24.76,
+            "max_min": 210.28
+          },
+          "5": {
+            "n": 1789,
+            "median_min": 103.68,
+            "p90_min": 256.54,
+            "max_min": 296.15
+          }
+        },
+        "level5_cost_vs_fcfs": {
+          "median_wait_fcfs_min": 29.28,
+          "median_wait_min": 103.68,
+          "extra_median_min": 74.4,
+          "extra_p90_min": 160.31,
+          "mean_extra_per_patient_min": 67.06,
+          "share_waiting_longer": 0.81
+        }
+      },
+      "nexus_aging": {
+        "n_patients": 5533,
+        "n_emergency": 215,
+        "emergency_wait_median_min": 0.27,
+        "emergency_wait_p90_min": 0.73,
+        "emergency_wait_mean_min": 1.55,
+        "all_wait_median_min": 25.48,
+        "all_wait_p90_min": 98.9,
+        "all_wait_mean_min": 37.58,
+        "wait_by_true_level": {
+          "1": {
+            "n": 20,
+            "median_min": 0.18,
+            "p90_min": 0.55,
+            "max_min": 0.93
+          },
+          "2": {
+            "n": 195,
+            "median_min": 0.28,
+            "p90_min": 0.75,
+            "max_min": 86.82
+          },
+          "3": {
+            "n": 1046,
+            "median_min": 0.55,
+            "p90_min": 87.99,
+            "max_min": 141.72
+          },
+          "4": {
+            "n": 2483,
+            "median_min": 21.17,
+            "p90_min": 110.03,
+            "max_min": 142.27
+          },
+          "5": {
+            "n": 1789,
+            "median_min": 57.45,
+            "p90_min": 103.41,
+            "max_min": 142.88
+          }
+        },
+        "level5_cost_vs_fcfs": {
+          "median_wait_fcfs_min": 29.28,
+          "median_wait_min": 57.45,
+          "extra_median_min": 28.17,
+          "extra_p90_min": 7.19,
+          "mean_extra_per_patient_min": 10.81,
+          "share_waiting_longer": 0.82
+        }
+      }
+    }
+  }
+}
