@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useRef } from 'react'
@@ -7,6 +8,8 @@ import { useUi } from '@/store/ui'
 import { IntakeForm, type IntakeFormHandle } from './IntakeForm'
 import { ScanFormButton } from './ScanFormButton'
 
+// F27 bands are fetched by the form; these tests assert that nothing is sent.
+vi.mock('@/api/features/l1-risk', async (orig) => ({ ...(await orig<object>()), useVitalBands: () => ({ data: undefined }) }))
 vi.mock('@/api/hooks', () => ({
   useScanStatus: () => ({ data: SCAN_STATUS }),
   useScanForm: () => ({
@@ -21,10 +24,10 @@ vi.mock('@/api/hooks', () => ({
 function Harness({ onSubmit = vi.fn() }: { onSubmit?: () => void }) {
   const ref = useRef<IntakeFormHandle>(null)
   return (
-    <>
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } })}>
       <ScanFormButton onFill={(values, check) => ref.current?.load(values, { check })} />
       <IntakeForm ref={ref} onSubmit={onSubmit} pending={false} />
-    </>
+    </QueryClientProvider>
   )
 }
 

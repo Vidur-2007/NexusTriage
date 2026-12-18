@@ -8,6 +8,8 @@ import { Link } from 'react-router'
 import { FlagPill } from '@/components/FlagPill'
 import { referenceHref } from '@/api/features/l1-reference'
 import { RuleBanner } from './RuleBanner'
+import { ZoneBar } from './ZoneBar'
+import { hasRule, useVitalBands, type BandVital } from '@/api/features/l1-risk'
 import { HighlightedComplaint } from '@/components/HighlightedComplaint'
 import { LevelBadge } from '@/components/LevelBadge'
 import { ModelVotes } from '@/components/ModelVotes'
@@ -66,6 +68,7 @@ export function ResultCard({ result, record, level, note, focusMode, onChanged, 
   const actions = (
     <Actions visitId={result.visit_id} level={level} doubtful={doubtful} onChanged={onChanged} onRemeasure={onRemeasure} trailing={<PrintSlipButton />} />
   )
+  const bands = useVitalBands(record.age_years, record.age_months ?? null, record.pregnant === 'Y').data
   const slip = <TriageSlip result={result} record={record} level={level} suggested={note?.from} />
 
   if (focusMode) {
@@ -193,7 +196,10 @@ export function ResultCard({ result, record, level, note, focusMode, onChanged, 
                     <td className="py-1.5">{vital(n)}</td>
                     <td className="tabular">{r.raw == null ? '—' : g(r.raw)}</td>
                     <td className="tabular">{r.value == null ? '—' : `${g(r.value)} ${VITAL_LABELS[n].unit}`}</td>
-                    <td><VitalChip reading={r} /></td>
+                    <td>
+                      <VitalChip reading={r} />
+                      {bands?.[n as BandVital] && hasRule(bands[n as BandVital]) && r.value != null && <ZoneBar vital={n as BandVital} bands={bands[n as BandVital]} value={r.value} className="mt-1 max-w-40" />}
+                    </td>
                   </tr>
                 )
               })}

@@ -291,3 +291,36 @@ All 57 rows now fire what they should; the table is in the commit report.
 **Known gaps:**
 - Candidate flags can look odd: for an adult with fever, RF_HIGH_FEVER_INFANT shows as "possible". It is the reader's own weak hit, shown as the spec asks.
 - No browser walk-through this phase.
+
+## Phase 8: F27 risk badges and paediatric mode, F28 visit history and deterioration (18 Dec, branch `feat/l1-tier4`)
+
+**F27, UI only (no pipeline change):**
+- **Bands (`features/l1/risk.py`):** red (steps A/B) and amber (step C) zones per vital at one age, plus the "normal for age" gap, derived from the `config/rules.yaml` thresholds with the same age windows as `nexus/rules.py`, inside the plausible ranges from `config/vitals.yaml`. Served at `GET /api/reference/vital-bands?age_years=&age_months=&pregnant=`.
+  - `vitals.yaml` has no age ranges of its own, so the bands come from the rules.
+  - Checked: infant temperature 36–38, 3-year-old pulse 60–140, 7-year-old systolic ≥ 84 (PALS), pregnancy BP up to 140/90.
+- **Risk badges** at `GET /api/quality/{id}/risk`: infant < 3 months, child < 5, elderly ≥ 65 (thresholds in `reference.yaml`), pregnant, postpartum, insulin/sulfonylurea, chemotherapy, ambulance-referred. Shown by the result slot `l1-badges.tsx`.
+- **Paediatric mode** in `IntakeForm`, for age < 12:
+  - "for age 60–140" beside each vital that has a rule;
+  - under 5, the BP pair sits behind "BP measured?";
+  - the complaint label becomes "Parent's words".
+- **Pregnancy prompts** (`PregnancyPrompts.tsx`) with pregnant = Y: headache, blurred vision, bleeding and "baby moving less" append phrases; the BP prompt rings and focuses the BP fields.
+  - Phrase check (throwaway script, since deleted), three base complaints each: bleeding raises RF_PREGNANCY_BLEEDING and "baby movements reduced" raises RF_REDUCED_FETAL_MOVEMENT. Headache or blurred vision alone raises nothing; together they raise RF_ECLAMPSIA_SIGNS, which is the lexicon's own rule.
+- **Zone bars** (`ZoneBar.tsx`) under every vital chip, in the form and on the result card, with a tick at the reading and the rule ID in the tooltip.
+
+**F28:**
+- **History:** `features/l1/deterioration.py` reads `triage_history` (time, source, level, flags, cleaned vitals) and compares the latest triage with the first. It flags a SpO2 drop ≥ 3, pulse rise ≥ 20, systolic drop ≥ 20, new fever ≥ 38 °C and new red flags; the thresholds are in `emergency.yaml`.
+- **API:** `GET /api/visits/{id}/history` in `api/emergency.py`.
+- **Result slot `l1-deterioration.tsx`:** "Worse since 10:12: SpO2 96 → 91", a sparkline per vital, and **Escalate**, which uses the existing queue action, so it is audited with the reason.
+
+**Live re-check** (real backend and models, headless Chrome):
+- A man of 45 with "khansi aur bukhar 3 din se", SpO2 96 and pulse 88 came out Level 3.
+- `/console?load=…&recheck=1` cleared and ringed the vitals. SpO2 91 and pulse 112 gave "Worse since 22:27: SpO2 96 → 91, pulse 88 → 112", and the queue showed Level 2. **Escalate** took it to Level 1.
+- A better re-check (SpO2 98, pulse 84) left the queue at Level 1. The audit shows `triage ->3 | triage 3->2 | escalate 2->1 | triage 1->1`: the level never went down.
+- Paediatric mode for a 3-year-old showed the ranges, the BP button and "Parent's words". No console errors.
+
+**Tests:**
+- Backend (10): bands at each age; six badge cases; deterioration thresholds, including just-under values and a missing reading; the re-check flow through the API (findings, level never down, the escalate audit reason); the risk and band endpoints. They pass with and without models.
+- Vitest (7): the under-5 form (ranges, BP gate and focus, "Parent's words", red zone); the adult form; the pregnancy prompts; the green zone; badges; deterioration with escalate; hidden with one triage.
+- The existing IntakeForm and scan tests now render inside a QueryClientProvider, and the bands request is mocked so they still assert that nothing is sent.
+
+**Known gaps:** the mock API keeps no triage history, so the deterioration block only appears with the real backend. The bands draw the rules, so a vital with no rule at an age (diastolic, unless pregnant) has no bar.

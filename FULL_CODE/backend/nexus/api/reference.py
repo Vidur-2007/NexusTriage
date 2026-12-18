@@ -15,10 +15,11 @@ import re
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
 from nexus.config import get_settings
+from nexus.features.l1.risk import Bands, vital_bands
 from nexus.llm.qa import _sections
 
 router = APIRouter(tags=["reference"])
@@ -119,3 +120,16 @@ def glossary() -> Glossary:
         needs_proofreading=list(cfg.get("glossary_needs_proofreading", ["hi", "te"])),
         entries=[GlossaryEntry.model_validate(e) for e in cfg.get("glossary", [])],
     )
+
+
+@router.get(
+    "/reference/vital-bands",
+    response_model=dict[str, Bands],
+    summary="Red/amber zones and the normal gap per vital at one age, from config/rules.yaml (F27)",
+)
+def bands(
+    age_years: int = Query(ge=0, le=120),
+    age_months: int | None = Query(default=None, ge=0, le=1440),
+    pregnant: bool = False,
+) -> dict[str, Bands]:
+    return vital_bands(age_years, age_months, pregnant, get_settings())

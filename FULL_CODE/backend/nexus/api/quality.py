@@ -15,6 +15,7 @@ from nexus.api import deps, events
 from nexus.config import get_settings
 from nexus.db.queue import get_result
 from nexus.features.l1.quality import QualityReport, assess_quality
+from nexus.features.l1.risk import RiskBadge, risk_badges
 from nexus.features.l1.structure import ComplaintStructure, structure_complaint
 
 router = APIRouter(tags=["quality"])
@@ -52,3 +53,18 @@ def structure(visit_id: str, request: Request) -> ComplaintStructure:
         raise HTTPException(status_code=404, detail=f"{visit_id} has no stored triage")
     cfg: dict[str, Any] = get_settings().features.get("reference", {})
     return structure_complaint(result, cfg)
+
+
+@router.get(
+    "/quality/{visit_id}/risk",
+    response_model=list[RiskBadge],
+    summary="Risk badges: infant, child, elderly, pregnant, postpartum, insulin, chemotherapy, ambulance (F27)",
+    responses={404: {"description": "visit not triaged through the queue"}},
+)
+def risk(visit_id: str, request: Request) -> list[RiskBadge]:
+    db = deps.database(request)
+    result, record = get_result(db, visit_id), events.get_intake(db, visit_id)
+    if result is None or record is None:
+        raise HTTPException(status_code=404, detail=f"{visit_id} has no stored triage and intake record")
+    cfg: dict[str, Any] = get_settings().features.get("reference", {})
+    return risk_badges(record, result, cfg.get("risk_badges", {}))

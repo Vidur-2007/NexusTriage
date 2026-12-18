@@ -18,3 +18,9 @@ glossary:
 # F26 severity words, matched as whole words in the complaint (English, Hinglish, Telugu in Latin script).
 severity_words: [bahut, bohot, bahot, tez, zyada, jyada, thoda, halka, halki, severe, very, mild, unbearable,
                  sahan nahi, chala, konchem, ekkuva, worst, sudden, achanak]
+
+# F27 risk badges.
+risk_badges:
+  infant_below_months: 3
+  child_below: 5
+  elderly_min_age: 65

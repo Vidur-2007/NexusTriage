@@ -11,7 +11,10 @@ import type { MessageKey } from '@/i18n'
 import { useLabels } from '@/i18n/labels'
 import { useUi } from '@/store/ui'
 import { cleanVitals, VITAL_LABELS } from '@/lib/vitals'
+import { hasRule, useVitalBands, type BandVital } from '@/api/features/l1-risk'
+import { PregnancyPrompts } from './PregnancyPrompts'
 import { VoiceButton } from './VoiceButton'
+import { ZoneBar } from './ZoneBar'
 import { ARRIVAL_MODES, EMPTY_FORM, intakeSchema, showsPregnancy, type IntakeInput } from './schema'
 
 export interface LoadOptions {
@@ -71,9 +74,19 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
   const age = /^\d+$/.test(ageYears) ? Number(ageYears) : NaN
   const showMonths = Number.isFinite(age) && age < 2
   const showPregnant = showsPregnancy(sex, age)
+  // F27 paediatric mode: under 12, age-specific ranges beside the vitals and "Parent's words"; under 5, BP
+  // only when measured. Pure UI: the pipeline gets exactly the same fields.
+  const [ageMonthsText, pregnantValue] = useWatch({ control, name: ['age_months', 'pregnant'] })
+  const months = showMonths && /^\d+$/.test(ageMonthsText ?? '') ? Number(ageMonthsText) : null
+  const paeds = Number.isFinite(age) && age < 12
+  const under5 = Number.isFinite(age) && age < 5
+  const pregnantY = showPregnant && pregnantValue === 'Y'
+  const bands = useVitalBands(Number.isFinite(age) ? age : null, months, pregnantY).data
+  const [bpShown, setBpShown] = useState(false)
 
   const num = (v: string | undefined) => (v && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null)
   const [bs, bd, p, tc, s] = vitalValues.map(num)
+  const bpVisible = !under5 || bpShown || bs != null || bd != null
   const cleaned = cleanVitals({ bp_systolic: bs, bp_diastolic: bd, pulse_bpm: p, temp_c: tc, spo2_pct: s })
 
   // Amber "check this" rings from a paper-form scan; editing a field clears its ring.
@@ -85,12 +98,14 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
   const clearForm = () => {
     reset(EMPTY_FORM)
     setCheck(new Set())
+    setBpShown(false)
     setFocus('age_years')
   }
 
   const load = (values: IntakeInput, options?: LoadOptions) => {
     reset(values)
     setCheck(new Set(options?.check ?? []))
+    setBpShown(false)
   }
   /** The form as a request, or null while it is not valid yet (feature slots read it; nothing is submitted). */
   const currentRequest = (): TriageRequest | null => {
@@ -162,10 +177,23 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
             const meta = VITAL_LABELS[name]
             const reading = cleaned.readings[name]
             const hot = highlight.includes(name)
+            const band = bands?.[name as BandVital]
+            if (!bpVisible && name === 'bp_diastolic') return null
+            if (!bpVisible && name === 'bp_systolic')
+              return (
+                <div key={name} className="col-span-2">
+                  <button type="button" onClick={() => { setBpShown(true); requestAnimationFrame(() => setFocus('bp_systolic')) }} className="h-11 w-full rounded-lg border border-dashed hairline text-sm text-muted hover:border-accent hover:text-text">
+                    {t('f.risk.bpMeasured')}
+                  </button>
+                </div>
+              )
             return (
               <div key={name} className={cn(name === 'spo2_pct' && 'col-span-2 sm:col-span-1')}>
                 <label htmlFor={name} className={labelCls}>
                   {vital(name)} <span className="font-normal">({meta.unit})</span>
+                  {paeds && band && hasRule(band) && (
+                    <span data-normal={name} className="ml-1 font-normal text-accent">· {t('f.risk.normalForAge', { lo: band.normal[0], hi: band.normal[1] })}</span>
+                  )}
                 </label>
                 <input
                   id={name}
@@ -180,6 +208,9 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
                 <div id={`${name}-state`} className="mt-1 h-5" aria-live="polite">
                   {vitalValues[VITALS.indexOf(name)]?.trim() ? <VitalChip reading={reading} /> : null}
                 </div>
+                <div className="mt-0.5 h-1.5">
+                  {band && hasRule(band) && reading.value != null && <ZoneBar vital={name as BandVital} bands={band} value={reading.value} />}
+                </div>
               </div>
             )
           })}
@@ -190,7 +221,7 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
       </fieldset>
 
       <div>
-        <label htmlFor="chief_complaint" className={labelCls}>{t('form.complaint')}</label>
+        <label htmlFor="chief_complaint" className={labelCls}>{paeds ? t('f.risk.parentsWords') : t('form.complaint')}</label>
         <textarea
           id="chief_complaint"
           rows={3}
@@ -205,6 +236,16 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
           }}
           {...register('chief_complaint')}
         />
+        {pregnantY && (
+          <PregnancyPrompts
+            complaint={complaint ?? ''}
+            onAppend={addPick}
+            onCheckBp={() => {
+              setCheck((c) => new Set([...c, 'bp_systolic', 'bp_diastolic']))
+              requestAnimationFrame(() => setFocus('bp_systolic'))
+            }}
+          />
+        )}
         <div className="mt-2 flex flex-wrap gap-1.5" aria-label={t('form.quickPicks')}>
           <VoiceButton onText={(text) => setValue('chief_complaint', complaint ? `${complaint}, ${text}` : text, { shouldDirty: true })} />
           <IntakeSlots getValues={currentRequest} load={load} />
