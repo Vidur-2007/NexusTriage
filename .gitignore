@@ -49,3 +49,5 @@ FULL_CODE/results/batch/
 FULL_CODE/backend/reports/ops_visits.csv
 FULL_CODE/backend/reports/ops_visits.meta.json
 FULL_CODE/backend/reports/monitor_reference.json
+FULL_CODE/backend/reports/forecast.json
+FULL_CODE/backend/backups/

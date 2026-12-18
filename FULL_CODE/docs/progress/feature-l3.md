@@ -99,3 +99,33 @@
   - **One triage nurse at 30 s per patient** becomes the bottleneck at the 10:00 peak (214 arrivals an hour, over the desk's 120 an hour): desk p90 117 min, doctor wait 0.5 min. Two nurses: desk p90 1.2 min.
   - **Optimiser on the surge day, all p90 ≤ 60:** 2 doctors all day plus a third 09:00–11:00 gives 14.0 doctor-hours, emergency p90 1.1 min, all p90 25 min. The brief's 2 doctors give 13.5 doctor-hours and an all p90 of 92 min.
 - Tests: default equals pinned (fixture and pack), one doctor worse than two, surge raises FCFS emergency waits and Nexus protects the surge patients, more doctors / slower consults / fewer arrivals move waits the right way, seeded resampling repeats, nurse desk adds 30 s, duty step function, API run/save/list/delete/optimise with audit rows. Web: 4 page tests. Screenshot `docs/screenshots/l3-twin.jpg`.
+
+## Phase 9 (18 Dec): F36 forecasts, remaining capacity, staffing recommendation
+
+- `config/features/forecast.yaml`: holidays use the Sunday (reduced-session) profile, hours 8–13, close 14:00, `casualty_beds: 6` (simulated), staffing targets (emergency p90 ≤ 15, all p90 ≤ 60) and the roster grid (2–3 doctors plus 1–2 extra in a morning window).
+- `nexus/features/l3/forecast.py`:
+  - Weekday × hour profiles from the train days only.
+  - Holdout evaluation vs "same weekday last week" → `reports/forecast.json` (gitignored; recomputed when the pipeline hash changes).
+  - Emergency share, department mix and age groups per weekday from our pipeline's levels.
+  - Live remaining capacity: a minute-by-minute fluid model; after closing with nobody waiting it says so instead of counting the wall clock as overrun.
+  - Staffing recommendation: the last train day of each weekday, scaled to the forecast and run through the F35 twin under the grid.
+- `api/forecast.py`: `GET /forecast?date=`, `/forecast/evaluation`, `/forecast/capacity`, `/forecast/staffing?weekday=`.
+- **MAPE on the holdout week:** weekday profile **6.9%** vs same weekday last week **8.4%**.
+
+  | Day | Actual | Profile | Last week | Profile APE | Last-week APE |
+  |---|---|---|---|---|---|
+  | Sun 23 Aug | 257 | 264 | 274 | 2.7% | 6.6% |
+  | Mon 24 Aug | 1142 | 1148 | 1156 | 0.5% | 1.2% |
+  | Tue 25 Aug | 907 | 912 | 905 | 0.5% | 0.2% |
+  | Wed 26 Aug | 942 | 833 | 806 | 11.6% | 14.4% |
+  | Thu 27 Aug | 867 | 823 | 776 | 5.1% | 10.5% |
+  | Fri 28 Aug | 656 | 827 | 821 | 26.1% | 25.1% |
+  | Sat 29 Aug | 762 | 751 | 768 | 1.4% | 0.8% |
+
+  By hour (profile / last week): 08 9.8/14.2, 09 11.2/14.0, 10 14.1/14.3, 11 7.4/7.4, 12 9.4/11.8, 13 14.3/19.2 %. Friday 28 Aug is an unusually quiet day that neither method expects.
+- **Staffing (simulated, stub-model levels):**
+  - Mondays: 2 doctors plus 2 more 10:00–12:00 (16.0 doctor-hours, all p90 47 min vs 162 with 2 doctors).
+  - Tuesdays: a third doctor 09:00–11:00.
+  - Wednesday–Saturday: the brief's 2 doctors meet the targets.
+- `pages/Forecast.tsx` + `pages/forecast/Panels.tsx`: day forecast (bars, with the pack's actual as a line on pack days), departments and ages, accuracy tables, live capacity sentence with simulated casualty beds, staffing per weekday; source chips and `SimulatedTag`. en/hi/te.
+- Tests: capacity maths on a fixed queue (clears 14:20, keeping up, after close, empty after close), Sundays/holidays share a profile, holdout Monday within the reported MAPE and profiles from train days only, API (5 endpoints, 422 for Sunday staffing). Web: 3 page tests. Screenshot `docs/screenshots/l3-forecast.jpg`.

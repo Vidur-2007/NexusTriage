@@ -1,2 +1,17 @@
-# Owner: L3. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L3. Forecasts, remaining capacity and staffing recommendation (F36).
+# Profiles are learned on the train split (config/paths.yaml) and evaluated on the holdout week.
 enabled: true
+reduced_profile: Sun          # holidays (ops.yaml) use the Sunday profile: both are reduced sessions
+hours: [8, 9, 10, 11, 12, 13] # OPD registration hours in the pack
+opd_close: "14:00"            # registration closes; doctors stay until the queue clears
+casualty_beds: 6              # simulated: the pack has no beds; occupancy = Level 1-2 called but not seen
+staffing:
+  targets: {emergency_p90_max: 15, all_p90_max: 60}
+  base_doctors: [2, 3]
+  extra_doctors: [1, 2]
+  extra_windows:
+    - ["08:00", "11:00"]
+    - ["09:00", "11:00"]
+    - ["09:00", "12:00"]
+    - ["10:00", "12:00"]
+  seed: 11
