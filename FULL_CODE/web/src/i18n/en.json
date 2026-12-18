@@ -43,5 +43,6 @@
   "llm.voiceFailed": "Voice input not available right now; please type the complaint.",
   "llm.translateReasons": "Show reasons in my language",
   "llm.note": "AI translation for information only; it never changes a level, flag or department.",
-  "llm.unavailable": "Not available right now"
+  "llm.unavailable": "Not available right now",
+  "scan.geminiNote": "Scanned forms go to Gemini only when the AI layer is on. On the free tier send only synthetic (made-up) forms, never a real patient's."
 }

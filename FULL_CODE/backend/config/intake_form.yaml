@@ -130,7 +130,7 @@ boxes:
 # Gemini fallback for a photo of ANY paper form (no markers found). Needs LLM_ENABLED and GEMINI_API_KEY.
 vision:
   url: https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent
-  model: gemini-2.5-flash     # set the current Flash model from AI Studio on the day
+  model: gemini-3.8-flash     # current stable Flash (AI Studio, checked 2026-12-18); gemini-2.5-flash now routes to 3.5-flash-lite
   key_env: GEMINI_API_KEY
   timeout_s: 20.0
   max_output_tokens: 800
