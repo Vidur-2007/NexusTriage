@@ -46,6 +46,33 @@ The two items the brief requires us to show are **marked ★**:
 
 After the demo, set `missed_emergency` back to `20.0` and reload.
 
+## Feature packs, Laptop 1 tier 1: alerts, handover, emergency timeline (demo spine steps 2 and 4)
+
+Run this after the queue replay above, while 25 Aug is still replaying at 60×. Feature build spec:
+`docs/specs/features/00-OVERALL-SPEC.md` Section 8. Screenshots: `docs/screenshots/alert-overlay.jpg`,
+`handover.jpg`, `emergency-timeline.jpg`.
+
+Before the run: let the replay reach about 10:45 queue time (about 3 minutes at 60×), so the board holds the
+morning's emergencies and `OPD-LECPT6RK` (arrived 10:23) is on it.
+
+| Time | Where | Do | Say |
+|---|---|---|---|
+| +0:00 | Console | **Alt+2** loads **OPD-4SS70U83** ("pet mein gas, thanda pasina"), press **Triage** | "A new patient arrives while the morning replays. Level 2, and the alert pops on every open screen with a two-minute timer." Expect the alert card top right: **L2, High, RF_CHEST_PAIN_CARDIAC, Escalates in 2:00**. |
+| +0:15 | Alert card | Press **Acknowledge** (as Nurse) | "A nurse takes it. The time to acknowledge is measured from the click and written to the audit log. If nobody answers in 2 minutes, it escalates to the doctor on duty; a Level 1 escalates in 30 seconds. Those timers are our choice, not the primer's, and the card says so." |
+| +0:30 | Result card | Open **Handover**, press **Copy** | "Seven lines the nurse reads to the doctor: who, the complaint in their words, the red flag and the phrase behind it, cleaned vitals, the rule, our suggestion, conditions and medicines. A template, no AI: the same inputs always give the same words. It's on the printed slip too." |
+| +0:50 | Result card | Click **Journey** | "Every step of this patient's visit with its time: arrived, triaged, alert, acknowledged by the nurse. This patient was typed in live, so there's no first-come-first-served time to compare against, and the page says why." |
+| +1:05 | Emergency board | Click **OPD-LECPT6RK** on the left (Level 2, seizure, arrived 10:23) | "One of the morning's real arrivals. In the data pack's first-come-first-served queue, two doctors from 08:00, this patient started at **11:00:09**. In our simulator with Nexus priorities, the same morning starts them at **10:23:09**: seen **37 minutes earlier**. The first time is the pack's own; the second is simulated, and it's labelled so." |
+| +1:25 | Timeline | Press **Replay** | "The journey again at ten times speed. The purple pill marks the acknowledgement made by the simulated responder during the replay; in a real shift that's a person." |
+
+What is real and what is simulated here:
+- **Real:** the triage level, flag and handover text (our pipeline); the arrival and FCFS start times
+  (`arrival_log.csv`); every time from a click in the demo (the nurse's acknowledgement, call, seen).
+- **Simulated:** the Nexus start and the minutes saved (`nexus.sim`, 2 doctors); acknowledgements during the
+  replay (simulated responder, 20–150 s); the alert timeouts are team-chosen.
+
+The board's waits keep growing during a replay: nobody calls or sees the replayed patients unless you do. The
+minutes-saved figure comes from the simulator, not from the live queue.
+
 ## If something breaks
 
 - **The web app won't start:** use `http://localhost:8000/docs` and run the same calls (`/api/demo-cases`,
@@ -53,6 +80,10 @@ After the demo, set `missed_emergency` back to `20.0` and reload.
 - **The API won't start:** run the web app with `VITE_USE_MOCKS=true`; it plays recorded responses.
 - **The replay is too slow:** stop it with `DELETE /api/queue/replay` and restart it at speed 120.
 - **The printer is asked for:** open `GET /api/queue/{visit_id}/slip` and press Print.
+- **No alert card appears:** check `GET /api/alerts?status=all&visit_id=OPD-4SS70U83`. The card is the
+  overlay on every page; it does not show on the full-screen pages (`/display`, `/kiosk`).
+- **The board shows no comparison for a case:** the timeline's `comparison_note` says why (a live visit, a
+  day over 1,000 arrivals past the simulator's sample, or no data pack).
 
 ## Status check (rerun before each rehearsal)
 

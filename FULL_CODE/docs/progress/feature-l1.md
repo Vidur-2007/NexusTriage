@@ -40,3 +40,113 @@
 - **Event handlers:** they run on the event loop, not in a thread pool, because the WebSocket hub's queues aren't thread-safe. Keep plain handlers quick, or make them async.
 - **Triage without enqueue:** `POST /api/triage?enqueue=false` stores nothing and emits no event.
 - **Hindi and Telugu:** the new strings (nav, groups, stub page, "Simulated", console load messages) need a native speaker to proofread them.
+
+## Phase 1: F1 emergency alerts (18 Dec, branch `feat/l1-tier1`, based on `feat/scaffold` until PR #12 merges)
+
+**Landed:**
+- `config/features/alerts.yaml` with the values from the spec.
+- `nexus/features/l1/alerts.py`: raise, ack, escalate_due, the simulated responder, close and stats.
+- `api/alerts.py`:
+  - `GET /api/alerts?status=open|all&visit_id=`, which returns each open alert's queue-clock `remaining_s`.
+  - `POST /api/alerts/{id}/ack`, audited as `alert_ack`.
+  - `GET /api/alerts/stats`.
+  - Event handlers: a Level 1/2/ABSTAIN triage raises an alert; escalate/override to 1/2 raises one; `seen` closes it.
+  - A background loop escalates overdue alerts (audited as `alert_escalate`) and runs the replay auto-ack.
+  - Feed events: `alerts.raised`, `.acked`, `.escalated`, `.closed`.
+- Web:
+  - Overlay: stacked cards with a countdown and Acknowledge sent as the current role; a red bar for escalated alerts; a Web Audio beep for critical alerts, with mute; respects reduced motion.
+  - Result-card alert state, with `SimulatedTag` on simulated acknowledgements.
+  - en/hi/te strings and a mock API.
+
+**Live run** (API on a fresh database, `vite --mode real`, replay of 25 Aug at 60×):
+- 45 alerts in the first three replayed hours.
+- First alert `OPD-HRPWA4WW` (Level 2): raised 08:09:21, escalated 08:11:21 (+120 s), simulated acknowledgement 08:11:49.
+- Demo case `OPD-4SS70U83` (chest pain described as "gas"): Level 2, a high alert, acknowledged by a nurse after 5 s, audited.
+- Stats: 51 alerts, 50 acknowledged, 30 escalated. Median time to acknowledge 88.6 s (p90 129 s); 96% of acknowledgements were simulated.
+
+**Simulated:** acknowledgements during a replay (seeded delay of 20–150 queue seconds, `simulated=True`, `acked_role="simulated"`). The timeouts are team-chosen, and the overlay says so.
+
+**Decisions:**
+- **`raise_alert` signature:** it takes `(db, visit_id, level, now, cfg)` rather than the spec's `(db, result, now)`, because escalate/override raise alerts from a queue row, which has no `TriageResult`.
+- **Times are when they were due:** `escalated_at` and simulated `acked_at` record when the timeout or delay ran out, not when the 2 s check noticed. Times stay correct at 60×.
+- **Alerts follow queue membership:** when a visit leaves the queue (seen, or cleared by a replay), its alerts close in one synchronous step on the event loop, so replaying the same day again raises fresh alerts.
+- **Countdown comes from the server:** the overlay shows the server's queue-clock `remaining_s` and refreshes every second while alerts are open, so the browser never guesses the replay speed.
+- **Stream test changed:** `tests/core/test_api.py::test_queue_stream` now skips feature events on the shared stream (Part A file, minimal change).
+
+**Known gaps:**
+- **After stopping a replay** (this branch, without PR #11), the clock returns to wall time, so a replay alert left open escalates at once and stays until someone acknowledges it. PR #11 freezes the clock instead.
+- **"Real" in the stats** counts every alert not acknowledged by the simulated responder. That includes replay alerts still open when the replay stopped.
+- **Hindi and Telugu** strings need proofreading.
+
+## Phase 2: F2 handover summary, F3 emergency board and timeline (18 Dec, branch `feat/l1-tier1`)
+
+**F2, handover summary:**
+- `nexus/features/l1/handover.py`: `handover_summary(record, result, item, actions)`. A pure template (no model, no LLM) with the spec's seven lines: who, waiting and token; the complaint in the patient's words and language; red flags with their phrase; cleaned vitals with notes (`102.7 read as °F → 39.3 °C`) or `missing`; rules fired; the suggestion and any staff change (`Now: Level 1 after nurse escalation ("looks worse")`); known conditions and medicines.
+- API: `GET /api/queue/{visit_id}/handover`. A slip section (order 50) prints the lines HTML-escaped.
+- Web: a collapsible "Handover" block on the console result card, with Copy.
+- Config: `config/features/handover.yaml`.
+
+**F3, emergency board and timeline:**
+- `nexus/features/l1/emergency.py`:
+  - `emergency_cases` lists the day's Level 1/2 and nurse-now visits.
+  - `case_timeline` gives arrived, triaged, alert raised/escalated/acknowledged, staff actions, called (token room when F6 has one) and seen, with minutes from arrival.
+  - `fcfs_comparison`: the real FCFS start from `arrival_log.fcfs_consult_start_ts` against the simulated Nexus start, taken from `api/sim.py`'s cached `simulation()` (read-only, 2 doctors).
+- API: `GET /api/emergency/cases?date=` and `GET /api/emergency/{visit_id}/timeline`. For a live visit, `comparison` is null with a `comparison_note` saying why.
+- Web:
+  - `/emergencies`: the live board (feed-driven, "not yet seen" filter); the timeline with Replay at 10× (a gap is capped at 3 s; reduced motion shows all steps); the card "Seen N min earlier than first-come-first-served (FCFS time from the pack; Nexus time simulated, 2 doctors)" with `SimulatedTag`.
+  - "Journey" links from the console result card and every queue row open `/emergencies?visit=<id>`.
+- Config: `config/features/emergency.yaml`.
+
+**Live run** (fresh database, holdout models, replay of 25 Aug at 60×):
+- **Board:** 34 cases by 10:30.
+- **Case `OPD-LECPT6RK`** (Level 2, RF_SEIZURE, "inko jhatke aaye the"):
+  - Arrived 10:23:01, triaged 10:23:06, high alert raised 10:23:06.
+  - First replay: escalated 10:25:06, simulated acknowledgement 10:25:10, called 10:42:45, seen 11:02:47.
+- **Minutes saved: 37.0.** FCFS start 11:00:09 (from `arrival_log.csv`, real); Nexus start 10:23:09 (simulated: start_min 143.15 after 08:00).
+- **Second replay of the same day:** only the new journey is shown.
+- **Live patient typed in during the replay:** comparison null ("live visit: not in the data pack").
+- **Handover and slip** for the case: the seven lines, escaped on the slip.
+
+**Tests:**
+- Handover snapshots for the chest-pain, ABSTAIN and Fahrenheit cases (explanation pinned, so they don't depend on the model binaries); the staff-change line; slip escaping.
+- Minutes saved by hand on a five-patient morning: 5.0 min earlier for the Level 2 patient, 5.0 min later for a Level 5 patient.
+- The pack visit above, pinned at 37.0; runs only when the holdout bundle and data are installed.
+- Null comparison for a live visit; timeline ordering; board contents; replay episodes; a live visit during a replay.
+- Web: board, saved card, null note, replay steps and the handover block.
+
+**Simulated:** the Nexus start and the minutes saved, labelled in the API (`*_simulated`, `simulated: [...]`) and in the UI. Acknowledgements by the simulated responder in a replay.
+
+**Real:** the FCFS start, the arrival time and every step from a real click.
+
+**Decisions:**
+- **Journey events in queue-clock time:** each triage and staff action is stored as a `journey` record in `feature_records`, in queue-clock time. The audit log and actions table use wall-clock time, which can't be lined up with a replayed August day. The audit log stays the record of truth; visits triaged before this feature fall back to it.
+- **One episode per replay:** replaying a visit starts a new episode, and only the latest is shown.
+- **Live patient during a replay:** the core gives them a wall-clock arrival, so their journey uses wall time.
+- **Comparison window:** a pack visit typed in live on another day gets no comparison; the FCFS time applies only to the pack's day.
+
+**Known gaps:**
+- **Sample cap:** days with more than 1,000 arrivals (24 Aug, 31 Aug and 7 Sep) are beyond `sim.yaml: timeline.max_rows` for their later visits, so those visits show no comparison. That file is Part C's.
+- **Live journey vs simulation:** the live replay's called and seen times come from real clicks, not the simulation, so they are a different measure from minutes saved.
+- **Language label:** the pipeline labels some Hinglish as "English" (`text.language`, Part C).
+- **Hindi and Telugu** strings need proofreading.
+
+## Phase 3: tier 1 wrap-up and PR (18 Dec, branch `feat/l1-tier1`)
+
+- `git merge origin/main`: already up to date. PR #12 (scaffold) is not merged yet, so this branch still carries the scaffold commits. Merge #12 first; then this PR's diff is tier 1 only.
+- Checks:
+  - **Backend:** ruff, format and mypy clean; 876 passed. The 4 known failures in `tests/scan/test_phrases.py` fail only when real model binaries are installed; CI has none.
+  - **Web:** lint, typecheck, 89 tests and the build pass.
+- **Walk-through of demo spine steps 2 and 4** on the real backend: headless Chrome (Playwright) driving `vite --mode real`, 25 Aug replayed at 60× from the Queue page.
+  - **Step 2 was broken; fixed.** The chest-pain case typed in on the console during the replay got its alert timed on the replayed clock. It escalated within 2 real seconds and the simulated responder acknowledged it, so the presenter never got to click.
+    - Rule now: an alert whose visit did not arrive on the queue clock's day (a live patient typed in during a replay) counts down in wall-clock seconds and is never auto-acknowledged. This is the rule F3's journey already uses.
+    - Changed in `features/l1/alerts.py` (`time_for`) and `api/alerts.py`, with a test.
+    - After the fix: "Escalates in 2:00", still 1:57 four seconds later, acknowledged by the nurse click after 4.2 s (`simulated: false`), audited.
+  - **Step 2, the rest:** Level 2, Emergency/Casualty, RF_CHEST_PAIN_CARDIAC; the handover copied seven lines; the Journey link opened the live visit's timeline with "no comparison" and its reason.
+  - **Step 4:** the board listed 34–50 cases. `OPD-LECPT6RK`: "Seen 37 min earlier than first-come-first-served" (FCFS 11:00:09 from the pack, Nexus 10:23:09 simulated). Journey through to seen; Replay animated 1 → 6 steps; the "not yet seen" filter and the queue-row Journey links work. No browser console errors.
+  - **Display fix:** the timeline's "+N s" gaps were computed from minutes rounded to 0.1, so 4 s showed as "+6 s". They now come from the timestamps.
+- **Still not working in the demo spine:**
+  - The token display call in step 2 needs F6, which is L2's.
+  - The doctor view's "call next" in step 3 is L2's (F17). Here, call and seen were sent through the API.
+  - The live chest-pain case can't show minutes saved: its pack day is 12 Aug, and it was typed in live. The demo script uses a replayed emergency (`OPD-LECPT6RK`) for the card.
+- `docs/demo-script.md`: added the L1 tier 1 section (steps, lines, real vs simulated, troubleshooting).
+- `docs/screenshots/`: `alert-overlay.jpg`, `handover.jpg`, `emergency-timeline.jpg`.
