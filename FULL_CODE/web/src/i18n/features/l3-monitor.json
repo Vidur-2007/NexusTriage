@@ -48,7 +48,8 @@
     "f.monitor.stat.missing_bp_diastolic": "Missing BP diastolic",
     "f.monitor.stat.missing_pulse_bpm": "Missing pulse",
     "f.monitor.stat.missing_temp_c": "Missing temperature",
-    "f.monitor.stat.missing_spo2_pct": "Missing SpO₂"
+    "f.monitor.stat.missing_spo2_pct": "Missing SpO₂",
+    "f.monitor.tab.quality": "Data quality"
   },
   "hi": {
     "f.monitor.title": "मॉडल निगरानी",
@@ -99,7 +100,8 @@
     "f.monitor.stat.missing_bp_diastolic": "BP डायस्टोलिक नहीं",
     "f.monitor.stat.missing_pulse_bpm": "नब्ज़ नहीं",
     "f.monitor.stat.missing_temp_c": "तापमान नहीं",
-    "f.monitor.stat.missing_spo2_pct": "SpO₂ नहीं"
+    "f.monitor.stat.missing_spo2_pct": "SpO₂ नहीं",
+    "f.monitor.tab.quality": "डेटा गुणवत्ता"
   },
   "te": {
     "f.monitor.title": "మోడల్ పర్యవేక్షణ",
@@ -150,6 +152,7 @@
     "f.monitor.stat.missing_bp_diastolic": "BP డయాస్టోలిక్ లేదు",
     "f.monitor.stat.missing_pulse_bpm": "నాడి లేదు",
     "f.monitor.stat.missing_temp_c": "ఉష్ణోగ్రత లేదు",
-    "f.monitor.stat.missing_spo2_pct": "SpO₂ లేదు"
+    "f.monitor.stat.missing_spo2_pct": "SpO₂ లేదు",
+    "f.monitor.tab.quality": "డేటా నాణ్యత"
   }
 }

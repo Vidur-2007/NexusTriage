@@ -129,3 +129,18 @@
   - Wednesday–Saturday: the brief's 2 doctors meet the targets.
 - `pages/Forecast.tsx` + `pages/forecast/Panels.tsx`: day forecast (bars, with the pack's actual as a line on pack days), departments and ages, accuracy tables, live capacity sentence with simulated casualty beds, staffing per weekday; source chips and `SimulatedTag`. en/hi/te.
 - Tests: capacity maths on a fixed queue (clears 14:20, keeping up, after close, empty after close), Sundays/holidays share a profile, holdout Monday within the reported MAPE and profiles from train days only, API (5 endpoints, 422 for Sunday staffing). Web: 3 page tests. Screenshot `docs/screenshots/l3-forecast.jpg`.
+
+## Phase 10 (18 Dec): F37 data-quality dashboard, F38 safety board and incidents
+
+- **F37** `nexus/features/l3/dataquality.py` + `GET /api/dataquality`: per vital the missing / implausible / fixed shares from the real cleaner's states (ops precompute), BP recorded as 0, junk complaints, the language mix, and the same by day. "What the cleaner fixed" re-runs `nexus/vitals.py` on five real visits per kind, so the note is the cleaner's own.
+  - **Pack numbers:** BP missing 22.4% (fixed 1.4%, swapped pairs), pulse implausible 0.9%, SpO₂ implausible 1.2%, temperature fixed 4.5%.
+  - **Fixes found:** 1,270 °F read as °C and 79 decimal slips (3.86 → 38.6). BP 0 on 374 visits (1.2%), junk complaints on 993 (3.3%).
+  - The "Data quality" tab on `/monitor` shows the per-vital table, languages, problems by day and the examples.
+- **F38** `nexus/features/l3/safetyboard.py` + `GET /api/safetyboard?date=`: seven sections, each naming its source.
+  - The sections are alerts, Level 1–2 time to first assessment, overdue now, unattended Level 1–2 (no staff action after 10 min), re-check compliance, missed tokens / left without being seen, and rule hits per 100 triages vs the holdout run.
+  - Sources: L1's `alerts`; `tokens` + `actions`; the live queue; L2's `/api/reassess/compliance` through ASGI when installed; `tokens` with ≥ 3 missed calls and never seen; `triage_history` vs `rule_hits.json`.
+  - A section whose source has no rows is `available: false` with a reason, never zeros. Alerts acknowledged by the demo carry `SimulatedTag`.
+- **Incidents:** `POST /api/incidents` (type / severity validated against `safetyboard.yaml`, optional visit, anonymous option) → `feature_records` kind `incident`, audited `incident_report`; anonymous reports are audited as role `anonymous`. `GET /api/incidents` returns the list, a daily trend by severity and counts. `POST /api/incidents/{id}/review` sets open / reviewing / closed, audited `incident_review`.
+- `pages/SafetyBoard.tsx` + `pages/safetyboard/Incidents.tsx`: section cards, report form, trend chart, list with review status and visit links to `/emergencies?visit=`. en/hi/te.
+- Checked live: a console triage today shows in rule hits, first assessment, overdue and unattended; alerts, tokens and re-check say "no data yet" because L1's and L2's packs are not on this branch. The anonymous incident is in the audit log and the chain verifies.
+- Tests: data quality on the pack (counts, °F example maths, swapped BP, BP 0, five examples per kind), safety board with empty tables (every section "no data", no metrics) and filled tables (exact alert, first-assessment, overdue, unattended, token and rule-hit numbers), incidents (anonymous audit, invalid type/severity/status 422, review 404, list order, trend). Web: 4 tests. Screenshots `l3-safetyboard.jpg`, `l3-dataquality.jpg`.

@@ -1,11 +1,12 @@
-/** Model monitor (L3): F24 input drift vs the holdout, F15 staff vs AI. */
+/** Model monitor (L3): F24 input drift vs the holdout, F15 staff vs AI, F37 data quality of the pack. */
 import { useState } from 'react'
 import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
+import { DataQualityTab } from './monitor/DataQualityTab'
 import { ModelTab } from './monitor/ModelTab'
 import { StaffTab } from './monitor/StaffTab'
 
-const TABS = ['model', 'staff'] as const
+const TABS = ['model', 'staff', 'quality'] as const
 type Tab = (typeof TABS)[number]
 
 export function Component() {
@@ -24,7 +25,7 @@ export function Component() {
           </button>
         ))}
       </div>
-      <div role="tabpanel">{tab === 'model' ? <ModelTab /> : <StaffTab />}</div>
+      <div role="tabpanel">{tab === 'model' ? <ModelTab /> : tab === 'staff' ? <StaffTab /> : <DataQualityTab />}</div>
     </div>
   )
 }

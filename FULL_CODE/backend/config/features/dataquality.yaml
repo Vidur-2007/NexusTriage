@@ -1,2 +1,5 @@
-# Owner: L3. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L3. Data-quality dashboard over the pack (F37). Vital states come from the real cleaner
+# (nexus/vitals.py) via reports/ops_visits.csv; raw values from the intake files.
 enabled: true
+examples_per_kind: 5
+temp_fahrenheit_above: 50   # a raw temperature above this was read as Fahrenheit (vitals.yaml does the fix)
