@@ -265,3 +265,29 @@ All 57 rows now fire what they should; the table is in the commit report.
 - Vitest (5): the badge on both rows; the decision is sent with the current role; no badge without a suspicion; the respelling; the DemoMenu item is disabled until a case was triaged.
 
 **Not done:** a browser walk-through of F22. It is covered by the API and component tests; the demo-script steps are untested live.
+
+## Phase 7: F25 reference panel, F26 structured complaint (18 Dec, branch `feat/l1-tier4`)
+
+`feat/l1-tier4` is branched from `feat/l1-tier23`, because #19 isn't merged yet. It needs `git merge origin/main` once #12, #17 and #19 land.
+
+**F25 reference panel:**
+- **API (`api/reference.py`):** `GET /api/reference/{primer,red-flags,departments,glossary}`, read-only and offline. The primer comes from `nexus.llm.qa`'s section parser, with "Step A–D" as anchors `3A`–`3D`; the others come from the pack's CSVs. Without the data pack the endpoints return 503.
+- **Glossary:** 9 terms in `config/features/reference.yaml`. Hindi and Telugu are marked as needing proofreading, on the page as well.
+- **Page (`pages/Reference.tsx`):** search, primer rendered from markdown, flag rows with `id=RF_…`, departments and the glossary. It scrolls to the `#hash` in the link.
+- **Console links:** every rule hit's "Primer 3B" label links to `/reference#3B`, and every flag pill on the result card links to its definition.
+  - `components/RuleBanner.tsx` and `components/FlagPill.tsx` belong to Part D, so I didn't edit them. The console now uses an L1 copy, `pages/console/RuleBanner.tsx`, and `ResultCard` wraps the pills in links.
+  - The landing and rules pages keep the unlinked versions.
+  - The printed slip isn't linked: `api/slip.py` is a frozen scaffold file, and links don't work on paper.
+
+**F26 structured complaint:**
+- **Module (`features/l1/structure.py`):** splits the complaint on commas, full stops, "+", "&", "and", "aur" and "mariyu", using whole words only. Each part becomes a chip with its span, the flag whose phrase it contains, and whether the text reader marked it negated. It also extracts the duration ("3 din", "2 rojulu", "since morning"), the severity words (from the YAML), the top-3 `dept_probs`, and the candidate flags not raised.
+- **API:** `GET /api/quality/{id}/structure`.
+- **Web (`slots/result/l1-structure.tsx`):** red chips for parts that raised a flag, negated parts struck through, "Other possible departments" (excluding the chosen one) with percentages, and "Possible, not confirmed" flags greyed out with "ask the patient", each linking to its definition.
+
+**Tests:**
+- Backend (15): 8 splitting cases (commas, and, aur, mariyu, +, full stop; "sand" is not split); symptoms, duration, severity and negation; a flag placed on the part that raised it; departments and possible flags; the structure endpoint and its 404; the glossary; the reference endpoints on the pack (skipped without it); 503 without the pack.
+- Vitest (4): anchors, hash scroll and search; the Hindi glossary with the proofreading note; the primer-ref link; the structure slot.
+
+**Known gaps:**
+- Candidate flags can look odd: for an adult with fever, RF_HIGH_FEVER_INFANT shows as "possible". It is the reader's own weak hit, shown as the spec asks.
+- No browser walk-through this phase.

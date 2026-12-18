@@ -4,11 +4,13 @@ import { AbstainCard } from '@/components/AbstainCard'
 import { ConformalSet } from '@/components/ConformalSet'
 import { CostChart } from '@/components/CostChart'
 import { CounterfactualList } from '@/components/CounterfactualList'
+import { Link } from 'react-router'
 import { FlagPill } from '@/components/FlagPill'
+import { referenceHref } from '@/api/features/l1-reference'
+import { RuleBanner } from './RuleBanner'
 import { HighlightedComplaint } from '@/components/HighlightedComplaint'
 import { LevelBadge } from '@/components/LevelBadge'
 import { ModelVotes } from '@/components/ModelVotes'
-import { RuleBanner } from '@/components/RuleBanner'
 import { ShapBars } from '@/components/ShapBars'
 import { ResultSlots } from '@/components/slots/ResultSlots'
 import { PrintSlipButton, TriageSlip } from '@/components/TriageSlip'
@@ -115,7 +117,7 @@ export function ResultCard({ result, record, level, note, focusMode, onChanged, 
       )}
       {result.red_flags.length > 0 && (
         <div className="flex flex-wrap gap-2" aria-label={t('result.redFlags')}>
-          {result.red_flags.map((c) => <FlagPill key={c} code={c} title={result.text.flags.find((f) => f.code === c)?.context_rule} />)}
+          {result.red_flags.map((c) => <Link key={c} to={referenceHref(c)} aria-label={`${c}: definition`} className="rounded-full"><FlagPill code={c} title={result.text.flags.find((f) => f.code === c)?.context_rule} /></Link>)}
         </div>
       )}
 
