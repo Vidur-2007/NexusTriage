@@ -1,0 +1,26 @@
+# Owner: L3. Department load and overload alerts (F9).
+# The pack has no department capacities: every number below is TEAM-CHOSEN (simulated) and the UI says so.
+# Capacities sit near each department's 90th-percentile hourly load in the train weeks (Mon-Sat,
+# 3-22 Aug, departments from our pipeline), so an ordinary hour reads "ok" and the busiest hours trip it.
+enabled: true
+window_min: 60             # patients routed to a department in the last hour of queue time
+busy_at: 0.8               # load / capacity at which a department is "busy"
+overloaded_at: 1.0         # ... and "overloaded"
+check_every_s: 15          # how often the startup task re-checks and publishes changes
+capacity_per_hour:
+  General Medicine: 85
+  General Surgery: 24
+  Paediatrics: 20
+  Orthopaedics: 18
+  Emergency/Casualty: 15
+  Obstetrics & Gynaecology: 14
+  Pulmonology/Chest & TB: 10
+  Ophthalmology: 10
+  Dermatology: 9
+  Dental: 8
+  ENT: 8
+  Psychiatry: 5
+  Cardiology: 4
+suggestions:               # one line shown under the banner; nothing happens automatically
+  default: "consider opening another {department} desk or moving a doctor from a quieter department"
+  Emergency/Casualty: "consider calling the on-call doctor to casualty"

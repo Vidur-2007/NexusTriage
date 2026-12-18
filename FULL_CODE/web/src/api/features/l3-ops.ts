@@ -2,8 +2,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { get } from '@/api/client'
 
-/** Where a number comes from: the pack's files, our pipeline's triage, or the queue simulator. */
-export type Source = 'pack' | 'pipeline' | 'simulation'
+/** Where a number comes from: the pack's files, our pipeline's triage, the queue simulator, or the live queue. */
+export type Source = 'pack' | 'pipeline' | 'simulation' | 'queue'
 
 export interface Count { key: string; count: number; share: number }
 export interface Counts { source: Source; total: number; items: Count[] }

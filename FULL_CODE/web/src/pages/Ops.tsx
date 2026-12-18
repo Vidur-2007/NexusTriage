@@ -5,6 +5,7 @@ import { useOpsDay, useOpsOverview, type OpsDay, type Source } from '@/api/featu
 import { useLabels } from '@/i18n/labels'
 import { BarList, DayStrip, Heatmap, HourBars, LevelMix } from './ops/charts'
 import { hh } from './ops/format'
+import { LivePanel } from './ops/LivePanel'
 import { Panel, SourceChip } from './ops/Panel'
 import { useOpsT, type OpsKey } from './ops/useOpsT'
 
@@ -61,6 +62,8 @@ export function Component() {
           </select>
         </label>
       </header>
+
+      <LivePanel />
 
       {overview.data && (
         <Panel title={t('f.ops.panel.days')} source="pack">

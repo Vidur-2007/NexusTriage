@@ -13,21 +13,19 @@ averages and a weekday x hour heatmap of arrivals. Every section says where its 
 from __future__ import annotations
 
 import datetime as dt
-from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
 import pandas as pd
-import yaml
 from pydantic import BaseModel, Field
 
-from nexus.config import BACKEND_DIR, Settings
+from nexus.config import Settings
+from nexus.features.l3.config import feature_cfg
 from nexus.features.l3.opsdata import load_visits
 
 Source = Literal["pack", "pipeline", "simulation"]
 WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 LEVELS = ["1", "2", "ABSTAIN", "3", "4", "5"]
-_CFG_PATH = BACKEND_DIR / "config" / "features" / "ops.yaml"
 
 
 class Count(BaseModel):
@@ -124,17 +122,7 @@ class OpsOverview(BaseModel):
 
 
 def _ops_cfg(cfg: Settings) -> dict[str, Any]:
-    features = getattr(cfg, "features", None)  # the scaffold loads config/features/*.yaml into cfg.features
-    if isinstance(features, dict) and isinstance(features.get("ops"), dict):
-        ops: dict[str, Any] = features["ops"]
-        return ops
-    return _read_yaml(_CFG_PATH)
-
-
-@cache
-def _read_yaml(path: Path) -> dict[str, Any]:
-    data: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    return data
+    return feature_cfg(cfg, "ops")
 
 
 _arrival_cache: dict[Path, tuple[float, pd.DataFrame]] = {}

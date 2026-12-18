@@ -6,6 +6,7 @@ const SOURCE_CLS: Record<Source, string> = {
   pack: 'border hairline text-muted',
   pipeline: 'bg-accent/12 text-accent',
   simulation: 'bg-abstain/15 text-abstain',
+  queue: 'bg-l4/12 text-l4',
 }
 
 /** Says where a number comes from; the tooltip explains it. Simulation reads as simulated everywhere. */
@@ -18,12 +19,12 @@ export function SourceChip({ source }: { source: Source }) {
   )
 }
 
-export function Panel({ title, source, children, className }: { title: string; source: Source; children: React.ReactNode; className?: string }) {
+export function Panel({ title, source, children, className, tags }: { title: string; source: Source; children: React.ReactNode; className?: string; tags?: React.ReactNode }) {
   return (
     <section aria-label={title} className={cn('rounded-[14px] border hairline bg-surface/60 p-5', className)}>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="text-xs font-medium uppercase tracking-wider text-muted">{title}</h2>
-        <SourceChip source={source} />
+        <span className="flex items-center gap-1.5">{tags}<SourceChip source={source} /></span>
       </div>
       {children}
     </section>

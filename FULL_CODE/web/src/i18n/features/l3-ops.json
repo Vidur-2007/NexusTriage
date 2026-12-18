@@ -49,7 +49,9 @@
     "f.ops.weekday.Thu": "Thu",
     "f.ops.weekday.Fri": "Fri",
     "f.ops.weekday.Sat": "Sat",
-    "f.ops.weekday.Sun": "Sun"
+    "f.ops.weekday.Sun": "Sun",
+    "f.ops.src.queue": "live queue",
+    "f.ops.src.hint.queue": "Counted from the live queue right now (real triaged or replayed patients)."
   },
   "hi": {
     "f.ops.title": "ओपीडी संचालन",
@@ -101,7 +103,9 @@
     "f.ops.weekday.Thu": "गुरु",
     "f.ops.weekday.Fri": "शुक्र",
     "f.ops.weekday.Sat": "शनि",
-    "f.ops.weekday.Sun": "रवि"
+    "f.ops.weekday.Sun": "रवि",
+    "f.ops.src.queue": "लाइव कतार",
+    "f.ops.src.hint.queue": "अभी की लाइव कतार से गिना गया (असली ट्राइएज या रीप्ले किए गए मरीज़)।"
   },
   "te": {
     "f.ops.title": "ఓపీడీ నిర్వహణ",
@@ -153,6 +157,8 @@
     "f.ops.weekday.Thu": "గురు",
     "f.ops.weekday.Fri": "శుక్ర",
     "f.ops.weekday.Sat": "శని",
-    "f.ops.weekday.Sun": "ఆది"
+    "f.ops.weekday.Sun": "ఆది",
+    "f.ops.src.queue": "లైవ్ క్యూ",
+    "f.ops.src.hint.queue": "ప్రస్తుత లైవ్ క్యూ నుండి లెక్కించబడింది (నిజంగా ట్రయాజ్ చేసిన లేదా రీప్లే చేసిన రోగులు)."
   }
 }

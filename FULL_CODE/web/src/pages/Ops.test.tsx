@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { mockDay, mockOverview } from '@/mocks/features/l3-ops'
+import { mockLive } from '@/mocks/features/l3-overload'
 import { useUi } from '@/store/ui'
 import { Component as Ops } from './Ops'
 
@@ -12,6 +13,11 @@ vi.mock('@/api/features/l3-ops', () => ({
     asked.dates.push(date)
     return { data: mockDay(date), isPending: false, isError: false }
   },
+}))
+
+vi.mock('@/api/features/l3-overload', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/features/l3-overload')>()),
+  useOpsLive: () => ({ data: mockLive(), isError: false }),
 }))
 
 class NoopObserver {
@@ -49,6 +55,21 @@ describe('Ops dashboard', () => {
     expect(screen.getByText('Holiday: Independence Day')).toBeInTheDocument()
     expect(within(strip).getAllByRole('option')).toHaveLength(38)
     expect(screen.getByRole('combobox')).toHaveValue('2026-08-15')
+  })
+
+  it('shows live department load from the queue with capacity marked simulated', () => {
+    render(<Ops />)
+    const panel = screen.getByRole('region', { name: 'Live department load' })
+    expect(within(panel).getByText('live queue')).toHaveAttribute('data-source', 'queue')
+    expect(within(panel).getByText('capacity simulated')).toHaveAttribute('data-simulated')
+    const rows = within(panel).getAllByRole('row').slice(1)
+    expect(rows).toHaveLength(13)
+    expect(rows[0]).toHaveAttribute('data-status', 'overloaded')
+    expect(rows[0]).toHaveTextContent('General Medicine')
+    expect(rows[0]).toHaveTextContent('91 / 85')
+    expect(rows[1]).toHaveAttribute('data-status', 'busy')
+    expect(rows.at(-1)).toHaveAttribute('data-status', 'ok')
+    expect(within(panel).getByText('Queue time 10:42')).toBeInTheDocument()
   })
 
   it('is translated into Hindi', () => {

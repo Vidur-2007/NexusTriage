@@ -1,6 +1,7 @@
 """``/api/ops``: OPD operations dashboard (L3 spec F8). Logic in ``nexus.features.l3.ops``.
 
-``GET /api/ops/day?date=`` and ``GET /api/ops/overview``. Every section carries ``source``: ``pack``
+``GET /api/ops/day?date=`` and ``GET /api/ops/overview`` (pack days), ``GET /api/ops/live`` (F9: department
+load over the live queue, capacities team-chosen and marked simulated). Every section carries ``source``: ``pack``
 (arrival_log, intake forms), ``pipeline`` (our triage of the forms) or ``simulation`` (queue waits from
 ``/api/simulation`` at the brief's 2 doctors). Without the data pack both endpoints return 503.
 """
@@ -10,11 +11,12 @@ from __future__ import annotations
 import datetime as dt
 from typing import Annotated, Any
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 
 from nexus.api import sim as sim_api
 from nexus.config import get_settings
 from nexus.features.l3.ops import OpsDay, OpsOverview, PolicyPair, WaitCompare, ops_day, ops_overview
+from nexus.features.l3.overload import LiveLoad, live_load
 from nexus.sim.staffing import BRIEF_DOCTORS
 
 router = APIRouter(tags=["ops"])
@@ -63,3 +65,12 @@ def day(date: Annotated[dt.date, Query(examples=["2026-08-25"])] = sim_api.DEFAU
 def overview() -> OpsOverview:
     _require_pack()
     return ops_overview(get_settings())
+
+
+@router.get(
+    "/ops/live",
+    response_model=LiveLoad,
+    summary="Live department load and overload status (capacities simulated)",
+)
+def live(request: Request) -> LiveLoad:
+    return live_load(request.app)

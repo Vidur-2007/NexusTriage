@@ -28,3 +28,21 @@
 - `api/ops.py` is not registered in `create_app` and `/ops` has no route yet: the scaffold adds both (stub files); on merging, keep this branch's `api/ops.py` and `pages/Ops.tsx`.
 - `pages/ops/useOpsT.ts` reads `i18n/features/l3-ops.json` directly; switch to `useT()` once the scaffold merges feature dictionaries. The simulation chip becomes `SimulatedTag` then.
 - Hindi and Telugu text needs a native speaker's proofread.
+
+## Phase 3 (18 Dec): F9 department load and overload alerts
+
+**Landed (branch `feat/l3-tier2`)**
+- `config/features/overload.yaml`: `window_min: 60`, `busy_at: 0.8`, `overloaded_at: 1.0`, `check_every_s: 15`, team-chosen `capacity_per_hour` for all 13 departments (set near each department's 90th-percentile hourly load in the pack, so a normal day trips it only at its busiest hours; General Medicine 85/h), and one suggestion line per department (default: another desk or a doctor from a quieter department; casualty: call the on-call doctor).
+- `nexus/features/l3/overload.py`: `department_load` (per department: routed in the window of queue time, capacity, load, ok/busy/overloaded, waiting, overdue, oldest wait, suggestion + `suggestion_key`); `OverloadWatcher.check` publishes `{"type": "overload.changed", "changes", "load"}` on the queue hub and audits each change as `overload_changed` (actor `system`, reason e.g. "General Medicine: ok -> busy (73 in 60 min, capacity 85, simulated)"); `OverloadWatcher.run` is the startup loop. `nexus/features/l3/config.py` reads `config/features/<name>.yaml` until the scaffold's `cfg.features` exists.
+- `GET /api/ops/live` → `LiveLoad` (`capacity_simulated: true`).
+- Web: `components/slots/overlay/l3-overload.tsx` (banner: "General Medicine overloaded: 91 in the last hour (capacity 85, simulated)", suggestion line, "suggestion only; nothing happens automatically", hide until the alert set changes, link to /ops past two departments); live panel `pages/ops/LivePanel.tsx` at the top of /ops (all 13 departments, load bar, status, waiting, overdue, oldest wait); `api/features/l3-overload.ts` (polls every 15 s), `i18n/features/l3-overload.json` (en/hi/te, department names included), `mocks/features/l3-overload.ts`.
+- Tests: `tests/features/test_overload.py` (14: thresholds at 67/68/84/85, window edges, ordering, watcher publishes and audits only changes, casualty suggestion, endpoint, run loop, pack sanity: GM at 85/h is reached in 0–25% of hours over four train weekdays); vitest banner (5) and live panel (1).
+- Checked live with a 25 Aug replay (preview server on a scratch DB, watcher started by hand): banner and panel follow the replay; 10 `overload_changed` audit rows between 08:00 and 13:00 queue time.
+
+**Real vs simulated**: patient counts, waits and overdue flags come from the live queue (real triage or a pack replay through our pipeline); department capacities are team-chosen and labelled simulated everywhere (`capacity_simulated: true`, banner and panel tags, audit reasons).
+
+**Known gaps (waiting for the scaffold)**
+- Not wired yet: the scaffold registers `api/ops.py`, starts `OverloadWatcher().run(app, stop)` through `events.on_startup`, adds the `/ops` route and the overlay slot host (the banner exports `default` + `order = 30`).
+- **Check after merging**: today's `api/ws.ts` treats every socket message as a queue item, so an `overload.changed` event crashes the queue page (`event.item` undefined; seen in the preview). The scaffold's typed feed must ignore or route unknown types; verify with the watcher running before opening the PR. Then the banner can listen for `overload.changed` instead of polling.
+- Counts come from queue rows of any status; switch to `triage_history` once the scaffold adds it (patients removed from the queue then still count).
+- At replay speeds above about 60x one 15 s check spans several queue minutes, so short spikes can be missed between checks (the live panel still shows the current state).
