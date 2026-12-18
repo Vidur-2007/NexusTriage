@@ -71,3 +71,35 @@ models):
 | 8 | L5, Ophthalmology | L4, General Medicine | Part C specialty lock + Part B models |
 
 `tests/core/test_demo_cases.py` checks the cases that rules and cleaning alone can decide.
+
+## L2: patient flow (predicted wait, re-check reminders, tokens, display)
+
+Spine steps 1, 2 (token call) and 5 from `docs/specs/features/00-OVERALL-SPEC.md` Section 8. Status on
+18 Dec, `feat/l2-tier1` before L1's scaffold merged: the logic is built and tested; the endpoints,
+routes and buttons that the steps click wait for the scaffold (marked *after scaffold*).
+
+1. **Waiting-area display** (second screen, full screen): open `/display` (*after scaffold*). It rotates
+   "Now calling: Token 47 → Room 2" through English, Telugu and Hindi every 8 s, shows the next ten
+   tokens, and keeps "Emergency patients are seen first. If you feel worse, tell the nurse now." in all
+   three languages. Tap "Turn on announcements" once so the browser allows the chime and speech.
+   Screenshots: `docs/screenshots/l2-display-en.jpg`, `l2-display-te.jpg` (mock data).
+2. **Queue page, replay 2026-08-25 at 60x.** Each row gets "~N min" (F4 wait, p50) with the p10-p90
+   band in the tooltip (*after scaffold*). Say: "backtest on two simulated holdout days: within 0.2 min
+   for Levels 1-3; Level 5 is under-estimated because later emergencies jump ahead, which the estimate
+   says on screen" (`backend/reports/wait_backtest.json`).
+3. **Token call (step 2):** after the chest-pain-as-"gas" Level 2 arrives, press "Call next → Room 1"
+   (*after scaffold*). The Level 2 is called ahead of earlier Level 4s, and the display shows its token
+   and plays the chime. Never point at the display for clinical detail: it has none, by design.
+4. **Re-check (step 5):** a Level 3 passes 60 min queue time; the row shows the amber "Re-check vitals"
+   button with "Waited 64 min, Level 3 target is 60 min (primer Section 2)" (*after scaffold*). Click it,
+   re-enter worse vitals in the console, triage: the level goes up and the reminder clears. A re-check
+   can raise a level, never lower it; only a doctor override with a reason can.
+
+Known gap for the replay: nothing serves patients during a replay unless staff press "Call next" and
+"Seen", so the queue only grows. By 14:00 on 25 Aug every patient is still waiting, and most rows are
+due for a re-check. Before the demo either call patients during the replay, or replay a short window
+(`limit`), or add simulated doctors that call at the pack's consult pace.
+
+Simulated, and labelled so: room names, re-check repeat intervals and the Level 5 courtesy check
+(team-chosen), the ABSTAIN 5 min target (ours). Real: arrival times, token numbers and consult minutes
+from the pack, our pipeline's levels, the primer's Level 2-4 targets, and times from real clicks.

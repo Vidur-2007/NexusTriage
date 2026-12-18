@@ -17,16 +17,16 @@ const pad = (n: number) => String(n).padStart(2, '0')
 export function DisplayView({ payload, lang, now, stale }: { payload: DisplayPayload | undefined; lang: Lang; now: Date; stale: boolean }) {
   const calling = payload?.now_calling ?? []
   return (
-    <div className="flex min-h-screen flex-col bg-black p-[3vw] text-white" data-testid="display">
+    <div className="flex h-screen flex-col overflow-hidden bg-black px-[3vw] py-[2vw] text-white" data-testid="display">
       <header className="flex items-baseline justify-between gap-6">
-        <h1 className="text-[3vw] font-semibold text-neutral-300">{tr(lang, 'f.l2-tokens.title')}</h1>
-        <time className="font-mono text-[4vw] font-bold tabular-nums" aria-label="clock">
+        <h1 className="text-[2.4vw] font-semibold text-neutral-300">{tr(lang, 'f.l2-tokens.title')}</h1>
+        <time className="font-mono text-[3.4vw] font-bold tabular-nums" aria-label="clock">
           {pad(now.getHours())}:{pad(now.getMinutes())}:{pad(now.getSeconds())}
         </time>
       </header>
 
-      <main className="flex flex-1 flex-col justify-center gap-[2vw]" aria-live="polite">
-        <p className="text-[4.5vw] font-bold uppercase tracking-wide text-amber-300" lang={lang}>
+      <main className="flex min-h-0 flex-1 flex-col justify-center gap-[1.2vw]" aria-live="polite">
+        <p className="text-[3.4vw] font-bold uppercase tracking-wide text-amber-300" lang={lang}>
           {tr(lang, 'f.l2-tokens.nowCalling')}
         </p>
         {calling.length === 0 ? (
@@ -34,13 +34,13 @@ export function DisplayView({ payload, lang, now, stale }: { payload: DisplayPay
             {tr(lang, 'f.l2-tokens.noneCalled')}
           </p>
         ) : (
-          <ul className="grid gap-[1.5vw]">
+          <ul className="grid gap-[1vw]">
             {calling.map((c) => (
-              <li key={callKey(c)} className="flex flex-wrap items-baseline gap-x-[3vw] rounded-2xl border-4 border-amber-300 px-[2vw] py-[1vw]">
-                <span className="text-[9vw] font-black leading-none tabular-nums" lang={lang}>
+              <li key={callKey(c)} className="flex flex-wrap items-baseline gap-x-[3vw] rounded-2xl border-4 border-amber-300 px-[2vw] pt-[1.1vw] pb-[0.2vw]">
+                <span className="text-[6.5vw] font-black leading-[1.25] tabular-nums" lang={lang}>
                   {tr(lang, 'f.l2-tokens.token', { token: c.token })}
                 </span>
-                <span className="text-[7vw] font-bold leading-none text-amber-300" lang={lang}>
+                <span className="text-[5vw] font-bold leading-[1.25] text-amber-300" lang={lang}>
                   → {roomLabel(lang, c.room)}
                 </span>
               </li>
@@ -49,18 +49,18 @@ export function DisplayView({ payload, lang, now, stale }: { payload: DisplayPay
         )}
         {payload && payload.next_tokens.length > 0 && (
           <div className="flex flex-wrap items-baseline gap-[2vw]">
-            <span className="text-[3vw] font-semibold text-neutral-300" lang={lang}>
+            <span className="text-[2.4vw] font-semibold text-neutral-300" lang={lang}>
               {tr(lang, 'f.l2-tokens.next')}:
             </span>
             {payload.next_tokens.map((t) => (
-              <span key={t} className="rounded-xl bg-neutral-800 px-[1.2vw] text-[4vw] font-bold tabular-nums">
+              <span key={t} className="rounded-xl bg-neutral-800 px-[1vw] text-[3vw] font-bold tabular-nums">
                 {t}
               </span>
             ))}
           </div>
         )}
         {payload && (
-          <p className="text-[2.5vw] text-neutral-300" lang={lang}>
+          <p className="text-[2vw] text-neutral-300" lang={lang}>
             {tr(lang, 'f.l2-tokens.waiting', { n: payload.waiting })}
             {payload.typical_wait_min !== null &&
               ` · ${tr(lang, 'f.l2-tokens.typicalWait', { min: Math.round(payload.typical_wait_min) })}`}
@@ -68,9 +68,9 @@ export function DisplayView({ payload, lang, now, stale }: { payload: DisplayPay
         )}
       </main>
 
-      <footer className="mt-[2vw] space-y-[0.6vw] border-t-2 border-neutral-700 pt-[1.5vw]">
+      <footer className="mt-[1vw] shrink-0 space-y-[0.4vw] border-t-2 border-neutral-700 pt-[1vw]">
         {(['en', 'te', 'hi'] as const).map((l) => (
-          <p key={l} lang={l} className="text-[2.2vw] font-semibold text-white">
+          <p key={l} lang={l} className="text-[1.9vw] font-semibold leading-snug text-white">
             {tr(l, 'f.l2-tokens.emergencyFirst')}
           </p>
         ))}

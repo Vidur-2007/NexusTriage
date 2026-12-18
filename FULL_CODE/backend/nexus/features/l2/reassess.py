@@ -130,16 +130,21 @@ def _episodes(
         yield due, None
 
 
+def _name(level: str) -> str:
+    return "nurse-now (ABSTAIN)" if level == "ABSTAIN" else f"Level {level}"
+
+
 def _reason(level: str, waited: float, kind: DueKind, interval: float, since_check: float | None) -> str:
     if kind == "courtesy" and since_check is None:
         return f"Waited {waited:.0f} min; Level 5 courtesy check after {interval:.0f} min (team-chosen)"
     if since_check is not None:
         return (
-            f"Last re-check {since_check:.0f} min ago; Level {level} re-checks every "
+            f"Last re-check {since_check:.0f} min ago; {_name(level)} re-checks every "
             f"{interval:.0f} min (team-chosen)"
         )
-    source = "team-chosen" if level == "ABSTAIN" else "primer Section 2"
-    return f"Waited {waited:.0f} min, Level {level} target is {interval:.0f} min ({source})"
+    if level == "ABSTAIN":
+        return f"Waited {waited:.0f} min, nurse-now (ABSTAIN) target is {interval:.0f} min (team-chosen)"
+    return f"Waited {waited:.0f} min, Level {level} target is {interval:.0f} min (primer Section 2)"
 
 
 def due_from_checks(

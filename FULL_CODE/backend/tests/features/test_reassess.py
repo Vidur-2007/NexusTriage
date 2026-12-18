@@ -56,6 +56,11 @@ def test_due_at_the_primer_target(base_settings: Settings) -> None:
     assert d.due_since_min == pytest.approx(4.0)
 
 
+def test_abstain_reason_names_the_nurse_now_lane(base_settings: Settings) -> None:
+    d = due_from_checks([_item("AB", "ABSTAIN", 7)], NOW, base_settings, Checks())[0]
+    assert d.reason == "Waited 7 min, nurse-now (ABSTAIN) target is 5 min (team-chosen)"
+
+
 def test_level_1_and_called_or_seen_get_no_reminder(base_settings: Settings) -> None:
     items = [_item("L1", 1, 30), _item("C", 3, 90, "called"), _item("S", 3, 90, "seen")]
     assert _due(items, base_settings) == {}
