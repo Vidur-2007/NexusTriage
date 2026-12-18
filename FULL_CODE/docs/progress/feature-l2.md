@@ -481,9 +481,31 @@ Branched from `feat/l2-tier4`, not `main`: #12, #13, #16 and #18 are not merged 
 
 **Tests:** 8 backend tests in `test_t5.py` (FAQ, kiosk and console consent, view log on and off, the lockout list, no complaint on public pages, the template's required fields and ticks) and 4 vitest tests in `t5.test.tsx`.
 
-**Not run live this phase:** API tests cover the endpoints; the page flows are covered by vitest. No browser walk-through on the real backend was done.
 
 **Translations to proofread.** A native speaker should check every Telugu and Hindi string L2 added in all phases before real patients see them:
 - `web/src/i18n/features/l2-*.json`: a11y, auth, consent, doctor, kiosk, referrals, reassess, status, tasks, tokens, voice and waits.
 - `backend/config/features/faq.yaml`, `consent.yaml` and `status.yaml` (directions).
 - The kiosk's problem labels come from `intake_form.yaml` (Part D, not L2).
+
+### Phase 11 follow-up: live check, department names, full rehearsal
+
+**Department names** in Telugu and Hindi (`i18n/features/l2-departments.json`, `deptName()`): on the status page, the kiosk Questions table, the referral board, referral cards and the Refer dialog. The API keeps the English names. These need a proofread too.
+
+**Full L2 rehearsal on the real backend** (8010, `vite preview --mode real` on 5181): all 13 scripted steps passed, with no page errors.
+1. The display loads with its QR code.
+2. The Queue header shows wait model v2.
+3. A Level 3 waiting 70 min has a "Re-check vitals" link in re-check mode.
+4. Large text sets the root font to 120%.
+5. Kiosk: Questions shows the hours; Read aloud is present; a Telugu draft got a code; chest pain gave the urgent screen.
+6. Console: the kiosk draft loaded with the consent pre-ticked; Dictate (browser) is shown; after triage the result card had "Consent recorded", Print token and Visit notes.
+7. Doctor: the template kept Seen disabled until findings, plan and the identity tick were in; then the patient was seen.
+8. Not present put the token on the display's missed line.
+9. Refer → acknowledge → the three ticks → patient sent. Request re-check put a task in the nurses' inbox.
+10. The status page opened in Telugu; the 58 mm print slip showed the QR code.
+11. The audit had consent, kiosk_draft, kiosk_consume, call, doctor_note, consult_checks, seen, token_missed, referral_sent, referral_completed and task_created.
+
+**Fixed:** the header "A+" stacked the "+" under the "A" (the button was a grid; it is now inline flex).
+
+**Screenshots:** `docs/screenshots/l2-kiosk-questions.jpg`, `l2-consult-template.jpg`, `l2-console-consent-print-notes.jpg`, `l2-print-token-58mm.jpg`, `l2-status-dept-te.jpg`.
+
+**Not rehearsed in the browser:** sign-in (step 9). Its API tests pass, and it was checked live in Phase 7.

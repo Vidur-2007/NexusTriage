@@ -1,4 +1,5 @@
 /** F47: the kiosk "Questions" screen: offline answers in the chosen language, read aloud when tapped. */
+import { deptName } from '@/api/features/l2-departments'
 import { ChevronDown, X } from 'lucide-react'
 import { useState } from 'react'
 import { ktr, useKioskFaq } from '@/api/features/l2-kiosk'
@@ -43,7 +44,7 @@ export function KioskFaq({ lang, speech, onClose }: { lang: Lang; speech: boolea
                       <tbody>
                         {it.departments.map((d) => (
                           <tr key={d.department} className="border-t hairline">
-                            <th scope="row" className="py-1.5 pr-3 text-left font-medium">{d.department}</th>
+                            <th scope="row" className="py-1.5 pr-3 text-left font-medium">{deptName(lang, d.department)}</th>
                             <td className="py-1.5 pr-3">{d.room}</td>
                             <td className="py-1.5">{d[lang]}</td>
                           </tr>

@@ -6,6 +6,7 @@
  * for them. `/status/find` asks for the token number (the display's QR code opens it).
  * `?print=1` renders the F50 58 mm token slip instead.
  */
+import { deptName } from '@/api/features/l2-departments'
 import { BellRing, Frown, Meh, MapPin, Smile } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
@@ -199,7 +200,7 @@ export function StatusPage() {
           )}
           {st.department && (
             <section className={card} data-testid="status-directions">
-              <p className="flex items-start gap-2 text-base"><MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" />{s('f.status.goTo', { department: st.department })}</p>
+              <p className="flex items-start gap-2 text-base"><MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" />{s('f.status.goTo', { department: deptName(lang, st.department) })}</p>
               {st.directions && <p className="mt-1 pl-7 text-base font-semibold">{s('f.status.where', { room: st.directions.room, where: st.directions[lang] })}</p>}
               <p className="mt-2 pl-7 text-xs text-muted">{s('f.status.simulated')}</p>
             </section>

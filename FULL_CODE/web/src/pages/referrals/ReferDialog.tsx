@@ -1,4 +1,6 @@
 /** F32: the doctor's "Refer" dialog. The note starts from the handover summary (or the stored triage). */
+import { deptName } from '@/api/features/l2-departments'
+import { useUi } from '@/store/ui'
 import { Send } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -13,6 +15,7 @@ const field = 'w-full rounded-lg border hairline bg-surface p-2 text-sm focus:bo
 
 export function ReferDialog({ visitId, role = 'doctor' }: { visitId: string; role?: string }) {
   const t = useT()
+  const lang = useUi((s) => s.lang)
   const board = useBoard()
   const create = useCreateReferral()
   const [open, setOpen] = useState(false)
@@ -42,7 +45,7 @@ export function ReferDialog({ visitId, role = 'doctor' }: { visitId: string; rol
       { visit_id: visitId, to_department: dept, urgency, reason: reason.trim(), note: [body.trim(), `Reason for referral: ${reason.trim()}`].filter(Boolean).join('\n'), role },
       {
         onSuccess: (r) => {
-          toast.success(t('f.referrals.sentToast', { dept: r.to_department }))
+          toast.success(t('f.referrals.sentToast', { dept: deptName(lang, r.to_department) }))
           setOpen(false)
         },
         onError: (e) => toast.error(e instanceof ApiError ? String(e.detail) : t('f.referrals.failed')),
@@ -60,7 +63,7 @@ export function ReferDialog({ visitId, role = 'doctor' }: { visitId: string; rol
             <label htmlFor="refer-dept" className="block text-xs font-medium text-muted">{t('f.referrals.department')}</label>
             <select id="refer-dept" required value={dept} onChange={(e) => setDept(e.target.value)} className={cn(field, 'mt-1 h-10')}>
               <option value="" disabled>–</option>
-              {(board.data?.departments ?? []).map((d) => <option key={d} value={d}>{d}</option>)}
+              {(board.data?.departments ?? []).map((d) => <option key={d} value={d}>{deptName(lang, d)}</option>)}
             </select>
           </div>
           <div role="radiogroup" aria-label={t('f.referrals.urgency')} className="flex gap-2">

@@ -2,6 +2,8 @@
  * F32 referral board: today's referrals grouped by receiving department (13 from departments.csv), a
  * department filter, live via `referrals.updated`. Receiving departments are simulated in a demo.
  */
+import { deptName } from '@/api/features/l2-departments'
+import { useUi } from '@/store/ui'
 import { useQueryClient } from '@tanstack/react-query'
 import { Send } from 'lucide-react'
 import { useSearchParams } from 'react-router'
@@ -14,6 +16,7 @@ import { ReferralCard } from './ReferralCard'
 
 export function ReferralBoard() {
   const t = useT()
+  const lang = useUi((s) => s.lang)
   const qc = useQueryClient()
   const board = useBoard()
   const referrals = useReferrals()
@@ -38,7 +41,7 @@ export function ReferralBoard() {
         </button>
         {(board.data?.departments ?? []).map((d) => (
           <button key={d} role="radio" aria-checked={filter === d} onClick={() => setParams({ department: d }, { replace: true })} className={cn('tabular rounded-full border hairline px-3 py-1 text-xs', filter === d ? 'bg-accent text-bg' : 'text-muted hover:text-text')}>
-            {d}{count(d) > 0 && ` (${count(d)})`}
+            {deptName(lang, d)}{count(d) > 0 && ` (${count(d)})`}
           </button>
         ))}
       </div>
@@ -47,8 +50,8 @@ export function ReferralBoard() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {shown.map((d) => (
-            <section key={d} aria-label={d} className="rounded-[14px] border hairline bg-surface/40 p-4">
-              <h2 className="mb-3 font-display text-lg font-semibold">{d}</h2>
+            <section key={d} aria-label={deptName(lang, d)} className="rounded-[14px] border hairline bg-surface/40 p-4">
+              <h2 className="mb-3 font-display text-lg font-semibold">{deptName(lang, d)}</h2>
               <ul className="space-y-2">
                 {all.filter((r) => r.to_department === d).map((r) => (
                   <ReferralCard key={r.id} referral={r} checklist={board.data?.checklist ?? []} ackWarnMin={board.data?.ack_warn_min ?? 15} />
