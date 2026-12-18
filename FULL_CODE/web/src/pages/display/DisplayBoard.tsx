@@ -89,7 +89,7 @@ export function DisplayView({ payload, lang, now, stale }: { payload: DisplayPay
               {tr(l, 'f.tokens.emergencyFirst')}
             </p>
           ))}
-          <p className="text-[1.2vw] text-neutral-500">{tr('en', 'f.tokens.simulatedRooms')}</p>
+          <p className="text-[1.2vw] text-neutral-400">{tr('en', 'f.tokens.simulatedRooms')}</p>
           {stale && (
             <p role="status" className="text-[1.6vw] font-bold text-red-400">
               {tr('en', 'f.tokens.stale')}

@@ -20,7 +20,8 @@
     "f.auth.signedInAs": "Signed in as {name} ({role})",
     "f.auth.warn": "Session ends in {min} min without activity.",
     "f.auth.stay": "Stay signed in",
-    "f.auth.backToApp": "Open the app"
+    "f.auth.backToApp": "Open the app",
+    "f.auth.lockoutBanner": "{role} sign-in locked after 5 wrong PINs, until {time}. Check who is trying."
   },
   "hi": {
     "f.auth.title": "साइन इन करें",
@@ -43,7 +44,8 @@
     "f.auth.signedInAs": "{name} ({role}) के रूप में साइन इन",
     "f.auth.warn": "कोई गतिविधि न होने पर सत्र {min} मिनट में समाप्त होगा।",
     "f.auth.stay": "साइन इन रहें",
-    "f.auth.backToApp": "ऐप खोलें"
+    "f.auth.backToApp": "ऐप खोलें",
+    "f.auth.lockoutBanner": "5 ग़लत पिन के बाद {role} साइन-इन {time} तक लॉक है। देखें कौन कोशिश कर रहा है।"
   },
   "te": {
     "f.auth.title": "సైన్ ఇన్",
@@ -66,6 +68,7 @@
     "f.auth.signedInAs": "{name} ({role})గా సైన్ ఇన్",
     "f.auth.warn": "ఎలాంటి చర్య లేకపోతే సెషన్ {min} నిమిషాల్లో ముగుస్తుంది.",
     "f.auth.stay": "సైన్ ఇన్‌లోనే ఉండండి",
-    "f.auth.backToApp": "యాప్ తెరవండి"
+    "f.auth.backToApp": "యాప్ తెరవండి",
+    "f.auth.lockoutBanner": "5 తప్పు పిన్‌ల తర్వాత {role} సైన్-ఇన్ {time} వరకు లాక్ అయింది. ఎవరు ప్రయత్నిస్తున్నారో చూడండి."
   }
 }

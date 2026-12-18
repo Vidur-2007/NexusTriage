@@ -4,6 +4,7 @@
  * calling, the likely department with simulated directions (only after the nurse accepted the triage), and
  * a three-question feedback form after the visit. Never a complaint, level or flag: the API has no field
  * for them. `/status/find` asks for the token number (the display's QR code opens it).
+ * `?print=1` renders the F50 58 mm token slip instead.
  */
 import { BellRing, Frown, Meh, MapPin, Smile } from 'lucide-react'
 import { useState } from 'react'
@@ -12,6 +13,7 @@ import { ApiError } from '@/api/client'
 import { str, usePatientStatus, useSendFeedback, type FeedbackIn, type PatientStatus } from '@/api/features/l2-status'
 import { roomLabel } from '@/api/features/l2-tokens'
 import { cn } from '@/lib/cn'
+import { PrintSlip } from './PrintSlip'
 import type { Lang } from '@/store/ui'
 
 const LANGS: { lang: Lang; label: string }[] = [
@@ -147,6 +149,9 @@ export function StatusPage() {
     }
   }
   const st = status.data
+  if (params.get('print') && token !== null) {
+    return <PrintSlip token={token} date={st?.date ?? date ?? new Date().toISOString().slice(0, 10)} auto={params.get('print') === '1'} />
+  }
   const active = st && (st.state === 'waiting' || st.state === 'called' || st.state === 'missed')
 
   return (

@@ -23,11 +23,13 @@ from nexus.config import get_settings
 from nexus.db.queue import QueueError
 from nexus.features.l2.kiosk import (
     DraftIn,
+    Faq,
     KioskDraft,
     KioskOptions,
     Receipt,
     consume_draft,
     create_draft,
+    kiosk_faq,
     kiosk_options,
     open_drafts,
 )
@@ -105,3 +107,8 @@ async def consume(draft_id: int, request: Request, body: ConsumeRequest | None =
         )
     except QueueError as exc:
         raise _http(exc) from exc
+
+
+@router.get("/kiosk/faq", response_model=Faq, summary="Kiosk Questions: offline answers in en/hi/te (F47)")
+def faq() -> Faq:
+    return kiosk_faq(get_settings())

@@ -176,6 +176,15 @@ class SessionStore:
             self._audit("auth_logout", session.role, f"{session.name} signed out")
         return session
 
+    def lockouts(self, now: datetime) -> list[tuple[Role, datetime]]:
+        """Roles locked right now and until when (F43: the admin banner)."""
+        with self._lock:
+            return [
+                (r, st.locked_until)
+                for r, st in self._roles.items()
+                if st.locked_until and now < st.locked_until
+            ]
+
     def has_expired(self, now: datetime) -> bool:
         """Whether any session is past its idle limit (cheap; ``sweep`` ends them)."""
         with self._lock:

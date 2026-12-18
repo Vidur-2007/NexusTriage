@@ -36,7 +36,19 @@ const SEX: KioskOptions['sex'] = [
 
 const drafts: KioskDraft[] = []
 
+const FAQ = {
+  departments_simulated: true,
+  items: [
+    { id: 'hours', q: { en: 'When is the OPD open?', hi: 'OPD कब खुला रहता है?', te: 'OPD ఎప్పుడు తెరిచి ఉంటుంది?' },
+      a: { en: '08:00 to 14:00, Monday to Saturday. On Sundays and on Independence Day there is a short session, 08:00 to 11:00.', hi: 'सोमवार से शनिवार, सुबह 08:00 से दोपहर 14:00 तक।', te: 'సోమవారం నుండి శనివారం వరకు, ఉదయం 08:00 నుండి మధ్యాహ్నం 14:00 వరకు.' }, departments: [] },
+    { id: 'departments', q: { en: 'Where is each department?', hi: 'कौन सा विभाग कहाँ है?', te: 'ఏ విభాగం ఎక్కడ ఉంది?' },
+      a: { en: 'Rooms and floors below are a demo layout (simulated).', hi: 'नीचे दिए कमरे डेमो लेआउट हैं (सिम्युलेटेड)।', te: 'కింది గదులు డెమో లేఅవుట్ (అనుకరణ).' },
+      departments: [{ department: 'Dental', room: 'OPD 15', floor: 3, en: 'Third floor, near the stairs', hi: 'तीसरी मंज़िल, सीढ़ियों के पास', te: 'మూడో అంతస్తు, మెట్ల దగ్గర' }] },
+  ],
+}
+
 export const handlers = [
+  http.get(api('/kiosk/faq'), () => HttpResponse.json(FAQ)),
   http.get(api('/kiosk/options'), () => {
     const body: KioskOptions = {
       languages: ['te', 'hi', 'en'],
@@ -59,7 +71,7 @@ export const handlers = [
     const complaint = [problems.map((p) => p.phrase).join(', '), body.other_text.trim()].filter(Boolean).join('; ')
     drafts.push({
       id, code, status: 'open', created_at: new Date().toISOString(), lang: body.lang, speaker: body.speaker,
-      problems: body.problems, problem_labels: problems.map((p) => p.label.en), urgent, other_text: body.other_text.trim(),
+      problems: body.problems, problem_labels: problems.map((p) => p.label.en), urgent, other_text: body.other_text.trim(), consent: body.consent,
       draft: {
         age_years: String(body.age_years), age_months: '', sex: body.sex, pregnant: '',
         arrival_mode: body.speaker === 'family' ? 'brought by family' : 'walk-in', chief_complaint: complaint,

@@ -9,12 +9,13 @@ import { toast } from 'sonner'
 import { ApiError } from '@/api/client'
 import { useDoctorCurrent } from '@/api/features/l2-doctor'
 import { useCreateTask } from '@/api/features/l2-tasks'
-import { useCallNext, useMarkSeen, useMoveRoom, useNotPresent, useTokens } from '@/api/features/l2-tokens'
+import { useCallNext, useMoveRoom, useNotPresent, useTokens } from '@/api/features/l2-tokens'
 import { useL2Live } from '@/api/features/l2-waits'
 import { SimulatedTag } from '@/components/SimulatedTag'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
+import { TEMPLATE_FORM_ID } from './doctor/ConsultTemplate'
 import { DoctorOverride } from './doctor/DoctorOverride'
 import { PatientPanel } from './doctor/PatientPanel'
 import { ReferDialog } from './referrals/ReferDialog'
@@ -29,7 +30,6 @@ export function Component() {
   const room = params.get('room') ?? rooms[0] ?? ''
   const current = useDoctorCurrent(room)
   const callNext = useCallNext()
-  const seen = useMarkSeen()
   const missed = useNotPresent()
   const move = useMoveRoom()
   const createTask = useCreateTask()
@@ -43,16 +43,6 @@ export function Component() {
         onError: (e) => toast.error(e instanceof ApiError && e.status === 404 ? t('f.doctor.none') : String(e.message)),
       },
     )
-  const markSeen = () =>
-    patient &&
-    seen.mutate(
-      { visitId: patient.item.visit_id, role: 'doctor' },
-      {
-        onSuccess: () => toast.success(t('f.doctor.seenDone', { token: patient.token })),
-        onError: (e) => toast.error(String(e.message)),
-      },
-    )
-
   const notPresent = () =>
     patient &&
     missed.mutate(
@@ -113,7 +103,7 @@ export function Component() {
             </Button>
             {patient && (
               <>
-                <Button onClick={markSeen} disabled={seen.isPending}>
+                <Button type="submit" form={TEMPLATE_FORM_ID} title={t('f.doctor.tpl.required')}>
                   <CheckCircle2 aria-hidden className="size-4" /> {t('f.doctor.seen')}
                 </Button>
                 <DoctorOverride visitId={patient.item.visit_id} level={patient.item.level} onDone={() => void current.refetch()} />

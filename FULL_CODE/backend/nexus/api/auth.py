@@ -9,13 +9,20 @@ Off by default (``config/features/auth.yaml`` ``sign_in: false``, ``AUTH_ENABLED
   admin gets 403 on ``admin_blocked`` paths (acting on patients). ``deps.actor`` takes the role from the
   session and refuses (403) a body role that disagrees.
 Sessions are in memory: a server restart signs everyone out.
+
+F43 (also here): ``POST /api/consent`` / ``GET /api/consent/{visit_id}`` (the console tick), ``GET
+/api/auth/lockouts`` (the admin banner after 5 wrong PINs, also published as ``auth.lockout``), and with
+sign-in on, GETs of a visit's slip, handover and stored record are audited as ``view`` entries (once per
+person, visit and page every ``view_dedupe_min``).
 """
 
 from __future__ import annotations
 
 import logging
-from datetime import datetime
-from typing import Any
+import re
+import threading
+from datetime import datetime, timedelta
+from typing import Any, Literal
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
@@ -26,7 +33,9 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from nexus.api import deps, events
 from nexus.audit import append_entry
 from nexus.config import get_settings
+from nexus.features.l2._config import feature_config
 from nexus.features.l2.auth import AuthError, Role, Session, SessionStore, auth_config
+from nexus.features.l2.consent import ConsentRecord, latest_consent, record_consent
 
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["auth"])
@@ -90,6 +99,12 @@ class AuthMiddleware:
         session = await run_in_threadpool(store.get, token, now, touch=acting) if token else None
         if session is not None:
             scope.setdefault("state", {})[SESSION_KEY] = session
+        if not acting:
+            viewed = _VIEW.match(path)
+            if viewed:
+                await run_in_threadpool(
+                    _log_view, scope["app"], session, token, viewed.group(1), viewed.group(2), now
+                )
         if acting and not _public(path, store.config.public_posts):
             refusal = _refuse(session, path, store)
             if refusal is not None:
@@ -112,6 +127,38 @@ def _refuse(session: Session | None, path: str, store: SessionStore) -> JSONResp
     if session.role == "admin" and any(path.startswith(p) for p in store.config.admin_blocked):
         return JSONResponse({"detail": "admin can read but cannot act on patients"}, status_code=403)
     return None
+
+
+_VIEW = re.compile(r"^/api/queue/([^/]+)/(slip|handover|record)$")
+_seen_views: dict[tuple[str, str, str], datetime] = {}
+_views_lock = threading.Lock()
+
+
+def _log_view(
+    app: FastAPI, session: Session | None, token: str, visit_id: str, page: str, now: datetime
+) -> None:
+    """F43: audit a view of a visit's slip, handover or stored record (deduplicated per person)."""
+    cc = feature_config(
+        get_settings(), "consent", {"view_logged": ["slip", "handover", "record"], "view_dedupe_min": 5}
+    )
+    if page not in cc.get("view_logged", []):
+        return
+    who = token or "anonymous"
+    key = (who, visit_id, page)
+    with _views_lock:
+        last = _seen_views.get(key)
+        if last and now - last < timedelta(minutes=float(cc.get("view_dedupe_min", 5))):
+            return
+        _seen_views[key] = now
+    role = session.role if session else "anonymous"
+    name = session.name if session else "not signed in"
+    actor = deps.actor_for_app(app, role)
+    db = app.state.db
+    with db.write_lock, db.sessions() as s, s.begin():
+        append_entry(
+            s, action="view", actor_role=role, visit_id=visit_id, reason=f"{page} viewed by {name}",
+            config_hash=actor.config_hash, manifest_version=actor.manifest_version,
+        )  # fmt: skip
 
 
 events.add_middleware(AuthMiddleware)
@@ -180,6 +227,8 @@ async def login(req: LoginRequest, request: Request) -> LoginResponse:
     try:
         session = await run_in_threadpool(store.login, req.name, req.role, req.pin, datetime.now())
     except AuthError as exc:
+        if exc.status == 429:  # F43: the admin banner refreshes on this
+            deps.hub(request).publish({"type": "auth.lockout", "role": req.role})
         raise HTTPException(status_code=exc.status, detail=exc.detail) from exc
     return LoginResponse(
         token=session.token, name=session.name, role=session.role, expires_at=session.expires_at
@@ -205,3 +254,50 @@ async def ping(request: Request) -> MeResponse:
 )
 async def me(request: Request) -> MeResponse:
     return _me(store_for(request.app), _session(request))
+
+
+class LockoutInfo(BaseModel):
+    role: Role
+    locked_until: datetime
+
+
+@router.get("/auth/lockouts", response_model=list[LockoutInfo], summary="Roles locked after wrong PINs (F43)")
+async def lockouts(request: Request) -> list[LockoutInfo]:
+    store = store_for(request.app)
+    return [LockoutInfo(role=r, locked_until=u) for r, u in store.lockouts(datetime.now())]
+
+
+class ConsentIn(BaseModel):
+    visit_id: str = Field(min_length=1)
+    given: bool
+    role: Literal["nurse", "doctor"] | None = None
+
+
+@router.post(
+    "/consent",
+    response_model=ConsentRecord,
+    summary="Record the console consent tick for a visit (F43, audited)",
+    responses={404: {"description": "not in the queue"}},
+)
+async def consent(body: ConsentIn, request: Request) -> ConsentRecord:
+    actor = deps.actor(request, body.role, default="nurse")
+    db = deps.database(request)
+    with db.sessions() as s:
+        from nexus.db.models import QueueItemRow
+
+        if s.get(QueueItemRow, body.visit_id) is None:
+            raise HTTPException(status_code=404, detail=f"{body.visit_id} is not in the queue")
+    return await run_in_threadpool(record_consent, db, body.visit_id, body.given, "console", actor)
+
+
+@router.get(
+    "/consent/{visit_id}",
+    response_model=ConsentRecord,
+    summary="A visit's latest consent answer (F43)",
+    responses={404: {"description": "no consent recorded"}},
+)
+async def consent_for(visit_id: str, request: Request) -> ConsentRecord:
+    rec = await run_in_threadpool(latest_consent, deps.database(request), visit_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail=f"no consent recorded for {visit_id}")
+    return rec

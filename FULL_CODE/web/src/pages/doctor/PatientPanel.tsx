@@ -1,15 +1,13 @@
 /** The patient in the room: token, level, complaint, handover (or the stored reasons), rules, vitals, notes. */
-import { useState } from 'react'
-import { toast } from 'sonner'
-import { hhmm, useHandover, useSaveNote, type CurrentPatient } from '@/api/features/l2-doctor'
+import { hhmm, useHandover, type CurrentPatient } from '@/api/features/l2-doctor'
 import { fmtMinutes } from '@/api/features/l2-waits'
 import type { VitalName } from '@/api/types'
 import { LevelBadge } from '@/components/LevelBadge'
 import { VitalChip } from '@/components/VitalChip'
-import { Button } from '@/components/ui/button'
 import { useLabels } from '@/i18n/labels'
 import { VITAL_LABELS } from '@/lib/vitals'
 import { VisitNotes } from '@/pages/tasks/VisitNotes'
+import { ConsultTemplate } from './ConsultTemplate'
 
 const h3 = 'mb-2 text-xs font-semibold uppercase tracking-wide text-muted'
 
@@ -31,28 +29,6 @@ function Handover({ patient }: { patient: CurrentPatient }) {
       <p className="mb-2 text-xs text-muted">{t('f.doctor.handoverFallback')}</p>
       <ul className="list-disc space-y-1 pl-5 text-sm">{patient.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
     </section>
-  )
-}
-
-function NoteBox({ visitId }: { visitId: string }) {
-  const { t } = useLabels()
-  const save = useSaveNote()
-  const [text, setText] = useState('')
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault()
-        if (!text.trim()) return
-        save.mutate({ visitId, text }, {
-          onSuccess: () => { setText(''); toast.success(t('f.doctor.noteSaved')) },
-          onError: () => toast.error(t('f.doctor.noteFailed')),
-        })
-      }}
-    >
-      <label htmlFor="doctor-note" className={h3 + ' block'}>{t('f.doctor.note')}</label>
-      <textarea id="doctor-note" rows={3} value={text} maxLength={4000} placeholder={t('f.doctor.notePlaceholder')} onChange={(e) => setText(e.target.value)} className="w-full rounded-lg border hairline bg-surface p-2 text-sm focus:border-accent focus:outline-none" />
-      <Button type="submit" size="sm" className="mt-2" disabled={!text.trim() || save.isPending}>{t('f.doctor.saveNote')}</Button>
-    </form>
   )
 }
 
@@ -118,7 +94,7 @@ export function PatientPanel({ patient }: { patient: CurrentPatient }) {
         </section>
       )}
       <VisitNotes visitId={item.visit_id} role="doctor" />
-      <NoteBox visitId={item.visit_id} />
+      <ConsultTemplate patient={patient} />
     </div>
   )
 }

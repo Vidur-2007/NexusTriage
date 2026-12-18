@@ -41,7 +41,8 @@ describe('doctor PatientPanel', () => {
     expect(screen.queryByTestId('l2-doctor-handover')).toBeNull()
     expect(screen.getByText('B.HR_GT_130')).toBeInTheDocument()
     expect(screen.getByText('102.7 read as °F → 39.3 °C', { exact: false })).toBeInTheDocument()
-    expect(screen.getByText('chest pain since morning, sweating')).toBeInTheDocument()
+    expect(document.getElementById('tpl-complaint')).toHaveValue('chest pain since morning, sweating') // F49 prefill
+    expect(screen.getByRole('button', { name: 'Save note and mark Seen' })).toBeDisabled()
   })
 
   it("shows L1's handover lines when the endpoint answers", () => {

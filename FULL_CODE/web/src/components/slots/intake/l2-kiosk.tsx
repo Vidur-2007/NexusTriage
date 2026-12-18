@@ -6,6 +6,7 @@ import { MonitorSmartphone } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ApiError } from '@/api/client'
+import { setConsent } from '@/api/features/l2-consent'
 import { draftToForm, useConsumeDraft, useKioskDrafts, type KioskDraft } from '@/api/features/l2-kiosk'
 import { useFeed } from '@/api/feed'
 import { useQueryClient } from '@tanstack/react-query'
@@ -37,6 +38,7 @@ export default function L2KioskDrafts({ load }: IntakeSlotProps) {
         onSuccess: (used) => {
           const { values, check } = draftToForm(used.draft)
           load(values, { check })
+          setConsent(used.consent) // F43: the patient's kiosk answer pre-ticks the console
           setOpen(false)
           toast.success(t('f.kiosk.loaded', { code: used.code }))
         },
