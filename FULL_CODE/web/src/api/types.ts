@@ -413,12 +413,6 @@ export interface BatchSummary {
   red_flags: Record<string, number>
   elapsed_ms: number
   rejected: RejectedRow[]
-  import_info?: {
-    format: 'pack' | 'ktas'
-    assumptions: string[]
-    column_mapping: Record<string, string>
-    excluded_columns: string[]
-  }
 }
 
 export interface BatchResponse {

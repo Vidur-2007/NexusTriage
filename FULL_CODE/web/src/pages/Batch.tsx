@@ -28,7 +28,7 @@ export function Component() {
     <div className="mx-auto max-w-[1100px] space-y-6">
       <header>
         <h1 className="flex items-center gap-3 font-display text-3xl font-semibold tracking-tight"><FileSpreadsheet aria-hidden className="size-7 text-accent" /> Batch triage</h1>
-        <p className="mt-2 text-muted">Upload an intake CSV or the published KTAS research CSV. Recognised external columns are mapped automatically; import assumptions appear with the results.</p>
+        <p className="mt-2 text-muted">Drop a CSV with the pack's columns. Every row goes through the same pipeline as the console; download the predictions.</p>
       </header>
       <div
         role="button"
@@ -64,14 +64,6 @@ export function Component() {
         {error && <p className="rounded-xl border border-l1/40 bg-l1/10 p-3 text-sm text-l1">{error}</p>}
         {upload.data && s && (
           <section aria-label="Batch summary" className="space-y-5 rounded-[14px] border hairline bg-surface/60 p-5">
-            {s.import_info?.format === 'ktas' && (
-              <aside aria-label="External dataset import assumptions" className="rounded-xl border border-l2/40 bg-l2/10 p-4 text-sm">
-                <h2 className="font-semibold">External KTAS import · {s.n_uploaded.toLocaleString()} source records</h2>
-                <ul className="mt-2 list-disc space-y-2 pl-5">
-                  {s.import_info.assumptions.map((item) => <li key={item}>{item}</li>)}
-                </ul>
-              </aside>
-            )}
             <div className="flex flex-wrap items-center gap-6">
               <div><p className="text-xs text-muted">Rows triaged</p><p className="tabular text-3xl font-semibold">{upload.data.rows.toLocaleString()}</p></div>
               <div><p className="text-xs text-muted">Emergencies (L1–2)</p><p className="tabular text-3xl font-semibold text-l2">{s.n_emergency}</p></div>
