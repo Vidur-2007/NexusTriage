@@ -179,3 +179,61 @@ Branched from `feat/l2-tier1`, not `main`: tier 1 and the scaffold (PR #12) are 
 **Known issue (not L2's):** in Hindi, the kiosk writes the Hindi phrases for vomiting, headache and injury.
 The failing `tests/scan/test_phrases.py` cases show those triage differently from the English phrases.
 That is the existing paper-form wording, and it should be fixed in `intake_form.yaml` or the lexicon.
+
+## Phase 7: F18 sign-in with roles (branch `feat/l2-tier23`)
+
+**Config**
+- `auth.yaml`: `enabled: true` marks the pack as installed. Sign-in itself is `sign_in: false` by default.
+  - L1's scaffold test requires `enabled: true` in every feature config, so the on/off switch is a
+    separate key.
+  - `AUTH_ENABLED` in the environment or `backend/.env` overrides `sign_in`. Restart after changing it.
+- Other settings: `idle_timeout_min` 15, `warn_before_min` 2, lockout 5 / 5 / 5, `public_posts` (login
+  and the patient kiosk), and `admin_blocked` paths.
+- `.env.example` has empty `AUTH_ENABLED`/`NURSE_PIN`/`DOCTOR_PIN`/`ADMIN_PIN` lines.
+
+**Backend**
+- `features/l2/auth.py` `SessionStore`: in-memory sessions; PINs compared with `hmac.compare_digest` and
+  never logged or stored.
+  - A role with no PIN set cannot sign in.
+  - Lockout is per role.
+  - Idle expiry: non-GET calls and `/auth/ping` refresh a session, reads don't (pages poll constantly).
+- `api/auth.py`:
+  - Endpoints: login, logout, ping, me.
+  - `AuthMiddleware` (`events.add_middleware`): non-GET `/api/*` calls need a Bearer token (401), except
+    the public posts; admin gets 403 on patient-acting paths.
+  - Audit entries `auth_login`, `auth_logout`, `auth_timeout` and `auth_lockout`, without the PIN.
+- `api/deps.py` `actor()`:
+  - With a session, a human role comes from the session, and a request role that disagrees gets 403.
+  - Server roles (system, kiosk, replay) pass through.
+  - The L2 request models now have an optional `role` (default from the session, or nurse/doctor as
+    before).
+
+**Web**
+- `api/features/l2-auth-token.ts` keeps the token in sessionStorage, and `api/client.ts` adds the header.
+- `pages/Login.tsx` is a full-screen page with name, role and PIN.
+- AppLayout shows `SessionBadge` (name, role, sign out) instead of the role switch when sign-in is on.
+  Signing in sets the UI role, so the queue buttons send a matching role.
+- `slots/overlay/l2-session.tsx`:
+  - sends a signed-out tab to `/login?next=…`;
+  - pings on user activity, at most once a minute;
+  - warns 2 min before the end, with "Stay signed in";
+  - goes to `/login?expired=1` once the server has ended the session.
+
+**Tests**
+- 10 backend tests, with sign-in on and off. They cover: a nurse claiming `role: doctor` to de-escalate
+  gets 403; the role comes from the session when the body omits it; admin reads but can't act; the kiosk
+  needs no sign-in; lockout, logout and timeout are audited; reads don't extend a session; no PIN means
+  no sign-in.
+- 5 vitest tests.
+- With sign-in off the whole suite passes unchanged.
+
+**Live run** (8010/5181; port 8000 was the user's own server):
+- `/queue` went to `/login`. A wrong PIN showed an error. Nurse "Asha" signed in and triaged demo case 1.
+- Sign out, then admin "Ops": the queue reads fine, and Call next got 403.
+- The audit log has the login and logout entries. The server log has no PINs.
+
+**Known gaps**
+- Triage is still audited as `system`, not as the signed-in nurse: `api/triage.py` is core and passes
+  "system".
+- The core `ActionRequest` role defaults to nurse, so with sign-in on a doctor must send `role: doctor`
+  on queue actions. The web does this; other clients must too.

@@ -115,3 +115,48 @@ while it runs, or start the replay with `limit` and run it for about 10 minutes 
 - our pipeline's levels;
 - the primer's Level 2–4 targets;
 - times from real clicks.
+
+### L2 tiers 2–3: doctor view, browser dictation, kiosk, sign-in
+
+Checked on the real backend on 18 Dec (`feat/l2-tier23`).
+
+5. **Kiosk** (a tablet or a third window): open `/kiosk`.
+   - Tap తెలుగు, enter age 58 on the number pad, then pick sex and "Family member".
+   - Tap జ్వరం (fever) and దగ్గు (cough), type "since 3 days", tick consent and finish. The code
+     K-1 shows in huge type with "Please wait. A nurse will check your pulse and BP."
+   - Start over in English and tap **Chest pain**. The kiosk skips the rest of the form and shows a red
+     full screen, "Go to the nurse desk now", with the code. Every staff screen gets a red banner.
+   - Say: "The kiosk never triages and never shows a level. The urgent chips are exactly the problems
+     that raise a red flag in our pipeline on their own."
+   - Screenshots: `docs/screenshots/l2-kiosk-problems-te.jpg`, `l2-kiosk-urgent.jpg`, `l2-kiosk-code-te.jpg`.
+6. **Nurse loads the kiosk draft:** in the console, open "Kiosk drafts (2)". Urgent drafts are listed first.
+   - Load K-1. The form fills in the complaint, age, sex and arrival mode. The vitals are empty and
+     ringed: measure them and triage as normal.
+   - Screenshot: `docs/screenshots/l2-console-kiosk-loaded.jpg`.
+7. **Browser dictation:** under the complaint box, "Dictate (browser)" shows when the Whisper button
+   doesn't (LLM layer off), in en-IN, hi-IN or te-IN from the UI language.
+   - Chrome sends the audio to its online speech service, so dictate a synthetic case only.
+8. **Doctor view** (`/doctor`): pick Room 1 and press "Call next to Room 1". The display shows the token.
+   - The page shows the token, level, complaint, the triage reasons (L1's handover replaces them once
+     merged), the rules fired and the vitals with their cleaning notes.
+   - Type a consult note and save. The audit log records only "consult note saved, N chars".
+   - "Change level" is the doctor override and needs a reason. Press "Seen". "My patients today" lists
+     the consult with its measured length.
+   - Doctor names are a simulated roster.
+   - Screenshot: `docs/screenshots/l2-doctor-view.jpg`.
+9. **Sign-in (optional, F18):** off by default, so steps 1–8 work with the role switch.
+   - To show it, start the server with `AUTH_ENABLED=true` and `NURSE_PIN`/`DOCTOR_PIN`/`ADMIN_PIN` in
+     `backend/.env`.
+   - Opening any page goes to `/login`. Sign in as a nurse: the top bar shows the name and role instead
+     of the switch.
+   - Show a refused write: a nurse sending `role: doctor` to de-escalate gets 403, and so does an admin
+     pressing Call next ("admin can read but cannot act on patients").
+   - Five wrong PINs lock that role for 5 minutes. After 15 min without activity the session ends, with
+     a "Session ends in 2 min" warning first.
+   - Login, logout, timeout and lockout are audited, never the PIN.
+   - Sessions live in server memory: a restart signs everyone out.
+   - Screenshots: `docs/screenshots/l2-login.jpg`, `l2-console-signed-in.jpg`, `l2-queue-admin-refused.jpg`.
+
+**Simulated:** the doctor roster, room names, and the kiosk patients (demo input).
+**Real:** consult minutes from clicks, the kiosk's urgent check (backed by the pipeline's red flags), and
+the sign-in rules.

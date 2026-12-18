@@ -1,6 +1,6 @@
-/** Login page. Owner: L2 (docs/specs/features/00-OVERALL-SPEC.md Section 5). Scaffold stub until the pack lands. */
-import { StubPage } from '@/components/StubPage'
+/** F18 sign-in page (L2): full screen, outside the app shell. */
+import { LoginForm } from './login/LoginForm'
 
 export function Component() {
-  return <StubPage title="nav.login" owner="L2" fullScreen />
+  return <LoginForm />
 }

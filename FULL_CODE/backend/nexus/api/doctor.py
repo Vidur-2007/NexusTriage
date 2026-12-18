@@ -52,7 +52,9 @@ class DoctorTodayResponse(BaseModel):
 
 class NoteRequest(BaseModel):
     text: str = Field(min_length=1, description="free text; stored, never written to the audit log")
-    role: Literal["nurse", "doctor"] = "doctor"
+    role: Literal["nurse", "doctor"] | None = Field(
+        default=None, description="default doctor; from the session when signed in"
+    )
 
 
 def _http(exc: QueueError) -> HTTPException:
@@ -107,7 +109,7 @@ async def today(room: str, request: Request) -> DoctorTodayResponse:
     responses={404: {"description": "not in the queue"}, 422: {"description": "empty or too long"}},
 )
 async def note(visit_id: str, req: NoteRequest, request: Request) -> ConsultNote:
-    actor = deps.actor(request, req.role)
+    actor = deps.actor(request, req.role, default="doctor")
     try:
         saved = await run_in_threadpool(
             save_note, deps.database(request), visit_id, req.text, actor, get_settings()

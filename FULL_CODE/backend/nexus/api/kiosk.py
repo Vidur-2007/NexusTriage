@@ -16,7 +16,7 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from nexus.api import deps
 from nexus.config import get_settings
@@ -36,7 +36,9 @@ router = APIRouter(tags=["kiosk"])
 
 
 class ConsumeRequest(BaseModel):
-    role: Literal["nurse", "doctor"] = "nurse"
+    role: Literal["nurse", "doctor"] | None = Field(
+        default=None, description="default nurse; from the session when signed in"
+    )
 
 
 def _http(exc: QueueError) -> HTTPException:
@@ -92,10 +94,14 @@ async def drafts(
     responses={404: {"description": "no such draft"}, 409: {"description": "already used"}},
 )
 async def consume(draft_id: int, request: Request, body: ConsumeRequest | None = None) -> KioskDraft:
-    role = body.role if body else "nurse"
+    role = body.role if body else None
     try:
         return await run_in_threadpool(
-            consume_draft, deps.database(request), draft_id, get_settings(), deps.actor(request, role)
+            consume_draft,
+            deps.database(request),
+            draft_id,
+            get_settings(),
+            deps.actor(request, role, default="nurse"),
         )
     except QueueError as exc:
         raise _http(exc) from exc

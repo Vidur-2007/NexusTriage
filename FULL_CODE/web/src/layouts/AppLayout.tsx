@@ -3,12 +3,14 @@ import { motion } from 'motion/react'
 import { NavLink } from 'react-router'
 import { useHealth, useMetrics } from '@/api/hooks'
 import { USE_MOCKS } from '@/api/client'
+import { useAuthMe } from '@/api/features/l2-auth'
 import { Disclaimer } from '@/components/Disclaimer'
 import { OfflineBanner } from '@/components/OfflineBanner'
 import { OverlaySlots } from '@/components/slots/OverlaySlots'
 import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { useMotionLevel } from '@/lib/useMotionLevel'
+import { SessionBadge } from '@/pages/login/SessionBadge'
 import { useUi, type Lang } from '@/store/ui'
 import { AnimatedOutlet } from './AnimatedOutlet'
 import { NAV, NAV_GROUPS } from './nav'
@@ -37,6 +39,7 @@ function RoleSwitch() {
 function TopBar() {
   const { theme, setTheme, lang, setLang, setPaletteOpen } = useUi()
   const t = useT()
+  const signIn = useAuthMe().data?.enabled // L2 F18: name and role instead of the role switch
   return (
     <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-3 border-b hairline bg-bg/80 px-4 backdrop-blur-md">
       <NavLink to="/" className="font-display text-lg font-semibold tracking-tight lg:hidden">
@@ -67,7 +70,7 @@ function TopBar() {
           <option value="hi">हिं</option>
           <option value="te">తె</option>
         </select>
-        <RoleSwitch />
+        {signIn ? <SessionBadge /> : <RoleSwitch />}
         <button
           aria-label={t('theme.toggle')}
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}

@@ -7,7 +7,7 @@ import time
 from datetime import datetime, timedelta
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from starlette.requests import HTTPConnection
 
 from nexus.config import get_settings
@@ -92,5 +92,18 @@ def actor_for_app(app: FastAPI, role: str) -> Actor:
     return Actor(role=role, config_hash=get_settings().config_hash, manifest_version=manifest)
 
 
-def actor(conn: HTTPConnection, role: str) -> Actor:
-    return actor_for_app(conn.app, role)
+HUMAN_ROLES = frozenset({"nurse", "doctor", "admin"})
+
+
+def actor(conn: HTTPConnection, role: str | None, default: str = "nurse") -> Actor:
+    """The audit actor. Sign-in off: the role as sent (``default`` when None). Sign-in on (L2 F18): a human
+    role comes from the session, and a request role that disagrees is refused with 403; server roles
+    (system, kiosk, replay) pass through."""
+    session = getattr(conn.state, "auth_session", None)
+    if session is None:
+        return actor_for_app(conn.app, role or default)
+    if role is not None and role not in HUMAN_ROLES:
+        return actor_for_app(conn.app, role)
+    if role is not None and role != session.role:
+        raise HTTPException(status_code=403, detail=f"signed in as {session.role}; the request says {role}")
+    return actor_for_app(conn.app, str(session.role))

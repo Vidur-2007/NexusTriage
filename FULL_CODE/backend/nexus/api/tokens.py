@@ -47,11 +47,15 @@ router = APIRouter(tags=["tokens"])
 
 class CallNextRequest(BaseModel):
     room: str = Field(examples=["Room 1"], description="one of tokens.yaml rooms (simulated names)")
-    role: Literal["nurse", "doctor"] = "nurse"
+    role: Literal["nurse", "doctor"] | None = Field(
+        default=None, description="default nurse; from the session when signed in"
+    )
 
 
 class SeenRequest(BaseModel):
-    role: Literal["nurse", "doctor"] = "doctor"
+    role: Literal["nurse", "doctor"] | None = Field(
+        default=None, description="default doctor; from the session when signed in"
+    )
 
 
 class CallNextResponse(BaseModel):
@@ -125,7 +129,7 @@ def _error(exc: QueueError) -> HTTPException:
     responses={404: {"description": "nobody is waiting"}, 422: {"description": "unknown room"}},
 )
 async def call_next_endpoint(req: CallNextRequest, request: Request) -> CallNextResponse:
-    cfg, now, actor = get_settings(), deps.now(request), deps.actor(request, req.role)
+    cfg, now, actor = get_settings(), deps.now(request), deps.actor(request, req.role, default="nurse")
     try:
         row, info = await run_in_threadpool(call_next, deps.database(request), req.room, actor, cfg, now)
     except QueueError as exc:
@@ -147,7 +151,7 @@ async def call_next_endpoint(req: CallNextRequest, request: Request) -> CallNext
     responses={404: {"description": "not in the queue"}},
 )
 async def seen(visit_id: str, req: SeenRequest, request: Request) -> QueueItem:
-    cfg, actor = get_settings(), deps.actor(request, req.role)
+    cfg, actor = get_settings(), deps.actor(request, req.role, default="doctor")
     try:
         row = await run_in_threadpool(mark_seen, deps.database(request), visit_id, actor, cfg)
     except QueueError as exc:
