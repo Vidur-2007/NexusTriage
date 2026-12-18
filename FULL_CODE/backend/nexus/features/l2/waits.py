@@ -30,6 +30,7 @@ from pydantic import BaseModel, Field
 
 from nexus.config import Settings
 from nexus.db.queue import QueueItem
+from nexus.features.l2._config import feature_config
 
 ASSUMES = "Assumes no new emergencies arrive; Level 3–5 waits grow if they do."
 
@@ -71,9 +72,7 @@ class WaitEstimate(BaseModel):
 
 def wait_config(cfg: Settings) -> WaitConfig:
     """``config/features/waits.yaml`` (``cfg.features["waits"]`` once the scaffold loads it)."""
-    features: dict[str, Any] = getattr(cfg, "features", None) or {}
-    raw = features.get("waits") or cfg.extra.get("features/waits.yaml") or {}
-    return WaitConfig.model_validate({**_DEFAULTS, **raw})
+    return WaitConfig.model_validate(feature_config(cfg, "waits", _DEFAULTS))
 
 
 def consult_distribution(cfg: Settings) -> npt.NDArray[np.float64]:
