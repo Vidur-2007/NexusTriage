@@ -1,11 +1,12 @@
 import { BellRing, History, Square, Wifi, WifiOff } from 'lucide-react'
-import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { ApiError, request } from '@/api/client'
 import { useCallNext, useTokens } from '@/api/features/l2-tokens'
 import { fmtMinutes, liveVars, useL2Live, useReassess, useWaitAccuracy, useWaits, type BacktestSummary } from '@/api/features/l2-waits'
-import { useQueue, useReplayStatus, useStartReplay } from '@/api/hooks'
+import { keys, useQueue, useReplayStatus, useStartReplay } from '@/api/hooks'
 import type { ReplayStatus } from '@/api/types'
 import { useQueueStream } from '@/api/ws'
 import { SimulatedTag } from '@/components/SimulatedTag'
@@ -17,6 +18,9 @@ import { QueueLanes } from './queue/QueueLanes'
 import { SimPanel } from './queue/SimPanel'
 
 const SPEEDS = [30, 60, 120] as const
+/** While a replay runs the queue clock moves `speed` times faster; WebSocket events only carry the
+ *  item that changed, so re-read the whole queue to keep every row's wait and overdue flag current. */
+const REFRESH_MS = 3000
 const FIRST_DAY = '2026-08-01'
 const LAST_DAY = '2026-08-29'
 
@@ -65,6 +69,14 @@ export function Component() {
       },
     )
   const setFilter = (recheck: boolean) => setParams(recheck ? { filter: 'recheck' } : {}, { replace: true })
+
+  const qc = useQueryClient()
+  useEffect(() => {
+    void qc.invalidateQueries({ queryKey: keys.queue }) // on start, and once more when the replay ends
+    if (!running) return
+    const id = setInterval(() => void qc.invalidateQueries({ queryKey: keys.queue }), REFRESH_MS)
+    return () => clearInterval(id)
+  }, [running, qc])
 
   const startReplay = () =>
     start.mutate(
