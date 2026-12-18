@@ -14,6 +14,7 @@ import type { IntakeInput } from './schema'
 import { BOXES, confidenceOf, initialHandwriting, scanToForm, type Box, type Confidence, type Handwriting } from './scanDraft'
 
 const FIELD_LABELS: [string, MessageKey][] = [
+  ['weight_kg', 'scan.weight'],
   ['age_years', 'form.age'],
   ['age_months', 'form.ageMonths'],
   ['sex', 'form.sex'],
@@ -54,8 +55,9 @@ export function ScanReview({ scan, onFill, onRetake }: Props) {
 
   const draft = scan.draft as unknown as Record<string, string>
   const rows = [
-    ...FIELD_LABELS.map(([key, label]) => ({ key, label: t(label) })),
+    // Staff vitals first (measured before the patient fills the rest), then weight and the patient's fields.
     ...VITALS.map((v) => ({ key: v, label: `${VITAL_LABELS[v].label} (${VITAL_LABELS[v].unit})` })),
+    ...FIELD_LABELS.map(([key, label]) => ({ key, label: t(label) })),
   ]
     .map((r) => ({ ...r, guess: scan.fields[r.key], value: scan.fields[r.key]?.value ?? draft[r.key] ?? '' }))
     .filter((r) => r.guess || r.value)
@@ -81,12 +83,12 @@ export function ScanReview({ scan, onFill, onRetake }: Props) {
                   <dd className="min-w-0 flex-1">
                     <span className="break-words">{r.value ? (SHOWN[r.value] ?? r.value) : '—'}</span>
                     {r.guess?.note && r.guess.note !== 'not marked' && <span className="block text-xs text-muted">{r.guess.note}</span>}
+                    {r.key === 'weight_kg' && r.value && <span className="block text-xs text-muted">{t('scan.weightNote')}</span>}
                   </dd>
                   <Pill level={confidenceOf(r.guess)} />
                 </div>
               ))}
             </dl>
-            {VITALS.some((v) => draft[v]) && <p className="mt-1 text-xs text-muted">{t('scan.vitalsNote')}</p>}
           </section>
 
           {ticked.length > 0 && (

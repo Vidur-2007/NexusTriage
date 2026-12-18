@@ -1,7 +1,8 @@
 """What the paper-form reader returns (mirrored in ``web/src/api/types.ts``).
 
-A ``FormScan`` is a draft for the nurse, never a triage: every field carries how sure the reader is, vitals
-are always empty (the nurse measures them) and nothing is invented when a mark can't be read.
+A ``FormScan`` is a draft for the nurse, never a triage: every field carries how sure the reader is, and
+nothing is invented when a mark can't be read. Vitals come from the staff section of the form (measured
+first); blank there means not measured.
 """
 
 from __future__ import annotations
@@ -21,7 +22,8 @@ class FieldGuess(BaseModel):
 
 
 class IntakeDraft(BaseModel):
-    """The console intake form's fields as strings; vitals stay empty."""
+    """The console intake form's fields as strings ("" = not read). ``weight_kg`` is shown to the nurse
+    but is not part of the triage record (``IntakeRecord`` has no weight)."""
 
     age_years: str = ""
     age_months: str = ""
@@ -36,13 +38,13 @@ class IntakeDraft(BaseModel):
     pulse_bpm: str = ""
     temp_c: str = ""
     spo2_pct: str = ""
+    weight_kg: str = ""
 
 
 class FormScan(BaseModel):
     template_found: bool
-    fields: dict[str, FieldGuess] = Field(
-        default_factory=dict
-    )  # age_years, age_months, sex, pregnant, arrival_mode, days
+    # every digit group (vitals, weight, age, months, days) and choice group; "describe"/"medicines" from Gemini
+    fields: dict[str, FieldGuess] = Field(default_factory=dict)
     ticked: dict[str, list[str]] = Field(default_factory=dict)  # tick group -> item keys, in form order
     draft: IntakeDraft = Field(default_factory=IntakeDraft)
     crops: dict[str, str] = Field(default_factory=dict)  # handwriting box -> PNG data URL

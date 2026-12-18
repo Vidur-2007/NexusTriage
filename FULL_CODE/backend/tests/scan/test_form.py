@@ -41,16 +41,16 @@ def _overlap(a: Element, b: Element, pad: float = 0.0) -> bool:
 def test_html_has_every_mark(html: str, cfg: dict[str, Any]) -> None:
     keys = re.findall(r'data-key="([^"]+)"', html)
     markers = [k for k in keys if k.startswith("marker.")]
-    digit_bubbles = [k for k in keys if re.fullmatch(r"(age_years|age_months|days)\.\d\.\d", k)]
+    digit_bubbles = [k for k in keys if k.split(".")[0] in cfg["digits"] and re.fullmatch(r"\w+\.\d\.\d", k)]
     choice_bubbles = [k for k in keys if k.split(".")[0] in cfg["choices"] and k.count(".") == 1]
     ticks = [k for k in keys if k.split(".")[0] in cfg["ticks"] and k.count(".") == 1]
     assert len(markers) == 4
-    assert len(digit_bubbles) == 3 * 10 + 2 * 10 + 2 * 10
+    assert len(digit_bubbles) == 10 * (6 * 3 + 3 + 2 + 2)  # 6 staff vitals/weight + age, months, days
     assert len(choice_bubbles) == 9
     assert len(ticks) == 20 + 8 + 5
     assert "label.box.describe" in keys
     assert "label.box.medicines" in keys
-    assert html.count("<circle") == 79
+    assert html.count("<circle") == 250 + 9
     assert len(re.findall(r'<rect data-key="(problems|conditions|medicines)\.', html)) == 33
 
 
@@ -93,6 +93,24 @@ def test_keys_are_unique_and_marks_carry_values(layout: FormLayout) -> None:
     assert layout.get("age_years.1.7").value == "7"
     assert layout.get("sex.F").group == "sex"
     assert layout.get("problems.chest_pain").kind == "checkbox"
+
+
+def test_vitals_come_first_with_a_decimal_point_for_temperature(
+    layout: FormLayout, cfg: dict[str, Any]
+) -> None:
+    assert list(cfg["digits"])[:6] == [
+        "bp_systolic",
+        "bp_diastolic",
+        "pulse_bpm",
+        "temp_c",
+        "spo2_pct",
+        "weight_kg",
+    ]
+    assert layout.get("label.section.bp_systolic").text.startswith("STAFF")
+    dot = layout.get("label.temp_c.dot")
+    assert layout.get("temp_c.1.box").box[2] < dot.cx < layout.get("temp_c.2.box").box[0]
+    # Vitals sit above everything the patient fills except their own numbers.
+    assert layout.get("spo2_pct.0.9").cy < layout.get("sex.M").cy < layout.get("problems.chest_pain").cy
 
 
 def test_user_text_is_escaped() -> None:

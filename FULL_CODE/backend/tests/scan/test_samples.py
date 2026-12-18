@@ -18,25 +18,32 @@ SAMPLES = Path(__file__).parent / "samples"
 
 EXPECTED: dict[str, dict[str, Any]] = {
     "A": {
-        "fields": {"age_years": "58", "age_months": None, "days": "2", "sex": "M", "pregnant": None,
+        "fields": {"bp_systolic": "150", "bp_diastolic": "92", "pulse_bpm": "104", "temp_c": "37.0",
+                   "spo2_pct": "95", "weight_kg": "68",
+                   "age_years": "58", "age_months": None, "days": "2", "sex": "M", "pregnant": None,
                    "arrival_mode": "brought by family"},
         "ticked": {"problems": ["chest_pain", "breathing"], "conditions": ["diabetes"], "medicines": ["sugar_tab"]},
         "complaint": "chest pain, struggling to breathe for 2 days",
         "warnings": ["Handwriting in describe, medicines not read: check the boxes in the photo"],
     },
     "B": {
-        "fields": {"age_years": "24", "age_months": None, "days": "1", "sex": "F", "pregnant": "Y",
+        "fields": {"bp_systolic": None, "bp_diastolic": None, "pulse_bpm": None, "temp_c": None,
+                   "spo2_pct": None, "weight_kg": None,
+                   "age_years": "24", "age_months": None, "days": "1", "sex": "F", "pregnant": "Y",
                    "arrival_mode": "walk-in"},
         "ticked": {"problems": ["fainting", "preg_bleed"]},
         "complaint": "fainting, bleeding in pregnancy for 1 day",
-        "warnings": [],
+        "warnings": ["No vitals on the form: measure them before triage"],
     },
     "C": {
-        "fields": {"age_years": "1", "age_months": "8", "days": "1", "sex": "M", "pregnant": None,
+        "fields": {"bp_systolic": None, "bp_diastolic": None, "pulse_bpm": "132", "temp_c": "38.9",
+                   "spo2_pct": "97", "weight_kg": "11",
+                   "age_years": "1", "age_months": "8", "days": "1", "sex": "M", "pregnant": None,
                    "arrival_mode": "ambulance-referred"},
         "ticked": {"problems": ["fever", "fits"], "conditions": ["epilepsy"]},
         "complaint": "fever, fits for 1 day",
-        "warnings": ["Handwriting in describe not read: check the boxes in the photo"],
+        "warnings": ["Not on the form: BP systolic, BP diastolic: measure",
+                     "Handwriting in describe not read: check the boxes in the photo"],
     },
 }  # fmt: skip
 

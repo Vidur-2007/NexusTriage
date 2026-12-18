@@ -130,25 +130,39 @@ def _header(cfg: dict[str, Any]) -> list[Element]:
 
 
 def _digits(cfg: dict[str, Any]) -> list[Element]:
+    """The number band: per group a label, write-in boxes and a 0-9 bubble column per digit.
+
+    A group may open a section (a header over it, e.g. the staff vitals) and may have ``decimals``: the
+    last digits sit after a printed decimal point, with a little extra space for it.
+    """
     lay, r = cfg["digit_layout"], float(cfg["read"]["bubble_radius_mm"])
+    step, box_h = float(lay["column_step_mm"]), float(lay["box_h_mm"])
+    dec_gap = float(lay.get("decimal_gap_mm", 1.8))
     els: list[Element] = []
     groups = list(cfg["digits"].items())
+    last_bubble_y = float(lay["first_row_y_mm"]) + 9 * float(lay["row_step_mm"])
     for gi, (name, g) in enumerate(groups):
-        x0, step, n = float(g["x_mm"]), float(lay["column_step_mm"]), int(g["columns"])
-        # The label may run past its own columns but must stop 1.5 mm before the next group (or the choices).
-        right = (
-            float(groups[gi + 1][1]["x_mm"]) - r
-            if gi + 1 < len(groups)
-            else float(cfg["choice_layout"]["x_mm"]) - r
-        )
+        x0, n, decimals = float(g["x_mm"]), int(g["columns"]), int(g.get("decimals", 0))
+        # Labels may run past their own columns but stop 1.5 mm before the next group (or the band's end).
+        right = float(groups[gi + 1][1]["x_mm"]) - r if gi + 1 < len(groups) else float(lay["right_mm"])
+        if "section" in g:
+            sec = g["section"]
+            text = " · ".join(sec[k] for k in ("en", "te", "hi") if sec.get(k))
+            els.append(
+                _text(f"label.section.{name}", text, x0 - r, float(lay["section_y_mm"]), LABEL_FS * 0.9, "")
+            )
         fs = LABEL_FS * 0.85
         fs = min(fs, (right - 1.5 - (x0 - r)) / (text_width_mm(g["label"]["en"], fs) / fs))
         els.append(_text(f"label.{name}.en", g["label"]["en"], x0 - r, float(lay["label_y_mm"]), fs))
-        last_bubble_y = float(lay["first_row_y_mm"]) + 9 * float(lay["row_step_mm"])
         els += _alt_lines(f"label.{name}", g["label"], x0 - r, last_bubble_y + r + 0.6, ALT_FS)
         for i in range(n):
-            cx = x0 + i * step
-            box_h = float(lay["box_h_mm"])
+            cx = x0 + i * step + (dec_gap if i >= n - decimals else 0.0)
+            if decimals and i == n - decimals:
+                # The decimal point, centred in the gap between the boxes, on the boxes' baseline.
+                gap_mid = cx - step / 2 + 0.5 - dec_gap / 2
+                dot_fs = 3.0
+                dot = _text(f"label.{name}.dot", ".", 0, float(lay["box_y_mm"]) + box_h, dot_fs)
+                els.append(dot.model_copy(update={"cx": gap_mid}))
             els.append(
                 Element(
                     key=f"{name}.{i}.box",
@@ -167,28 +181,26 @@ def _digits(cfg: dict[str, Any]) -> list[Element]:
 
 
 def _choices(cfg: dict[str, Any]) -> list[Element]:
+    """Pick-one groups side by side; each: English label, te · hi line, then the options stacked."""
     lay, r = cfg["choice_layout"], float(cfg["read"]["bubble_radius_mm"])
     els: list[Element] = []
     for name, g in cfg["choices"].items():
-        y, x0 = float(g["y_mm"]), float(lay["x_mm"])
-        els.append(
-            _text(
-                f"label.{name}.en",
-                f"{g['label']['en']} · {g['label']['te']} · {g['label']['hi']}",
-                x0 - r,
-                y - 7 + 0.8 * LABEL_FS,
-                LABEL_FS,
-                "",
-            )
-        )
+        x0, lab = float(g["x_mm"]), g["label"]
+        label_y = float(lay["label_y_mm"])
+        els.append(_text(f"label.{name}.en", lab["en"], x0 - r, label_y, LABEL_FS))
+        alt = " · ".join(lab[k] for k in ("te", "hi") if lab.get(k))
+        if alt:
+            els.append(_text(f"label.{name}.alt", alt, x0 - r, label_y + LINE_GAP + 0.2, ALT_FS, ""))
         for k, opt in enumerate(g["options"]):
-            cx = x0 + k * float(lay["option_step_mm"])
+            cy = float(lay["first_y_mm"]) + k * float(lay["option_step_mm"])
             els.append(
-                _square(f"{name}.{opt['value']}", "bubble", cx, y, 2 * r, group=name, value=str(opt["value"]))
+                _square(
+                    f"{name}.{opt['value']}", "bubble", x0, cy, 2 * r, group=name, value=str(opt["value"])
+                )
             )
-            tx, base = cx + r + 1.2, y + 0.35 * OPTION_FS
+            tx, base = x0 + r + 1.2, cy + 0.35 * OPTION_FS - 1.2
             els.append(_text(f"opt.{name}.{opt['value']}.en", opt["en"], tx, base, OPTION_FS))
-            els += _alt_lines(f"opt.{name}.{opt['value']}", opt, tx, base)
+            els += _alt_lines(f"opt.{name}.{opt['value']}", opt, tx, base, ALT_FS * 0.9)
     return els
 
 

@@ -445,7 +445,7 @@ export interface FieldGuess {
   note: string
 }
 
-/** Strings for the console's intake form; "" when not read. Never submitted without the nurse. */
+/** Strings for the console's intake form; "" when not read (vitals from the form's staff section). Never submitted without the nurse. */
 export interface IntakeDraft {
   age_years: string
   age_months: string
@@ -460,6 +460,8 @@ export interface IntakeDraft {
   pulse_bpm: string
   temp_c: string
   spo2_pct: string
+  /** Read from the staff section and shown to the nurse; the triage record has no weight field. */
+  weight_kg: string
 }
 
 export interface FormScan {

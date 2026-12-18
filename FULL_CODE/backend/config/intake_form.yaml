@@ -29,51 +29,62 @@ read:
 text:
   title: {en: "Patient intake form", te: "రోగి నమోదు ఫారం", hi: "रोगी पंजीकरण फ़ॉर्म"}
   instructions:
-    en: "Fill the circle fully with a dark pen. Tick the boxes that apply. Write the numbers in the boxes too."
+    en: "Staff fill the vitals first. Fill each circle fully with a dark pen; tick the boxes that apply; write the numbers in the boxes too."
     te: "నల్ల పెన్నుతో వృత్తాన్ని పూర్తిగా నింపండి. వర్తించే పెట్టెల్లో టిక్ చేయండి."
     hi: "गहरे पेन से गोला पूरा भरें। जो लागू हो उस खाने में सही का निशान लगाएँ।"
   staff_note: "Staff: photograph the whole page with all four black corners visible, then use Scan paper form in the console."
   describe: {en: "Describe the problem in your own words", te: "మీ మాటల్లో సమస్యను వివరించండి", hi: "अपनी समस्या अपने शब्दों में लिखें"}
   medicines_other: {en: "Other medicines (names)", te: "ఇతర మందులు (పేర్లు)", hi: "अन्य दवाइयाँ (नाम)"}
 
-# Number columns: one column of bubbles 0-9 per digit, with a write-in box above each column.
+# Number columns: one column of bubbles 0-9 per digit, with a write-in box above each column. One band
+# across the top: staff fill the vitals first (measured before the patient fills the rest), then the
+# patient's numbers. decimals: digits after a printed decimal point (37.5 C = 3 7 . 5). range: outside it
+# the reader warns ("check"), it never corrects. Groups named like the intake fields fill those fields;
+# weight_kg is read and shown for the nurse but triage (IntakeRecord) has no weight field.
 digits:
-  age_years:   {x_mm: 20, columns: 3, label: {en: "Age (years)", te: "వయస్సు (సంవత్సరాలు)", hi: "उम्र (वर्ष)"}}
-  age_months:  {x_mm: 50, columns: 2, label: {en: "Months (child under 2)", te: "నెలలు (2 ఏళ్ల లోపు)", hi: "महीने (2 साल से कम)"}}
-  days:        {x_mm: 75, columns: 2, label: {en: "Days since it started", te: "ఎన్ని రోజులుగా", hi: "कितने दिन से"}}
-digit_layout: {label_y_mm: 24, box_y_mm: 27, box_h_mm: 6, first_row_y_mm: 39, row_step_mm: 5.6, column_step_mm: 7}
+  bp_systolic:  {x_mm: 18.2,  columns: 3, range: [20, 260],  section: {en: "STAFF fills first: vitals"}, label: {en: "BP systolic"}}
+  bp_diastolic: {x_mm: 39.4,  columns: 3, range: [20, 260],  label: {en: "BP diastolic"}}
+  pulse_bpm:    {x_mm: 60.5,  columns: 3, range: [25, 250],  label: {en: "Pulse /min"}}
+  temp_c:       {x_mm: 81.7,  columns: 3, decimals: 1, range: [30, 45], label: {en: "Temp °C"}}
+  spo2_pct:     {x_mm: 104.7, columns: 3, range: [50, 100],  label: {en: "SpO2 %"}}
+  weight_kg:    {x_mm: 125.9, columns: 3, range: [1, 250],   label: {en: "Weight kg"}}
+  age_years:    {x_mm: 151.5, columns: 3, range: [0, 120],   section: {en: "Patient", te: "రోగి", hi: "मरीज़"}, label: {en: "Age (years)", te: "వయస్సు", hi: "उम्र"}}
+  age_months:   {x_mm: 172.6, columns: 2, range: [0, 23],    label: {en: "Months <2y", te: "నెలలు", hi: "महीने"}}
+  days:         {x_mm: 187.2, columns: 2, label: {en: "Days ill", te: "ఎన్ని రోజులు", hi: "कितने दिन"}}
+digit_layout: {section_y_mm: 24.8, label_y_mm: 28.0, box_y_mm: 29.2, box_h_mm: 6, first_row_y_mm: 39.4, row_step_mm: 5.4, column_step_mm: 6.6, decimal_gap_mm: 1.8, right_mm: 196.5}
+digit_vitals: [bp_systolic, bp_diastolic, pulse_bpm, temp_c, spo2_pct]   # "no vitals on the form" warning when all are blank
 
-# Pick-one groups: one row of bubbles each. value is what the intake form receives.
+# Pick-one groups, side by side under the number band; options stacked. value is what the intake form receives.
 choices:
   sex:
-    y_mm: 30
+    x_mm: 18
     label: {en: "Sex", te: "లింగం", hi: "लिंग"}
     options:
       - {value: M, en: Male, te: పురుషుడు, hi: पुरुष}
       - {value: F, en: Female, te: స్త్రీ, hi: महिला}
       - {value: Other, en: Other, te: ఇతర, hi: अन्य}
   pregnant:
-    y_mm: 50
+    x_mm: 78
     label: {en: "Pregnant? (women 15-49)", te: "గర్భవతా?", hi: "गर्भवती हैं?"}
     options:
       - {value: "Y", en: "Yes", te: అవును, hi: हाँ}
       - {value: "N", en: "No", te: కాదు, hi: नहीं}
       - {value: unknown, en: Not sure, te: తెలియదు, hi: पता नहीं}
   arrival_mode:
-    y_mm: 70
+    x_mm: 138
     label: {en: "How did you come?", te: "ఎలా వచ్చారు?", hi: "कैसे आए?"}
     options:
       - {value: walk-in, en: Walked in, te: నడిచి వచ్చాను, hi: खुद आए}
       - {value: brought by family, en: Family brought me, te: కుటుంబం తెచ్చింది, hi: परिवार लाया}
       - {value: ambulance-referred, en: Ambulance / referred, te: అంబులెన్స్, hi: एम्बुलेंस}
-choice_layout: {x_mm: 104, option_step_mm: 31}
+choice_layout: {label_y_mm: 101.0, first_y_mm: 108.0, option_step_mm: 8.5}
 
 # Tick-boxes. target says which intake field the phrase goes into; phrase is what the pipeline reads.
 # Phrases are worded so the existing lexicon (config/lexicon, config/text) matches them; checked in Phase 0.
 ticks:
   problems:
     label: {en: "What is the problem? Tick all that apply", te: "సమస్య ఏమిటి? వర్తించేవన్నీ టిక్ చేయండి", hi: "क्या तकलीफ़ है? सब पर निशान लगाएँ"}
-    y_mm: 106
+    y_mm: 135
     columns: 4
     row_step_mm: 9.5
     items:
@@ -99,7 +110,7 @@ ticks:
       - {key: preg_bleed,    target: complaint, phrase: bleeding in pregnancy,   en: Bleeding in pregnancy, te: గర్భంలో రక్తస్రావం, hi: गर्भ में खून आना}
   conditions:
     label: {en: "Do you have any of these?", te: "మీకు ఇవేమైనా ఉన్నాయా?", hi: "क्या आपको इनमें से कुछ है?"}
-    y_mm: 197
+    y_mm: 210
     columns: 4
     row_step_mm: 9.5
     items:
@@ -113,7 +124,7 @@ ticks:
       - {key: delivered, target: complaint,  phrase: after delivery,         en: Delivered baby in last 6 weeks, te: ఇటీవల ప్రసవం, hi: हाल में प्रसव}
   medicines:
     label: {en: "Medicines you take", te: "మీరు వాడే మందులు", hi: "आप कौन सी दवा लेते हैं"}
-    y_mm: 225
+    y_mm: 235
     columns: 5
     row_step_mm: 9.5
     items:
@@ -126,8 +137,8 @@ tick_layout: {x_mm: 18, column_span_mm: 180}
 
 # Handwriting boxes: cropped from the photo for the nurse to read (and sent to Gemini when it is on).
 boxes:
-  describe:    {rect_mm: [16, 167, 194, 190], target: complaint}
-  medicines:   {rect_mm: [16, 248, 194, 276], target: medications}
+  describe:    {rect_mm: [16, 191, 194, 206], target: complaint}
+  medicines:   {rect_mm: [16, 253, 194, 276], target: medications}
 
 # Gemini fallback for a photo of ANY paper form (no markers found). Needs LLM_ENABLED and GEMINI_API_KEY.
 vision:

@@ -25,8 +25,10 @@ from tests.scan.synth import Fill, draw_form, photograph
 
 log = logging.getLogger(__name__)
 
+VITALS = {"bp_systolic": "150", "bp_diastolic": "92", "pulse_bpm": "104", "temp_c": "370", "spo2_pct": "95",
+          "weight_kg": "68"}  # fmt: skip
 CHEST = Fill(
-    digits={"age_years": "58", "days": "2"},
+    digits={**VITALS, "age_years": "58", "days": "2"},
     choices={"sex": "M", "arrival_mode": "walk-in"},
     ticks=["problems.chest_pain", "problems.breathing", "conditions.diabetes", "medicines.sugar_tab"],
 )
@@ -45,6 +47,12 @@ def chest_page(cfg: dict[str, Any]) -> Image.Image:
 def _assert_chest(scan: FormScan) -> None:
     assert scan.template_found
     assert {k: v.value for k, v in scan.fields.items()} == {
+        "bp_systolic": "150",
+        "bp_diastolic": "92",
+        "pulse_bpm": "104",
+        "temp_c": "37.0",
+        "spo2_pct": "95",
+        "weight_kg": "68",
         "age_years": "58",
         "age_months": None,
         "days": "2",
@@ -62,7 +70,14 @@ def _assert_chest(scan: FormScan) -> None:
     assert d.known_conditions == "diabetes"
     assert d.current_medications == "sugar ki goli"
     assert (d.age_years, d.age_months, d.sex, d.pregnant, d.arrival_mode) == ("58", "", "M", "", "walk-in")
-    assert (d.bp_systolic, d.pulse_bpm, d.temp_c, d.spo2_pct) == ("", "", "", "")  # never invented
+    assert (d.bp_systolic, d.bp_diastolic, d.pulse_bpm, d.temp_c, d.spo2_pct) == (
+        "150",
+        "92",
+        "104",
+        "37.0",
+        "95",
+    )
+    assert d.weight_kg == "68"
     assert scan.warnings == []
     assert scan.fields["age_years"].source == "marks"
     assert scan.fields["age_years"].confidence > 0.9
@@ -102,11 +117,11 @@ def test_draft_triages_to_chest_pain_flag(cfg: dict[str, Any], chest_page: Image
         chief_complaint=d.chief_complaint,
         known_conditions=d.known_conditions,
         current_medications=d.current_medications,
-        bp_systolic=150,
-        bp_diastolic=92,
-        pulse_bpm=104,
-        temp_c=37.0,
-        spo2_pct=95,
+        bp_systolic=float(d.bp_systolic),
+        bp_diastolic=float(d.bp_diastolic),
+        pulse_bpm=float(d.pulse_bpm),
+        temp_c=float(d.temp_c),
+        spo2_pct=float(d.spo2_pct),
     )
     result = triage(rec, explain=False)
     codes = {f.code for f in result.text.flags}
@@ -148,7 +163,10 @@ def test_blank_form(cfg: dict[str, Any]) -> None:
     assert all(g.note == "not marked" for g in scan.fields.values())
     assert scan.ticked == {}
     assert scan.draft.model_dump() == dict.fromkeys(scan.draft.model_dump(), "")
-    assert scan.warnings == ["Nothing ticked under problems: ask the patient what the problem is"]
+    assert scan.warnings == [
+        "No vitals on the form: measure them before triage",
+        "Nothing ticked under problems: ask the patient what the problem is",
+    ]
     assert set(scan.crops) == {"describe", "medicines"}
     assert scan.crops["describe"].startswith("data:image/png;base64,")
     assert scan.page_preview.startswith("data:image/jpeg;base64,")
@@ -163,7 +181,7 @@ def test_no_markers(cfg: dict[str, Any]) -> None:
 
 def test_since_today_after_delivery_and_handwriting(cfg: dict[str, Any]) -> None:
     fill = Fill(
-        digits={"age_years": "24", "days": "0"},
+        digits={**VITALS, "age_years": "24", "days": "0"},
         choices={"sex": "F", "pregnant": "N", "arrival_mode": "brought by family"},
         ticks=["problems.bleeding", "conditions.delivered"],
         writing=["describe"],
@@ -177,7 +195,7 @@ def test_since_today_after_delivery_and_handwriting(cfg: dict[str, Any]) -> None
 
 def test_consistency_warnings(cfg: dict[str, Any]) -> None:
     fill = Fill(
-        digits={"age_years": "35", "age_months": "6"},
+        digits={**VITALS, "age_years": "35", "age_months": "6"},
         choices={"sex": "M", "pregnant": "Y"},
         ticks=["problems.headache"],
     )
@@ -188,6 +206,42 @@ def test_consistency_warnings(cfg: dict[str, Any]) -> None:
         "Months filled for a patient aged 2 or more: check age and months",
         "Pregnancy marked for a male patient: check sex and pregnancy",
     ]
+
+
+def test_vitals_decimals_ranges_and_gaps(cfg: dict[str, Any]) -> None:
+    fill = Fill(
+        digits={
+            "bp_systolic": "88",
+            "pulse_bpm": "132",
+            "temp_c": "389",
+            "spo2_pct": "140",
+            "age_years": "6",
+        },
+        choices={"sex": "F"},
+        ticks=["problems.fever"],
+    )
+    fill.extra_bubbles = []
+    scan = read_form(photograph(draw_form(cfg, fill)), cfg)
+    d = scan.draft
+    assert (d.bp_systolic, d.bp_diastolic, d.pulse_bpm, d.temp_c, d.spo2_pct) == (
+        "88",
+        "",
+        "132",
+        "38.9",
+        "140",
+    )
+    assert scan.warnings == [
+        "Not on the form: BP diastolic: measure",
+        "SpO2 % read as 140: outside 50-100, check",
+    ]
+
+
+def test_temperature_without_its_decimal_digit(cfg: dict[str, Any]) -> None:
+    fill = Fill(digits={**VITALS, "temp_c": "38 "}, choices={"sex": "M"}, ticks=["problems.fever"])
+    scan = read_form(photograph(draw_form(cfg, fill)), cfg)
+    assert scan.fields["temp_c"].value == "38"
+    assert scan.fields["temp_c"].note == "decimal not marked: check"
+    assert scan.fields["temp_c"].confidence < 0.8
 
 
 def test_unreadable_and_oversized(cfg: dict[str, Any]) -> None:

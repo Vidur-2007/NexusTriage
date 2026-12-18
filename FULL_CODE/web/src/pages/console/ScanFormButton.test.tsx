@@ -59,6 +59,10 @@ describe('ScanFormButton', () => {
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByRole('heading', { name: 'Check what was read' })).toBeInTheDocument()
     const row = (key: string) => dialog.querySelector(`[data-field="${key}"]`) as HTMLElement
+    expect(row('spo2_pct')).toHaveTextContent('95')
+    expect(row('weight_kg')).toHaveTextContent('triage does not use weight')
+    // Staff vitals are listed first.
+    expect(dialog.querySelector('[data-field]')).toHaveAttribute('data-field', 'bp_systolic')
     expect(row('age_years')).toHaveTextContent('58')
     expect(row('age_years').querySelector('[data-confidence]')).toBeNull()
     expect(row('arrival_mode')).toHaveTextContent('Family')
@@ -72,7 +76,7 @@ describe('ScanFormButton', () => {
     expect(within(dialog).getByLabelText("Problem in the patient's words")).toHaveFocus()
   })
 
-  it('fills the form for the nurse: highlights the doubtful field, leaves vitals blank, submits nothing', async () => {
+  it('fills the form for the nurse with the staff vitals, highlights the doubtful field, submits nothing', async () => {
     const user = userEvent.setup()
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
     const onSubmit = vi.fn()
@@ -91,9 +95,9 @@ describe('ScanFormButton', () => {
     const arrival = screen.getByRole('radiogroup', { name: 'arrival mode' })
     expect(arrival).toHaveAttribute('data-check')
     expect(within(arrival).getByRole('radio', { name: 'Family' })).toBeChecked()
-    for (const v of ['BP systolic (mmHg)', 'BP diastolic (mmHg)', 'Pulse (bpm)', 'Temperature (°C)', 'SpO2 (%)']) {
-      expect(screen.getByLabelText(v)).toHaveValue('')
-    }
+    const vitals: [string, string][] = [['BP systolic (mmHg)', '150'], ['BP diastolic (mmHg)', '92'], ['Pulse (bpm)', '104'], ['Temperature (°C)', '37.0'], ['SpO2 (%)', '95']]
+    for (const [label, value] of vitals) expect(screen.getByLabelText(label)).toHaveValue(value)
+    expect(screen.queryByLabelText(/weight/i)).toBeNull() // shown in the review only: not part of the triage record
     expect(onSubmit).not.toHaveBeenCalled()
     expect(fetchSpy).not.toHaveBeenCalled()
 
@@ -144,7 +148,25 @@ describe('scanToForm', () => {
     expect(values.age_years).toBe('')
     expect(check).toEqual(expect.arrayContaining(['age_years', 'arrival_mode']))
     expect(check).not.toContain('chief_complaint') // staff typed it
+    expect(values.spo2_pct).toBe('95')
+    expect(check).not.toContain('weight_kg')
+  })
+
+  it('rings a doubtful vital and leaves an unmarked one blank without a ring', () => {
+    const s: FormScan = {
+      ...SCAN_FIXTURE,
+      fields: {
+        ...SCAN_FIXTURE.fields,
+        temp_c: { value: '38', confidence: 0.55, source: 'marks', note: 'decimal not marked: check' },
+        spo2_pct: { value: null, confidence: 0.9, source: 'none', note: 'not marked' },
+      },
+      draft: { ...SCAN_FIXTURE.draft, temp_c: '38', spo2_pct: '' },
+    }
+    const { values, check } = scanToForm(s, { describe: '', medicines: '' })
+    expect(values.temp_c).toBe('38')
     expect(values.spo2_pct).toBe('')
+    expect(check).toContain('temp_c')
+    expect(check).not.toContain('spo2_pct')
   })
 
   it('rings Gemini handwriting left as read', () => {

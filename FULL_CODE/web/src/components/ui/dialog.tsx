@@ -7,11 +7,25 @@ export const Dialog = D.Root
 export const DialogTrigger = D.Trigger
 export const DialogClose = D.Close
 
-export function DialogContent({ title, description, children, className }: { title: string; description?: string; children: ReactNode; className?: string }) {
+export function DialogContent({
+  title,
+  description,
+  children,
+  className,
+  onCloseAutoFocus,
+}: {
+  title: string
+  description?: string
+  children: ReactNode
+  className?: string
+  /** Radix returns focus to the trigger on close; call event.preventDefault() to focus something else. */
+  onCloseAutoFocus?: (event: Event) => void
+}) {
   return (
     <D.Portal>
       <D.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-in" />
       <D.Content
+        onCloseAutoFocus={onCloseAutoFocus}
         className={cn(
           'fixed left-1/2 top-1/2 z-50 w-[min(92vw,28rem)] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border hairline bg-surface p-6 shadow-2xl',
           className,

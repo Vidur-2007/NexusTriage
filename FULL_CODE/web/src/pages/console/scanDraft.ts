@@ -8,7 +8,9 @@ export type Handwriting = Record<Box, string>
 
 export type Confidence = 'ok' | 'check' | 'notRead' | 'blank'
 
-const VITALS: readonly string[] = ['bp_systolic', 'bp_diastolic', 'pulse_bpm', 'temp_c', 'spo2_pct'] satisfies VitalName[]
+export const VITALS: VitalName[] = ['bp_systolic', 'bp_diastolic', 'pulse_bpm', 'temp_c', 'spo2_pct']
+/** Read from the paper form but not part of the intake form / triage record. */
+const NOT_IN_FORM = new Set(['weight_kg'])
 const REQUIRED = ['age_years', 'sex', 'arrival_mode'] as const
 /** Scan field → the intake field it ends up in. */
 const TARGET: Record<string, string> = { days: 'chief_complaint', describe: 'chief_complaint', medicines: 'current_medications' }
@@ -39,7 +41,7 @@ const oneOf = <T extends string>(v: string, options: readonly T[]): T | '' => ((
 
 /**
  * Intake form values from a scan. The handwriting textboxes (possibly edited) replace Gemini's appended
- * text. Vitals always stay blank: the nurse measures them. Nothing is submitted.
+ * text. Vitals come from the form's staff section (blank there stays blank). Nothing is submitted.
  */
 export function scanToForm(scan: FormScan, handwriting: Handwriting): { values: IntakeInput; check: string[] } {
   const d = scan.draft
@@ -55,11 +57,16 @@ export function scanToForm(scan: FormScan, handwriting: Handwriting): { values: 
     chief_complaint: complaint,
     known_conditions: d.known_conditions,
     current_medications: meds,
+    bp_systolic: d.bp_systolic,
+    bp_diastolic: d.bp_diastolic,
+    pulse_bpm: d.pulse_bpm,
+    temp_c: d.temp_c,
+    spo2_pct: d.spo2_pct,
   }
   const check = new Set<string>()
   for (const [key, g] of Object.entries(scan.fields)) {
     const target = TARGET[key] ?? key
-    if (VITALS.includes(target)) continue
+    if (NOT_IN_FORM.has(target)) continue
     // Text the staff typed from the photo is theirs: no ring for it.
     if ((key === 'describe' || key === 'medicines') && handwriting[key] !== initialHandwriting(scan)[key]) continue
     const c = confidenceOf(g)

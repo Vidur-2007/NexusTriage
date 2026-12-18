@@ -1,4 +1,4 @@
-/** Paper form scan fixture (mocks on): chest pain + breathing for 2 days, 58 M, brought by family. */
+/** Paper form scan fixture (mocks on): staff vitals 150/92, 104, 37.0 °C, SpO2 95, 68 kg; chest pain + breathing for 2 days, 58 M, brought by family. */
 import type { FormScan, ScanStatus } from '@/api/types'
 
 const svg = (body: string, w: number, h: number) =>
@@ -26,6 +26,12 @@ export const SCAN_STATUS: ScanStatus = { offline: true, handwriting: false, any_
 export const SCAN_FIXTURE: FormScan = {
   template_found: true,
   fields: {
+    bp_systolic: guess('150', 1),
+    bp_diastolic: guess('92', 1),
+    pulse_bpm: guess('104', 0.97),
+    temp_c: guess('37.0', 1),
+    spo2_pct: guess('95', 1),
+    weight_kg: guess('68', 1),
     age_years: guess('58', 1),
     age_months: guess(null, 0.98, 'not marked'),
     days: guess('2', 0.93),
@@ -43,11 +49,12 @@ export const SCAN_FIXTURE: FormScan = {
     chief_complaint: 'chest pain, struggling to breathe for 2 days',
     known_conditions: 'diabetes',
     current_medications: 'insulin',
-    bp_systolic: '',
-    bp_diastolic: '',
-    pulse_bpm: '',
-    temp_c: '',
-    spo2_pct: '',
+    bp_systolic: '150',
+    bp_diastolic: '92',
+    pulse_bpm: '104',
+    temp_c: '37.0',
+    spo2_pct: '95',
+    weight_kg: '68',
   },
   crops: { describe: CROP, medicines: EMPTY_CROP },
   page_preview: PAGE,

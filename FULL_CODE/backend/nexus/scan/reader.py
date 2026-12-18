@@ -37,7 +37,6 @@ log = logging.getLogger(__name__)
 
 Array = NDArray[np.float64]
 NO_MARKERS = "No corner markers found: photograph the whole printed form, or use the Gemini reader"
-DIGIT_FIELDS = ("age_years", "age_months", "days")
 CHOICE_FIELDS = ("sex", "pregnant", "arrival_mode")
 
 
@@ -277,23 +276,33 @@ def pick_one(scores: dict[str, float], read: dict[str, Any], what: str) -> Field
     return FieldGuess(value=best_key, confidence=round(conf, 3), source="marks")
 
 
-def read_number(columns: list[FieldGuess]) -> FieldGuess:
-    """Digits left to right; leading empty columns dropped. Any doubtful column makes the number None."""
+def read_number(columns: list[FieldGuess], decimals: int = 0) -> FieldGuess:
+    """Digits left to right; leading empty columns dropped; the last ``decimals`` columns follow a printed
+    decimal point. Two marks in any column make the number None; gaps lower the confidence and say so."""
     for col in columns:
         if col.value is None and col.note.startswith("two "):
             return FieldGuess(
                 value=None, confidence=0.0, source="marks", note=col.note.replace("options", "digits")
             )
-    digits = [c for c in columns if c.value is not None]
-    if not digits:
+    marked = [c for c in columns if c.value is not None]
+    if not marked:
         blank_conf = min(c.confidence for c in columns)
         return FieldGuess(value=None, confidence=blank_conf, source="none", note="not marked")
-    first = next(i for i, c in enumerate(columns) if c.value is not None)
-    tail = columns[first:]
-    note, conf = "", min(c.confidence for c in digits)
+    whole, frac = columns[: len(columns) - decimals], columns[len(columns) - decimals :]
+    first = next((i for i, c in enumerate(whole) if c.value is not None), None)
+    if first is None:
+        return FieldGuess(value=None, confidence=0.0, source="marks", note="whole number not marked: check")
+    note, conf = "", min(c.confidence for c in marked)
+    tail = whole[first:]
     if any(c.value is None for c in tail):
-        note, conf = "empty column between or after digits: check", conf * 0.6
+        note, conf = "empty column between digits: check", conf * 0.6
     value = str(int("".join(c.value for c in tail if c.value is not None)))
+    if decimals:
+        frac_digits = "".join(c.value for c in frac if c.value is not None)
+        if len(frac_digits) < decimals:
+            note, conf = note or "decimal not marked: check", conf * 0.6
+        if frac_digits:
+            value = f"{value}.{frac_digits}"
     return FieldGuess(value=value, confidence=round(conf, 3), source="marks", note=note)
 
 
@@ -356,30 +365,34 @@ def build_draft(
         complaint += " since today" if n == 0 else f" for {n} day" if n == 1 else f" for {n} days"
     complaint = ", ".join(p for p in [complaint, *by_target["complaint"]] if p)
 
-    def val(name: str) -> str:
-        return fields.get(name, FieldGuess()).value or ""
-
+    # Marked fields named like the intake fields (age, sex, vitals, weight, ...) go straight in.
+    marked = {n: g.value for n, g in fields.items() if g.value is not None and n in IntakeDraft.model_fields}
     return IntakeDraft(
-        age_years=val("age_years"),
-        age_months=val("age_months"),
-        sex=val("sex"),
-        pregnant=val("pregnant"),
-        arrival_mode=val("arrival_mode"),
+        **marked,
         chief_complaint=complaint,
         known_conditions=", ".join(by_target["conditions"]),
         current_medications=", ".join(by_target["medications"]),
     )
 
 
-def _warnings(fields: dict[str, FieldGuess], ticked: dict[str, list[str]]) -> list[str]:
+def _warnings(fields: dict[str, FieldGuess], ticked: dict[str, list[str]], cfg: dict[str, Any]) -> list[str]:
     out: list[str] = []
+    digits: dict[str, Any] = cfg["digits"]
+    vitals = [v for v in cfg.get("digit_vitals", []) if v in digits]
+    missing = [v for v in vitals if fields[v].value is None and not fields[v].note.startswith("two ")]
+    if vitals and len(missing) == len(vitals):
+        out.append("No vitals on the form: measure them before triage")
+    elif missing:
+        out.append("Not on the form: " + ", ".join(digits[v]["label"]["en"] for v in missing) + ": measure")
+    for name, g in digits.items():
+        value = fields[name].value
+        if value is not None and "range" in g:
+            lo, hi = (float(x) for x in g["range"])
+            if not lo <= float(value) <= hi:
+                out.append(f"{g['label']['en']} read as {value}: outside {lo:g}-{hi:g}, check")
     age = fields["age_years"].value
     months = fields["age_months"].value
     sex, pregnant = fields["sex"].value, fields["pregnant"].value
-    if age is not None and int(age) > 120:
-        out.append(f"Age read as {age}: over 120, check the age bubbles")
-    if months is not None and int(months) > 23:
-        out.append(f"Months read as {months}: only 0-23 is valid, check")
     if months is not None and age is not None and int(age) >= 2:
         out.append("Months filled for a patient aged 2 or more: check age and months")
     if pregnant is not None:
@@ -408,12 +421,13 @@ def _read_marks(
         bubbles.setdefault(e.group, []).append(e)
 
     fields: dict[str, FieldGuess] = {}
-    for name in DIGIT_FIELDS:
+    for name, g in cfg["digits"].items():
         cols: dict[int, dict[str, float]] = {}
         for e in bubbles.get(name, []):
             col = int(e.key.split(".")[1])
             cols.setdefault(col, {})[e.value] = _disc_mean(dark, e.cx, e.cy, r, ppm)
-        fields[name] = read_number([pick_one(cols[c], read, "options") for c in sorted(cols)])
+        guesses = [pick_one(cols[c], read, "options") for c in sorted(cols)]
+        fields[name] = read_number(guesses, int(g.get("decimals", 0)))
     for name in CHOICE_FIELDS:
         scores = {e.value: _disc_mean(dark, e.cx, e.cy, r, ppm) for e in bubbles.get(name, [])}
         fields[name] = pick_one(scores, read, "choices")
@@ -458,7 +472,7 @@ def read_form(image_bytes: bytes, cfg: dict[str, Any]) -> FormScan:
         crops[name] = _data_url(_crop(page, rect, ppm), "PNG", optimize=True)
         if _has_writing(dark, rect, ppm):
             unread_boxes.append(name)
-    warnings += _warnings(fields, ticked)
+    warnings += _warnings(fields, ticked, cfg)
     if unread_boxes:
         warnings.append(f"Handwriting in {', '.join(unread_boxes)} not read: check the boxes in the photo")
 

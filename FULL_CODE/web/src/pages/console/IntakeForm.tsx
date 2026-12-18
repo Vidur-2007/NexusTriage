@@ -152,7 +152,8 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
                   inputMode="decimal"
                   autoComplete="off"
                   placeholder={t('form.notMeasured')}
-                  className={cn(field, 'tabular', hot && 'border-abstain ring-2 ring-abstain/60')}
+                  className={cn(field, 'tabular', (hot || check.has(name)) && ring)}
+                  {...checkAttr(name)}
                   aria-describedby={`${name}-state`}
                   {...register(name)}
                 />

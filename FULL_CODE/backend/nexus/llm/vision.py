@@ -210,7 +210,7 @@ def _shrink_jpeg(image: bytes, max_side: int) -> bytes | None:
     return buf.getvalue()
 
 
-_NUMBER = re.compile(r"^\s*(\d{1,3}(?:\.\d+)?)\s*(%|bpm|/min|mmhg|°c|c|yrs?|years?|months?|m)?\s*$", re.I)
+_NUMBER = re.compile(r"^\s*(\d{1,3}(?:\.\d+)?)\s*(%|bpm|/min|mmhg|°c|c|kg|yrs?|years?|months?|m)?\s*$", re.I)
 _SEX = {"m": "M", "male": "M", "f": "F", "female": "F", "other": "Other"}
 _PREGNANT = {"y": "Y", "yes": "Y", "n": "N", "no": "N", "unknown": "unknown", "not sure": "unknown"}
 
@@ -240,6 +240,7 @@ def _validate(name: str, value: str, cfg: Settings) -> tuple[str | None, str]:
         "pulse_bpm": v.pulse_bpm.plausible,
         "temp_c": v.temp_c.plausible,
         "spo2_pct": v.spo2_pct.plausible,
+        "weight_kg": (0.5, 250),
     }
     lo, hi = bounds[name]
     if not lo <= num <= hi or (name.startswith("age") and num != int(num)):

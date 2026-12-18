@@ -28,6 +28,8 @@ export function ScanFormButton({ onFill }: { onFill: (values: IntakeInput, check
   const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
   const input = useRef<HTMLInputElement>(null)
+  // After "Fill", the console moves focus into the form: don't let the dialog pull it back to its trigger.
+  const filled = useRef(false)
 
   const reset = () => {
     setScan(null)
@@ -75,12 +77,17 @@ export function ScanFormButton({ onFill }: { onFill: (values: IntakeInput, check
         title={scan ? t('scan.review') : t('scan.title')}
         description={scan ? undefined : t('scan.description')}
         className={cn(scan && 'max-h-[92dvh] w-[min(96vw,60rem)] overflow-y-auto')}
+        onCloseAutoFocus={(e) => {
+          if (filled.current) e.preventDefault()
+          filled.current = false
+        }}
       >
         {scan ? (
           <ScanReview
             scan={scan}
             onRetake={reset}
             onFill={(values, check) => {
+              filled.current = true
               setOpen(false)
               reset()
               onFill(values, check)

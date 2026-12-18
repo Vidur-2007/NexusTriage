@@ -5,10 +5,13 @@ Not a test. Needs macOS fonts (Bradley Hand, Devanagari MT) and ``blank.png``: t
     python tests/scan/samples/make_samples.py <dir with blank.png>
 The committed JPEGs were shrunk to 2200 px (the reader's working size), keeping C's EXIF Orientation 6.
 
-- A: 58 M, family, chest pain + breathing, 2 days, diabetes, sugar tablets; blue ballpoint, handwriting
+- A: vitals 150/92, pulse 104, 37.0 C, SpO2 95, 68 kg; 58 M, family, chest pain + breathing, 2 days,
+  diabetes, sugar tablets; blue ballpoint, handwriting
   in both boxes; tilted 6 degrees with perspective on a desk, warm uneven light.
-- B: 24 F, pregnant, walk-in, bleeding in pregnancy + fainting, 1 day; pencil; upside down with a shadow.
-- C: 1 y 8 m M, ambulance, fits + fever + epilepsy ticked with crosses, Hindi handwriting; black pen;
+- B: no vitals filled; 24 F, pregnant, walk-in, bleeding in pregnancy + fainting, 1 day; pencil;
+  upside down with a shadow.
+- C: no BP (child), pulse 132, 38.9 C, SpO2 97, 11 kg; 1 y 8 m M, ambulance, fits + fever + epilepsy
+  ticked with crosses, Hindi handwriting; black pen;
   stored as landscape pixels with EXIF Orientation 6.
 """
 
@@ -206,7 +209,16 @@ PATIENTS = {
         Patient(
             "A",
             ink=(25, 45, 140),
-            digits={"age_years": "58", "days": "2"},
+            digits={
+                "bp_systolic": "150",
+                "bp_diastolic": "92",
+                "pulse_bpm": "104",
+                "temp_c": "370",
+                "spo2_pct": "95",
+                "weight_kg": "68",
+                "age_years": "58",
+                "days": "2",
+            },
             choices={"sex": "M", "arrival_mode": "brought by family"},
             ticks=["problems.chest_pain", "problems.breathing", "conditions.diabetes", "medicines.sugar_tab"],
             describe="pain in chest since morning, sweating,\nleft arm heavy",
@@ -229,7 +241,15 @@ PATIENTS = {
         Patient(
             "C",
             ink=(20, 20, 25),
-            digits={"age_years": "1", "age_months": "8", "days": "1"},
+            digits={
+                "pulse_bpm": "132",
+                "temp_c": "389",
+                "spo2_pct": "97",
+                "weight_kg": "11",
+                "age_years": "1",
+                "age_months": "8",
+                "days": "1",
+            },
             choices={"sex": "M", "arrival_mode": "ambulance-referred"},
             crosses=["problems.fits", "problems.fever", "conditions.epilepsy"],
             describe="बुखार और झटके, सुबह से",

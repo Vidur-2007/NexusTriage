@@ -13,6 +13,7 @@ import { DemoMenu } from './console/DemoMenu'
 import { DemoStrip } from './console/DemoStrip'
 import { MiniBar } from './console/MiniBar'
 import { ScanFormButton } from './console/ScanFormButton'
+import { VITALS } from './console/scanDraft'
 import { IntakeForm, type IntakeFormHandle } from './console/IntakeForm'
 import { ResultCard, type ActionNote } from './console/ResultCard'
 import { toFormValues, type IntakeInput } from './console/schema'
@@ -103,8 +104,13 @@ export function Component() {
     setLevel(null)
     setHighlight([])
     triage.reset()
-    toast.message(t('scan.filled'))
-    requestAnimationFrame(() => formRef.current?.focusVital('bp_systolic'))
+    // Vitals come from the form's staff section: go to the first one missing, else straight to Triage.
+    const missing = VITALS.find((v) => !values[v].trim())
+    toast.message(t(missing ? 'scan.filled' : 'scan.filledAll'))
+    requestAnimationFrame(() => {
+      if (missing) formRef.current?.focusVital(missing)
+      else document.querySelector<HTMLButtonElement>('form[aria-label="Intake form"] button[type="submit"]')?.focus()
+    })
   }
 
   const clear = useCallback(() => {
