@@ -87,7 +87,10 @@ def test_measured_times_from_tokens_and_actions(app: FastAPI) -> None:
     empty = c.get("/api/ops/times").json()
     assert empty["available"] is False
     assert empty["reason"] == "nobody in the queue for this day"
-    now = datetime.now().replace(microsecond=0)
+    now = datetime.now().replace(
+        hour=12, minute=0, second=0, microsecond=0
+    )  # noon: every arrival below falls on the same day, whatever the hour
+    app.state.clock.freeze(now)
     _queue(app, now)
     body = c.get("/api/ops/times", params={"date": now.date().isoformat()}).json()
     assert body["available"] is True
@@ -102,7 +105,10 @@ def test_measured_times_from_tokens_and_actions(app: FastAPI) -> None:
 
 
 def test_search_by_id_token_and_complaint_words(app: FastAPI) -> None:
-    now = datetime.now().replace(microsecond=0)
+    now = datetime.now().replace(
+        hour=12, minute=0, second=0, microsecond=0
+    )  # noon: every arrival below falls on the same day, whatever the hour
+    app.state.clock.freeze(now)
     _queue(app, now)
     c = TestClient(app)
 
