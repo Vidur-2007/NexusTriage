@@ -11,7 +11,7 @@ markers:                      # solid black squares the reader finds to straight
 orientation_bar_mm: [85, 8, 125, 12]   # black bar near the top edge: tells upright from upside down
 
 read:
-  warp_px_per_mm: 6           # the straightened page is 186 mm x 273 mm between marker centres
+  warp_px_per_mm: 6           # the photo is straightened onto the whole A4 page at this resolution
   max_side_px: 2200           # photos are shrunk to this before marker search
   max_image_bytes: 15000000
   bubble_radius_mm: 2.2
@@ -21,7 +21,7 @@ read:
   mark_gap: 0.14              # in a pick-one group the chosen option must beat the runner-up by this
   tick_min: 0.16              # a tick-box counts as ticked above this darkness (ticks are thinner)
   marker_min_area_frac: 0.00015   # of the photo area
-  marker_min_fill: 0.80
+  marker_min_fill: 0.80       # compactness: 1.0 = filled square at any rotation; outlines, bars, text score far lower
   bar_min_darkness: 0.45
 
 text:
