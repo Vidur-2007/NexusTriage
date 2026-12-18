@@ -152,7 +152,8 @@ def test_recheck_triage_clears_the_reminder_and_never_lowers_the_level(client: T
     calm = _triage(client, "R1", 400, source="recheck", **TOOTH)
     item = next(i for i in client.get("/api/queue").json() if i["visit_id"] == "R1")
     assert str(item["level"]) == worse != calm  # a calmer re-check never lowers it
-    comp = client.get("/api/reassess/compliance").json()
+    arrived = (datetime.now() - timedelta(minutes=400)).date()  # yesterday when run before ~6:40
+    comp = client.get("/api/reassess/compliance", params={"date": arrived.isoformat()}).json()
     assert comp["due"] >= 1
 
 

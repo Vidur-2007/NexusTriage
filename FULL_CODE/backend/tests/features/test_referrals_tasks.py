@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from nexus.api import create_app
+from nexus.api import handover as handover_api
 from nexus.config import get_settings
 from nexus.db.models import AuditRow
 from nexus.db.records import get_record
@@ -79,11 +80,14 @@ def _audit(client: TestClient, prefix: str) -> list[tuple[str, str]]:
 # --- F32 referrals ----------------------------------------------------------------------------------
 
 
-def test_note_is_prefilled_from_the_triage_until_the_handover_endpoint_is_merged(client: TestClient) -> None:
+def test_note_is_prefilled_from_the_handover_or_the_triage(client: TestClient) -> None:
     _triage(client)
     pre = client.get("/api/referrals/prefill/V1", params={"reason": "needs echo"}).json()
-    assert pre["source"] == "triage"
-    assert 'C/O: "chest pain since morning, sweating"' in pre["note"]
+    has_handover = hasattr(handover_api, "build")  # L1's F2 summary, once merged
+    assert pre["source"] == ("handover" if has_handover else "triage")
+    if not has_handover:
+        assert 'C/O: "chest pain since morning, sweating"' in pre["note"]
+    assert "chest pain since morning" in pre["note"]
     assert pre["note"].endswith("Reason for referral: needs echo")
     ref = _refer(client)
     assert ref["status"] == "sent"
