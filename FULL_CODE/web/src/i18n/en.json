@@ -74,5 +74,6 @@
   "scan.fill": "Fill intake form",
   "scan.retake": "Retake",
   "scan.filled": "Filled from paper form: check highlighted fields and add vitals",
-  "scan.vitalsNote": "Vitals are not filled: measure and type them."
+  "scan.vitalsNote": "Vitals are not filled: measure and type them.",
+  "scan.noMarkers": "No corner markers found: photograph the whole printed form, with all four black corners in the picture."
 }

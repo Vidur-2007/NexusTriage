@@ -113,6 +113,21 @@ describe('ScanFormButton', () => {
   })
 })
 
+describe('ScanFormButton: not our form', () => {
+  it('stays on the upload screen with the reason when no markers were found and nothing was read', async () => {
+    const warning = 'No corner markers found: photograph the whole printed form, or use the Gemini reader'
+    const none: FormScan = { template_found: false, fields: {}, ticked: {}, draft: SCAN_FIXTURE.draft, crops: {}, page_preview: '', warnings: [warning] }
+    scan.mutate.mockImplementation((_b: Blob, opts: { onSuccess: (s: FormScan) => void }) => opts.onSuccess(none))
+    const user = userEvent.setup()
+    render(<Harness onSubmit={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: 'Scan paper form' }))
+    await user.upload(screen.getByLabelText('Take a photo or choose a file'), photo())
+    expect(screen.getByRole('alert')).toHaveTextContent(warning)
+    expect(screen.queryByRole('heading', { name: 'Check what was read' })).toBeNull()
+    expect(screen.queryByText('Not our printed form: read by Gemini')).toBeNull()
+  })
+})
+
 describe('scanToForm', () => {
   it('replaces Gemini text with the edited handwriting and rings required blanks', () => {
     const s: FormScan = {

@@ -63,7 +63,7 @@ export function ScanReview({ scan, onFill, onRetake }: Props) {
 
   return (
     <div className="space-y-5">
-      {!scan.template_found && <p className="rounded-lg border border-abstain/40 bg-abstain/10 px-3 py-2 text-sm text-abstain">{t('scan.noTemplate')}</p>}
+      {!scan.template_found && Object.values(scan.fields).some((g) => g.source === 'gemini') && <p className="rounded-lg border border-abstain/40 bg-abstain/10 px-3 py-2 text-sm text-abstain">{t('scan.noTemplate')}</p>}
       <div className={cn('grid gap-5', scan.page_preview && 'md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]')}>
         {scan.page_preview && (
           <figure className="md:sticky md:top-0 md:self-start">

@@ -41,7 +41,15 @@ export function ScanFormButton({ onFill }: { onFill: (values: IntakeInput, check
     setError(null)
     const photo = await shrinkImage(file)
     scanForm.mutate(photo, {
-      onSuccess: setScan,
+      onSuccess: (result) => {
+        // Nothing read (no corner markers and Gemini off or failed): stay here and say why, no empty review.
+        if (!result.template_found && Object.keys(result.fields).length === 0) {
+          setError(result.warnings[0] ?? t('scan.noMarkers'))
+          if (input.current) input.current.value = ''
+          return
+        }
+        setScan(result)
+      },
       onError: (e) => setError(e instanceof ApiError && e.status !== 500 ? `${t('scan.failed')}: ${String(e.detail)}` : t('scan.failed')),
     })
   }
