@@ -50,7 +50,7 @@ export function speak(call: NowCalling) {
   for (const lang of DISPLAY_LANGS) {
     const voice = voices.find((v) => v.lang.toLowerCase().startsWith(lang))
     if (lang !== 'en' && !voice) continue
-    const u = new SpeechSynthesisUtterance(tr(lang, 'f.l2-tokens.announce', { token: call.token, room: roomLabel(lang, call.room) }))
+    const u = new SpeechSynthesisUtterance(tr(lang, 'f.tokens.announce', { token: call.token, room: roomLabel(lang, call.room) }))
     u.lang = SPEECH_LANG[lang]
     if (voice) u.voice = voice
     synth.speak(u)

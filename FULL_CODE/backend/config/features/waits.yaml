@@ -1,2 +1,8 @@
-# Owner: L2. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L2. F4 predicted wait. Doctors = 2 per the problem statement. Consult minutes come from arrival_log.csv.
 enabled: true
+doctors: 2
+consult_minutes_fallback: 0.7     # used only when arrival_log.csv is missing
+draws: 300                        # Monte Carlo draws for the p10/p50/p90 band
+seed: 11
+exclude_status: [called, seen]
+busy_status: [called]             # a called patient keeps a doctor busy for a sampled remaining consult

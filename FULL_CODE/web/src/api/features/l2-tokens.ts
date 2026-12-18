@@ -29,8 +29,30 @@ export interface CallNextResponse {
   room: string
 }
 
+export interface TokenInfo {
+  visit_id: string
+  token: number
+  /** Simulated room name; empty until called. */
+  room: string
+  called_at: string | null
+}
+
+export interface TokensResponse {
+  rooms: string[]
+  tokens: TokenInfo[]
+}
+
 export const DISPLAY_POLL_MS = 5_000
 export const displayKey = ['l2', 'display'] as const
+export const tokensKey = ['l2', 'tokens'] as const
+
+export const useTokens = () =>
+  useQuery({ queryKey: tokensKey, queryFn: () => get<TokensResponse>('/tokens'), refetchInterval: 15_000, staleTime: 2_000 })
+
+export function useTokenFor(visitId: string): TokenInfo | undefined {
+  const { data } = useTokens()
+  return data?.tokens.find((t) => t.visit_id === visitId)
+}
 
 export const useDisplay = () =>
   useQuery({
@@ -40,11 +62,16 @@ export const useDisplay = () =>
     refetchIntervalInBackground: true,
   })
 
+function refreshAfterCall(qc: ReturnType<typeof useQueryClient>) {
+  for (const key of [displayKey, tokensKey, ['queue'], ['l2', 'waits'], ['l2', 'reassess'], ['l2', 'doctor']])
+    void qc.invalidateQueries({ queryKey: key })
+}
+
 export function useCallNext() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (body: { room: string; role: string }) => post<CallNextResponse>('/tokens/call-next', body),
-    onSuccess: () => qc.invalidateQueries({ queryKey: displayKey }),
+    onSuccess: () => refreshAfterCall(qc),
   })
 }
 
@@ -53,7 +80,7 @@ export function useMarkSeen() {
   return useMutation({
     mutationFn: ({ visitId, role }: { visitId: string; role: string }) =>
       post<QueueItem>(`/tokens/${encodeURIComponent(visitId)}/seen`, { role }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: displayKey }),
+    onSuccess: () => refreshAfterCall(qc),
   })
 }
 
@@ -69,5 +96,5 @@ export function tr(lang: Lang, key: TokensKey, vars: Record<string, string | num
 /** "Room 2" in the given language; any other configured name is shown as written. */
 export function roomLabel(lang: Lang, room: string): string {
   const m = /^Room (\d+)$/.exec(room)
-  return m ? tr(lang, 'f.l2-tokens.room', { n: m[1] ?? '' }) : room
+  return m ? tr(lang, 'f.tokens.room', { n: m[1] ?? '' }) : room
 }

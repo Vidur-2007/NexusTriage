@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -20,9 +21,13 @@ from typing import Any
 
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
 
 from nexus.config import Settings
-from nexus.db.queue import QueueItem
+from nexus.db import Database
+from nexus.db.models import QueueItemRow, TokenRow
+from nexus.db.queue import Actor, QueueError, QueueItem, apply_action, list_queue
+from nexus.db.records import add_record, list_records, update_record
 from nexus.features.l2._config import feature_config
 
 _DEFAULTS: dict[str, Any] = {
@@ -147,14 +152,144 @@ def build_display(
     )
 
 
+# --- database ---------------------------------------------------------------------------------------
+
+CONSULT_KIND = "consult"  # feature_records: one per call, closed at seen (wall-clock minutes, real clicks)
+_call_lock = threading.Lock()  # two "call next" clicks at once must not call the same patient
+
+
+class TokenInfo(BaseModel):
+    """A visit's token as the queue page shows it (room and called time only once called)."""
+
+    visit_id: str
+    token: int
+    room: str = Field(description="simulated room name; empty until called")
+    called_at: datetime | None = Field(description="queue clock time of the call")
+
+
+def assign_token(
+    db: Database, visit_id: str, opd_date: date, cfg: Settings, *, reset_call: bool = False
+) -> int:
+    """The visit's token, creating it if needed. ``reset_call`` clears an old call (a replay re-runs a day)."""
+    day = opd_date.isoformat()
+    with db.write_lock, db.sessions() as s, s.begin():
+        row = s.get(TokenRow, visit_id)
+        if row is not None:
+            if reset_call:
+                row.room, row.called_at, row.missed_count = "", None, 0
+            return row.token_no
+        issued = s.scalars(select(TokenRow.token_no).where(TokenRow.opd_date == day)).all()
+        number = token_for(visit_id, opd_date, cfg, issued)
+        s.add(TokenRow(visit_id=visit_id, opd_date=day, token_no=number, room="", missed_count=0))
+        return number
+
+
+def token_map(db: Database) -> dict[str, TokenInfo]:
+    """Tokens of every visit still in ``queue_items`` (seen included), by visit_id."""
+    with db.sessions() as s:
+        rows = s.execute(
+            select(TokenRow).join(QueueItemRow, QueueItemRow.visit_id == TokenRow.visit_id)
+        ).scalars()
+        return {
+            r.visit_id: TokenInfo(visit_id=r.visit_id, token=r.token_no, room=r.room, called_at=r.called_at)
+            for r in rows
+        }
+
+
+def recent_calls(db: Database) -> list[Call]:
+    """Calls of visits still in ``queue_items`` that are called or seen (the display's "now calling")."""
+    query = (
+        select(TokenRow)
+        .join(QueueItemRow, QueueItemRow.visit_id == TokenRow.visit_id)
+        .where(QueueItemRow.status.in_(_DONE), TokenRow.called_at.is_not(None))
+    )
+    with db.sessions() as s:
+        return [
+            Call(token=r.token_no, room=r.room, called_at=r.called_at)
+            for r in s.scalars(query)
+            if r.called_at
+        ]
+
+
+def _mark_called(db: Database, visit_id: str, room: str, now: datetime) -> None:
+    with db.write_lock, db.sessions() as s, s.begin():
+        row = s.get(TokenRow, visit_id)
+        if row is not None:
+            row.room, row.called_at = room, now
+
+
+def call_next(
+    db: Database, room: str, actor: Actor, cfg: Settings, now: datetime
+) -> tuple[QueueItemRow, TokenInfo]:
+    """Call the next patient in priority order to ``room``: queue action ``call`` (audited), token updated.
+
+    Raises ``QueueError`` 422 for a room not in ``tokens.yaml`` and 404 when nobody is waiting.
+    """
+    rooms = tokens_config(cfg).rooms
+    if room not in rooms:
+        raise QueueError(422, f"unknown room {room!r}; rooms are {', '.join(rooms)}")
+    with _call_lock:
+        nxt = pick_next(list_queue(db, cfg.policy, now))
+        if nxt is None:
+            raise QueueError(404, "nobody is waiting")
+        row = apply_action(db, nxt.visit_id, "call", None, room, actor, cfg)
+        number = assign_token(db, nxt.visit_id, nxt.arrival_ts.date(), cfg)
+        _mark_called(db, nxt.visit_id, room, now)
+    add_record(
+        db, CONSULT_KIND, {"room": room, "token": number, "called_wall": datetime.now().isoformat(),
+                           "called_queue": now.isoformat(), "role": actor.role},
+        visit_id=nxt.visit_id, status="open",
+    )  # fmt: skip
+    return row, TokenInfo(visit_id=nxt.visit_id, token=number, room=room, called_at=now)
+
+
+def mark_called(db: Database, visit_id: str, room: str, cfg: Settings, now: datetime) -> None:
+    """Record a call made through the plain queue action (``reason`` = room) on the visit's token."""
+    with db.sessions() as s:
+        row = s.get(QueueItemRow, visit_id)
+        arrival = row.arrival_ts if row else now
+    assign_token(db, visit_id, arrival.date(), cfg)
+    _mark_called(db, visit_id, room if room in tokens_config(cfg).rooms else "", now)
+
+
+def mark_seen(db: Database, visit_id: str, actor: Actor, cfg: Settings) -> QueueItemRow:
+    """Consult done: queue action ``seen`` (audited; the item leaves the queue); closes the consult timing."""
+    row = apply_action(db, visit_id, "seen", None, "", actor, cfg)
+    close_consult(db, visit_id)
+    return row
+
+
+def close_consult(db: Database, visit_id: str) -> None:
+    """Close the visit's open consult record with the wall-clock minutes from call to seen."""
+    open_ = list_records(db, CONSULT_KIND, visit_id=visit_id, status="open")
+    if not open_:
+        return
+    rec = open_[-1]
+    seen = datetime.now()
+    called = datetime.fromisoformat(str(rec.payload["called_wall"]))
+    minutes = round(max((seen - called).total_seconds() / 60.0, 0.0), 2)
+    update_record(
+        db, rec.id, status="done", payload={**rec.payload, "seen_wall": seen.isoformat(), "minutes": minutes}
+    )
+
+
 __all__ = [
+    "CONSULT_KIND",
     "Call",
     "DisplayPayload",
     "NowCalling",
+    "TokenInfo",
     "TokensConfig",
+    "assign_token",
     "build_display",
+    "call_next",
+    "close_consult",
+    "mark_called",
+    "mark_seen",
     "pack_tokens",
     "pick_next",
+    "recent_calls",
     "token_for",
+    "token_map",
     "tokens_config",
 ]

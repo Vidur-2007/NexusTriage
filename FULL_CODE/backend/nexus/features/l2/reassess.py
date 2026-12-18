@@ -13,7 +13,6 @@ day. ``to_queue_time`` maps a stored timestamp onto the queue clock (identity ou
 
 from __future__ import annotations
 
-import logging
 from collections import defaultdict
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
@@ -21,16 +20,13 @@ from datetime import date, datetime, timedelta
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
-from sqlalchemy import select, text
-from sqlalchemy.exc import OperationalError
+from sqlalchemy import select
 
 from nexus.config import Settings
 from nexus.db import Database
-from nexus.db.models import ActionRow, QueueItemRow
+from nexus.db.models import ActionRow, QueueItemRow, TriageHistoryRow
 from nexus.db.queue import QueueItem, to_item
 from nexus.features.l2._config import feature_config
-
-log = logging.getLogger(__name__)
 
 _DEFAULTS: dict[str, Any] = {
     "enabled": True,
@@ -226,13 +222,9 @@ def load_checks(db: Database, to_queue_time: TimeMap | None = None) -> Checks:
                 checks.rechecks[a.visit_id].append(ts)
             if a.action in ("call", "seen"):
                 checks.ended[a.visit_id] = min(ts, checks.ended.get(a.visit_id, ts))
-        try:
-            rows = s.execute(text("SELECT visit_id, created_at FROM triage_history WHERE source = 'recheck'"))
-            for vid, created in rows:
-                ts = created if isinstance(created, datetime) else datetime.fromisoformat(str(created))
-                checks.rechecks[str(vid)].append(conv(ts))
-        except OperationalError:  # triage_history arrives with the scaffold
-            log.debug("triage_history not present; only remeasure actions count as re-checks")
+        query = select(TriageHistoryRow).where(TriageHistoryRow.source == "recheck")
+        for h in s.scalars(query):
+            checks.rechecks[h.visit_id].append(conv(h.created_at))
     return checks
 
 

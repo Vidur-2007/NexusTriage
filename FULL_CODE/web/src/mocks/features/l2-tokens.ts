@@ -1,51 +1,60 @@
-/** MSW handlers for F6 (L2): GET /api/display, POST /api/tokens/call-next, POST /api/tokens/{id}/seen. */
+/** MSW handlers for F6 (L2): tokens, call next and seen through the core mock queue, and the display. */
 import { delay, http, HttpResponse } from 'msw'
-import type { CallNextResponse, DisplayPayload, NowCalling } from '@/api/features/l2-tokens'
-import { queueItem } from '../fixtures/generate'
+import type { CallNextResponse, DisplayPayload, NowCalling, TokensResponse } from '@/api/features/l2-tokens'
+import type { QueueItem } from '@/api/types'
+import { MOCK_MIN_PER_PATIENT, mockQueue, tokenOf } from './l2-queue'
 
 const api = (path: string) => `*/api${path}`
 const ROOMS = ['Room 1', 'Room 2']
+const calls = new Map<string, NowCalling & { visit_id: string }>()
 
-// A small, self-contained waiting room: tokens 1..40 waiting, two already called.
-const state = {
-  waiting: Array.from({ length: 38 }, (_, i) => i + 3),
-  calls: [
-    { token: 1, room: 'Room 1', called_at: new Date(Date.now() - 4 * 60_000).toISOString() },
-    { token: 2, room: 'Room 2', called_at: new Date(Date.now() - 2 * 60_000).toISOString() },
-  ] as NowCalling[],
-}
-
-function payload(): DisplayPayload {
-  const latest = new Map<string, NowCalling>()
-  for (const c of state.calls) latest.set(c.room, c)
-  return {
-    now_calling: [...latest.values()].sort((a, b) => b.called_at.localeCompare(a.called_at)),
-    next_tokens: state.waiting.slice(0, 10),
-    waiting: state.waiting.length,
-    typical_wait_min: Math.max(1, Math.round(state.waiting.length * 0.42)),
-    rotate_languages_s: 8,
-    announce: true,
-    updated_at: new Date().toISOString(),
-  }
-}
-
-function call(room: string): CallNextResponse | null {
-  const token = state.waiting.shift()
-  if (token === undefined) return null
-  const c = { token, room, called_at: new Date().toISOString() }
-  state.calls.push(c)
-  const item = { ...queueItem(`OPD-T${String(token).padStart(6, '0')}`, 4, 30, new Date()), status: 'called' }
-  return { item, token, room }
+async function act(url: string, visitId: string, action: 'call' | 'seen', role: string, reason = ''): Promise<QueueItem> {
+  const res = await fetch(new URL(`/api/queue/${encodeURIComponent(visitId)}/action`, url), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, role, reason }),
+  })
+  return (await res.json()) as QueueItem
 }
 
 export const handlers = [
-  http.get(api('/display'), async () => (await delay(40), HttpResponse.json(payload()))),
-  http.post(api('/tokens/call-next'), async ({ request }) => {
-    const body = (await request.json()) as { room?: string }
-    const res = call(body.room && ROOMS.includes(body.room) ? body.room : 'Room 1')
-    return res ? HttpResponse.json(res) : HttpResponse.json({ detail: 'nobody is waiting' }, { status: 404 })
+  http.get(api('/tokens'), async ({ request }) => {
+    const queue = await mockQueue(request.url)
+    const body: TokensResponse = {
+      rooms: ROOMS,
+      tokens: queue.map((i) => ({ visit_id: i.visit_id, token: tokenOf(i.visit_id), room: calls.get(i.visit_id)?.room ?? '', called_at: calls.get(i.visit_id)?.called_at ?? null })),
+    }
+    return HttpResponse.json(body)
   }),
-  http.post(api('/tokens/:visitId/seen'), async ({ params }) =>
-    HttpResponse.json({ ...queueItem(String(params.visitId), 4, 30, new Date()), status: 'seen' }),
-  ),
+  http.post(api('/tokens/call-next'), async ({ request }) => {
+    const body = (await request.json()) as { room?: string; role?: string }
+    const room = body.room ?? ''
+    if (!ROOMS.includes(room)) return HttpResponse.json({ detail: `unknown room ${room}` }, { status: 422 })
+    const next = (await mockQueue(request.url)).find((i) => i.status !== 'called' && i.status !== 'seen')
+    if (!next) return HttpResponse.json({ detail: 'nobody is waiting' }, { status: 404 })
+    const item = await act(request.url, next.visit_id, 'call', body.role ?? 'nurse', room)
+    const token = tokenOf(next.visit_id)
+    calls.set(next.visit_id, { visit_id: next.visit_id, token, room, called_at: new Date().toISOString() })
+    const res: CallNextResponse = { item, token, room }
+    return (await delay(40), HttpResponse.json(res))
+  }),
+  http.post(api('/tokens/:visitId/seen'), async ({ params, request }) => {
+    const body = (await request.json().catch(() => ({}))) as { role?: string }
+    return HttpResponse.json(await act(request.url, String(params.visitId), 'seen', body.role ?? 'doctor'))
+  }),
+  http.get(api('/display'), async ({ request }) => {
+    const waiting = (await mockQueue(request.url)).filter((i) => i.status !== 'called' && i.status !== 'seen')
+    const latest = new Map<string, NowCalling>()
+    for (const c of [...calls.values()].sort((a, b) => a.called_at.localeCompare(b.called_at))) latest.set(c.room, { token: c.token, room: c.room, called_at: c.called_at })
+    const body: DisplayPayload = {
+      now_calling: [...latest.values()].sort((a, b) => b.called_at.localeCompare(a.called_at)),
+      next_tokens: waiting.slice(0, 10).map((i) => tokenOf(i.visit_id)),
+      waiting: waiting.length,
+      typical_wait_min: waiting.length ? Math.round((waiting.length / 2) * MOCK_MIN_PER_PATIENT) : null,
+      rotate_languages_s: 8,
+      announce: true,
+      updated_at: new Date().toISOString(),
+    }
+    return (await delay(40), HttpResponse.json(body))
+  }),
 ]

@@ -31,12 +31,12 @@ describe('DisplayView', () => {
 
   it('switches the call text to Telugu and Hindi but keeps the safety line in all three', () => {
     const { rerender } = render(<DisplayView payload={payload} lang="te" now={now} stale={false} />)
-    expect(screen.getByText(tr('te', 'f.l2-tokens.nowCalling'))).toBeInTheDocument()
+    expect(screen.getByText(tr('te', 'f.tokens.nowCalling'))).toBeInTheDocument()
     expect(screen.getByText(`→ ${roomLabel('te', 'Room 2')}`)).toBeInTheDocument()
     rerender(<DisplayView payload={payload} lang="hi" now={now} stale={false} />)
     expect(screen.getByText('टोकन 47')).toBeInTheDocument()
     for (const l of ['en', 'te', 'hi'] as const) {
-      expect(screen.getByText(tr(l, 'f.l2-tokens.emergencyFirst'))).toBeInTheDocument()
+      expect(screen.getByText(tr(l, 'f.tokens.emergencyFirst'))).toBeInTheDocument()
     }
   })
 
