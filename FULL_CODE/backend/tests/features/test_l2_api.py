@@ -17,9 +17,18 @@ from nexus.db.records import list_records
 from nexus.features.l2.tokens import CONSULT_KIND
 from tests.conftest import make_record
 
-CHEST = {"complaint_text": "chest pain since morning, sweating", "pulse_bpm": 135.0}
-TOOTH = {"complaint_text": "daant mein dard"}
-CLINICAL = {"level", "triaged_level", "department", "red_flags", "complaint_text", "visit_id", "flags"}
+CHEST = {"chief_complaint": "chest pain since morning, sweating", "pulse_bpm": 135.0}
+TOOTH = {"chief_complaint": "daant mein dard"}
+CLINICAL = {
+    "level",
+    "triaged_level",
+    "department",
+    "red_flags",
+    "complaint_text",
+    "chief_complaint",
+    "visit_id",
+    "flags",
+}
 
 
 @pytest.fixture

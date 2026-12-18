@@ -1,2 +1,3 @@
-# Owner: L2. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L2. F12 browser speech-to-text fallback (Web Speech API; shown only when the Whisper button is not).
 enabled: true
+max_seconds: 45            # dictation stops on its own after this long (matches the Whisper button)

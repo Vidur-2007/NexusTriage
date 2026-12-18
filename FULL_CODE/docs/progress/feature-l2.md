@@ -78,3 +78,162 @@ vitals and went to Level 2, and the reminder cleared. A calmer re-check kept it 
   patients while it runs, or replay a short window.
 - The 4 `tests/scan/test_phrases.py` failures were on `main` before this branch.
 - Every Telugu and Hindi string in `i18n/features/l2-*.json` needs a native speaker's proofread.
+
+## Phase 5: F12 browser voice, F17 doctor view (branch `feat/l2-tier23`)
+
+Branched from `feat/l2-tier1`, not `main`: tier 1 and the scaffold (PR #12) are not on `main` yet.
+
+**F12: browser dictation**
+- `components/slots/intake/l2-browser-voice.tsx`: "Dictate (browser)" with the Web Speech API, in
+  `en-IN`/`hi-IN`/`te-IN` from the UI language.
+  - Interim words show greyed next to the button. Each final phrase is appended to `#chief_complaint`
+    through a native input event, so react-hook-form sees an ordinary edit and L1's form stays untouched.
+  - Stops after 45 s (`voice.yaml max_seconds`). The web uses a constant because `/api/config` does not
+    expose feature configs.
+  - Hidden when the Whisper button shows, when offline, or when the browser has no SpeechRecognition.
+  - The tooltip says Chrome sends audio to its online speech service: use synthetic speech in the demo.
+- 7 vitest tests with a fake SpeechRecognition.
+
+**F17: doctor view**
+- API in `api/doctor.py` and `features/l2/doctor.py`:
+  - `GET /api/doctor/{room}/current`: token, item, complaint, stored reasons, rule hits, vitals, notes.
+  - `GET /api/doctor/{room}/today`: consults since midnight, minutes measured from call to seen.
+  - `POST /api/doctor/{visit_id}/note`: audited as `doctor_note` "consult note saved, N chars", never
+    the text.
+- Consult tracking hardened in `tokens.py`:
+  - A doctor override on a called patient no longer lets call-next call them again (open consults are
+    skipped).
+  - Calls and seen made through the plain queue action now open and close the consult timing too.
+- `/doctor`:
+  - Room picker; the simulated roster is shown with `SimulatedTag`.
+  - Call next, Seen, and Change level (the existing override, role doctor, reason required).
+  - Placeholders for Not present, Refer and Request re-check (F31–F33).
+  - Handover from L1's `GET /api/queue/{id}/handover`, falling back to the stored reasons on 404 (the
+    endpoint is not merged yet).
+  - Rule hits, vitals with cleaning chips, consult note, and "My patients today".
+- 8 backend tests in `tests/features/test_doctor.py`; 2 vitest tests for the handover fallback.
+
+**Fix:** the L2 backend tests passed `complaint_text`, which `make_record` ignores. They now pass
+`chief_complaint`, and every test still passes with the real complaints.
+
+**Live run:** 60× replay of 25 Aug, with `/doctor` and `/display` open.
+- Call next three times: Room 1 got tokens 22 and 26, with a note and a Seen in between; Room 2 got
+  token 67.
+- The display showed 67 → Room 2 and 26 → Room 1.
+- Today listed token 22 at 2 s, call to seen.
+- The audit had `doctor_note` with the length only.
+- Screenshot: `docs/screenshots/l2-doctor-view.jpg`.
+
+**Simulated:** the doctor names, rooms and breaks.
+
+## Phase 6: F16 self-registration kiosk (branch `feat/l2-tier23`)
+
+**Urgent items** (`kiosk.yaml`): `chest_pain`, `breathing`, `fits`, `snake_bite`, `weak_side`, `poison`,
+`preg_bleed`.
+- These are exactly the problem items whose phrase alone, with no vitals, makes the pipeline raise a red
+  flag at Level 2 (RF_CHEST_PAIN_CARDIAC, RESP_DISTRESS, SEIZURE, SNAKEBITE, STROKE_SIGNS, POISONING,
+  PREGNANCY_BLEEDING).
+- Every other item triages Level 3–5 with no flag. `test_kiosk.py` re-checks this split against the
+  pipeline.
+- The spec's `unconscious` has no item: an unconscious patient can't use a kiosk. `fainting` alone triages
+  Level 4 with no flag, so it is not urgent.
+
+**Backend** (`api/kiosk.py`, `features/l2/kiosk.py`):
+- `GET /api/kiosk/options` builds the problem chips (keys, en/te/hi labels) and sex options from
+  `intake_form.yaml`, with an urgent flag per chip.
+- `POST /api/kiosk/drafts` returns `{id, code: "K-n", urgent}`, never a level.
+  - The complaint is worded by the paper-form reader's `build_draft`: Hindi phrases only where triage reads
+    them like English, and English for Telugu.
+  - "Who is answering: family" suggests the arrival mode "brought by family".
+  - Audited as `kiosk_draft` with the code and problem keys.
+  - Publishes `kiosk.draft`, plus `kiosk.urgent` when an urgent item was picked.
+- `GET /api/kiosk/drafts?status=open` lists urgent drafts first; drafts expire after `draft_ttl_min`.
+- `POST .../consume` loads a draft once (a second load gets 409) and is audited.
+- Nothing calls the pipeline or the queue.
+
+**Web**
+- `/kiosk`, full screen:
+  - Language first, then a big number pad for the age, sex, who is answering, problem chips with icons,
+    "anything else" (typed, or dictated with the F12 hook `useDictation`), and the consent line
+    (F43 placeholder, recorded but not required).
+  - The code shows in huge type, and the kiosk starts over after `idle_reset_s` untouched.
+  - An urgent chip skips the rest of the form: a full-screen "Go to the nurse desk now" in the patient's
+    language, with the code.
+- Console slot "Kiosk drafts (n)": loads a draft into the form with empty vitals and rings the vitals and
+  the arrival mode.
+- Overlay: a red staff banner while an urgent draft is open, until a nurse loads it or dismisses it.
+
+**Tests**
+- 10 backend tests: options from the YAML, the urgent split against the pipeline, publish, wording per
+  language, consume and 409, expiry, no triage or queue rows.
+- 5 vitest tests, run through the real mock handlers: the Telugu flow, the urgent flow, the age limit,
+  idle reset, and that the kiosk never requests `/api/triage`.
+
+**Live run** (kiosk tab and console tab):
+- A Telugu patient got K-1; chest pain got K-2 with the urgent screen.
+- The console banner appeared, and the drafts list put K-2 first.
+- Loading K-1 filled "fever, cough; since 3 days" with empty, ringed vitals.
+- The kiosk made 0 triage requests.
+- Screenshots: `docs/screenshots/l2-kiosk-*.jpg` and `l2-console-kiosk-loaded.jpg`.
+
+**Known issue (not L2's):** in Hindi, the kiosk writes the Hindi phrases for vomiting, headache and injury.
+The failing `tests/scan/test_phrases.py` cases show those triage differently from the English phrases.
+That is the existing paper-form wording, and it should be fixed in `intake_form.yaml` or the lexicon.
+
+## Phase 7: F18 sign-in with roles (branch `feat/l2-tier23`)
+
+**Config**
+- `auth.yaml`: `enabled: true` marks the pack as installed. Sign-in itself is `sign_in: false` by default.
+  - L1's scaffold test requires `enabled: true` in every feature config, so the on/off switch is a
+    separate key.
+  - `AUTH_ENABLED` in the environment or `backend/.env` overrides `sign_in`. Restart after changing it.
+- Other settings: `idle_timeout_min` 15, `warn_before_min` 2, lockout 5 / 5 / 5, `public_posts` (login
+  and the patient kiosk), and `admin_blocked` paths.
+- `.env.example` has empty `AUTH_ENABLED`/`NURSE_PIN`/`DOCTOR_PIN`/`ADMIN_PIN` lines.
+
+**Backend**
+- `features/l2/auth.py` `SessionStore`: in-memory sessions; PINs compared with `hmac.compare_digest` and
+  never logged or stored.
+  - A role with no PIN set cannot sign in.
+  - Lockout is per role.
+  - Idle expiry: non-GET calls and `/auth/ping` refresh a session, reads don't (pages poll constantly).
+- `api/auth.py`:
+  - Endpoints: login, logout, ping, me.
+  - `AuthMiddleware` (`events.add_middleware`): non-GET `/api/*` calls need a Bearer token (401), except
+    the public posts; admin gets 403 on patient-acting paths.
+  - Audit entries `auth_login`, `auth_logout`, `auth_timeout` and `auth_lockout`, without the PIN.
+- `api/deps.py` `actor()`:
+  - With a session, a human role comes from the session, and a request role that disagrees gets 403.
+  - Server roles (system, kiosk, replay) pass through.
+  - The L2 request models now have an optional `role` (default from the session, or nurse/doctor as
+    before).
+
+**Web**
+- `api/features/l2-auth-token.ts` keeps the token in sessionStorage, and `api/client.ts` adds the header.
+- `pages/Login.tsx` is a full-screen page with name, role and PIN.
+- AppLayout shows `SessionBadge` (name, role, sign out) instead of the role switch when sign-in is on.
+  Signing in sets the UI role, so the queue buttons send a matching role.
+- `slots/overlay/l2-session.tsx`:
+  - sends a signed-out tab to `/login?next=…`;
+  - pings on user activity, at most once a minute;
+  - warns 2 min before the end, with "Stay signed in";
+  - goes to `/login?expired=1` once the server has ended the session.
+
+**Tests**
+- 10 backend tests, with sign-in on and off. They cover: a nurse claiming `role: doctor` to de-escalate
+  gets 403; the role comes from the session when the body omits it; admin reads but can't act; the kiosk
+  needs no sign-in; lockout, logout and timeout are audited; reads don't extend a session; no PIN means
+  no sign-in.
+- 5 vitest tests.
+- With sign-in off the whole suite passes unchanged.
+
+**Live run** (8010/5181; port 8000 was the user's own server):
+- `/queue` went to `/login`. A wrong PIN showed an error. Nurse "Asha" signed in and triaged demo case 1.
+- Sign out, then admin "Ops": the queue reads fine, and Call next got 403.
+- The audit log has the login and logout entries. The server log has no PINs.
+
+**Known gaps**
+- Triage is still audited as `system`, not as the signed-in nurse: `api/triage.py` is core and passes
+  "system".
+- The core `ActionRequest` role defaults to nurse, so with sign-in on a doctor must send `role: doctor`
+  on queue actions. The web does this; other clients must too.

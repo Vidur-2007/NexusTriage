@@ -32,6 +32,7 @@ from nexus.features.l2.tokens import (
     assign_token,
     build_display,
     call_next,
+    close_consult,
     mark_called,
     mark_seen,
     recent_calls,
@@ -46,11 +47,15 @@ router = APIRouter(tags=["tokens"])
 
 class CallNextRequest(BaseModel):
     room: str = Field(examples=["Room 1"], description="one of tokens.yaml rooms (simulated names)")
-    role: Literal["nurse", "doctor"] = "nurse"
+    role: Literal["nurse", "doctor"] | None = Field(
+        default=None, description="default nurse; from the session when signed in"
+    )
 
 
 class SeenRequest(BaseModel):
-    role: Literal["nurse", "doctor"] = "doctor"
+    role: Literal["nurse", "doctor"] | None = Field(
+        default=None, description="default doctor; from the session when signed in"
+    )
 
 
 class CallNextResponse(BaseModel):
@@ -76,7 +81,13 @@ async def _assign(
 
 @events.on_action
 async def _called_elsewhere(app: FastAPI, row: QueueItemRow, action: str, actor: Actor) -> None:
-    """A ``call`` made through the plain queue action still stamps the token (room from the reason)."""
+    """A ``call`` made through the plain queue action still stamps the token (room from the reason).
+
+    A ``seen`` made there closes the consult timing as ``/tokens/{visit_id}/seen`` does.
+    """
+    if action == "seen":
+        await run_in_threadpool(close_consult, app.state.db, row.visit_id)
+        return
     if action != "call":
         return
     tokens = await run_in_threadpool(token_map, app.state.db)
@@ -84,7 +95,13 @@ async def _called_elsewhere(app: FastAPI, row: QueueItemRow, action: str, actor:
     if info is None or info.called_at is None:
         reason = await run_in_threadpool(_last_reason, app, row.visit_id)
         await run_in_threadpool(
-            mark_called, app.state.db, row.visit_id, reason, get_settings(), app.state.clock.now()
+            mark_called,
+            app.state.db,
+            row.visit_id,
+            reason,
+            get_settings(),
+            app.state.clock.now(),
+            actor.role,
         )
 
 
@@ -112,7 +129,7 @@ def _error(exc: QueueError) -> HTTPException:
     responses={404: {"description": "nobody is waiting"}, 422: {"description": "unknown room"}},
 )
 async def call_next_endpoint(req: CallNextRequest, request: Request) -> CallNextResponse:
-    cfg, now, actor = get_settings(), deps.now(request), deps.actor(request, req.role)
+    cfg, now, actor = get_settings(), deps.now(request), deps.actor(request, req.role, default="nurse")
     try:
         row, info = await run_in_threadpool(call_next, deps.database(request), req.room, actor, cfg, now)
     except QueueError as exc:
@@ -134,7 +151,7 @@ async def call_next_endpoint(req: CallNextRequest, request: Request) -> CallNext
     responses={404: {"description": "not in the queue"}},
 )
 async def seen(visit_id: str, req: SeenRequest, request: Request) -> QueueItem:
-    cfg, actor = get_settings(), deps.actor(request, req.role)
+    cfg, actor = get_settings(), deps.actor(request, req.role, default="doctor")
     try:
         row = await run_in_threadpool(mark_seen, deps.database(request), visit_id, actor, cfg)
     except QueueError as exc:

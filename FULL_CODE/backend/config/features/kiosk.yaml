@@ -1,2 +1,12 @@
-# Owner: L2. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L2. F16 self-registration kiosk. The kiosk never triages and never shows a level.
 enabled: true
+# Problem ids from config/intake_form.yaml (ticks.problems.items[].key) that send the patient straight
+# to the nurse desk. Chosen as exactly the items whose phrase alone makes the pipeline raise a red flag
+# (Level 2, no vitals): chest_pain RF_CHEST_PAIN_CARDIAC, breathing RF_RESP_DISTRESS, fits RF_SEIZURE,
+# snake_bite RF_SNAKEBITE, weak_side RF_STROKE_SIGNS, poison RF_POISONING, preg_bleed RF_PREGNANCY_BLEEDING.
+# tests/features/test_kiosk.py re-checks this against the pipeline. The spec's "unconscious" has no item
+# (an unconscious patient cannot use a kiosk); "fainting" alone triages Level 4 with no flag.
+urgent_items: [chest_pain, breathing, fits, snake_bite, weak_side, poison, preg_bleed]
+draft_ttl_min: 120          # an unused draft drops off the nurse's list after this
+idle_reset_s: 60            # the kiosk returns to the language screen after this long untouched
+other_max_chars: 300        # "anything else" text limit
