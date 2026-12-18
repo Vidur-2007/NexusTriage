@@ -185,23 +185,18 @@ Primary score = 0.6·safety + 0.2·emergency recall + 0.1·department accuracy +
 `python -m nexus ladder --update-readme`.
 
 <!-- ladder:start -->
-| Run | Split | Primary | Emergency recall | Safety | Dept acc | Flag F1 | ABSTAIN rate | Notes |
-|---|---|---:|---:|---:|---:|---:|---:|---|
-| `20261215-173846-holdout` | holdout | 0.4038 | 0.7116 | 0.3470 | 0.5093 | 0.0233 | 0.1963 | stubs: explain,ml,sim,text |
-| `20261215-173850-holdout-baseline` | holdout | 0.4569 | 0.5395 | 0.4162 | 0.6439 | 0.3487 | 0.0132 | official baseline (ladder row 0) |
-| `20261215-183038-holdout` | holdout | 0.4034 | 0.7116 | 0.3464 | 0.5090 | 0.0233 | 0.1961 | Phase 1: full primer rules + cost decision (B/C stubs), escalate_on_doubt=true |
-| `20261215-183042-holdout` | holdout | 0.4041 | 0.7116 | 0.3475 | 0.5094 | 0.0233 | 0.1961 | Phase 1: same, escalate_on_doubt=false |
-| `20261215-183046-holdout-baseline` | holdout | 0.4569 | 0.5395 | 0.4162 | 0.6439 | 0.3487 | 0.0132 | official baseline (ladder row 0) |
-| `20261215-183306-holdout` | holdout | 0.4275 | 0.6791 | 0.3949 | 0.5239 | 0.0233 | 0.1227 | Phase 1: all primer rules + floor-conditioned cost decision (B/C stubs) |
-| `20261215-184139-holdout` | holdout | 0.4275 | 0.6791 | 0.3949 | 0.5239 | 0.0233 | 0.1227 | Phase 2: routing on C categories; API Wave 1 (B/C stubs) |
-| `20261215-190356-holdout` | holdout | 0.4275 | 0.6791 | 0.3949 | 0.5239 | 0.0233 | 0.1227 | Phase 2: departments, flags, API, queue/audit |
-| `20261215-192409-holdout` | holdout | 0.4275 | 0.6791 | 0.3949 | 0.5239 | 0.0233 | 0.1227 | Phase 3: queue replay, batch, packaging (B/C stubs) |
-| `20261215-213518-holdout` | holdout | 0.4275 | 0.6791 | 0.3949 | 0.5239 | 0.0233 | 0.1227 | Phase 4: pre-merge check (B/C stubs) |
+| Stage | Primary | Emergency recall | Safety | Dept acc | Flag F1 | ABSTAIN rate |
+|---|---:|---:|---:|---:|---:|---:|
+| Official baseline (reference) | 0.4569 | 0.5395 | 0.4162 | 0.6439 | 0.3487 | 0.0132 |
+| Part A: rules + cost decision (text and ML still placeholders) | 0.4275 | 0.6791 | 0.3949 | 0.5239 | 0.0233 | 0.1227 |
+| + Part C: multilingual red-flag lexicon | 0.7030 | 0.9535 | 0.5387 | 0.9566 | 0.9339 | 0.1097 |
+| + Part B: calibrated model ensemble | 0.9261 | 0.9302 | 0.9171 | 0.9681 | 0.9300 | 0.0195 |
+| Integration on main | 0.9290 | 0.9349 | 0.9204 | 0.9681 | 0.9300 | 0.0193 |
+| **Final (pre-demo)** | 0.9387 | 0.9581 | 0.9254 | 0.9651 | 0.9533 | 0.0226 |
 <!-- ladder:end -->
 
-Runs marked "stub" use placeholder text and ML stages: rules, vital cleaning, the gate and the cost
-decision are real. Text understanding (the multilingual red-flag lexicon) and the trained ensemble replace
-the stubs during integration, and their rows are added above. Request latency of `POST /api/triage`
+Each row adds one part of the system. Every run, including all model candidates, is in
+`FULL_CODE/results/ladder.csv`. Request latency of `POST /api/triage`
 (with explanation, queue write and audit) is in `FULL_CODE/results/latency.json`.
 
 ## How it works
