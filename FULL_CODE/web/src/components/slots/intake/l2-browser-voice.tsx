@@ -8,9 +8,9 @@
  * tooltip says to use synthetic speech only in the demo.
  */
 import { Mic, Square } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect } from 'react'
 import { toast } from 'sonner'
-import { appendToComplaint, MAX_SECONDS, SPEECH_LANG, speechCtor, whisperShown, type SpeechRecognitionLike } from '@/api/features/l2-voice'
+import { appendToComplaint, MAX_SECONDS, SPEECH_LANG, speechCtor, useDictation, whisperShown } from '@/api/features/l2-voice'
 import { useLlmStatus } from '@/api/hooks'
 import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
@@ -24,64 +24,18 @@ export default function L2BrowserVoice() {
   const lang = useUi((s) => s.lang)
   const online = useOnline()
   const status = useLlmStatus()
-  const [listening, setListening] = useState(false)
-  const [interim, setInterim] = useState('')
-  const rec = useRef<SpeechRecognitionLike | null>(null)
-  const timer = useRef<number | undefined>(undefined)
+  const { listening, interim, start, stop } = useDictation(
+    lang,
+    (text) => void appendToComplaint(text),
+    (kind) => toast.error(t(`f.voice.${kind}`)),
+  )
 
-  const Ctor = speechCtor()
-  const hidden = !Ctor || !online || whisperShown(!!(status.data?.enabled && status.data.voice))
-
-  useEffect(() => () => {
-    window.clearTimeout(timer.current)
-    rec.current?.abort()
-  }, [])
+  const hidden = !speechCtor() || !online || whisperShown(!!(status.data?.enabled && status.data.voice))
   useEffect(() => {
-    if (hidden) rec.current?.abort()
+    if (hidden) stop()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- stop only when the button goes away
   }, [hidden])
-
   if (hidden) return null
-
-  const stop = () => {
-    window.clearTimeout(timer.current)
-    rec.current?.stop()
-  }
-
-  const start = () => {
-    const r = new Ctor()
-    r.lang = SPEECH_LANG[lang]
-    r.interimResults = true
-    r.continuous = true
-    r.onresult = (e) => {
-      let pending = ''
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const res = e.results[i]
-        if (!res) continue
-        if (res.isFinal) appendToComplaint(res[0].transcript)
-        else pending += res[0].transcript
-      }
-      setInterim(pending)
-    }
-    r.onerror = (e) => {
-      if (e.error === 'aborted' || e.error === 'no-speech') return
-      toast.error(t(e.error === 'not-allowed' ? 'f.voice.denied' : e.error === 'network' ? 'f.voice.network' : 'f.voice.failed'))
-    }
-    r.onend = () => {
-      window.clearTimeout(timer.current)
-      setListening(false)
-      setInterim('')
-      rec.current = null
-    }
-    try {
-      r.start()
-    } catch {
-      toast.error(t('f.voice.failed'))
-      return
-    }
-    rec.current = r
-    setListening(true)
-    timer.current = window.setTimeout(stop, MAX_SECONDS * 1000)
-  }
 
   const label = listening ? t('f.voice.stop') : t('f.voice.dictate')
   return (
