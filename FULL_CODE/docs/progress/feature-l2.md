@@ -307,3 +307,75 @@ QR.
 - Token numbers are sequential, so anyone can open another token's page or post its feedback. The page
   shows no more than the display does, plus the wait band and directions.
 - Department names on the status page are in English.
+
+## Phase 9: F32 referral board, F33 tasks and visit notes (branch `feat/l2-tier4`)
+
+**F32 referrals**
+- `referrals.yaml`: `ack_warn_min` 15, urgencies, the transfer checklist (identity checked, handover
+  given, escort arranged), `receiving_simulated: true`.
+- API (`api/referrals.py`, `features/l2/referrals.py`):
+  - Board settings (13 departments).
+  - Prefill: L1's handover lines via `nexus.api.handover.build` when #17 is merged; until then the
+    stored triage (complaint, level and department, red flags, first reasons). "Reason for referral"
+    comes last.
+  - Create, list (today, by department) and status changes, stored as `feature_records(kind=referral)`.
+  - Transitions: sent → acknowledged → completed, or rejected with a reason from sent or acknowledged.
+    Anything else gets 409.
+  - "Patient sent" (completed) gets 422 until every checklist item is ticked; the server enforces it too.
+  - Every change is audited (`referral_<status>`) and published as `referrals.updated`.
+- `/referrals` board: grouped by receiving department, with a department filter and open counts.
+  - A referral still "sent" after 15 min is highlighted.
+  - The checklist must be ticked before "Patient sent".
+  - It carries a Simulated tag: in the demo the receiving department is a teammate.
+- Doctor "Refer": a dialog with department, urgency and reason, and the note prefilled and editable.
+
+**F33 tasks and visit notes**
+- `tasks.yaml`: default due minutes per type (recheck 15, bring_report 30, escort 10, other 30),
+  `due_soon_min` 5, the note limit, and `close_recheck_on_triage`.
+- API (`api/tasks.py`, `features/l2/tasks.py`):
+  - Tasks are `kind=task` with wall-clock due times, `overdue`/`due_soon`, and created/done audited.
+  - `/api/tasks/summary` feeds the overlay.
+  - A re-check triage (source `recheck`) closes the visit's open re-check tasks.
+  - Visit notes are `kind=visit_note` under `/api/visits/{id}/notes`, audited with the length only, and
+    published as `notes.added`.
+- Admin is blocked on `/api/visits` as well.
+- `/tasks` inbox:
+  - per role, overdue first, with due-in / overdue / due-soon labels;
+  - Done; a re-check task links to the console in re-check mode;
+  - "Show done".
+- Overlay "N overdue tasks" for the current role.
+- The visit-notes thread (`pages/tasks/VisitNotes.tsx`), live via the feed, shows on the console result
+  card (`slots/result/l2-notes.tsx`) and in the doctor view.
+- Doctor "Request re-check" creates a `recheck` task for nurses.
+
+**Tests**
+- 11 backend tests:
+  - prefill from the triage, and from the L1 handover when present;
+  - status transitions audited and published;
+  - the checklist enforced;
+  - a rejection needs a reason;
+  - the board filter and ack warning;
+  - task due logic;
+  - inbox, done and summary;
+  - a re-check triage closes the task;
+  - the notes thread audited without the text.
+- 4 vitest tests: the checklist gates Patient sent; overdue highlight and reject reason; the inbox order
+  and labels; posting a note.
+
+**Live run** (8010/5181):
+- Doctor called a Level 2 chest pain, added a visit note and referred to Cardiology (urgent). The note
+  was prefilled from the triage plus the reason.
+- Request re-check put a nurse task in the inbox, due in 15 min.
+- Board: Acknowledge; "Patient sent" stayed disabled with 2 of 3 ticks, then completed.
+- A re-check triage closed the task.
+- The audit has `visit_note` (length only), `referral_sent`/`acknowledged`/`completed`, `task_created`
+  and `task_done`.
+- Screenshots: `docs/screenshots/l2-refer-dialog.jpg`, `l2-referral-board.jpg`, `l2-tasks-nurse.jpg`,
+  `l2-doctor-refer-recheck-notes.jpg`.
+
+**Fixed during the run:** the Refer dialog's department select was wrapped in its label, so its
+accessible name included every option. It now uses explicit `htmlFor` labels.
+
+**Known gaps**
+- Department names are English only.
+- Task due times use the wall clock, also during a fast replay.
