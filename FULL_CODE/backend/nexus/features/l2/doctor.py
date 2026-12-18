@@ -42,6 +42,45 @@ class DoctorConfig(BaseModel):
     roster: list[RosterEntry] = Field(default_factory=list)
     breaks: list[dict[str, Any]] = Field(default_factory=list)
     note_max_chars: int = 4000
+    note_required: list[str] = Field(default_factory=lambda: ["complaint", "findings", "plan"])
+    required_checks: list[str] = Field(default_factory=lambda: ["identity_checked"])
+
+
+class NoteTemplate(BaseModel):
+    """F49 SOAP-style consult note."""
+
+    complaint: str = Field(default="", max_length=1000)
+    findings: str = Field(default="", max_length=1500)
+    plan: str = Field(default="", max_length=1500)
+    follow_up: str = Field(default="", max_length=500)
+
+
+class ConsultChecks(BaseModel):
+    identity_checked: bool = Field(default=False, description="Identity checked (token and age)")
+    handover_read: bool = False
+
+
+def template_text(t: NoteTemplate) -> str:
+    """The template as one note text (what the consult note stores and shows)."""
+    parts = [
+        ("Complaint", t.complaint),
+        ("Findings", t.findings),
+        ("Plan", t.plan),
+        ("Follow-up", t.follow_up),
+    ]
+    return "\n".join(f"{label}: {value.strip()}" for label, value in parts if value.strip())
+
+
+def check_template(t: NoteTemplate, checks: ConsultChecks, cfg: Settings) -> None:
+    """Raise ``QueueError`` 422 naming the missing required fields and ticks (``doctor.yaml``)."""
+    dc = doctor_config(cfg)
+    missing = [f for f in dc.note_required if not str(getattr(t, f, "")).strip()]
+    unticked = [c for c in dc.required_checks if not getattr(checks, c, False)]
+    if missing or unticked:
+        raise QueueError(
+            422,
+            "before Seen: " + ", ".join([*(f"fill {m}" for m in missing), *(f"tick {u}" for u in unticked)]),
+        )
 
 
 class VitalLine(BaseModel):
@@ -192,7 +231,9 @@ def _entry(r: FeatureRecord, levels: dict[str, str]) -> ConsultEntry:
     )  # fmt: skip
 
 
-def save_note(db: Database, visit_id: str, text: str, actor: Actor, cfg: Settings) -> ConsultNote:
+def save_note(
+    db: Database, visit_id: str, text: str, actor: Actor, cfg: Settings, extra: dict[str, Any] | None = None
+) -> ConsultNote:
     """Store a consult note and audit it as ``doctor_note`` with its length only (never the text).
 
     Raises ``QueueError`` 404 for a visit never queued here and 422 for an empty or too long note.
@@ -206,7 +247,12 @@ def save_note(db: Database, visit_id: str, text: str, actor: Actor, cfg: Setting
     with db.sessions() as s:
         if s.get(QueueItemRow, visit_id) is None:
             raise QueueError(404, f"{visit_id} is not in the queue")
-    rec = add_record(db, NOTE_KIND, {"text": text, "role": actor.role, "chars": len(text)}, visit_id=visit_id)
+    rec = add_record(
+        db,
+        NOTE_KIND,
+        {"text": text, "role": actor.role, "chars": len(text), **(extra or {})},
+        visit_id=visit_id,
+    )
     with db.write_lock, db.sessions() as s, s.begin():
         append_entry(
             s, action=NOTE_ACTION, actor_role=actor.role, visit_id=visit_id,
@@ -219,17 +265,36 @@ def save_note(db: Database, visit_id: str, text: str, actor: Actor, cfg: Setting
 __all__ = [
     "NOTE_ACTION",
     "NOTE_KIND",
+    "ConsultChecks",
     "ConsultEntry",
     "ConsultNote",
     "CurrentPatient",
     "DoctorConfig",
+    "NoteTemplate",
     "RosterEntry",
     "VitalLine",
+    "audit_checks",
     "check_room",
+    "check_template",
     "consults_today",
     "current_patient",
     "doctor_config",
     "doctor_for",
     "notes_for",
     "save_note",
+    "template_text",
 ]
+
+
+def _yes(value: bool) -> str:
+    return "yes" if value else "no"
+
+
+def audit_checks(db: Database, visit_id: str, checks: ConsultChecks, actor: Actor) -> None:
+    """F49: audit the identity and handover ticks (``consult_checks``)."""
+    with db.write_lock, db.sessions() as s, s.begin():
+        append_entry(
+            s, action="consult_checks", actor_role=actor.role, visit_id=visit_id,
+            reason=f"identity checked: {_yes(checks.identity_checked)}; handover read: {_yes(checks.handover_read)}",
+            config_hash=actor.config_hash, manifest_version=actor.manifest_version,
+        )  # fmt: skip

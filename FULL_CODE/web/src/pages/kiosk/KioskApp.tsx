@@ -4,20 +4,28 @@
  * huge type. It never triages and never shows a level: answers become a draft the nurse loads and checks.
  * An urgent problem chip skips the rest: "Go to the nurse desk now" right away, the draft is sent with what
  * is known, and staff screens get a banner (kiosk.urgent). Untouched for idle_reset_s, it starts over.
+ * F42: each prompt is read aloud ("Read aloud" toggle). F47: "Questions" opens offline answers.
  */
-import { AlertTriangle, ChevronLeft, Mic, RotateCcw, Square } from 'lucide-react'
-import { useState } from 'react'
+import { AlertTriangle, ChevronLeft, CircleHelp, Mic, RotateCcw, Square, Volume2, VolumeX } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { ktr, useCreateDraft, useKioskOptions, type KioskKey, type Receipt } from '@/api/features/l2-kiosk'
 import { speechCtor, useDictation } from '@/api/features/l2-voice'
 import { cn } from '@/lib/cn'
 import { useOnline } from '@/lib/useOnline'
 import type { Lang } from '@/store/ui'
-import { problemIcon, useIdleReset } from './kioskHooks'
+import { KioskFaq } from './KioskFaq'
+import { canSpeak, problemIcon, speakPrompt, useIdleReset } from './kioskHooks'
 import { NumberPad } from './NumberPad'
 
 type Step = 'lang' | 'age' | 'sex' | 'speaker' | 'problems' | 'other' | 'consent' | 'code' | 'urgent'
 const FLOW: Step[] = ['lang', 'age', 'sex', 'speaker', 'problems', 'other', 'consent']
 const NATIVE: Record<Lang, string> = { te: 'తెలుగు', hi: 'हिन्दी', en: 'English' }
+/** What each screen reads aloud (F42). */
+const PROMPT: Partial<Record<Step, KioskKey[]>> = {
+  age: ['f.kiosk.age', 'f.kiosk.ageHint'], sex: ['f.kiosk.sex'], speaker: ['f.kiosk.speaker'], problems: ['f.kiosk.problems'],
+  other: ['f.kiosk.other', 'f.kiosk.otherHint'], consent: ['f.kiosk.consent'], code: ['f.kiosk.wait', 'f.kiosk.showCode'],
+  urgent: ['f.kiosk.urgentTitle', 'f.kiosk.urgentBody'],
+}
 
 interface Answers {
   age: string
@@ -50,6 +58,8 @@ export function KioskApp() {
   const [receipt, setReceipt] = useState<Receipt | null>(null)
   const [failed, setFailed] = useState(false)
   const k = (key: KioskKey, vars?: Record<string, string | number>) => ktr(lang, key, vars)
+  const [speech, setSpeech] = useState(canSpeak)
+  const [faqOpen, setFaqOpen] = useState(false)
 
   const reset = () => {
     dictation.stop()
@@ -65,6 +75,11 @@ export function KioskApp() {
     () => setFailed(true),
   )
   useIdleReset(options.data?.idle_reset_s ?? 60, step !== 'lang', reset)
+  useEffect(() => {
+    if (!speech || step === 'lang' || faqOpen) return
+    const key = PROMPT[step]
+    if (key) speakPrompt(lang, key.map((x) => ktr(lang, x)).join('. '), key.map((x) => ktr('en', x)).join('. '))
+  }, [step, lang, speech, faqOpen])
 
   const send = (answers: Answers, urgent: boolean) => {
     setStep(urgent ? 'urgent' : 'code')
@@ -111,7 +126,7 @@ export function KioskApp() {
         <p className="text-lg text-muted">{k('f.kiosk.ageHint')}</p>
         <output aria-label={k('f.kiosk.age')} className="tabular min-h-24 min-w-48 rounded-2xl border-2 border-accent px-8 py-2 text-center text-7xl font-semibold">{a.age || '–'}</output>
         {a.age !== '' && !ageOk && <p className="text-xl text-l1">{k('f.kiosk.ageTooHigh')}</p>}
-        <NumberPad value={a.age} onChange={(age) => setA({ ...a, age })} max={999} clearLabel={k('f.kiosk.clear')} />
+        <NumberPad value={a.age} onChange={(age) => setA({ ...a, age })} max={999} clearLabel={k('f.kiosk.clear')} padLabel={k('f.kiosk.numberPad')} backLabel={k('f.kiosk.backspace')} />
         <Next label={k('f.kiosk.next')} onClick={next} disabled={!ageOk} />
       </div>
     )
@@ -240,6 +255,14 @@ export function KioskApp() {
           </button>
         )}
         <p className="mr-auto text-2xl font-semibold">{step === 'lang' ? (['te', 'hi', 'en'] as const).map((l) => ktr(l, 'f.kiosk.welcome')).join(' · ') : k('f.kiosk.welcome')}</p>
+        {canSpeak() && (
+          <button type="button" aria-pressed={speech} onClick={() => { if (speech) window.speechSynthesis.cancel(); setSpeech(!speech) }} className="flex items-center gap-2 rounded-xl border hairline px-4 py-3 text-xl">
+            {speech ? <Volume2 aria-hidden className="size-6" /> : <VolumeX aria-hidden className="size-6" />} {k('f.kiosk.readAloud')}
+          </button>
+        )}
+        <button type="button" onClick={() => setFaqOpen(true)} className="flex items-center gap-2 rounded-xl border hairline px-4 py-3 text-xl">
+          <CircleHelp aria-hidden className="size-6" /> {step === 'lang' ? (['te', 'hi', 'en'] as const).map((l) => ktr(l, 'f.kiosk.questions')).join(' · ') : k('f.kiosk.questions')}
+        </button>
         {step !== 'lang' && (
           <button type="button" onClick={reset} className="flex items-center gap-2 rounded-xl border hairline px-4 py-3 text-xl">
             <RotateCcw aria-hidden className="size-5" /> {k('f.kiosk.startOver')}
@@ -247,6 +270,7 @@ export function KioskApp() {
         )}
       </header>
       <main className="flex flex-1 items-center justify-center">{body}</main>
+      {faqOpen && <KioskFaq lang={lang} speech={speech} onClose={() => setFaqOpen(false)} />}
       {FLOW.includes(step) && step !== 'lang' && (
         <footer className="mt-6 flex items-center justify-between text-sm text-muted">
           <span>{k('f.kiosk.idle')}</span>

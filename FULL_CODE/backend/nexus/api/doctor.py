@@ -22,16 +22,22 @@ from pydantic import BaseModel, Field
 
 from nexus.api import deps, events
 from nexus.config import get_settings
-from nexus.db.queue import QueueError
+from nexus.db.queue import QueueError, QueueItem, to_item
 from nexus.features.l2.doctor import (
+    ConsultChecks,
     ConsultEntry,
     ConsultNote,
     CurrentPatient,
+    NoteTemplate,
+    audit_checks,
+    check_template,
     consults_today,
     current_patient,
     doctor_for,
     save_note,
+    template_text,
 )
+from nexus.features.l2.tokens import mark_seen
 
 router = APIRouter(tags=["doctor"])
 _ROOM_ERRORS: dict[int | str, dict[str, str]] = {422: {"description": "unknown room"}}
@@ -48,6 +54,17 @@ class DoctorTodayResponse(BaseModel):
     doctor: str = Field(description="simulated roster name for the room")
     consults: list[ConsultEntry] = Field(description="newest first")
     median_minutes: float | None = Field(description="median of the finished consults (call -> seen)")
+
+
+class FinishRequest(BaseModel):
+    template: NoteTemplate
+    checks: ConsultChecks
+    role: Literal["nurse", "doctor"] | None = None
+
+
+class FinishResponse(BaseModel):
+    note: ConsultNote
+    item: QueueItem
 
 
 class NoteRequest(BaseModel):
@@ -118,3 +135,35 @@ async def note(visit_id: str, req: NoteRequest, request: Request) -> ConsultNote
         raise _http(exc) from exc
     deps.hub(request).publish({"type": "doctor.note", "visit_id": visit_id})
     return saved
+
+
+@router.post(
+    "/doctor/{visit_id}/finish",
+    response_model=FinishResponse,
+    summary="Save the consult note template and mark the patient seen (F49)",
+    description="Required template fields and ticks come from doctor.yaml (note_required, required_checks); 422 "
+    "names what is missing. The note is audited with its length only, the ticks as consult_checks, Seen as usual.",
+    responses={
+        404: {"description": "not in the queue"},
+        422: {"description": "required fields or ticks missing"},
+    },
+)
+async def finish(visit_id: str, req: FinishRequest, request: Request) -> FinishResponse:
+    cfg, db, actor = get_settings(), deps.database(request), deps.actor(request, req.role, default="doctor")
+    try:
+        check_template(req.template, req.checks, cfg)
+        saved = await run_in_threadpool(
+            save_note, db, visit_id, template_text(req.template), actor, cfg,
+            {"template": req.template.model_dump(), "checks": req.checks.model_dump()},
+        )  # fmt: skip
+        await run_in_threadpool(audit_checks, db, visit_id, req.checks, actor)
+        row = await run_in_threadpool(mark_seen, db, visit_id, actor, cfg)
+    except QueueError as exc:
+        raise _http(exc) from exc
+    item = to_item(row, cfg.policy, deps.now(request))
+    hub = deps.hub(request)
+    hub.publish({"type": "remove", "item": item.model_dump(mode="json")})
+    hub.publish({"type": "tokens.seen", "visit_id": visit_id})
+    hub.publish({"type": "doctor.note", "visit_id": visit_id})
+    await events.emit_action(request.app, row, "seen", actor)
+    return FinishResponse(note=saved, item=item)

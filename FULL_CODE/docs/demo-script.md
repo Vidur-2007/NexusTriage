@@ -194,3 +194,13 @@ Checked on the real backend on 18 Dec (`feat/l2-tier4`).
 backtest days behind v1 vs v2.
 **Real:** the pack's arrival and consult times, the pipeline's levels, live accuracy from real calls, and
 the audit trail.
+
+### L2 T5: accessibility, consent, kiosk questions, consult template, thermal token
+
+15. **Large text:** "A+" in the header sets the root font to 120%. The kiosk reads each prompt aloud ("Read aloud").
+16. **Consent:** tick "Patient agreed to digital triage support" on the kiosk or in the console. It is stored and audited.
+    - With sign-in on, opening a slip or record writes a `view` audit entry.
+    - Five wrong PINs show a banner to the admin.
+17. **Kiosk Questions:** OPD hours (from the pack README), tokens, feeling worse, and department locations (simulated).
+18. **Consult template:** in the doctor view, Seen stays refused until complaint, findings, plan and "Identity checked" are filled.
+19. **Print token:** "Print token" on the result card opens the 58 mm slip with a QR code.

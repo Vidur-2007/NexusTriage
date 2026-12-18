@@ -25,6 +25,7 @@ from nexus.db import Database
 from nexus.db.queue import Actor, QueueError
 from nexus.db.records import FeatureRecord, add_record, get_record, list_records, update_record
 from nexus.features.l2._config import feature_config
+from nexus.features.l2.consent import record_consent
 from nexus.scan.models import FieldGuess, IntakeDraft
 from nexus.scan.reader import build_draft
 
@@ -99,6 +100,7 @@ class KioskDraft(BaseModel):
     problem_labels: list[str] = Field(description="English labels, in pick order")
     urgent: list[str]
     other_text: str
+    consent: bool = Field(default=False, description="F43: the patient ticked the consent line on the kiosk")
     draft: IntakeDraft = Field(description="console form fields; vitals blank (the nurse measures them)")
 
 
@@ -206,6 +208,7 @@ def create_draft(db: Database, body: DraftIn, cfg: Settings, actor: Actor) -> Re
             s, action="kiosk_draft", actor_role=actor.role, reason=reason,
             config_hash=actor.config_hash, manifest_version=actor.manifest_version,
         )  # fmt: skip
+    record_consent(db, "", body.consent, "kiosk", actor, kiosk_code=code)  # F43: stored and audited
     return Receipt(id=rec.id, code=code, urgent=bool(urgent))
 
 
@@ -219,7 +222,7 @@ def _out(rec: FeatureRecord, cfg: Settings) -> KioskDraft:
     return KioskDraft(
         id=rec.id, code=str(p["code"]), status=rec.status, created_at=rec.created_at, lang=p["lang"],
         speaker=str(p.get("speaker", "")), problems=problems, problem_labels=[labels.get(k, k) for k in problems],
-        urgent=[str(k) for k in p.get("urgent", [])], other_text=str(p.get("other_text", "")),
+        urgent=[str(k) for k in p.get("urgent", [])], other_text=str(p.get("other_text", "")), consent=bool(p.get("consent")),
         draft=IntakeDraft.model_validate(p.get("draft", {})),
     )  # fmt: skip
 
@@ -263,9 +266,46 @@ __all__ = [
     "consume_draft",
     "create_draft",
     "kiosk_config",
+    "kiosk_faq",
     "kiosk_options",
     "open_drafts",
     "to_draft",
     "unknown_urgent",
     "urgent_picks",
 ]
+
+
+class FaqDirection(BaseModel):
+    department: str
+    room: str
+    floor: int
+    en: str
+    te: str
+    hi: str
+
+
+class FaqItem(BaseModel):
+    id: str
+    q: Label
+    a: Label
+    departments: list[FaqDirection] = Field(
+        default_factory=list, description="simulated locations (status.yaml)"
+    )
+
+
+class Faq(BaseModel):
+    items: list[FaqItem]
+    departments_simulated: bool = True
+
+
+def kiosk_faq(cfg: Settings) -> Faq:
+    """F47: ``faq.yaml`` items; the departments item lists ``status.yaml`` directions (simulated)."""
+    raw = feature_config(cfg, "faq", {"items": []})
+    directions = feature_config(cfg, "status", {"directions": {}}).get("directions", {})
+    items = []
+    for it in raw.get("items", []):
+        deps = (
+            [FaqDirection(department=d, **v) for d, v in directions.items()] if it.get("departments") else []
+        )
+        items.append(FaqItem(id=str(it["id"]), q=Label(**it["q"]), a=Label(**it["a"]), departments=deps))
+    return Faq(items=items)

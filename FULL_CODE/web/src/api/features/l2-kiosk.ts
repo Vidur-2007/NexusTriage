@@ -76,6 +76,8 @@ export interface KioskDraft {
   problem_labels: string[]
   urgent: string[]
   other_text: string
+  /** F43: the consent line ticked on the kiosk. */
+  consent: boolean
   draft: IntakeDraftFields
 }
 
@@ -129,3 +131,20 @@ export function draftToForm(d: IntakeDraftFields): { values: IntakeInput; check:
   }
   return { values, check: ['arrival_mode', ...VITAL_FIELDS] }
 }
+
+export interface FaqDirection extends KioskLabel {
+  department: string
+  room: string
+  floor: number
+}
+
+export interface FaqItem {
+  id: string
+  q: KioskLabel
+  a: KioskLabel
+  /** Simulated department locations (status.yaml). */
+  departments: FaqDirection[]
+}
+
+export const useKioskFaq = () =>
+  useQuery({ queryKey: ['l2', 'kiosk', 'faq'], queryFn: () => get<{ items: FaqItem[]; departments_simulated: boolean }>('/kiosk/faq'), staleTime: 10 * 60_000 })

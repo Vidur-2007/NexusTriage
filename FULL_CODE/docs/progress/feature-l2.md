@@ -439,3 +439,88 @@ won; dispatch and the running max; live accuracy, re-check keep and replay reset
 - Fixed in the run: v2 estimates could go down along the queue (waited time); the running max fixes it.
 
 `git merge origin/main`: already up to date.
+
+## Phase 11: T5 packs – F42, F43, F47, F49, F50 (branch `feat/l2-tier5`)
+
+Branched from `feat/l2-tier4`, not `main`: #12, #13, #16 and #18 are not merged yet.
+
+**F42 large text and accessibility**
+- "Large text" toggle in the header (root font 120%, remembered on the device).
+- The kiosk reads each prompt aloud: in Hindi or Telugu when the browser has that voice, else in English. There is a "Read aloud" toggle.
+- Accessibility pass: a scripted Playwright audit of `/queue`, `/doctor`, `/referrals`, `/tasks`, `/console`, `/login`, `/display`, `/kiosk` and `/status`, checking labels, accessible names, image alt text, positive tabindex and text contrast.
+  - Fixed: the display's "Room names are simulated" footnote (neutral-500 on black, about 4.2:1) is now neutral-400.
+  - Fixed: the kiosk Questions screen is a labelled modal dialog with focus on its close button.
+  - Fixed: the consult template marks its required fields with `aria-required`.
+  - Fixed earlier, in Phase 9: the Refer dialog's labels.
+  - The script reported no unlabelled controls, unnamed buttons or links, images without alt, or positive tabindex. Its display contrast hits were false positives (Tailwind's oklch colours), checked by hand.
+
+**F43 consent, access log, masking**
+- Consent tick on the kiosk (stored with the draft) and in the console (intake slot `l2-consent`).
+  - A loaded kiosk draft pre-ticks the console tick.
+  - The result slot records the answer for the triaged visit: `feature_records(kind=consent)`, audited as `consent`.
+  - `POST /api/consent` and `GET /api/consent/{visit_id}`.
+- With sign-in on, GETs of a visit's slip, handover and stored record are audited as `view` entries by the middleware, once per person, visit and page every 5 min.
+- A test confirms the display, status page and feedback summary never contain the complaint.
+- Lockout: `GET /api/auth/lockouts`, published as `auth.lockout`. An admin banner shows "Doctor sign-in locked after 5 wrong PINs, until 10:37".
+
+**F47 kiosk Questions**
+- `faq.yaml`: OPD hours from the pack README (08:00–14:00 Monday–Saturday; 08:00–11:00 Sundays and Independence Day), how tokens work, what to do if you feel worse, and where each department is.
+- Department locations come from `status.yaml` and are marked simulated.
+- `GET /api/kiosk/faq`; a "Questions" screen on the kiosk that reads the answer aloud.
+
+**F49 consult template**
+- The doctor view has complaint, findings, plan and follow-up fields; the complaint is prefilled from the handover's C/O line or the stored complaint.
+- Ticks: "Identity checked (token and age)" (required) and "Handover read".
+- `POST /api/doctor/{id}/finish` refuses with 422 until complaint, findings, plan and the identity tick are in (`doctor.yaml note_required`, `required_checks`).
+  - It saves the note (audited with its length) and audits the ticks as `consult_checks`, then marks the patient seen.
+  - The top "Seen" button submits the template.
+
+**F50 thermal token**
+- `/status/<token>?print=1`: a 58 mm slip with print CSS. It shows the token in large type, the date and time, a QR code to the status page, and "you will be called" in Telugu, Hindi and English. The print dialog opens on its own.
+- "Print token N" button on the console result card.
+
+**Tests:** 8 backend tests in `test_t5.py` (FAQ, kiosk and console consent, view log on and off, the lockout list, no complaint on public pages, the template's required fields and ticks) and 4 vitest tests in `t5.test.tsx`.
+
+
+**Translations to proofread.** A native speaker should check every Telugu and Hindi string L2 added in all phases before real patients see them:
+- `web/src/i18n/features/l2-*.json`: a11y, auth, consent, doctor, kiosk, referrals, reassess, status, tasks, tokens, voice and waits.
+- `backend/config/features/faq.yaml`, `consent.yaml` and `status.yaml` (directions).
+- The kiosk's problem labels come from `intake_form.yaml` (Part D, not L2).
+
+### Phase 11 follow-up: live check, department names, full rehearsal
+
+**Department names** in Telugu and Hindi (`i18n/features/l2-departments.json`, `deptName()`): on the status page, the kiosk Questions table, the referral board, referral cards and the Refer dialog. The API keeps the English names. These need a proofread too.
+
+**Full L2 rehearsal on the real backend** (8010, `vite preview --mode real` on 5181): all 13 scripted steps passed, with no page errors.
+1. The display loads with its QR code.
+2. The Queue header shows wait model v2.
+3. A Level 3 waiting 70 min has a "Re-check vitals" link in re-check mode.
+4. Large text sets the root font to 120%.
+5. Kiosk: Questions shows the hours; Read aloud is present; a Telugu draft got a code; chest pain gave the urgent screen.
+6. Console: the kiosk draft loaded with the consent pre-ticked; Dictate (browser) is shown; after triage the result card had "Consent recorded", Print token and Visit notes.
+7. Doctor: the template kept Seen disabled until findings, plan and the identity tick were in; then the patient was seen.
+8. Not present put the token on the display's missed line.
+9. Refer → acknowledge → the three ticks → patient sent. Request re-check put a task in the nurses' inbox.
+10. The status page opened in Telugu; the 58 mm print slip showed the QR code.
+11. The audit had consent, kiosk_draft, kiosk_consume, call, doctor_note, consult_checks, seen, token_missed, referral_sent, referral_completed and task_created.
+
+**Fixed:** the header "A+" stacked the "+" under the "A" (the button was a grid; it is now inline flex).
+
+**Screenshots:** `docs/screenshots/l2-kiosk-questions.jpg`, `l2-consult-template.jpg`, `l2-console-consent-print-notes.jpg`, `l2-print-token-58mm.jpg`, `l2-status-dept-te.jpg`.
+
+**Not rehearsed in the browser:** sign-in (step 9). Its API tests pass, and it was checked live in Phase 7.
+
+### Gap review against the L2 spec (all features)
+
+**Checked**
+- Every spec item for F4–F6, F12, F16–F18, F30–F34 and the T5 packs is built.
+- Every L2 endpoint has a summary and a response model.
+- State-changing staff actions are audited.
+- Display speech uses Hindi and Telugu voices when the browser has them.
+
+**Fixed**
+- **Queue page and lanes:** these L2-owned pages still had English-only text (title, replay controls, toasts, lane headings, statuses, "Nobody waiting"). It now goes through i18n (`l2-queue.json`, en/hi/te). Level names and targets use the core labels.
+- **Patient-facing labels:** the kiosk number pad, the print button and the status page's language switch had English-only labels. They are translated now.
+- **F49:** the template prefilled only the complaint. Findings now start from the vitals, using the handover's "Vitals:" line or the stored readings. Plan stays empty and required, so the doctor still writes something before Seen.
+
+**Left as documented:** the display QR opens `/status/find`, not a per-token page; the console card and printed slip carry the per-token QR. The new hi/te strings in `l2-queue.json` join the proofread list.

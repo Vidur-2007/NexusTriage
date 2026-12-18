@@ -13,4 +13,4 @@ lockout: {failures: 5, window_min: 5, lock_min: 5}   # 5 wrong PINs for a role w
 # the kiosk and the status page feedback. A trailing * means "this path and everything under it".
 public_posts: ["/api/auth/login", "/api/kiosk/drafts", "/api/status/*"]
 # Admin can read everything but cannot act on patients: non-GET calls under these paths get 403 for admin.
-admin_blocked: ["/api/queue", "/api/triage", "/api/tokens", "/api/doctor", "/api/kiosk/drafts/", "/api/referrals", "/api/tasks", "/api/visits"]
+admin_blocked: ["/api/queue", "/api/triage", "/api/tokens", "/api/doctor", "/api/kiosk/drafts/", "/api/referrals", "/api/tasks", "/api/visits", "/api/consent"]

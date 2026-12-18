@@ -10,6 +10,7 @@ import { OverlaySlots } from '@/components/slots/OverlaySlots'
 import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { useMotionLevel } from '@/lib/useMotionLevel'
+import { LargeTextToggle } from '@/pages/login/LargeTextToggle'
 import { SessionBadge } from '@/pages/login/SessionBadge'
 import { useUi, type Lang } from '@/store/ui'
 import { AnimatedOutlet } from './AnimatedOutlet'
@@ -71,6 +72,7 @@ function TopBar() {
           <option value="te">తె</option>
         </select>
         {signIn ? <SessionBadge /> : <RoleSwitch />}
+        <LargeTextToggle />
         <button
           aria-label={t('theme.toggle')}
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}

@@ -37,3 +37,31 @@ const ICONS: Record<string, LucideIcon> = {
 export function problemIcon(key: string): LucideIcon {
   return ICONS[key] ?? CircleHelp
 }
+
+const VOICE_LANG: Record<'en' | 'hi' | 'te', string> = { en: 'en', hi: 'hi', te: 'te' }
+
+/**
+ * F42: read a prompt aloud. Hindi and Telugu use a matching browser voice when there is one; otherwise the
+ * English text is read (English always works). Cancels whatever was being read.
+ */
+export function speakPrompt(lang: 'en' | 'hi' | 'te', text: string, english: string): void {
+  const synth = typeof window === 'undefined' ? undefined : window.speechSynthesis
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return
+  synth.cancel()
+  const voices = synth.getVoices()
+  let voice = voices.find((v) => v.lang.toLowerCase().startsWith(VOICE_LANG[lang]))
+  let say = text
+  if (!voice && lang !== 'en') {
+    voice = voices.find((v) => v.lang.toLowerCase().startsWith('en'))
+    say = english
+  }
+  const u = new SpeechSynthesisUtterance(say)
+  if (voice) {
+    u.voice = voice
+    u.lang = voice.lang
+  } else u.lang = 'en-IN'
+  u.rate = 0.95
+  synth.speak(u)
+}
+
+export const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window

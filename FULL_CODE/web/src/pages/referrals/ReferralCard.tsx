@@ -3,6 +3,7 @@
  * required before "Patient sent", also enforced by the server) / Reject. A referral still "sent" after
  * ack_warn_min is highlighted.
  */
+import { deptName } from '@/api/features/l2-departments'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ApiError } from '@/api/client'
@@ -17,6 +18,7 @@ const URGENCY: Record<string, string> = { immediate: 'bg-l1/20 text-l1', urgent:
 export function ReferralCard({ referral: r, checklist, ackWarnMin }: { referral: Referral; checklist: string[]; ackWarnMin: number }) {
   const t = useT()
   const role = useUi((s) => s.role)
+  const lang = useUi((s) => s.lang)
   const change = useReferralStatus()
   const [ticks, setTicks] = useState<Record<string, boolean>>({})
   const [rejecting, setRejecting] = useState(false)
@@ -35,7 +37,7 @@ export function ReferralCard({ referral: r, checklist, ackWarnMin }: { referral:
       <div className="flex flex-wrap items-center gap-2">
         {r.token !== null && <span className="tabular rounded-md bg-track px-1.5 font-semibold">{t('f.referrals.token', { token: r.token })}</span>}
         <span className={cn('rounded-full px-2 text-xs', URGENCY[r.urgency] ?? URGENCY.routine)}>{t(`f.referrals.urgency.${r.urgency}`)}</span>
-        <span className="text-xs text-muted">{t('f.referrals.from', { dept: r.from_department || '–' })}</span>
+        <span className="text-xs text-muted">{t('f.referrals.from', { dept: r.from_department ? deptName(lang, r.from_department) : '–' })}</span>
         <span className="tabular ml-auto text-xs text-muted">{t('f.referrals.age', { min: Math.round(r.age_min) })}</span>
       </div>
       <p className="font-medium">{r.reason}</p>

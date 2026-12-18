@@ -46,7 +46,12 @@
     "f.kiosk.byFamily": "answered by family",
     "f.kiosk.banner": "Kiosk {code}: {problems}. The patient was sent to the nurse desk.",
     "f.kiosk.bannerDismiss": "Dismiss",
-    "f.kiosk.bannerLoad": "Open the console"
+    "f.kiosk.bannerLoad": "Open the console",
+    "f.kiosk.questions": "Questions",
+    "f.kiosk.closeQuestions": "Back",
+    "f.kiosk.readAloud": "Read aloud",
+    "f.kiosk.numberPad": "Number pad",
+    "f.kiosk.backspace": "Delete last digit"
   },
   "hi": {
     "f.kiosk.welcome": "OPD में आपका स्वागत है",
@@ -95,7 +100,12 @@
     "f.kiosk.byFamily": "परिवार ने जवाब दिया",
     "f.kiosk.banner": "कियोस्क {code}: {problems}। मरीज़ को नर्स डेस्क पर भेजा गया।",
     "f.kiosk.bannerDismiss": "हटाएँ",
-    "f.kiosk.bannerLoad": "कंसोल खोलें"
+    "f.kiosk.bannerLoad": "कंसोल खोलें",
+    "f.kiosk.questions": "सवाल",
+    "f.kiosk.closeQuestions": "वापस",
+    "f.kiosk.readAloud": "पढ़कर सुनाएँ",
+    "f.kiosk.numberPad": "नंबर पैड",
+    "f.kiosk.backspace": "आख़िरी अंक मिटाएँ"
   },
   "te": {
     "f.kiosk.welcome": "OPDకి స్వాగతం",
@@ -144,6 +154,11 @@
     "f.kiosk.byFamily": "కుటుంబం సమాధానం ఇచ్చింది",
     "f.kiosk.banner": "కియోస్క్ {code}: {problems}. రోగిని నర్సు డెస్క్‌కు పంపారు.",
     "f.kiosk.bannerDismiss": "మూసివేయి",
-    "f.kiosk.bannerLoad": "కన్సోల్ తెరవండి"
+    "f.kiosk.bannerLoad": "కన్సోల్ తెరవండి",
+    "f.kiosk.questions": "ప్రశ్నలు",
+    "f.kiosk.closeQuestions": "వెనుకకు",
+    "f.kiosk.readAloud": "చదివి వినిపించు",
+    "f.kiosk.numberPad": "నంబర్ ప్యాడ్",
+    "f.kiosk.backspace": "చివరి అంకె తొలగించు"
   }
 }

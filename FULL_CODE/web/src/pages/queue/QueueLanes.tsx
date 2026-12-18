@@ -5,9 +5,11 @@ import { LevelBadge } from '@/components/LevelBadge'
 import { QueueRowSlots } from '@/components/slots/QueueRowSlots'
 import { LANE_ORDER, LEVELS, type LevelKey } from '@/design/levels'
 import { springs } from '@/design/motion'
+import type { MessageKey } from '@/i18n'
+import { useLabels } from '@/i18n/labels'
 import { cn } from '@/lib/cn'
 
-const STATUS: Record<string, string> = { waiting: 'waiting', accepted: 'accepted', escalated: 'escalated', overridden: 'overridden', remeasure: 're-measure', called: 'called' }
+const STATUSES = new Set(['waiting', 'accepted', 'escalated', 'overridden', 'remeasure', 'called'])
 
 function fmtWait(min: number) {
   if (min < 60) return `${Math.round(min)} min`
@@ -15,6 +17,7 @@ function fmtWait(min: number) {
 }
 
 function Row({ item }: { item: QueueItem }) {
+  const { t, levelShort } = useLabels()
   return (
     <motion.li
       layout
@@ -32,13 +35,13 @@ function Row({ item }: { item: QueueItem }) {
       <LevelBadge level={item.level} size="sm" layoutId={`level-${item.visit_id}`} />
       <span className="tabular truncate text-sm">{item.visit_id}</span>
       <span className="col-span-3 flex min-w-0 flex-wrap items-center gap-1.5 text-sm text-muted sm:col-span-1">
-        {item.department || 'Nurse to assess'}
+        {item.department || t('f.queue.nurseToAssess')}
         {item.red_flags.slice(0, 2).map((f) => <FlagPill key={f} code={f} />)}
-        {item.level !== item.triaged_level && <span className="text-xs">(suggested {String(item.triaged_level) === 'ABSTAIN' ? 'nurse' : `L${String(item.triaged_level)}`})</span>}
+        {item.level !== item.triaged_level && <span className="text-xs">{t('f.queue.suggested', { level: levelShort(item.triaged_level) })}</span>}
       </span>
-      <span className="hidden text-xs text-muted sm:inline">{STATUS[item.status] ?? item.status}</span>
+      <span className="hidden text-xs text-muted sm:inline">{STATUSES.has(item.status) ? t(`f.queue.status.${item.status}` as MessageKey) : item.status}</span>
       <span className={cn('tabular text-right text-sm', item.overdue ? 'font-semibold text-l1' : 'text-muted')}>
-        {item.overdue && <span className="sr-only">Overdue: </span>}
+        {item.overdue && <span className="sr-only">{t('f.queue.overdueSr')}</span>}
         {fmtWait(item.waited_min)}
       </span>
       <QueueRowSlots item={item} />
@@ -48,6 +51,7 @@ function Row({ item }: { item: QueueItem }) {
 
 /** Lanes in the queue's priority order (backend nexus/db/queue.py): Level 1, nurse now, then 2–5. */
 export function QueueLanes({ items }: { items: QueueItem[] }) {
+  const { t, levelName, levelTarget } = useLabels()
   return (
     <div className="space-y-5">
       {LANE_ORDER.map((key: LevelKey) => {
@@ -55,19 +59,19 @@ export function QueueLanes({ items }: { items: QueueItem[] }) {
         const meta = LEVELS[key]
         const overdue = lane.filter((i) => i.overdue).length
         return (
-          <section key={key} aria-label={`${meta.name}: ${lane.length} waiting`}>
+          <section key={key} aria-label={t('f.queue.laneLabel', { name: levelName(key), n: lane.length })}>
             <h2 className="mb-2 flex items-center gap-2 text-sm font-medium" style={{ color: meta.color }}>
               <meta.icon aria-hidden className="size-4" />
-              {key === 'ABSTAIN' ? 'Nurse now' : `Level ${key} · ${meta.name}`}
+              {key === 'ABSTAIN' ? levelName(key) : `${t('level.n', { n: key })} · ${levelName(key)}`}
               <span className="tabular text-muted">{lane.length}</span>
-              {overdue > 0 && <span className="tabular rounded-full bg-l1/15 px-2 py-0.5 text-xs text-l1">{overdue} overdue</span>}
-              <span className="ml-auto text-xs font-normal text-muted">target {meta.target.toLowerCase()}</span>
+              {overdue > 0 && <span className="tabular rounded-full bg-l1/15 px-2 py-0.5 text-xs text-l1">{t('f.queue.overdue', { n: overdue })}</span>}
+              <span className="ml-auto text-xs font-normal text-muted">{t('f.queue.target', { target: levelTarget(key).toLowerCase() })}</span>
             </h2>
             <ul className="space-y-1.5">
               <AnimatePresence initial={false}>
                 {lane.map((i) => <Row key={i.visit_id} item={i} />)}
               </AnimatePresence>
-              {lane.length === 0 && <li className="rounded-xl border border-dashed hairline px-3 py-2 text-xs text-muted">Nobody waiting</li>}
+              {lane.length === 0 && <li className="rounded-xl border border-dashed hairline px-3 py-2 text-xs text-muted">{t('f.queue.nobody')}</li>}
             </ul>
           </section>
         )

@@ -4,7 +4,9 @@
  * calling, the likely department with simulated directions (only after the nurse accepted the triage), and
  * a three-question feedback form after the visit. Never a complaint, level or flag: the API has no field
  * for them. `/status/find` asks for the token number (the display's QR code opens it).
+ * `?print=1` renders the F50 58 mm token slip instead.
  */
+import { deptName } from '@/api/features/l2-departments'
 import { BellRing, Frown, Meh, MapPin, Smile } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
@@ -12,6 +14,7 @@ import { ApiError } from '@/api/client'
 import { str, usePatientStatus, useSendFeedback, type FeedbackIn, type PatientStatus } from '@/api/features/l2-status'
 import { roomLabel } from '@/api/features/l2-tokens'
 import { cn } from '@/lib/cn'
+import { PrintSlip } from './PrintSlip'
 import type { Lang } from '@/store/ui'
 
 const LANGS: { lang: Lang; label: string }[] = [
@@ -147,13 +150,16 @@ export function StatusPage() {
     }
   }
   const st = status.data
+  if (params.get('print') && token !== null) {
+    return <PrintSlip token={token} date={st?.date ?? date ?? new Date().toISOString().slice(0, 10)} auto={params.get('print') === '1'} />
+  }
   const active = st && (st.state === 'waiting' || st.state === 'called' || st.state === 'missed')
 
   return (
     <div lang={lang} className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 bg-bg p-4 text-text">
       <header className="flex items-center justify-between gap-2">
         <h1 className="text-lg font-semibold">{s('f.status.title')}</h1>
-        <div role="radiogroup" aria-label="Language" className="flex gap-1">
+        <div role="radiogroup" aria-label={s('f.status.language')} className="flex gap-1">
           {LANGS.map((l) => (
             <button key={l.lang} type="button" role="radio" aria-checked={lang === l.lang} lang={l.lang} onClick={() => setLang(l.lang)} className={cn('rounded-full border px-2.5 py-1 text-xs', lang === l.lang ? 'border-accent bg-accent text-bg' : 'hairline text-muted')}>
               {l.label}
@@ -194,7 +200,7 @@ export function StatusPage() {
           )}
           {st.department && (
             <section className={card} data-testid="status-directions">
-              <p className="flex items-start gap-2 text-base"><MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" />{s('f.status.goTo', { department: st.department })}</p>
+              <p className="flex items-start gap-2 text-base"><MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" />{s('f.status.goTo', { department: deptName(lang, st.department) })}</p>
               {st.directions && <p className="mt-1 pl-7 text-base font-semibold">{s('f.status.where', { room: st.directions.room, where: st.directions[lang] })}</p>}
               <p className="mt-2 pl-7 text-xs text-muted">{s('f.status.simulated')}</p>
             </section>

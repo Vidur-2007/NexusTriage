@@ -41,7 +41,15 @@
     "f.doctor.colSeen": "Seen",
     "f.doctor.colMinutes": "Length",
     "f.doctor.inConsult": "in consult",
-    "f.doctor.missed": "not present"
+    "f.doctor.missed": "not present",
+    "f.doctor.tpl.complaint": "Complaint",
+    "f.doctor.tpl.findings": "Findings",
+    "f.doctor.tpl.plan": "Plan",
+    "f.doctor.tpl.follow_up": "Follow-up",
+    "f.doctor.tpl.identity": "Identity checked (token and age)",
+    "f.doctor.tpl.handoverRead": "Handover read",
+    "f.doctor.tpl.finish": "Save note and mark Seen",
+    "f.doctor.tpl.required": "Fill complaint, findings and plan and tick Identity checked before Seen."
   },
   "hi": {
     "f.doctor.title": "डॉक्टर दृश्य",
@@ -85,7 +93,15 @@
     "f.doctor.colSeen": "देखा",
     "f.doctor.colMinutes": "अवधि",
     "f.doctor.inConsult": "परामर्श में",
-    "f.doctor.missed": "मौजूद नहीं"
+    "f.doctor.missed": "मौजूद नहीं",
+    "f.doctor.tpl.complaint": "शिकायत",
+    "f.doctor.tpl.findings": "जाँच के निष्कर्ष",
+    "f.doctor.tpl.plan": "योजना",
+    "f.doctor.tpl.follow_up": "फ़ॉलो-अप",
+    "f.doctor.tpl.identity": "पहचान जाँची (टोकन और उम्र)",
+    "f.doctor.tpl.handoverRead": "हैंडओवर पढ़ा",
+    "f.doctor.tpl.finish": "नोट सहेजें और देखा गया चिह्नित करें",
+    "f.doctor.tpl.required": "देखा गया से पहले शिकायत, निष्कर्ष और योजना भरें और पहचान जाँची पर निशान लगाएँ।"
   },
   "te": {
     "f.doctor.title": "డాక్టర్ వీక్షణ",
@@ -129,6 +145,14 @@
     "f.doctor.colSeen": "చూశారు",
     "f.doctor.colMinutes": "వ్యవధి",
     "f.doctor.inConsult": "సంప్రదింపులో",
-    "f.doctor.missed": "హాజరు లేరు"
+    "f.doctor.missed": "హాజరు లేరు",
+    "f.doctor.tpl.complaint": "ఫిర్యాదు",
+    "f.doctor.tpl.findings": "పరిశీలనలు",
+    "f.doctor.tpl.plan": "ప్రణాళిక",
+    "f.doctor.tpl.follow_up": "ఫాలో-అప్",
+    "f.doctor.tpl.identity": "గుర్తింపు తనిఖీ (టోకెన్ మరియు వయస్సు)",
+    "f.doctor.tpl.handoverRead": "హ్యాండ్‌ఓవర్ చదివాను",
+    "f.doctor.tpl.finish": "నోట్ సేవ్ చేసి చూశారు అని గుర్తించండి",
+    "f.doctor.tpl.required": "చూశారు ముందు ఫిర్యాదు, పరిశీలనలు, ప్రణాళిక నింపి గుర్తింపు తనిఖీ టిక్ చేయండి."
   }
 }

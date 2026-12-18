@@ -1,2 +1,4 @@
-# Owner: L2. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L2. F42 large text and spoken prompts.
 enabled: true
+large_text_scale: 1.2       # root font size when "Large text" is on (120%)
+kiosk_speech: true          # the kiosk reads each prompt aloud (English always; Hindi/Telugu when the browser has a voice)
