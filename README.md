@@ -19,7 +19,7 @@
 ![Tests](https://img.shields.io/badge/Tests-1%2C167%20pytest%20·%20362%20Vitest%20·%20Playwright-blueviolet)
 ![Features](https://img.shields.io/badge/Feature%20packs-50%20on%20main-0EA5E9)
 
-![The Nexus Triage landing page: "800 patients. Two doctors. Every second matters." A particle heart beside live cards for patients today, a Level 1 emergency token, a pulse trace and the 95.8 % holdout emergency recall](FULL_CODE/docs/screenshots/landing-hero.jpg)
+![The Nexus Triage landing page: "800 patients. Two doctors. Every second matters." A particle heart beside illustrative cards (a patient count, a Level 1 emergency token, a pulse trace) and the 95.8 % holdout emergency recall](FULL_CODE/docs/screenshots/landing-hero.jpg)
 
 _The landing page: a scroll story from one patient to the triage decision, nurse oversight and the OPD queue._
 
@@ -79,7 +79,7 @@ It may also say **"cannot assess, send to nurse now"** (`ABSTAIN`). Under-triagi
 | Criterion | Weight | What earns it in Nexus Triage |
 |---|---:|---|
 | Problem framing & assumptions | 20 % | The labels are rule-generated, so we rebuild the hidden patient state (clean vitals, read the complaint, apply the primer in code). The decision uses the scorer's own costs. ABSTAIN is a staffing policy with a measured nurse load. Every limit is written down. |
-| Technical soundness | 25 % | Typed, modular pipeline; config over code; the rule-floor invariant tested with Hypothesis; six calibrated models selected on held-out days; grouped cross-validation by day; conformal sets; CI with ruff, `mypy --strict`, pytest, web build, lint and tests. |
+| Technical soundness | 25 % | Typed, modular pipeline; config over code; the rule-floor invariant tested with Hypothesis; a calibrated model ensemble selected on held-out days; grouped cross-validation by day; conformal sets; CI with ruff, `mypy --strict`, pytest, the web build and the web tests. |
 | Score on the hidden split | 20 % | Exact unassessable gate, the four primer rules the official baseline misses, the multilingual lexicon, the ensemble, and the expected-cost decision. Holdout 0.9387 against the baseline's 0.4569. |
 | Real-world usability | 15 % | One-screen, keyboard-first nurse console; result in under a second on the API; live queue; printable A5 triage slip; works offline; English, Hindi and Telugu UI; phone layout. |
 | Responsibility | 15 % | Human in the loop on every result, ABSTAIN path, explanations that never invent reasons, fairness breakdown, model card, limitations, audit hash chain, synthetic-data notice. |
@@ -96,7 +96,7 @@ It may also say **"cannot assess, send to nurse now"** (`ABSTAIN`). Under-triagi
 | Top level holds only `README.md`, `submission/`, `FULL_CODE/`, `.gitignore`, `LICENSE` | ✅ enforced by `python -m nexus package` |
 | Our own `README.md` that explains how to set up and run everything | ✅ this file; the pack's README is kept as `FULL_CODE/data/PACK_README.md` (gitignored, with the data) |
 | `data/`, `models/`, `.env`, `.venv/`, `node_modules/` in `.gitignore`; README says where to put the data and how to get the models | ✅ [Where the data goes](#93-where-the-data-goes), [Getting the models](#94-getting-the-trained-models) |
-| `teamID_H1.zip` from a fresh `git clone` | ✅ `python -m nexus package --team-id ZE26H01` builds `ZE26H01_H1.zip` |
+| `TeamID_UsecaseID.zip` from a fresh `git clone` | ✅ `python -m nexus package --team-id ZE26H01 --out ../../ZE26H01_HC01.ZIP` builds `ZE26H01_HC01.ZIP` |
 
 ---
 
@@ -109,7 +109,7 @@ We split the work into four parts, each built on its own branch from one shared 
 | Part | Owner | What |
 |---|---|---|
 | **A · Safety core and API** | Vidur Bandaru | Vital cleaning, the unassessable gate, the 31 primer rules, the expected-cost decision, departments, the FastAPI backend, queue and audit, CLI, packaging, integration |
-| **B · Machine learning and explainability** | Vishwak | Feature pipeline, the six-model ensemble, calibration, blend selection, conformal sets, SHAP, counterfactuals, similar cases, surrogate tree, model card |
+| **B · Machine learning and explainability** | Vishwak | Feature pipeline, the model ensemble, calibration, blend selection, conformal sets, SHAP, counterfactuals, similar cases, surrogate tree, model card |
 | **C · Language and simulation** | Anugnya S | Text normalisation, language detection, the 30-code multilingual red-flag lexicon, negation and context rules, the FCFS-vs-Nexus queue simulation, the optional LLM layer |
 | **D · Frontend** | Murari Geddam | The landing page, the nurse console, queue, safety, rules, lab, model card, batch and audit pages, i18n, PWA |
 
@@ -170,7 +170,7 @@ The pack's labels were made by applying the primer's rules to each patient's hid
 | **2. Check it can be assessed** | A junk complaint with at most one usable vital → ABSTAIN, exactly as the pack defines "unassessable" | ABSTAIN card |
 | **3. Read the complaint** | Language and script, normalisation, red-flag phrases with their spans, negation, context (diabetic, pregnant, infant), fever days, complaint category | Highlighted complaint |
 | **4. Apply the primer's rules** | 31 hard-coded rules (Steps A–D) set a **floor**: the least urgent level allowed. No model can go below it. | Rule banner, `/rules` |
-| **5. Ask the models** | Six calibrated models estimate P(emergency), P(level 3/4/5 \| not emergency), the department and each flag | Model votes, SHAP bars |
+| **5. Ask the models** | Calibrated models estimate P(emergency) (six models), P(level 3/4/5 \| not emergency) and the department (four each), and each flag (two each) | Model votes, SHAP bars |
 | **6. Pick the cheapest safe answer** | Expected cost of every level and of ABSTAIN under the scorer's own cost table, only among options the floor allows | Cost chart |
 | **7. The nurse decides** | Accept, Escalate, Re-measure or Override; every action is logged | Actions, `/audit` |
 
@@ -182,7 +182,7 @@ Principles that drove every decision:
 4. **Never invent a reason.** Every reason line comes from a rule that fired, a phrase that matched, a model contribution or the cost calculation.
 5. **Config over code.** Thresholds, costs, rules, lexicons and policy switches live in YAML and reload live.
 6. **Offline by default.** The scored pipeline and the whole demo run on a laptop CPU with no network. The optional LLM layer is off and never part of the decision.
-7. **Honest evaluation.** Fit on 3–19 Aug, choose the blend on 20–22 Aug, report on the 23–29 Aug holdout once. Phrases seen only in the holdout were never added.
+7. **Honest evaluation.** Fit on 3–19 Aug, choose the blend on 20–22 Aug, report on the 23–29 Aug holdout. The holdout is a **development holdout**: it was scored after each stage of the build (every run is in the [score ladder](#from-baseline-to-final)), so it is not an untouched final test. Phrases seen only in the holdout were never added to the lexicon.
 
 ---
 
@@ -215,7 +215,10 @@ Principles that drove every decision:
 <summary><b>Models and explanations (Part B)</b></summary>
 
 - **Features:** character n-gram and word TF-IDF on the complaint, conditions and medicines, reduced with SVD (256 components), plus cleaned vitals and their states, age, sex, pregnancy, arrival mode, rule-floor and lexicon signals. Vocabulary, IDF, scaling and SVD are refitted inside every fold.
-- **Six models** for each task (emergency, severity given not-emergency, department, and each flag with enough positives): logistic regression, LightGBM, CatBoost, XGBoost, a cost-weighted LightGBM, and an Explainable Boosting Machine (glass-box).
+- **Models per task:**
+  - **emergency:** six models: logistic regression, LightGBM, CatBoost, XGBoost, a cost-weighted LightGBM and an Explainable Boosting Machine (glass-box);
+  - **severity** (given not-emergency) and **department:** four: logistic regression, LightGBM, CatBoost, XGBoost;
+  - **each red flag** with at least 10 positives: logistic regression and LightGBM.
 - **Validation:** grouped 5-fold cross-validation **by day**, so no day is in both training and validation.
 - **Calibration:** isotonic, fitted on out-of-fold predictions.
 - **Blend selection:** weighted average, stacking, `safety_max` and each single model are compared on the 20–22 Aug selection days, with a minimum emergency recall. **`safety_max`** won (primary 0.9525 on those days).
@@ -243,7 +246,7 @@ Principles that drove every decision:
 <details open>
 <summary><b>Web app (Part D)</b></summary>
 
-- **Landing page `/`:** a scroll story on 2D canvas and Motion: a first-visit intro, a beating-heart hero with live cards, one patient turning into a triage decision, the five levels, a nurse-oversight demo card and the queue lanes.
+- **Landing page `/`:** a scroll story on 2D canvas and Motion: a first-visit intro, a beating-heart hero with illustrative example cards (the emergency-recall card reads the stored holdout metrics), one patient turning into a triage decision, the five levels, a nurse-oversight demo card and the queue lanes.
 - **Nurse console `/console`**, the main screen:
   - the intake form in the pack's column order, keyboard-first (`Enter` submits, `Alt+1…8` loads a demo case, `Esc` clears, `Ctrl+K` palette);
   - live vital chips as you type ("102.7 → 39.3 °C");
@@ -269,7 +272,7 @@ Principles that drove every decision:
 > [!NOTE]
 > **Simulated** marks data the pack does not contain: doctor rooms and rosters, staffing beyond the brief's 2 doctors, alert acknowledgements during a replay, department capacity, re-check intervals beyond the primer's targets, injected duplicates, ambulance pre-alerts, kiosk sessions, feedback, incidents, referrals made in a demo, and every what-if scenario. The UI shows a **Simulated** tag on them. Wait-time claims come from the queue simulator and say so.
 
-<details open>
+<details>
 <summary><b>Emergency coordination and clinical input safety (Laptop 1)</b></summary>
 
 - **F1 Emergency alert:** a Level 1/2 result pops an alert on every screen, with acknowledgement and an escalation timer. Acknowledgements during a replay are _simulated_.
@@ -290,7 +293,7 @@ Principles that drove every decision:
 
 </details>
 
-<details open>
+<details>
 <summary><b>Patient flow, front desk and doctor workflow (Laptop 2)</b></summary>
 
 - **F4 Predicted wait:** an estimated wait per patient on the console, the queue and the printed slip, from the queue model.
@@ -313,7 +316,7 @@ Principles that drove every decision:
 
 </details>
 
-<details open>
+<details>
 <summary><b>Operations, analytics, simulation and governance (Laptop 3)</b></summary>
 
 - **F7 Staffing what-if:** 1–5 doctors on the queue simulator. Anything other than 2 doctors is _simulated_.
@@ -329,7 +332,7 @@ Principles that drove every decision:
 - **F36 Forecast `/forecast`:** arrivals by hour from the weekday profiles, remaining capacity and a staffing recommendation.
 - **F37 Data quality:** a data-quality dashboard over the pack.
 - **F38 Safety board `/safety-board`:** one card per safety source for the day, and incident and near-miss reports (_simulated_ in the demo).
-- **F39 System `/system`:** health, latency, backup and restore, and a retention purge.
+- **F39 System `/system`:** health, latency, disk, backups (automatic and "Back up now"). Restore is a manual step with the server stopped ([`docs/backup-restore.md`](FULL_CODE/docs/backup-restore.md)); the retention purge is a command-line tool (`tools/purge.py`) that never deletes audit rows.
 - **F45 Ops extras:** a patient-flow Sankey, CSV export, measured triage time and room statistics.
 - **F51 Search and audit filters:** visit search and filters on `/audit`.
 
@@ -383,7 +386,7 @@ Every result carries, in a fixed order: the rule banner (every rule that fired, 
 | Task | Done by | Never done by |
 |---|---|---|
 | The level floor for critical vitals and danger signs | The 31 hard-coded primer rules | A model |
-| P(emergency), severity, department, flag probabilities | Six calibrated models, blended with `safety_max` | An LLM |
+| P(emergency), severity, department, flag probabilities | Calibrated models (six for emergency, four for severity and department, two per flag), blended with `safety_max` | An LLM |
 | The final level | The expected-cost calculation, inside the rule floor | A model alone |
 | Reasons and explanations | Rule hits, lexicon matches, SHAP, counterfactuals, similar cases | Free text from an LLM |
 | Translating reason lines, primer Q&A, voice to text (optional, off) | Groq, Gemini or local Ollama | The decision path |
@@ -533,7 +536,7 @@ Seeing emergencies first means mild cases wait longer. The optional aging rule (
 | Lighthouse, desktop, 15 Dec (`docs/lighthouse/`) | Console: performance 99, accessibility 100 · Landing: 96, 96 |
 | Backend tests (pytest, offline) | **1,167**: core 247, text 442, ML 36, LLM 29, simulation 10, paper-form scan 84, feature packs 319 |
 | Web tests | 362 Vitest tests in 49 files, 2 Playwright end-to-end specs |
-| Static checks | ruff, ruff format, `mypy --strict` on `nexus/`, ESLint, TypeScript strict; all run in CI on every push |
+| Static checks | ruff, ruff format, `mypy --strict` on `nexus/` and TypeScript strict run in CI on every push (the web job runs `npm run build` and the tests); ESLint runs locally with `npm run lint` |
 
 Tests include one per primer rule (just inside and just outside its threshold), every vital-cleaning pattern, the gate on all 21,455 training rows, Hypothesis property tests (the final level is never less urgent than the rule floor; Level 1/2 always go to Emergency/Casualty; ABSTAIN always has a blank department), SHAP additivity, counterfactuals never below the floor, the simulation reproducing the pack's FCFS times, every API endpoint, the audit chain and packaging.
 
@@ -598,7 +601,7 @@ flowchart LR
 - **Four parts, built in parallel.** Each part owned its own files. Until integration, Parts A and D ran against stubs and recorded example responses, so everyone could work from the first hour.
 - **Config over code.** Everything a judge might change in a surprise round lives in YAML, is validated, hashed (the hash is on every result and audit row) and reloads live with `POST /api/config/reload`.
 - **Reproducible models.** `manifest.yaml` records the version, options, blend weights, the selection metrics and a signature of the feature code and config. A bundle whose signature does not match the code is refused ("retrain models"). The signature ignores line endings, so a Windows and a Linux checkout agree.
-- **Offline first.** No external API is called. The optional LLM layer is off by default and sits outside the decision path.
+- **Offline first.** The scored pipeline and the default app call no external API. The optional LLM layer is off by default and sits outside the decision path.
 - **Features plug in, the pipeline stays frozen.** Feature packs live in `nexus/features/l1|l2|l3` with their own routers and `config/features/*.yaml`. They store their data as typed feature records in SQLite, write audit rows through the same hash chain, and push live events on one feed. In the web app they fill fixed slots (result cards, overlays, nav entries), so 50 packs landed without touching the console's core. The models, rules and scored pipeline were not changed by any pack.
 
 ---
@@ -617,8 +620,8 @@ All free and open source. The scored pipeline runs offline on a laptop CPU.
 | **Frontend** | React 19, TypeScript, Vite 8, Tailwind CSS v4, React Router, TanStack Query, Zustand, Radix UI (shadcn/ui), lucide-react, cmdk; a small built-in i18n module (en, hi, te) |
 | **Charts and motion** | Recharts, React Flow (`@xyflow/react`), Motion, Lenis; the landing page draws on 2D canvas |
 | **Patient-facing** | `qrcode` (status-page QR on the slip and display), the browser's Web Speech API (voice input, spoken token calls) |
-| **Offline** | A hand-written service worker and web app manifest; IndexedDB for the offline rule cache, the outbox and form autosave |
-| **Testing and quality** | pytest, Hypothesis, ruff, mypy (strict), Vitest, Testing Library, MSW, Playwright, ESLint, GitHub Actions |
+| **Offline** | A hand-written service worker and web app manifest; IndexedDB for the offline rule cache and the outbox; localStorage for form autosave |
+| **Testing and quality** | pytest, Hypothesis, ruff, mypy (strict), Vitest, Testing Library, MSW, Playwright, ESLint (local), GitHub Actions |
 | **Packaging** | Docker Compose, `start.ps1` / `start.sh`, `python -m nexus package` |
 
 ---
@@ -838,7 +841,7 @@ All eight pass end to end against the real API, with the network blocked too.
 
 | Time | Screen | What you see |
 |---|---|---|
-| 0:00–0:40 | Landing | "800 patients. 2 doctors. Who goes first?" The stream sorts itself; the problem in numbers |
+| 0:00–0:40 | Landing | "800 patients. Two doctors. Every second matters." Scroll once: one patient becomes a triage decision |
 | 0:40–2:30 | Console | Cases 1, 2, 3, 7 and 8: a rule banner, the cardiac phrase underlined, the infant rules, the ABSTAIN card, the cost chart; Accept and Escalate |
 | 2:30–3:10 | `/rules` | Every hard-coded rule; "Test it" with SpO2 88 → at least Level 2 **(mandatory item 1)** |
 | 3:10–3:50 | `/safety` | Emergency recall first, 206 of 215 **(mandatory item 2)**; the misses and the fairness table |
@@ -869,6 +872,21 @@ The full script, with what to say and the clicks for every pack, is in [`docs/de
 5. **A new CSV:** drop any file with the pack's columns on `/batch` and download the predictions.
 6. **Offline:** build the PWA, open the console once, then turn the network off and reload.
 
+### Follow your own patient
+
+One visit from the front desk to the audit log, with the real API running (`npm run dev:real`):
+
+1. **Console `/console`:** fill the form, or press `Alt+1…8` for a demo case, then **Triage** (`Enter`). The visit enters the live queue and gets a token. Note the **visit ID** and **token** on the result card.
+2. **Accept** (or Escalate, Re-measure, Override) records the nurse's decision in the audit log. The visit is already queued; Accept does not move it.
+3. **Queue `/queue`:** the visit appears in its level's lane, with its predicted wait.
+4. **Doctor view `/doctor`:** pick a room by hand (rooms are simulated), then **Call next**. Call next takes the **first waiting patient in priority order**, not a chosen one, so your patient comes up only when everyone more urgent has been called. The token shows on the waiting-area display `/display`.
+5. **Consult:** the current patient card shows the handover summary; write the consult note (with the template on, complaint, findings and plan are required and identity must be ticked), then **Seen** (or "Save note and mark Seen"). The visit leaves the queue.
+6. **Audit `/audit`:** triage, accept, call and seen are each a hash-chained row; filter by the visit ID.
+
+Two things are separate from this flow:
+- **Acknowledge** is for the emergency alert (F1) that pops up for Level 1/2 results. It stops the escalation timer; it does not call or treat the patient.
+- **Journey:** for a Level 1/2 visit, `/emergencies` shows its timeline (triage, acknowledgement, call, seen) and how much earlier it was seen than first-come-first-served (from the simulator).
+
 ---
 
 ## 11. Responsible AI and safety
@@ -880,7 +898,7 @@ The full script, with what to say and the clicks for every pack, is in [`docs/de
 - **No invented reasons.** Reasons come from rule hits, lexicon matches, model contributions and the cost calculation. Counterfactuals are labelled "input-sensitivity example, not a treatment recommendation".
 - **Tamper-evident audit.** Each triage, action, batch and config reload is logged with the config hash, and each row's SHA-256 covers the previous row's, so an edited or deleted row breaks the chain (`GET /api/audit` checks it).
 - **No LLM in the decision.** The optional LLM layer only translates, answers primer questions and transcribes voice for the nurse to check; it is off by default.
-- **Privacy.** Synthetic data only; nothing leaves the laptop; no external API is called; keys, if any, live only in `.env`.
+- **Privacy.** Synthetic data only. With the default settings nothing leaves the laptop and no external API is called. If the optional LLM layer is switched on with a cloud provider (Groq or Gemini), the text, audio or images sent to it (translation, primer Q&A, voice transcription, form and prescription reading) go to that provider; a local Ollama keeps them on the machine. Keys, if any, live only in `.env`.
 - **Fairness is measured, not assumed.** Recall and ABSTAIN rate by age band, sex, language, arrival mode and missing vitals, with gaps over 5 points marked on `/safety`.
 - **Clear labelling.** "Clinician-assisting", "synthetic data" and "not for clinical use" appear on the landing page, in the console footer, on the printed slip and in the model card.
 
@@ -1048,10 +1066,10 @@ FULL_CODE/
 
 ```bash
 cd FULL_CODE/backend
-python -m nexus package --team-id ZE26H01
+python -m nexus package --team-id ZE26H01 --out ../../ZE26H01_HC01.ZIP
 ```
 
-This builds `ZE26H01_H1.zip` from a fresh `git clone` of the current commit, so uncommitted changes are left out. The zip's top level holds only `README.md`, `submission/`, `FULL_CODE/`, `.gitignore` and `LICENSE`; `.github/` and the data pack are excluded. The command refuses to build the zip if `submission/H1_predictions.csv` fails the official format checks, which need `FULL_CODE/data/intake_test.csv`.
+This builds `ZE26H01_HC01.ZIP` (team ID `ZE26H01`, use case `HC01`) at the repository root from a fresh `git clone` of the current commit, so uncommitted changes are left out. The zip's top level holds only `README.md`, `submission/`, `FULL_CODE/`, `.gitignore` and `LICENSE`; `.github/` and the data pack are excluded. The command refuses to build the zip if `submission/H1_predictions.csv` fails the official format checks, which need `FULL_CODE/data/intake_test.csv`.
 
 ---
 
@@ -1092,6 +1110,6 @@ Open-source packages are listed in `FULL_CODE/backend/requirements.txt` and `FUL
 
 Built for **Zenith '26** (MLRIT) by **Maximus Decimus Meridius**.
 
-_Nexus Triage: the stream sorts itself; the nurse decides._
+_Nexus Triage: the model suggests; the nurse decides._
 
 </div>
