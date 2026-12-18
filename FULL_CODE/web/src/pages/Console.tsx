@@ -2,9 +2,12 @@ import { ClipboardPlus } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ApiError } from '@/api/client'
+import { useInjectDuplicate } from '@/api/features/l1-duplicates'
+import { RESULT_REPLACED_EVENT, type ResultReplaced } from '@/api/features/l1-followup'
 import { useDemoCases, useTriage } from '@/api/hooks'
 import type { DemoCase, IntakeRecord, LevelOrAbstain, QueueAction, QueueItem, TriageRequest, TriageResult, TriageSource, VitalName } from '@/api/types'
 import { FocusModeToggle } from '@/components/FocusModeToggle'
+import { urgency } from '@/design/levels'
 import { cn } from '@/lib/cn'
 import { translate, useT } from '@/i18n'
 import { useLabels } from '@/i18n/labels'
@@ -204,6 +207,31 @@ export function Component() {
     return () => window.removeEventListener('keydown', onKey)
   }, [demo.data, loadCase, clear])
 
+  // F13: "Use updated triage" re-triages the same visit; the card shows the new result. The queue keeps
+  // the more urgent of the new and the current level, and so does the card.
+  useEffect(() => {
+    const onReplaced = (e: Event) => {
+      const { result: r, record: rec } = (e as CustomEvent<ResultReplaced>).detail
+      setResult(r)
+      setRecord(rec)
+      setLevel((prev) => (prev != null && urgency(prev) < urgency(r.level) ? prev : r.level))
+      setNote(undefined)
+      setAnnounce(r.level === 'ABSTAIN' ? t('announce.abstain') : t('announce.level', { n: r.level, name: levelName(r.level), department: r.department }))
+    }
+    window.addEventListener(RESULT_REPLACED_EVENT, onReplaced)
+    return () => window.removeEventListener(RESULT_REPLACED_EVENT, onReplaced)
+  }, [t, levelName])
+
+  // F22 demo: the last triaged case registered again with small spelling changes (a new visit).
+  const inject = useInjectDuplicate()
+  const injectDuplicate = record
+    ? () =>
+        inject.mutate(record, {
+          onSuccess: (r) => toast.message(t('f.duplicates.injected', { id: r.visit_id })),
+          onError: (e) => toast.error(e instanceof ApiError ? t('triage.failed', { detail: String(e.detail) }) : t('triage.noServer')),
+        })
+    : undefined
+
   const onChanged = (item: QueueItem, action: QueueAction) => {
     if (!result) return
     setNote({ action, from: result.level, to: item.level })
@@ -226,7 +254,7 @@ export function Component() {
       <header className="mb-6 flex flex-wrap items-center gap-3">
         <h1 className="mr-auto font-display text-3xl font-semibold tracking-tight">{t('console.title')}</h1>
         <ScanFormButton onFill={fillFromScan} />
-        <DemoMenu cases={demo.data} onPick={loadCase} error={demoError} />
+        <DemoMenu cases={demo.data} onPick={loadCase} error={demoError} onInjectDuplicate={injectDuplicate} />
         <FocusModeToggle />
       </header>
       <div className={cn('grid gap-8', focusMode ? 'lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)]')}>

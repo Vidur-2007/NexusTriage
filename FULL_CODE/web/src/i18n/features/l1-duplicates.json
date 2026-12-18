@@ -1,0 +1,41 @@
+{
+  "en": {
+    "f.duplicates.badge": "Possible duplicate of {id}",
+    "f.duplicates.heuristic": "Heuristic (no patient ID in the data):",
+    "f.duplicates.same": "Same patient",
+    "f.duplicates.different": "Different",
+    "f.duplicates.merged": "Same patient: kept {kept}, the other marked seen",
+    "f.duplicates.kept": "Marked as different patients",
+    "f.duplicates.failed": "Could not save the decision",
+    "f.duplicates.inject": "Inject duplicate",
+    "f.duplicates.injectHint": "Re-registers the last case with small spelling changes",
+    "f.duplicates.injectNeedsCase": "Triage a case first",
+    "f.duplicates.injected": "Simulated duplicate registered as {id}"
+  },
+  "hi": {
+    "f.duplicates.badge": "{id} का संभावित डुप्लिकेट",
+    "f.duplicates.heuristic": "अनुमान (डेटा में मरीज़ की पहचान नहीं है):",
+    "f.duplicates.same": "वही मरीज़",
+    "f.duplicates.different": "अलग मरीज़",
+    "f.duplicates.merged": "वही मरीज़: {kept} रखा गया, दूसरा देखा गया माना गया",
+    "f.duplicates.kept": "अलग मरीज़ के रूप में दर्ज",
+    "f.duplicates.failed": "फ़ैसला सहेजा नहीं जा सका",
+    "f.duplicates.inject": "डुप्लिकेट डालें",
+    "f.duplicates.injectHint": "पिछले केस को थोड़ी अलग वर्तनी के साथ फिर से दर्ज करता है",
+    "f.duplicates.injectNeedsCase": "पहले एक केस ट्राइएज करें",
+    "f.duplicates.injected": "नकली डुप्लिकेट {id} के रूप में दर्ज"
+  },
+  "te": {
+    "f.duplicates.badge": "{id} కి సాధ్యమైన నకలు",
+    "f.duplicates.heuristic": "అంచనా మాత్రమే (డేటాలో రోగి గుర్తింపు లేదు):",
+    "f.duplicates.same": "అదే రోగి",
+    "f.duplicates.different": "వేరే రోగి",
+    "f.duplicates.merged": "అదే రోగి: {kept} ఉంచబడింది, మరొకటి చూసినట్లు గుర్తించబడింది",
+    "f.duplicates.kept": "వేర్వేరు రోగులుగా గుర్తించబడింది",
+    "f.duplicates.failed": "నిర్ణయాన్ని సేవ్ చేయలేకపోయాం",
+    "f.duplicates.inject": "నకలు చేర్చండి",
+    "f.duplicates.injectHint": "చివరి కేసును చిన్న అక్షర మార్పులతో మళ్ళీ నమోదు చేస్తుంది",
+    "f.duplicates.injectNeedsCase": "ముందుగా ఒక కేసును ట్రయాజ్ చేయండి",
+    "f.duplicates.injected": "అనుకరణ నకలు {id} గా నమోదైంది"
+  }
+}

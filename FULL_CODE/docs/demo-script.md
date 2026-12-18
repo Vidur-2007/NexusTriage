@@ -73,6 +73,24 @@ What is real and what is simulated here:
 The board's waits keep growing during a replay: nobody calls or sees the replayed patients unless you do. The
 minutes-saved figure comes from the simulator, not from the live queue.
 
+## Feature packs, Laptop 1 tiers 2–3: form quality, follow-up questions, duplicates
+
+Run this on the console after tier 1 (a replay may keep running). Each step is one new form.
+
+| Time | Where | Do | Say |
+|---|---|---|---|
+| +0:00 | Console | Male, 34, walk-in, BP **80/120**, pulse 96, temp **36.4**, SpO2 98, "bukhar hai 3 din se, sar dard", **Triage** | "The level is unchanged, but the chip says **Form quality 80 · 2 to check**: the diastolic is above the systolic, and the complaint says fever but the thermometer doesn't." Open the chip, press **Show on form**: the three fields ring amber. "It never changes the level; it tells the nurse what to re-check." |
+| +0:25 | Console | Male, 32, walk-in, BP 118/76, pulse 98, temp **39.3**, SpO2 98, "bukhar hai 4 din se, body pain", **Triage** | "Level 3. The card offers **Ask 1 quick question**: the question bank knows a fever of four days needs the dengue warning signs." |
+| +0:35 | Dialog | Tick **Bleeding from gums or nose**, **See updated triage** | "**Level 3 → Level 2: RF_DENGUE_WARNING**. The answer only adds a phrase the lexicon already reads; the same pipeline decides. Nothing is queued yet." Switch the language to తె to show the dialog in Telugu if asked. |
+| +0:50 | Dialog | **Use updated triage** | "Now it's a normal re-triage of the same visit: Level 2 in the queue, and the audit log has a `followup_apply` entry." |
+| +1:00 | Console | **Demo cases → Inject duplicate** (simulated) | "The same patient registered again at another desk with small spelling changes. The data pack has no patient IDs, so this is a heuristic: same sex, age within a year, a similar complaint within two hours." |
+| +1:10 | Queue | Find the pair: both rows show **Possible duplicate of OPD-…** | Hover for the reasons. Press **Same patient**: "the more urgent visit stays, the other is marked seen as 'duplicate of …', and the decision is audited." |
+
+What is real and what is simulated here:
+- **Real:** the quality checks, the follow-up re-triage (our pipeline) and the duplicate check itself.
+- **Simulated:** the injected second registration (purple pill in the menu).
+- **Replays are not checked for duplicates:** every replayed visit is a different synthetic patient, so any match there would be false (on 10 Aug, 7 pairs among 1,165 visits would match).
+
 ## If something breaks
 
 - **The web app won't start:** use `http://localhost:8000/docs` and run the same calls (`/api/demo-cases`,

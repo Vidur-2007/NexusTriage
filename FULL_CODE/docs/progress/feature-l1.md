@@ -150,3 +150,118 @@
   - The live chest-pain case can't show minutes saved: its pack day is 12 Aug, and it was typed in live. The demo script uses a replayed emergency (`OPD-LECPT6RK`) for the card.
 - `docs/demo-script.md`: added the L1 tier 1 section (steps, lines, real vs simulated, troubleshooting).
 - `docs/screenshots/`: `alert-overlay.jpg`, `handover.jpg`, `emergency-timeline.jpg`.
+
+## Phase 4: F10 input quality, unusual-input warning, contradictions (18 Dec, branch `feat/l1-tier23`)
+
+**Branch:** branched from `feat/l1-tier1`, because the tier 1 PR (#17) and the scaffold (#12) aren't merged yet. Run `git merge origin/main` once they land.
+
+**Built:**
+- **`config/features/quality.yaml`:**
+  - Weights: 10 per vital not usable (of 4); 10 per implausible reading; 35 junk or empty complaint; 10 complaint under 3 words; 10 unknown language; 20 unusual input; 10 per contradiction.
+  - Bands: good ≥ 80, check 50–79, poor < 50.
+  - Fever and child word lists. Ambiguous words are left out: "papa" (father), "babu" (also "sir"), "jor".
+  - The seven declarative contradiction rules from the spec, each with the form fields to ring.
+- **`tools/quality_reference.py`:** runs the pipeline over the holdout (23–29 Aug, 5,533 rows). It takes the top-1 similar fitting case per row (Part B's `similar_cases`, without SHAP, about 30 s) and writes `reports/quality_reference.json`: percentiles plus the 20 lowest visit IDs, with no complaint text. With `--write` it sets the threshold in `quality.yaml`.
+  - **Threshold `ood_similarity_threshold`:** 0.442 (the 1st percentile; median 0.759).
+  - **Rows below it:** 56 of 5,533 (1.0%).
+- **`nexus/features/l1/quality.py` `assess_quality(record, result, cfg)`:** score, band, items (code, severity, message, penalty, fields), contradictions, and the unusual-input check (`similarity`, `threshold`, `unusual`).
+  - A poor band with Level 3–5 puts "Check the form before accepting…" first.
+  - It never changes a level.
+  - With stub models or no explanation there is nothing to compare with, so unusual is false and a note says why.
+- **API:** `GET /api/quality/{visit_id}`, from the stored record and result.
+- **Web (`slots/result/l1-quality.tsx`):** a chip with score and band; click to expand; contradictions in amber. "Show on form" fires an event that `slots/intake/l1-quality-ring.tsx` turns into `load(values, { check })`, so the fields are ringed amber like a paper-form scan.
+
+**Live check** (real backend, headless Chrome on the console):
+- **A form with BP 80/120, "bukhar hai 3 din se" and 36.4 °C:** "Form quality 80 · good · 2 to check". C.BP_ORDER and C.FEVER_NO_TEMP show in amber; "Show on form" ringed `bp_systolic`, `bp_diastolic` and `temp_c`; the level stayed 4.
+- **The complaint "xqzv blorpt kkkk wwww":** "Form quality 70 · check" with "Unusual input".
+- **Fixed:** the swapped-BP note was printed twice (once per BP reading).
+
+**Holdout rows below the threshold:**
+
+| Visit | Top-1 similarity | True label | Our pipeline | Unusual |
+|---|---|---|---|---|
+| `OPD-I3WK8A76` | 0.168 | Level 5, O&G | Level 4, O&G | yes |
+| `OPD-5MWREJFG` | 0.277 | Level 2, RF_SUICIDAL | Level 2, RF_SUICIDAL | yes |
+| `OPD-JPNZZ2YX` | 0.302 | Level 2, RF_TRAUMA_MAJOR | Level 2, RF_TRAUMA_MAJOR | yes |
+
+Many of the 56 rows are rarely-worded emergencies (anaphylaxis, poisoning). The warning means "read it yourself", not "low risk".
+
+**Tests:**
+- Each of the seven rules fires and stays quiet.
+- Every configured rule is covered; messages fill in.
+- An unknown condition is a configuration error.
+- Bands: good 100, check 70, poor 15 (ABSTAIN, so no "check before accepting" line). A poor Level 4 puts that line first.
+- Fahrenheit is noted without a penalty; swapped BP is noted once and still counts as a contradiction.
+- Gibberish is unusual: in a unit test, and with the real models (skipped without them); a normal complaint is not.
+- The API leaves the queue level alone.
+- Web: chip, expand, amber contradictions, "Show on form" rings the fields; no ring while the form is invalid.
+
+**Known gaps:**
+- Item messages come from the server in English; the codes are stable, so they can be translated by code later. The chip's own strings are in en/hi/te and need proofreading.
+- The 0.442 threshold is tied to the holdout model bundle's fitted vocabulary. Rerun `tools/quality_reference.py --write` after a retrain.
+
+## Phase 5: F13 adaptive follow-up questions, then re-triage (18 Dec, branch `feat/l1-tier23`)
+
+**What was built:**
+- **The question bank (`config/features/followup.yaml`):** 8 questions in en/hi/te: chest, fever duration, fever signs, child under 5 with diarrhoea, headache, pregnancy, injury, bite. At most 3 per visit, in bank order.
+- **When a question is asked:** `when` blocks use the spec's keys (`complaint_category`, `candidate_flag`, `fever_days_missing_with_fever`, `age_below`, `level_in`), plus `words_any`, `not_flag`, `fever`, `sex`, `pregnant` and `any`. A question is skipped once its flag is already raised, and Level 1, Level 2 and ABSTAIN visits get no questions.
+- **What an answer does:** each option appends a phrase the lexicon reads, changes a field (the pregnancy options set `pregnant: Y`), or does nothing ("None of these", "Not sure", "No injury").
+- **The module (`nexus/features/l1/followup.py`):**
+  - `pick_questions(result, record, cfg)` chooses the questions.
+  - `apply_answers(record, answers, cfg)` appends the phrases in bank order and skips any already in the complaint. Unknown ids, or two answers to a single-choice question, raise ValueError.
+  - `preview(before, after, record, current_level)` builds the comparison.
+  - `bank(cfg)` validates the YAML: `when` keys, form fields, all three languages.
+- **The API (`nexus/api/followup.py`):**
+  - `POST /api/followup/questions {visit_id}`.
+  - `POST /api/followup/preview {visit_id, answers}` goes through `/api/whatif`, so nothing is queued. It returns `{before, after, changed, summary, new_flags, kept_level, record}`; a bad answer is a 422.
+  - Using the update is `POST /api/triage` with `source=followup`. An `on_triaged` handler then writes a `followup_apply` audit entry with the before and after levels, next to the scaffold's triage entry.
+- **Web:**
+  - `slots/result/l1-followup.tsx` shows "Ask N quick questions". The dialog is in the screen language, with tap targets at least 48 px tall, checklists or single choice, and "None of these" clears the other ticks.
+  - The preview reads "Level 3 → Level 2: RF_DENGUE_WARNING", shows the updated complaint and says when the queue keeps a more urgent current level. "Use updated triage" and "Keep" follow.
+  - `pages/Console.tsx` listens for `nexus:result-replaced`, so the card shows the re-triaged result. The card keeps the more urgent level, as the queue does.
+
+**Phrase check:** a throwaway script, since deleted, ran every append phrase in the context its question targets (2–3 base complaints each, 57 rows), with the holdout models loaded. Three phrases missed at first and were changed in the YAML only; the lexicon was not touched:
+- "vomiting again and again" became "vomiting everything" (the lexicon's persistent-vomiting concept).
+- "road traffic accident" did not fire: the lexicon only counts high-energy accidents or ones with a head injury. It is now two options, "hit by car" and "road accident with head injury".
+- "scorpion sting" alone is correctly not a flag in an adult. It is now two options: "scorpion sting with sweating" fires RF_SCORPION_STING; "scorpion sting" alone does not, except in a child, where it does.
+
+All 57 rows now fire what they should; the table is in the commit report.
+
+**Live check** (real backend with the holdout models, headless Chrome):
+- **The form:** male, 32, 39.3 °C, "bukhar hai 4 din se, body pain". It triaged to Level 3 and showed "Ask 1 quick question" (fever signs).
+- **The preview:** ticking "Bleeding from gums or nose" gave "Level 3 → Level 2: RF_DENGUE_WARNING". The queue still showed Level 3 during the preview.
+- **"Use updated triage":** the card and the queue went to Level 2 with the flag. The audit log had `triage 3→2` and `followup_apply 3→2`, and the button went away because the flag is now raised.
+- **The Telugu screen:** "bukhar hai, kuch ne kaat liya pair pe" gave "3 చిన్న ప్రశ్నలు అడగండి", and the dialog was in Telugu. No console errors.
+
+**Tests:**
+- Backend (19): the bank is complete in three languages, and bad YAML is rejected. Each starter question is picked for its case. Nothing is asked once the flag is raised, for an adult with diarrhoea, or for a man. The fever-duration question appears only when the duration is missing. At most 3 questions, in bank order.
+- `apply_answers`: phrase order, fields set, the input record left unchanged, "None of these", no repeated phrases, an empty complaint, and bad answers.
+- Answers raise their target flag. The preview handles "No change" and the kept level.
+- The endpoints, end to end: a 404, a 422, the preview queues nothing, and "Use" lands at Level 2 with one `followup_apply` entry.
+- These pass with and without the model binaries.
+- Vitest (5): nothing shown with no questions; the screen language and tap targets; preview, then "Use" posts `/triage` with `source: followup` and replaces the card; "Keep" posts nothing and shows the kept-level note; and the toggle rules.
+
+**Known gaps:**
+- **Mock mode:** the mock bank (3 questions) simulates the flag in its preview. The mock engine reads vitals only, so after "Use" the card shows the mock engine's level. The real server raises the same flag in `/triage` as in its preview.
+- **Translation:** the summary's flag codes and the "Complaint now reads" text are not translated. The Hindi and Telugu wording needs a native speaker's proofreading.
+
+## Phase 6: F22 duplicate-registration detection, tier 2–3 PR (18 Dec, branch `feat/l1-tier23`)
+
+**Built:**
+- **Config:** `config/features/duplicates.yaml` has the spec values (120 min, ±1 y, ratio 0.75, same sex). I added two settings: `min_complaint_chars: 6`, because a bare "fever" matches too many people, and `sources: [console, recheck, followup]`.
+- **Checking (`features/l1/duplicates.py`):** an `on_triaged` handler compares each new form with the same day's visits still in the queue. It normalises the complaints (letters, digits and Devanagari/Telugu vowel signs kept) and scores them with difflib. A match is stored once per pair in `feature_records` (`kind=duplicate`) and published as `duplicates.suspected`.
+- **API (`api/duplicates.py`):**
+  - `GET /api/duplicates?status=open` lists the suspicions.
+  - `POST /api/duplicates/{id} {decision, role}`. "Same patient" keeps the more urgent visit (the earlier one on a tie) and marks the other seen with "duplicate of …"; "different" only closes the suspicion. Both are audited as `duplicates_decide`. A second decision gets a 409 and an unknown id a 404.
+- **Web:**
+  - The queue-row badge "Possible duplicate of OPD-…" shows on both rows of the pair, with **Same patient** and **Different**. Hovering shows the reasons and says it is a heuristic.
+  - One overlay listener refreshes the list on `duplicates.*` feed events.
+  - The DemoMenu item **Inject duplicate** (simulated pill) re-registers the last case with small spelling changes as a new visit.
+
+**Why replays are left out:** every replayed visit is a different synthetic patient, so any match there is false. On 10 Aug (a training day), 7 pairs among 1,165 visits pass the checks; examples are "came for pregnancy check up and iron tablets" twice, and two different girls with "bachchi ko … din se khansi hai".
+
+**Tests:**
+- Backend (12): normalisation (including Hindi) and similarity; each check can rule a pair out; the window and day limits; the feed event; a pair is stored only once; batch is not checked; "same patient" with the more urgent later visit and on a tie; "different"; 409 and 404. They pass with and without the models.
+- Vitest (5): the badge on both rows; the decision is sent with the current role; no badge without a suspicion; the respelling; the DemoMenu item is disabled until a case was triaged.
+
+**Not done:** a browser walk-through of F22. It is covered by the API and component tests; the demo-script steps are untested live.
