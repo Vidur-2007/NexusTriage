@@ -89,6 +89,10 @@ changes (`results/ladder.csv`).
   about the primer with section citations, and turns a spoken complaint into text (Whisper on Groq) for the
   nurse to check. It is never part of the triage decision, and it was tested only with mocked providers:
   no live call was made during development.
+- **Paper form scan sends the photo to Gemini only when the LLM layer is on.** Our printed form is read
+  offline; with the layer on, its handwriting boxes (or a photo of any other form) go to Gemini. On the free
+  tier Google may use what it is sent, so only synthetic forms may be sent while on the free tier (the same
+  rule `llm.yaml` states for Gemini). Every scanned field is a draft the nurse checks before triage.
 
 ## Before real use
 

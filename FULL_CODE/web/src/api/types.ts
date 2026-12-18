@@ -434,3 +434,51 @@ export interface ConfigResponse {
   policy: Record<string, unknown>
   [extra: string]: unknown
 }
+
+// ---- Paper form scan (backend nexus/scan/models.py, /api/intake-form/*) ----
+
+/** One field read from the paper form: offline from the marks, by Gemini, or not read. */
+export interface FieldGuess {
+  value: string | null
+  confidence: number
+  source: 'marks' | 'gemini' | 'none'
+  note: string
+}
+
+/** Strings for the console's intake form; "" when not read (vitals from the form's staff section). Never submitted without the nurse. */
+export interface IntakeDraft {
+  age_years: string
+  age_months: string
+  sex: string
+  pregnant: string
+  arrival_mode: string
+  chief_complaint: string
+  known_conditions: string
+  current_medications: string
+  bp_systolic: string
+  bp_diastolic: string
+  pulse_bpm: string
+  temp_c: string
+  spo2_pct: string
+  /** Read from the staff section and shown to the nurse; the triage record has no weight field. */
+  weight_kg: string
+}
+
+export interface FormScan {
+  template_found: boolean
+  fields: Record<string, FieldGuess>
+  ticked: Record<string, string[]>
+  /** "group.key" → the printed label per language, for every ticked item. */
+  tick_labels?: Record<string, Partial<Record<'en' | 'hi' | 'te', string>>>
+  draft: IntakeDraft
+  /** Handwriting box name → image data URL (PNG). */
+  crops: Record<string, string>
+  page_preview: string
+  warnings: string[]
+}
+
+export interface ScanStatus {
+  offline: boolean
+  handwriting: boolean
+  any_form: boolean
+}

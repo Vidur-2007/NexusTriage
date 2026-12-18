@@ -5,16 +5,18 @@ import { ApiError } from '@/api/client'
 import { useDemoCases, useTriage } from '@/api/hooks'
 import type { DemoCase, LevelOrAbstain, QueueAction, QueueItem, TriageRequest, TriageResult, VitalName } from '@/api/types'
 import { FocusModeToggle } from '@/components/FocusModeToggle'
-import { levelMeta } from '@/design/levels'
 import { cn } from '@/lib/cn'
-import { useT } from '@/i18n'
+import { translate, useT } from '@/i18n'
+import { useLabels } from '@/i18n/labels'
 import { useUi } from '@/store/ui'
 import { DemoMenu } from './console/DemoMenu'
 import { DemoStrip } from './console/DemoStrip'
 import { MiniBar } from './console/MiniBar'
+import { ScanFormButton } from './console/ScanFormButton'
+import { VITALS } from './console/scanDraft'
 import { IntakeForm, type IntakeFormHandle } from './console/IntakeForm'
 import { ResultCard, type ActionNote } from './console/ResultCard'
-import { toFormValues } from './console/schema'
+import { toFormValues, type IntakeInput } from './console/schema'
 
 function Skeleton() {
   return (
@@ -42,7 +44,7 @@ function Empty() {
 }
 
 export function Component() {
-  const t = useT()
+  const { t, levelName, levelShort } = useLabels()
   const formRef = useRef<IntakeFormHandle>(null)
   const triage = useTriage()
   const demo = useDemoCases()
@@ -68,8 +70,7 @@ export function Component() {
         setNote(undefined)
         // Never reuse an id by default: the next form may be a different patient.
         visitId.current = null
-        const m = levelMeta(r.level)
-        setAnnounce(r.level === 'ABSTAIN' ? 'Cannot assess. Send to nurse now.' : `Level ${r.level}, ${m.name}. ${r.department}.`)
+        setAnnounce(r.level === 'ABSTAIN' ? t('announce.abstain') : t('announce.level', { n: r.level, name: levelName(r.level), department: r.department }))
         // Bring the level badge into view if it isn't (stacked layout on phones; a scrolled page on a 768 px projector).
         requestAnimationFrame(() => {
           const el = document.getElementById('result')
@@ -77,7 +78,7 @@ export function Component() {
           if (el && (top < 56 || top > window.innerHeight * 0.6)) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
         })
       },
-      onError: (e) => toast.error(e instanceof ApiError ? `Triage failed: ${String(e.detail)}` : 'Could not reach the triage server'),
+      onError: (e) => toast.error(e instanceof ApiError ? t('triage.failed', { detail: String(e.detail) }) : t('triage.noServer')),
     })
   }
 
@@ -89,9 +90,30 @@ export function Component() {
     setHighlight([])
     useUi.getState().setDemoCase(c.id)
     // In demo mode the strip already says which case this is.
-    if (!useUi.getState().demoMode) toast.message(`Demo case ${c.id} loaded`, { description: `${c.title} · press Enter to triage` })
+    if (!useUi.getState().demoMode) {
+      const lang = useUi.getState().lang
+      toast.message(translate(lang, 'demo.loaded', { id: c.id }), { description: translate(lang, 'demo.pressEnter', { title: c.title }) })
+    }
     requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('form[aria-label="Intake form"] button[type="submit"]')?.focus())
   }, [])
+
+  /** A reviewed paper-form scan pre-fills the form: a new patient, nothing submitted, vitals left blank. */
+  const fillFromScan = (values: IntakeInput, check: string[]) => {
+    formRef.current?.load(values, { check })
+    useUi.getState().setDemoCase(null)
+    visitId.current = null
+    setResult(null)
+    setLevel(null)
+    setHighlight([])
+    triage.reset()
+    // Vitals come from the form's staff section: go to the first one missing, else straight to Triage.
+    const missing = VITALS.find((v) => !values[v].trim())
+    toast.message(t(missing ? 'scan.filled' : 'scan.filledAll'))
+    requestAnimationFrame(() => {
+      if (missing) formRef.current?.focusVital(missing)
+      else document.querySelector<HTMLButtonElement>('form[aria-label="Intake form"] button[type="submit"]')?.focus()
+    })
+  }
 
   const clear = useCallback(() => {
     formRef.current?.clear()
@@ -154,7 +176,7 @@ export function Component() {
     if (!result) return
     setNote({ action, from: result.level, to: item.level })
     setLevel(item.level)
-    if (item.level !== level) setAnnounce(`Now level ${item.level === 'ABSTAIN' ? 'nurse' : item.level}.`)
+    if (item.level !== level) setAnnounce(t('announce.now', { level: levelShort(item.level) }))
   }
 
   const onRemeasure = (vitals: VitalName[]) => {
@@ -165,12 +187,13 @@ export function Component() {
     formRef.current?.focusVital(targets[0]!)
   }
 
-  const demoError = demo.isError ? (demo.error instanceof ApiError && demo.error.status === 503 ? 'Demo cases need the data pack on the server.' : 'Could not load demo cases.') : undefined
+  const demoError = demo.isError ? (demo.error instanceof ApiError && demo.error.status === 503 ? t('demo.needData') : t('demo.loadFailed')) : undefined
 
   return (
     <div className="mx-auto min-h-[calc(100dvh-4rem)] max-w-[1440px]">
       <header className="mb-6 flex flex-wrap items-center gap-3">
         <h1 className="mr-auto font-display text-3xl font-semibold tracking-tight">{t('console.title')}</h1>
+        <ScanFormButton onFill={fillFromScan} />
         <DemoMenu cases={demo.data} onPick={loadCase} error={demoError} />
         <FocusModeToggle />
       </header>

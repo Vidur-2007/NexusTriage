@@ -1,0 +1,156 @@
+# Paper intake form: the printed template (GET /api/intake-form) and its offline reader
+# (POST /api/intake-form/scan, nexus/scan). The page layout, the reader's thresholds and every printed
+# label live here. Coordinates are millimetres on an A4 page (210 x 297), origin top-left.
+# The reader only fills the console's intake form for the nurse to check: it never triages.
+# Telugu and Hindi labels: proofread by a native speaker before printing for real patients.
+
+page: {width_mm: 210, height_mm: 297}
+markers:                      # solid black squares the reader finds to straighten the photo
+  size_mm: 9
+  centers_mm: [[12, 12], [198, 12], [12, 285], [198, 285]]   # TL, TR, BL, BR
+orientation_bar_mm: [85, 8, 125, 12]   # black bar near the top edge: tells upright from upside down
+
+read:
+  warp_px_per_mm: 6           # the photo is straightened onto the whole A4 page at this resolution
+  max_side_px: 2200           # photos are shrunk to this before marker search
+  max_image_bytes: 15000000
+  bubble_radius_mm: 2.2
+  sample_radius_frac: 0.6     # darkness is measured inside this fraction of the bubble radius
+  checkbox_mm: 4.4
+  mark_min: 0.28              # inner darkness (0 white .. 1 black) that counts as a mark
+  mark_gap: 0.14              # in a pick-one group the chosen option must beat the runner-up by this
+  tick_min: 0.05              # a tick-box counts as ticked when this share of its interior is ink
+  tick_ink: 0.25              # darkness (0 white .. 1 black) a pixel needs to count as ink in a tick-box
+  marker_min_area_frac: 0.00015   # of the photo area
+  marker_max_ratio: 0.45      # marker pixels are darker than this fraction of the paper around them
+  marker_min_fill: 0.80       # compactness: 1.0 = filled square at any rotation; outlines, bars, text score far lower
+  bar_min_darkness: 0.45
+
+text:
+  title: {en: "Patient intake form", te: "రోగి నమోదు ఫారం", hi: "रोगी पंजीकरण फ़ॉर्म"}
+  instructions:
+    en: "Staff fill the vitals first. Fill each circle fully with a dark pen; tick the boxes that apply; write the numbers in the boxes too."
+    te: "నల్ల పెన్నుతో వృత్తాన్ని పూర్తిగా నింపండి. వర్తించే పెట్టెల్లో టిక్ చేయండి."
+    hi: "गहरे पेन से गोला पूरा भरें। जो लागू हो उस खाने में सही का निशान लगाएँ।"
+  staff_note: "Staff: photograph the whole page with all four black corners visible, then use Scan paper form in the console."
+  describe: {en: "Describe the problem in your own words", te: "మీ మాటల్లో సమస్యను వివరించండి", hi: "अपनी समस्या अपने शब्दों में लिखें"}
+  medicines_other: {en: "Other medicines (names)", te: "ఇతర మందులు (పేర్లు)", hi: "अन्य दवाइयाँ (नाम)"}
+
+# Number columns: one column of bubbles 0-9 per digit, with a write-in box above each column. One band
+# across the top: staff fill the vitals first (measured before the patient fills the rest), then the
+# patient's numbers. decimals: digits after a printed decimal point (37.5 C = 3 7 . 5). range: outside it
+# the reader warns ("check"), it never corrects. Groups named like the intake fields fill those fields;
+# weight_kg is read and shown for the nurse but triage (IntakeRecord) has no weight field.
+digits:
+  bp_systolic:  {x_mm: 18.2,  columns: 3, range: [20, 260],  section: {en: "STAFF fills first: vitals"}, label: {en: "BP systolic"}}
+  bp_diastolic: {x_mm: 39.4,  columns: 3, range: [20, 260],  label: {en: "BP diastolic"}}
+  pulse_bpm:    {x_mm: 60.5,  columns: 3, range: [25, 250],  label: {en: "Pulse /min"}}
+  temp_c:       {x_mm: 81.7,  columns: 3, decimals: 1, range: [30, 45], label: {en: "Temp °C"}}
+  spo2_pct:     {x_mm: 104.7, columns: 3, range: [50, 100],  label: {en: "SpO2 %"}}
+  weight_kg:    {x_mm: 125.9, columns: 3, range: [1, 250],   label: {en: "Weight kg"}}
+  age_years:    {x_mm: 151.5, columns: 3, range: [0, 120],   section: {en: "Patient", te: "రోగి", hi: "मरीज़"}, label: {en: "Age (years)", te: "వయస్సు", hi: "उम्र"}}
+  age_months:   {x_mm: 172.6, columns: 2, range: [0, 23],    label: {en: "Months <2y", te: "నెలలు", hi: "महीने"}}
+  days:         {x_mm: 187.2, columns: 2, label: {en: "Days ill", te: "ఎన్ని రోజులు", hi: "कितने दिन"}}
+digit_layout: {section_y_mm: 24.8, label_y_mm: 28.0, box_y_mm: 29.2, box_h_mm: 6, first_row_y_mm: 39.4, row_step_mm: 5.4, column_step_mm: 6.6, decimal_gap_mm: 1.8, right_mm: 196.5}
+digit_vitals: [bp_systolic, bp_diastolic, pulse_bpm, temp_c, spo2_pct]   # "no vitals on the form" warning when all are blank
+
+# Pick-one groups, side by side under the number band; options stacked. value is what the intake form receives.
+choices:
+  sex:
+    x_mm: 18
+    label: {en: "Sex", te: "లింగం", hi: "लिंग"}
+    options:
+      - {value: M, en: Male, te: పురుషుడు, hi: पुरुष}
+      - {value: F, en: Female, te: స్త్రీ, hi: महिला}
+      - {value: Other, en: Other, te: ఇతర, hi: अन्य}
+  pregnant:
+    x_mm: 78
+    label: {en: "Pregnant? (women 15-49)", te: "గర్భవతా?", hi: "गर्भवती हैं?"}
+    options:
+      - {value: "Y", en: "Yes", te: అవును, hi: हाँ}
+      - {value: "N", en: "No", te: కాదు, hi: नहीं}
+      - {value: unknown, en: Not sure, te: తెలియదు, hi: पता नहीं}
+  arrival_mode:
+    x_mm: 138
+    label: {en: "How did you come?", te: "ఎలా వచ్చారు?", hi: "कैसे आए?"}
+    options:
+      - {value: walk-in, en: Walked in, te: నడిచి వచ్చాను, hi: खुद आए}
+      - {value: brought by family, en: Family brought me, te: కుటుంబం తెచ్చింది, hi: परिवार लाया}
+      - {value: ambulance-referred, en: Ambulance / referred, te: అంబులెన్స్, hi: एम्बुलेंस}
+choice_layout: {label_y_mm: 101.0, first_y_mm: 108.0, option_step_mm: 8.5}
+
+# Tick-boxes. target says which intake field the phrase goes into; phrase is what the pipeline reads.
+# Phrases are worded so the existing lexicon (config/lexicon, config/text) matches them; checked in Phase 0.
+ticks:
+  problems:
+    label: {en: "What is the problem? Tick all that apply", te: "సమస్య ఏమిటి? వర్తించేవన్నీ టిక్ చేయండి", hi: "क्या तकलीफ़ है? सब पर निशान लगाएँ"}
+    y_mm: 135
+    columns: 4
+    row_step_mm: 9.5
+    items:
+      - {key: chest_pain,    target: complaint, phrase: chest pain, phrase_hi: सीने में दर्द,              en: Chest pain,         te: ఛాతీ నొప్పి,        hi: सीने में दर्द}
+      - {key: breathing,     target: complaint, phrase: struggling to breathe, phrase_hi: साँस नहीं ले पा रहे,    en: Breathing trouble,  te: ఊపిరి ఆడటం లేదు,   hi: साँस की तकलीफ़}
+      - {key: fever,         target: complaint, phrase: fever, phrase_hi: बुखार,                   en: Fever,              te: జ్వరం,             hi: बुखार}
+      - {key: vomiting,      target: complaint, phrase: vomiting, phrase_hi: उल्टी,                en: Vomiting,           te: వాంతులు,           hi: उल्टी}
+      - {key: loose_motions, target: complaint, phrase: loose motions, phrase_hi: दस्त,           en: Loose motions,      te: విరేచనాలు,         hi: दस्त}
+      - {key: headache,      target: complaint, phrase: headache, phrase_hi: सिरदर्द,                en: Headache,           te: తలనొప్పి,          hi: सिरदर्द}
+      - {key: fits,          target: complaint, phrase: fits, phrase_hi: दौरा पड़ना,                    en: Fits / seizure,     te: ఫిట్స్,            hi: दौरा पड़ना}
+      - {key: fainting,      target: complaint, phrase: fainting, phrase_hi: चक्कर आकर गिरना,                en: Fainting,           te: స్పృహ తప్పడం,     hi: बेहोशी}
+      - {key: bleeding,      target: complaint, phrase: bleeding,                en: Bleeding,           te: రక్తస్రావం,        hi: खून बहना}
+      - {key: injury,        target: complaint, phrase: injury after fall, phrase_hi: चोट / गिरना,       en: Injury / fall,      te: గాయం / పడిపోవడం,   hi: चोट / गिरना}
+      - {key: snake_bite,    target: complaint, phrase: snake bite, phrase_hi: साँप का काटना,              en: Snake bite,         te: పాము కాటు,         hi: साँप का काटना}
+      - {key: animal_bite,   target: complaint, phrase: dog bite, phrase_hi: कुत्ते ने काटा,                en: Dog / animal bite,  te: కుక్క కాటు,        hi: कुत्ते का काटना}
+      - {key: stomach_pain,  target: complaint, phrase: stomach pain, phrase_hi: पेट दर्द,            en: Stomach pain,       te: కడుపు నొప్పి,      hi: पेट दर्द}
+      - {key: burns,         target: complaint, phrase: burns, phrase_hi: जलना,                   en: Burns,              te: కాలిన గాయాలు,     hi: जलना}
+      - {key: weak_side,     target: complaint, phrase: one side of body weak, phrase_hi: शरीर के एक तरफ़ लकवा,    en: Weakness one side,  te: ఒక వైపు బలహీనత,   hi: एक तरफ़ कमज़ोरी}
+      - {key: eye,           target: complaint, phrase: eye problem, phrase_hi: आँख की समस्या,             en: Eye problem,        te: కంటి సమస్య,        hi: आँख की समस्या}
+      - {key: cough,         target: complaint, phrase: cough, phrase_hi: खाँसी,                   en: Cough,              te: దగ్గు,             hi: खाँसी}
+      - {key: rash,          target: complaint, phrase: rash, phrase_hi: चकत्ते,                    en: Rash,               te: దద్దుర్లు,          hi: चकत्ते}
+      - {key: poison,        target: complaint, phrase: swallowed poison, phrase_hi: ज़हर खाया,        en: Swallowed poison,   te: విషం తాగారు,      hi: ज़हर खाया}
+      - {key: preg_bleed,    target: complaint, phrase: bleeding in pregnancy,   en: Bleeding in pregnancy, te: గర్భంలో రక్తస్రావం, hi: गर्भ में खून आना}
+  conditions:
+    label: {en: "Do you have any of these?", te: "మీకు ఇవేమైనా ఉన్నాయా?", hi: "क्या आपको इनमें से कुछ है?"}
+    y_mm: 210
+    columns: 4
+    row_step_mm: 9.5
+    items:
+      - {key: diabetes,  target: conditions, phrase: diabetes, phrase_hi: मधुमेह,               en: Diabetes / sugar,  te: షుగర్,              hi: शुगर}
+      - {key: bp,        target: conditions, phrase: hypertension,           en: High BP,           te: బీపీ,               hi: बीपी}
+      - {key: asthma,    target: conditions, phrase: asthma, phrase_hi: दमा,                 en: Asthma / COPD,     te: ఆస్తమా,             hi: दमा}
+      - {key: heart,     target: conditions, phrase: heart disease, phrase_hi: दिल की बीमारी,          en: Heart disease,     te: గుండె జబ్బు,        hi: दिल की बीमारी}
+      - {key: kidney,    target: conditions, phrase: kidney disease, phrase_hi: किडनी की बीमारी,         en: Kidney disease,    te: కిడ్నీ జబ్బు,        hi: किडनी की बीमारी}
+      - {key: epilepsy,  target: conditions, phrase: epilepsy, phrase_hi: मिर्गी,               en: Epilepsy,          te: మూర్ఛ వ్యాధి,       hi: मिर्गी}
+      - {key: chemo,     target: conditions, phrase: cancer on chemotherapy, en: Cancer / chemo,    te: క్యాన్సర్ / కీమో,   hi: कैंसर / कीमो}
+      - {key: delivered, target: complaint,  phrase: after delivery, phrase_hi: हाल में प्रसव,         en: Delivered baby in last 6 weeks, te: ఇటీవల ప్రసవం, hi: हाल में प्रसव}
+  medicines:
+    label: {en: "Medicines you take", te: "మీరు వాడే మందులు", hi: "आप कौन सी दवा लेते हैं"}
+    y_mm: 235
+    columns: 5
+    row_step_mm: 9.5
+    items:
+      - {key: insulin,   target: medications, phrase: insulin, phrase_hi: इंसुलिन,       en: Insulin,        te: ఇన్సులిన్,        hi: इंसुलिन}
+      - {key: sugar_tab, target: medications, phrase: sugar ki goli, en: Sugar tablets,  te: షుగర్ మాత్రలు,   hi: शुगर की गोली}
+      - {key: bp_tab,    target: medications, phrase: bp tablet,    en: BP tablets,     te: బీపీ మాత్రలు,     hi: बीपी की गोली}
+      - {key: inhaler,   target: medications, phrase: inhaler,       en: Inhaler,        te: ఇన్హేలర్,         hi: इन्हेलर}
+      - {key: thinner,   target: medications, phrase: blood thinner, phrase_hi: खून पतला करने की दवा, en: Blood thinner,  te: రక్తం పలుచన మాత్ర, hi: खून पतला करने की दवा}
+# Complaint wording per screen language. A tick item's phrase_<lang> is used only where triage reads it
+# exactly like the English phrase (tests/scan/test_phrases.py checks every one); otherwise the English
+# phrase is kept. Telugu script isn't read by triage yet, so Telugu forms fill in English.
+duration:
+  en: {today: "since today", one: "for 1 day", many: "for {n} days"}
+  hi: {today: "आज से", one: "1 दिन से", many: "{n} दिन से"}
+tick_layout: {x_mm: 18, column_span_mm: 180}
+
+# Handwriting boxes: cropped from the photo for the nurse to read (and sent to Gemini when it is on).
+boxes:
+  describe:    {rect_mm: [16, 191, 194, 206], target: complaint}
+  medicines:   {rect_mm: [16, 253, 194, 276], target: medications}
+
+# Gemini fallback for a photo of ANY paper form (no markers found). Needs LLM_ENABLED and GEMINI_API_KEY.
+vision:
+  url: https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent
+  model: gemini-3.8-flash     # current stable Flash (AI Studio, checked 2026-12-18); gemini-2.5-flash now routes to 3.5-flash-lite
+  key_env: GEMINI_API_KEY
+  timeout_s: 20.0
+  max_output_tokens: 800
+  max_upload_side_px: 1600
