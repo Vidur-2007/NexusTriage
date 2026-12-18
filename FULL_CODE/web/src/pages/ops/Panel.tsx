@@ -1,6 +1,6 @@
 import type { Source } from '@/api/features/l3-ops'
 import { cn } from '@/lib/cn'
-import { useOpsT } from './useOpsT'
+import { useT } from '@/i18n'
 
 const SOURCE_CLS: Record<Source, string> = {
   pack: 'border hairline text-muted',
@@ -11,7 +11,7 @@ const SOURCE_CLS: Record<Source, string> = {
 
 /** Says where a number comes from; the tooltip explains it. Simulation reads as simulated everywhere. */
 export function SourceChip({ source }: { source: Source }) {
-  const t = useOpsT()
+  const t = useT()
   return (
     <span data-source={source} title={t(`f.ops.src.hint.${source}`)} className={cn('shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium', SOURCE_CLS[source])}>
       {t(`f.ops.src.${source}`)}

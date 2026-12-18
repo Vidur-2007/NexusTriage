@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { BRIEF_DOCTORS, DOCTOR_COUNTS, useSimulationAt, useStaffing, type StaffingResponse } from '@/api/features/l3-staffing'
+import { SimulatedTag } from '@/components/SimulatedTag'
 import { RaceBars } from '@/components/RaceBars'
 import { LEVELS, type LevelKey } from '@/design/levels'
 import { cn } from '@/lib/cn'
@@ -77,9 +78,9 @@ export function SimPanel({ date }: { date: string }) {
         <div className="flex flex-wrap items-center gap-3">
           <h3 className="text-xs font-medium uppercase tracking-wider text-muted">Doctors</h3>
           <DoctorPicker value={doctors} onChange={setDoctors} />
-          {/* TODO(scaffold): use <SimulatedTag> once components/SimulatedTag.tsx is on main. */}
-          <p className="text-xs text-muted" data-simulated={whatIf || undefined}>
-            2 doctors is the brief; other counts are what-if <span className={cn('rounded-full px-1.5 py-0.5', whatIf ? 'bg-abstain/15 text-abstain' : 'border hairline')}>simulated</span>
+          <p className="flex items-center gap-2 text-xs text-muted">
+            2 doctors is the brief; other counts are what-if
+            {whatIf && <SimulatedTag tooltip={`${doctors} doctors is a staffing what-if; the brief staffs 2.`} />}
           </p>
         </div>
         {staffing.data ? <StaffingChart data={staffing.data} doctors={doctors} /> : staffing.isError ? null : <div className="skeleton h-44" />}

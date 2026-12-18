@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from collections.abc import Iterator
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -14,12 +15,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import delete, select
 
 from nexus.api import create_app
-from nexus.api.ops import router as ops_router
 from nexus.config import get_settings
-from nexus.db.models import AuditRow, QueueItemRow
+from nexus.db.models import AuditRow, IntakeRecordRow, QueueItemRow, TriageHistoryRow
 from nexus.features.l3.config import feature_cfg
 from nexus.features.l3.opsdata import compute_visits
-from nexus.features.l3.overload import OverloadWatcher, department_load
+from nexus.features.l3.overload import LiveLoad, OverloadWatcher, department_load, live_load
 
 NOW = datetime(2026, 8, 25, 10, 30)
 GM = "General Medicine"
@@ -97,7 +97,6 @@ def test_most_loaded_departments_come_first() -> None:
 @pytest.fixture
 def app(tmp_path: Path) -> Iterator[FastAPI]:
     app = create_app(db_path=tmp_path / "overload.db")
-    app.include_router(ops_router, prefix="/api")
     with TestClient(app):
         yield app
 
@@ -165,7 +164,8 @@ def test_casualty_has_its_own_suggestion() -> None:
 def test_run_loop_checks_until_stopped(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[int] = []
     watcher = OverloadWatcher()
-    monkeypatch.setattr(watcher, "check", lambda _app: calls.append(1) or [])
+    empty = LiveLoad(now=NOW, window_min=60, departments=[])
+    monkeypatch.setattr(watcher, "evaluate", lambda _app: (calls.append(1), ([], empty))[1])
 
     async def go() -> None:
         stop = asyncio.Event()
@@ -185,3 +185,44 @@ def test_capacities_trip_only_at_busy_hours_of_the_pack(real_data: Path) -> None
     v = v[v["department"] == GM]
     per_hour = v.groupby(["opd_date", "hour"]).size()
     assert 0 < float((per_hour >= 85).mean()) < 0.25
+
+
+def test_seen_patients_gone_from_the_queue_still_count(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> None:
+    """triage_history + intake_records: a visit seen and removed from the queue stays in the window."""
+    monkeypatch.setattr(app.state.clock, "now", lambda: NOW)
+    db = app.state.db
+    with db.write_lock, db.sessions() as s, s.begin():
+        for i in range(70):
+            vid = f"H{i:04d}"
+            arrival = (NOW - timedelta(minutes=5)).isoformat()
+            s.add(
+                IntakeRecordRow(
+                    visit_id=vid,
+                    record_json=json.dumps({"visit_id": vid, "arrival_ts": arrival}),
+                    created_at=NOW,
+                )
+            )
+            s.add(
+                TriageHistoryRow(
+                    visit_id=vid,
+                    result_json=json.dumps({"department": "Paediatrics"}),
+                    created_at=NOW,
+                    source="replay",
+                )
+            )
+            s.add(
+                TriageHistoryRow(
+                    visit_id=vid, result_json=json.dumps({"department": GM}), created_at=NOW, source="recheck"
+                )
+            )
+        old = (NOW - timedelta(minutes=90)).isoformat()
+        s.add(IntakeRecordRow(visit_id="OLD", record_json=json.dumps({"arrival_ts": old}), created_at=NOW))
+        s.add(
+            TriageHistoryRow(
+                visit_id="OLD", result_json=json.dumps({"department": GM}), created_at=NOW, source="replay"
+            )
+        )
+    gm = next(d for d in live_load(app).departments if d.department == GM)
+    assert gm.in_window == 70  # latest triage wins (GM, not Paediatrics); the 90-min-old visit is outside
+    assert gm.waiting == 0
+    assert gm.status == "busy"

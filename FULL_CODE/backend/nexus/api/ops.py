@@ -8,18 +8,42 @@ load over the live queue, capacities team-chosen and marked simulated). Every se
 
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
 from typing import Annotated, Any
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
 
+from nexus.api import events
 from nexus.api import sim as sim_api
 from nexus.config import get_settings
+from nexus.features.l3.config import feature_cfg
 from nexus.features.l3.ops import OpsDay, OpsOverview, PolicyPair, WaitCompare, ops_day, ops_overview
-from nexus.features.l3.overload import LiveLoad, live_load
+from nexus.features.l3.overload import LiveLoad, OverloadWatcher, live_load
 from nexus.sim.staffing import BRIEF_DOCTORS
 
 router = APIRouter(tags=["ops"])
+
+
+@events.on_startup
+def _start_overload_watcher(app: FastAPI) -> None:
+    """F9: re-check department load every ``check_every_s`` (publishes and audits status changes)."""
+    if not feature_cfg(get_settings(), "overload").get("enabled", True):
+        return
+    stop = asyncio.Event()
+    app.state.overload_stop = stop
+    app.state.overload_task = asyncio.get_running_loop().create_task(OverloadWatcher().run(app, stop))
+
+
+@events.on_shutdown
+async def _stop_overload_watcher(app: FastAPI) -> None:
+    stop: asyncio.Event | None = getattr(app.state, "overload_stop", None)
+    task: asyncio.Task[None] | None = getattr(app.state, "overload_task", None)
+    if stop is not None and task is not None:
+        stop.set()
+        await task
+
+
 _RESPONSES: dict[int | str, dict[str, Any]] = {
     404: {"description": "no arrivals that day"},
     503: {"description": "data pack missing"},

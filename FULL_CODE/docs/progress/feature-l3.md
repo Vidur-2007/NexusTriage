@@ -1,4 +1,4 @@
-# Feature progress: Laptop 3 (operations, analytics, simulation, governance)
+# Feature build progress: Laptop 3 (operations, analytics, simulation, governance)
 
 ## Phase 1 (18 Dec): sim regression pin, shared ops precompute, F7 staffing what-if
 
@@ -46,3 +46,11 @@
 - **Check after merging**: today's `api/ws.ts` treats every socket message as a queue item, so an `overload.changed` event crashes the queue page (`event.item` undefined; seen in the preview). The scaffold's typed feed must ignore or route unknown types; verify with the watcher running before opening the PR. Then the banner can listen for `overload.changed` instead of polling.
 - Counts come from queue rows of any status; switch to `triage_history` once the scaffold adds it (patients removed from the queue then still count).
 - At replay speeds above about 60x one 15 s check spans several queue minutes, so short spikes can be missed between checks (the live panel still shows the current state).
+
+## Phase 3b (18 Dec): scaffold merged into `feat/l3-tier2` (origin/feat/scaffold, PR #12), F9 wired
+
+- Kept this branch's `api/ops.py`, `pages/Ops.tsx`, `config/features/{ops,overload}.yaml` over the scaffold stubs (`enabled: true` kept).
+- `api/ops.py` registers `events.on_startup` (starts `OverloadWatcher.run`, unless `overload.enabled` is false) and `on_shutdown` (stops it). The DB work runs in a worker thread; publishing stays on the event loop.
+- The window count now comes from `intake_records` (arrival time) + the latest `triage_history` entry (department), so patients seen and gone from the queue still count; queue rows still give waiting/overdue/oldest wait. New test for it.
+- Web: `useT()` replaces the local ops/overload translators (deleted `pages/ops/useOpsT.ts`); `SimulatedTag` on the banner, the live panel and the staffing what-if; `useOpsLive` refetches on the `overload.*` feed event and still polls every 15 s (the replayed queue clock moves the window without events). The overlay host picks up `l3-overload.tsx` by its `order = 30`; the scaffold's typed feed means `overload.changed` no longer reaches the queue cache (the crash seen in Phase 3 is gone).
+- Earlier "waiting for the scaffold" gaps for F7, F8 and F9 are closed except the native-speaker proofread of hi/te.

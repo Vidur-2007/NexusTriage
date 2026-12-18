@@ -1,9 +1,9 @@
 /** F9 department load and overload alerts (L3): types, the /api/ops/live poll and the feature's translator. */
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { get } from '@/api/client'
-import dict from '@/i18n/features/l3-overload.json'
-import { useUi } from '@/store/ui'
+import { useFeed } from '@/api/feed'
+import { useT, type MessageKey } from '@/i18n'
 
 export type LoadStatus = 'ok' | 'busy' | 'overloaded'
 
@@ -28,39 +28,29 @@ export interface LiveLoad {
   departments: DepartmentLoad[]
 }
 
-/** Matches check_every_s in config/features/overload.yaml; switches to the feed's overload.changed after the scaffold. */
+/** Matches check_every_s in config/features/overload.yaml: the queue clock moves the window even without events. */
 export const LIVE_POLL_MS = 15_000
 
-export const useOpsLive = () =>
-  useQuery({ queryKey: ['ops-live'], queryFn: () => get<LiveLoad>('/ops/live'), refetchInterval: LIVE_POLL_MS, retry: false })
+/** Live load, polled; an `overload.changed` feed event refreshes it at once. */
+export function useOpsLive() {
+  const qc = useQueryClient()
+  useFeed(() => void qc.invalidateQueries({ queryKey: ['ops-live'] }), ['overload.*'])
+  return useQuery({ queryKey: ['ops-live'], queryFn: () => get<LiveLoad>('/ops/live'), refetchInterval: LIVE_POLL_MS, retry: false })
+}
 
-export type OverloadKey = keyof typeof dict.en
-
-/** Stand-in until the scaffold's useT() merges i18n/features/*.json. */
+/** The feature's strings, department names and the translated suggestion line. */
 export function useOverloadT() {
-  const lang = useUi((s) => s.lang)
-  const t = useCallback(
-    (key: OverloadKey, vars?: Record<string, string | number>) => {
-      const text = (dict[lang] as Partial<Record<OverloadKey, string>>)[key] ?? dict.en[key]
-      return vars ? text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : text
-    },
-    [lang],
-  )
-  const dept = useCallback(
-    (name: string) => {
-      const key = `f.overload.dept.${name}`
-      return key in dict.en ? t(key as OverloadKey) : name
-    },
-    [t],
-  )
+  const t = useT()
+  const has = useCallback((key: MessageKey) => t(key) !== key, [t])
+  const dept = useCallback((name: string) => (has(`f.overload.dept.${name}`) ? t(`f.overload.dept.${name}`) : name), [t, has])
   /** The suggestion line in the reader's language; the server's English line if we have no translation for its key. */
   const suggestion = useCallback(
     (d: DepartmentLoad) => {
       if (!d.suggestion_key) return d.suggestion
-      const key = `f.overload.suggest.${d.suggestion_key}`
-      return key in dict.en ? t(key as OverloadKey, { department: dept(d.department) }) : d.suggestion
+      const key: MessageKey = `f.overload.suggest.${d.suggestion_key}`
+      return has(key) ? t(key, { department: dept(d.department) }) : d.suggestion
     },
-    [t, dept],
+    [t, dept, has],
   )
   return { t, dept, suggestion }
 }

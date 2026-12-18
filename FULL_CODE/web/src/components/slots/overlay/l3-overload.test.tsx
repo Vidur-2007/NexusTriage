@@ -32,7 +32,7 @@ describe('overload banner', () => {
     const lines = within(banner).getAllByText(/in the last hour/)
     expect(lines[0]).toHaveTextContent('General Medicine overloaded: 91 in the last hour (capacity 85, simulated)')
     expect(lines[1]).toHaveTextContent('Paediatrics busy: 17 in the last hour (capacity 20, simulated)')
-    expect(within(banner).getAllByText('simulated')[0]).toHaveAttribute('data-simulated')
+    expect(banner.querySelectorAll('[data-simulated]')).toHaveLength(2)
     expect(within(banner).getByText(/opening another General Medicine desk/)).toBeInTheDocument()
     expect(within(banner).getByText(/nothing happens automatically/)).toBeInTheDocument()
     expect(within(banner).queryByRole('link')).not.toBeInTheDocument()

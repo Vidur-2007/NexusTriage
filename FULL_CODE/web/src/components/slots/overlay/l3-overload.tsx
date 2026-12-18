@@ -7,6 +7,7 @@ import { AlertTriangle, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useOpsLive, useOverloadT, type DepartmentLoad } from '@/api/features/l3-overload'
+import { SimulatedTag } from '@/components/SimulatedTag'
 import { cn } from '@/lib/cn'
 
 export const order = 30
@@ -37,9 +38,7 @@ export default function OverloadBanner() {
               <strong className="font-medium">
                 {t(d.status === 'overloaded' ? 'f.overload.overloaded' : 'f.overload.busy', { department: dept(d.department), n: d.in_window, capacity: d.capacity })}
               </strong>{' '}
-              <span data-simulated title={t('f.overload.simulated.hint')} className="whitespace-nowrap rounded-full bg-abstain/15 px-1.5 py-0.5 text-[11px] font-medium text-abstain">
-                {t('f.overload.simulated')}
-              </span>
+              <SimulatedTag tooltip={t('f.overload.simulated.hint')} className="align-middle" />
             </p>
             {suggestion(d) && <p className="text-muted">{suggestion(d)}</p>}
           </div>

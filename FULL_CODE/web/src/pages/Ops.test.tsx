@@ -61,7 +61,7 @@ describe('Ops dashboard', () => {
     render(<Ops />)
     const panel = screen.getByRole('region', { name: 'Live department load' })
     expect(within(panel).getByText('live queue')).toHaveAttribute('data-source', 'queue')
-    expect(within(panel).getByText('capacity simulated')).toHaveAttribute('data-simulated')
+    expect(within(panel).getByText('capacities:').querySelector('[data-simulated]')).not.toBeNull()
     const rows = within(panel).getAllByRole('row').slice(1)
     expect(rows).toHaveLength(13)
     expect(rows[0]).toHaveAttribute('data-status', 'overloaded')

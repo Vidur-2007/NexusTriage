@@ -4,7 +4,7 @@ import { LEVELS, type LevelKey } from '@/design/levels'
 import { useLabels } from '@/i18n/labels'
 import { cn } from '@/lib/cn'
 import { hh } from './format'
-import { useOpsT, type OpsKey } from './useOpsT'
+import { useT, type MessageKey } from '@/i18n'
 
 const axis = { fill: 'var(--color-muted)', fontSize: 10 }
 const tooltip = { background: 'var(--color-surface)', border: '1px solid var(--color-hairline)', borderRadius: 8, fontSize: 11 }
@@ -71,7 +71,7 @@ export function BarList({ items, label = (k) => k, color = 'var(--color-accent)'
 
 /** Weekday x hour mean arrivals; the given weekday's row is outlined. */
 export function Heatmap({ cells, weekday }: { cells: OpsOverview['heatmap']; weekday: string }) {
-  const t = useOpsT()
+  const t = useT()
   const hours = [...new Set(cells.map((c) => c.hour))].sort((a, b) => a - b)
   const days = [...new Set(cells.map((c) => c.weekday))]
   const max = Math.max(1, ...cells.map((c) => c.mean_arrivals))
@@ -84,7 +84,7 @@ export function Heatmap({ cells, weekday }: { cells: OpsOverview['heatmap']; wee
       <tbody>
         {days.map((d) => (
           <tr key={d} data-current={d === weekday || undefined}>
-            <th scope="row" className={cn('pr-1 text-left font-normal', d === weekday ? 'text-text' : 'text-muted')}>{t(`f.ops.weekday.${d}` as OpsKey)}</th>
+            <th scope="row" className={cn('pr-1 text-left font-normal', d === weekday ? 'text-text' : 'text-muted')}>{t(`f.ops.weekday.${d}` as MessageKey)}</th>
             {hours.map((h) => {
               const v = at(d, h)
               return (

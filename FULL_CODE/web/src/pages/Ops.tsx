@@ -7,7 +7,7 @@ import { BarList, DayStrip, Heatmap, HourBars, LevelMix } from './ops/charts'
 import { hh } from './ops/format'
 import { LivePanel } from './ops/LivePanel'
 import { Panel, SourceChip } from './ops/Panel'
-import { useOpsT, type OpsKey } from './ops/useOpsT'
+import { useT, type MessageKey } from '@/i18n'
 
 const DEFAULT_DATE = '2026-08-25'
 
@@ -24,7 +24,7 @@ function Kpi({ icon: Icon, label, value, source }: { icon: typeof Users; label: 
 }
 
 function Kpis({ day }: { day: OpsDay }) {
-  const t = useOpsT()
+  const t = useT()
   const w = day.fcfs_vs_nexus
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
@@ -38,12 +38,12 @@ function Kpis({ day }: { day: OpsDay }) {
 }
 
 export function Component() {
-  const t = useOpsT()
+  const t = useT()
   const { option } = useLabels()
   const [date, setDate] = useState(DEFAULT_DATE)
   const overview = useOpsOverview()
   const day = useOpsDay(date)
-  const lang = (k: string) => (`f.ops.lang.${k}` in LANG_KEYS ? t(`f.ops.lang.${k}` as OpsKey) : k)
+  const lang = (k: string) => (`f.ops.lang.${k}` in LANG_KEYS ? t(`f.ops.lang.${k}` as MessageKey) : k)
   const d = day.data
 
   return (
@@ -57,7 +57,7 @@ export function Component() {
           {t('f.ops.day')}
           <select value={date} onChange={(e) => setDate(e.target.value)} className="tabular ml-2 h-9 rounded-lg border hairline bg-surface px-2 text-sm text-text">
             {(overview.data?.days ?? [{ date, weekday: '', split: '', session: null }]).map((o) => (
-              <option key={o.date} value={o.date}>{o.date} {o.weekday ? t(`f.ops.weekday.${o.weekday}` as OpsKey) : ''}{o.split ? ` · ${t(`f.ops.split.${o.split}` as OpsKey)}` : ''}{o.session ? ' ·' : ''}</option>
+              <option key={o.date} value={o.date}>{o.date} {o.weekday ? t(`f.ops.weekday.${o.weekday}` as MessageKey) : ''}{o.split ? ` · ${t(`f.ops.split.${o.split}` as MessageKey)}` : ''}{o.session ? ' ·' : ''}</option>
             ))}
           </select>
         </label>

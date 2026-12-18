@@ -1,5 +1,6 @@
 /** F9 live department load on /ops: real queue counts against team-chosen (simulated) capacities. */
 import { useOpsLive, useOverloadT, type LoadStatus } from '@/api/features/l3-overload'
+import { SimulatedTag } from '@/components/SimulatedTag'
 import { cn } from '@/lib/cn'
 import { Panel } from './Panel'
 
@@ -15,8 +16,8 @@ export function LivePanel() {
   const live = useOpsLive()
   const d = live.data
   const tag = (
-    <span data-simulated title={t('f.overload.simulated.hint')} className="whitespace-nowrap rounded-full bg-abstain/15 px-2 py-0.5 text-[11px] font-medium text-abstain">
-      {t('f.overload.capacityTag')}
+    <span className="flex items-center gap-1.5 text-[11px] text-muted">
+      {t('f.overload.capacityTag')} <SimulatedTag tooltip={t('f.overload.simulated.hint')} />
     </span>
   )
 
