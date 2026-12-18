@@ -81,10 +81,10 @@ def db(tmp_path: Path) -> Iterator[Database]:
 
 def test_positions_follow_list_queue_order(db: Database, base_settings: Settings) -> None:
     cases = [
-        ("Q1", 40, {"complaint_text": "need medicine refill"}),
-        ("Q2", 30, {"complaint_text": "chest pain since morning, sweating", "pulse_bpm": 130.0}),
-        ("Q3", 20, {"complaint_text": "aankh aayi hai"}),
-        ("Q4", 10, {"complaint_text": "daant mein dard"}),
+        ("Q1", 40, {"chief_complaint": "need medicine refill"}),
+        ("Q2", 30, {"chief_complaint": "chest pain since morning, sweating", "pulse_bpm": 130.0}),
+        ("Q3", 20, {"chief_complaint": "aankh aayi hai"}),
+        ("Q4", 10, {"chief_complaint": "daant mein dard"}),
     ]
     for vid, ago, fields in cases:
         arrival = NOW - timedelta(minutes=ago)

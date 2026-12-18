@@ -2,11 +2,10 @@
 import { delay, http, HttpResponse } from 'msw'
 import type { CallNextResponse, DisplayPayload, NowCalling, TokensResponse } from '@/api/features/l2-tokens'
 import type { QueueItem } from '@/api/types'
-import { MOCK_MIN_PER_PATIENT, mockQueue, tokenOf } from './l2-queue'
+import { calls, closeConsult, consults, MOCK_MIN_PER_PATIENT, mockQueue, tokenOf } from './l2-queue'
 
 const api = (path: string) => `*/api${path}`
 const ROOMS = ['Room 1', 'Room 2']
-const calls = new Map<string, NowCalling & { visit_id: string }>()
 
 async function act(url: string, visitId: string, action: 'call' | 'seen', role: string, reason = ''): Promise<QueueItem> {
   const res = await fetch(new URL(`/api/queue/${encodeURIComponent(visitId)}/action`, url), {
@@ -34,13 +33,17 @@ export const handlers = [
     if (!next) return HttpResponse.json({ detail: 'nobody is waiting' }, { status: 404 })
     const item = await act(request.url, next.visit_id, 'call', body.role ?? 'nurse', room)
     const token = tokenOf(next.visit_id)
-    calls.set(next.visit_id, { visit_id: next.visit_id, token, room, called_at: new Date().toISOString() })
+    const now = new Date().toISOString()
+    calls.set(next.visit_id, { visit_id: next.visit_id, token, room, called_at: now })
+    consults.push({ visit_id: next.visit_id, room, token, called_wall: now, seen_wall: null, minutes: null })
     const res: CallNextResponse = { item, token, room }
     return (await delay(40), HttpResponse.json(res))
   }),
   http.post(api('/tokens/:visitId/seen'), async ({ params, request }) => {
     const body = (await request.json().catch(() => ({}))) as { role?: string }
-    return HttpResponse.json(await act(request.url, String(params.visitId), 'seen', body.role ?? 'doctor'))
+    const visitId = String(params.visitId)
+    closeConsult(visitId)
+    return HttpResponse.json(await act(request.url, visitId, 'seen', body.role ?? 'doctor'))
   }),
   http.get(api('/display'), async ({ request }) => {
     const waiting = (await mockQueue(request.url)).filter((i) => i.status !== 'called' && i.status !== 'seen')

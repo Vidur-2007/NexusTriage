@@ -78,3 +78,50 @@ vitals and went to Level 2, and the reminder cleared. A calmer re-check kept it 
   patients while it runs, or replay a short window.
 - The 4 `tests/scan/test_phrases.py` failures were on `main` before this branch.
 - Every Telugu and Hindi string in `i18n/features/l2-*.json` needs a native speaker's proofread.
+
+## Phase 5: F12 browser voice, F17 doctor view (branch `feat/l2-tier23`)
+
+Branched from `feat/l2-tier1`, not `main`: tier 1 and the scaffold (PR #12) are not on `main` yet.
+
+**F12: browser dictation**
+- `components/slots/intake/l2-browser-voice.tsx`: "Dictate (browser)" with the Web Speech API, in
+  `en-IN`/`hi-IN`/`te-IN` from the UI language.
+  - Interim words show greyed next to the button. Each final phrase is appended to `#chief_complaint`
+    through a native input event, so react-hook-form sees an ordinary edit and L1's form stays untouched.
+  - Stops after 45 s (`voice.yaml max_seconds`). The web uses a constant because `/api/config` does not
+    expose feature configs.
+  - Hidden when the Whisper button shows, when offline, or when the browser has no SpeechRecognition.
+  - The tooltip says Chrome sends audio to its online speech service: use synthetic speech in the demo.
+- 7 vitest tests with a fake SpeechRecognition.
+
+**F17: doctor view**
+- API in `api/doctor.py` and `features/l2/doctor.py`:
+  - `GET /api/doctor/{room}/current`: token, item, complaint, stored reasons, rule hits, vitals, notes.
+  - `GET /api/doctor/{room}/today`: consults since midnight, minutes measured from call to seen.
+  - `POST /api/doctor/{visit_id}/note`: audited as `doctor_note` "consult note saved, N chars", never
+    the text.
+- Consult tracking hardened in `tokens.py`:
+  - A doctor override on a called patient no longer lets call-next call them again (open consults are
+    skipped).
+  - Calls and seen made through the plain queue action now open and close the consult timing too.
+- `/doctor`:
+  - Room picker; the simulated roster is shown with `SimulatedTag`.
+  - Call next, Seen, and Change level (the existing override, role doctor, reason required).
+  - Placeholders for Not present, Refer and Request re-check (F31–F33).
+  - Handover from L1's `GET /api/queue/{id}/handover`, falling back to the stored reasons on 404 (the
+    endpoint is not merged yet).
+  - Rule hits, vitals with cleaning chips, consult note, and "My patients today".
+- 8 backend tests in `tests/features/test_doctor.py`; 2 vitest tests for the handover fallback.
+
+**Fix:** the L2 backend tests passed `complaint_text`, which `make_record` ignores. They now pass
+`chief_complaint`, and every test still passes with the real complaints.
+
+**Live run:** 60× replay of 25 Aug, with `/doctor` and `/display` open.
+- Call next three times: Room 1 got tokens 22 and 26, with a note and a Seen in between; Room 2 got
+  token 67.
+- The display showed 67 → Room 2 and 26 → Room 1.
+- Today listed token 22 at 2 s, call to seen.
+- The audit had `doctor_note` with the length only.
+- Screenshot: `docs/screenshots/l2-doctor-view.jpg`.
+
+**Simulated:** the doctor names, rooms and breaks.

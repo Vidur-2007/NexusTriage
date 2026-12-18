@@ -32,6 +32,7 @@ from nexus.features.l2.tokens import (
     assign_token,
     build_display,
     call_next,
+    close_consult,
     mark_called,
     mark_seen,
     recent_calls,
@@ -76,7 +77,13 @@ async def _assign(
 
 @events.on_action
 async def _called_elsewhere(app: FastAPI, row: QueueItemRow, action: str, actor: Actor) -> None:
-    """A ``call`` made through the plain queue action still stamps the token (room from the reason)."""
+    """A ``call`` made through the plain queue action still stamps the token (room from the reason).
+
+    A ``seen`` made there closes the consult timing as ``/tokens/{visit_id}/seen`` does.
+    """
+    if action == "seen":
+        await run_in_threadpool(close_consult, app.state.db, row.visit_id)
+        return
     if action != "call":
         return
     tokens = await run_in_threadpool(token_map, app.state.db)
@@ -84,7 +91,13 @@ async def _called_elsewhere(app: FastAPI, row: QueueItemRow, action: str, actor:
     if info is None or info.called_at is None:
         reason = await run_in_threadpool(_last_reason, app, row.visit_id)
         await run_in_threadpool(
-            mark_called, app.state.db, row.visit_id, reason, get_settings(), app.state.clock.now()
+            mark_called,
+            app.state.db,
+            row.visit_id,
+            reason,
+            get_settings(),
+            app.state.clock.now(),
+            actor.role,
         )
 
 

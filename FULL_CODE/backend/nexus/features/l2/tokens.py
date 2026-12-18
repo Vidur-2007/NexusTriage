@@ -27,7 +27,7 @@ from nexus.config import Settings
 from nexus.db import Database
 from nexus.db.models import QueueItemRow, TokenRow
 from nexus.db.queue import Actor, QueueError, QueueItem, apply_action, list_queue
-from nexus.db.records import add_record, list_records, update_record
+from nexus.db.records import FeatureRecord, add_record, list_records, update_record
 from nexus.features.l2._config import feature_config
 
 _DEFAULTS: dict[str, Any] = {
@@ -229,27 +229,54 @@ def call_next(
     if room not in rooms:
         raise QueueError(422, f"unknown room {room!r}; rooms are {', '.join(rooms)}")
     with _call_lock:
-        nxt = pick_next(list_queue(db, cfg.policy, now))
+        busy = open_consults(db)  # a doctor override on a called patient changes its status, not the call
+        nxt = pick_next([it for it in list_queue(db, cfg.policy, now) if it.visit_id not in busy])
         if nxt is None:
             raise QueueError(404, "nobody is waiting")
         row = apply_action(db, nxt.visit_id, "call", None, room, actor, cfg)
         number = assign_token(db, nxt.visit_id, nxt.arrival_ts.date(), cfg)
         _mark_called(db, nxt.visit_id, room, now)
-    add_record(
-        db, CONSULT_KIND, {"room": room, "token": number, "called_wall": datetime.now().isoformat(),
-                           "called_queue": now.isoformat(), "role": actor.role},
-        visit_id=nxt.visit_id, status="open",
-    )  # fmt: skip
+    _open_consult(db, nxt.visit_id, room, number, actor.role, now)
     return row, TokenInfo(visit_id=nxt.visit_id, token=number, room=room, called_at=now)
 
 
-def mark_called(db: Database, visit_id: str, room: str, cfg: Settings, now: datetime) -> None:
+def _open_consult(db: Database, visit_id: str, room: str, token: int, role: str, now: datetime) -> None:
+    add_record(
+        db, CONSULT_KIND, {"room": room, "token": token, "called_wall": datetime.now().isoformat(),
+                           "called_queue": now.isoformat(), "role": role},
+        visit_id=visit_id, status="open",
+    )  # fmt: skip
+
+
+def open_consults(db: Database) -> dict[str, FeatureRecord]:
+    """Open consults by visit_id: called (token still stamped) and not yet seen.
+
+    A replay re-running a day clears the token's call, which ends a stale consult here too.
+    """
+    with db.sessions() as s:
+        live = {
+            r.visit_id
+            for r in s.execute(
+                select(TokenRow)
+                .join(QueueItemRow, QueueItemRow.visit_id == TokenRow.visit_id)
+                .where(QueueItemRow.status != "seen", TokenRow.called_at.is_not(None))
+            ).scalars()
+        }
+    return {r.visit_id: r for r in list_records(db, CONSULT_KIND, status="open") if r.visit_id in live}
+
+
+def mark_called(
+    db: Database, visit_id: str, room: str, cfg: Settings, now: datetime, role: str = "nurse"
+) -> None:
     """Record a call made through the plain queue action (``reason`` = room) on the visit's token."""
     with db.sessions() as s:
         row = s.get(QueueItemRow, visit_id)
         arrival = row.arrival_ts if row else now
-    assign_token(db, visit_id, arrival.date(), cfg)
-    _mark_called(db, visit_id, room if room in tokens_config(cfg).rooms else "", now)
+    number = assign_token(db, visit_id, arrival.date(), cfg)
+    room = room if room in tokens_config(cfg).rooms else ""
+    _mark_called(db, visit_id, room, now)
+    if room and not list_records(db, CONSULT_KIND, visit_id=visit_id, status="open"):
+        _open_consult(db, visit_id, room, number, role, now)
 
 
 def mark_seen(db: Database, visit_id: str, actor: Actor, cfg: Settings) -> QueueItemRow:
@@ -286,6 +313,7 @@ __all__ = [
     "close_consult",
     "mark_called",
     "mark_seen",
+    "open_consults",
     "pack_tokens",
     "pick_next",
     "recent_calls",

@@ -68,13 +68,13 @@ def test_call_next_takes_a_level_2_over_an_earlier_level_4(db: Database, base_se
     early = NOW - timedelta(minutes=40)
     later = NOW - timedelta(minutes=2)
     l4 = triage(
-        make_record(visit_id="EARLY-L4", arrival_ts=early, complaint_text="daant mein dard"), explain=False
+        make_record(visit_id="EARLY-L4", arrival_ts=early, chief_complaint="daant mein dard"), explain=False
     )
     l2 = triage(
         make_record(
             visit_id="LATE-L2",
             arrival_ts=later,
-            complaint_text="chest pain since morning, sweating",
+            chief_complaint="chest pain since morning, sweating",
             pulse_bpm=135.0,
         ),
         explain=False,
@@ -95,6 +95,7 @@ CLINICAL = {
     "red_flags",
     "complaint",
     "complaint_text",
+    "chief_complaint",
     "visit_id",
     "flags",
 }

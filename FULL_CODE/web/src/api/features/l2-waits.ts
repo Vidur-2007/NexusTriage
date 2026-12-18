@@ -58,6 +58,7 @@ export const l2Keys = {
   reassess: ['l2', 'reassess'] as const,
   tokens: ['l2', 'tokens'] as const,
   display: ['l2', 'display'] as const,
+  doctor: ['l2', 'doctor'] as const,
 }
 
 const POLL_MS = 15_000
@@ -94,7 +95,7 @@ export function useL2Live(): void {
         for (const key of Object.values(l2Keys)) void qc.invalidateQueries({ queryKey: key })
       }, 1000)
     },
-    ['upsert', 'remove', 'tokens.*'],
+    ['upsert', 'remove', 'tokens.*', 'doctor.*'],
   )
 }
 
