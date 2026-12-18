@@ -71,3 +71,15 @@ models):
 | 8 | L5, Ophthalmology | L4, General Medicine | Part C specialty lock + Part B models |
 
 `tests/core/test_demo_cases.py` checks the cases that rules and cleaning alone can decide.
+
+## L3: operations and simulation (about 2 minutes)
+
+Before: data pack in `FULL_CODE/data/`; `python tools/ops_precompute.py` once (about 20 s; the ops pages also work without it, slower on first load).
+
+1. **Staffing what-if (Queue page, FCFS vs Nexus panel).** "Same day, same arrivals and consult times from the pack, two policies." Click 1, 2, 3 doctors: the chart moves; 2 is the brief, every other count carries the *Simulated* tag. Point at the honest cost table (Level 5 waits longer).
+2. **Operations (/ops).** Pick 25 Aug: 907 arrivals, peak 10:00. Every panel says where its numbers come from: *pack* (arrivals, hours, ages, arrival mode), *our pipeline* (levels, departments, flags, languages), *simulation* (wait KPI). Click 15 Aug in the day strip: Independence Day is marked, Sundays too.
+3. **Overload alerts.** On the Queue page replay 25 Aug at 120x. Within about a minute a card appears bottom-right: "General Medicine busy: 68 in the last hour (capacity 85, simulated)" with a suggestion line and "nothing happens automatically". Open /ops: the live panel shows all 13 departments. Open /audit: each status change is an `overload_changed` row by `system`.
+
+Say: patient counts are real (the queue); department capacities are team-chosen, so they are labelled simulated everywhere.
+
+Screenshots: `docs/screenshots/l3-ops.jpg`, `docs/screenshots/l3-staffing.jpg`.

@@ -39,6 +39,6 @@ test('console → audit → rules → safety', async ({ page }) => {
   await expect(out.locator('[data-level="2"]').first()).toBeVisible()
 
   // Safety: the emergency recall headline is on screen.
-  await page.getByRole('navigation', { name: 'Main' }).first().getByRole('link', { name: 'Safety' }).click()
+  await page.getByRole('navigation', { name: 'Main' }).first().getByRole('link', { name: 'Safety', exact: true }).click()
   await expect(page.getByRole('region', { name: 'Emergency recall' })).toContainText('%')
 })

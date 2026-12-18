@@ -99,13 +99,13 @@ export function SimPanel({ date }: { date: string }) {
             {KEYS.filter((k) => k in fcfs.wait_by_level_median_min || k in nexus.wait_by_level_median_min).map((k) => {
               const a = fcfs.wait_by_level_median_min[k] ?? 0
               const b = nexus.wait_by_level_median_min[k] ?? 0
-              const d = b - a
+              const r = Math.round(b - a) || 0 // no "-0"
               return (
                 <tr key={k} className="border-t hairline">
                   <td className="py-1.5" style={{ color: LEVELS[k].color }}>{k === 'ABSTAIN' ? 'Nurse now' : `Level ${k}`}</td>
                   <td className="text-right">{a.toFixed(0)}</td>
                   <td className="text-right">{b.toFixed(0)}</td>
-                  <td className={cn('text-right', d > 0 ? 'text-l2' : 'text-l4')}>{d > 0 ? '+' : ''}{d.toFixed(0)} min</td>
+                  <td className={cn('text-right', r > 0 ? 'text-l2' : r < 0 ? 'text-l4' : 'text-muted')}>{r > 0 ? '+' : ''}{r} min</td>
                 </tr>
               )
             })}
