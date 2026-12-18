@@ -1,2 +1,20 @@
-# Owner: L3. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L3. Digital-twin scenario lab (F35). Every scenario is a simulated what-if over a pack day:
+# arrivals and consult minutes come from arrival_log, levels from our pipeline.
 enabled: true
+default_date: "2026-08-25"
+opd_close: "14:00"          # registration closes (pack arrivals run 08:00-13:59); doctors stay until the queue clears
+nurse_minutes: 0.5          # the brief's 30-second triage, per patient, when the nurse stage is on
+jitter_min: 5               # resampled extra arrivals move by up to +/- this many minutes
+surge_spread_min: 10        # surge patients arrive over this many minutes from the surge time
+queue_step_min: 15          # queue-length-over-time resolution
+max_saved: 50               # scenarios kept in feature_records (oldest listed last)
+optimise:
+  emergency_p90_max: 15     # Level 1-2 90th percentile wait, minutes (target from the brief)
+  all_p90_max: 60           # default all-patient 90th percentile limit; the page lets you change it
+  base_doctors: [1, 2, 3, 4]
+  extra_doctors: [1, 2]
+  extra_windows:            # when the extra doctors work
+    - ["08:00", "11:00"]
+    - ["09:00", "11:00"]
+    - ["09:00", "12:00"]
+    - ["10:00", "12:00"]
