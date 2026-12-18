@@ -128,5 +128,6 @@ def test_display_payload_has_no_clinical_fields(base_settings: Settings) -> None
     assert "Cardiology" not in text
     assert "RF_" not in text
     assert set(DisplayPayload.model_fields) == {
-        "now_calling", "next_tokens", "waiting", "typical_wait_min", "rotate_languages_s", "announce", "updated_at"
+        "now_calling", "next_tokens", "waiting", "typical_wait_min", "missed", "rotate_languages_s", "announce",
+        "updated_at",
     }  # fmt: skip

@@ -11,6 +11,7 @@ const payload: DisplayPayload = {
   ],
   next_tokens: [12, 4, 15],
   waiting: 23,
+  missed: [],
   typical_wait_min: 9.4,
   rotate_languages_s: 8,
   announce: true,
@@ -65,5 +66,22 @@ describe('useRotatingLang', () => {
     act(() => void vi.advanceTimersByTime(8000))
     expect(result.current).toBe('en')
     vi.useRealTimers()
+  })
+})
+
+describe('DisplayView F30/F31', () => {
+  it('shows missed tokens and a QR code to the status page', async () => {
+    render(<DisplayView payload={{ ...payload, missed: [47, 12] }} lang="en" now={now} stale={false} />)
+    const missed = screen.getByTestId('display-missed')
+    expect(missed).toHaveTextContent('Token 47 missed, please come to the desk')
+    expect(missed).toHaveTextContent('Token 12 missed, please come to the desk')
+    const qr = await screen.findByAltText('Scan to follow your token on your phone')
+    expect(qr.getAttribute('data-url')).toMatch(/\/status\/find$/)
+    expect(qr.getAttribute('src')).toMatch(/^data:image\/png;base64,/)
+  })
+
+  it('has no missed block when nobody missed', () => {
+    render(<DisplayView payload={payload} lang="te" now={now} stale={false} />)
+    expect(screen.queryByTestId('display-missed')).toBeNull()
   })
 })

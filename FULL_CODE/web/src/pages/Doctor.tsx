@@ -1,14 +1,14 @@
 /**
  * F17 doctor view (L2): pick a room, see the patient called there, call next / seen / change level,
- * write a consult note, and the room's consults today. Not present, Refer and Request re-check arrive with
- * F31–F33. Rooms come from tokens.yaml; doctor names are a simulated roster.
+ * write a consult note, and the room's consults today. Not present and Move to another room are F31;
+ * Refer and Request re-check arrive with F32–F33. Rooms come from tokens.yaml; doctor names are a simulated roster.
  */
-import { BellRing, CheckCircle2, Stethoscope } from 'lucide-react'
+import { ArrowRightLeft, BellRing, CheckCircle2, Stethoscope, UserX } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { ApiError } from '@/api/client'
 import { useDoctorCurrent } from '@/api/features/l2-doctor'
-import { useCallNext, useMarkSeen, useTokens } from '@/api/features/l2-tokens'
+import { useCallNext, useMarkSeen, useMoveRoom, useNotPresent, useTokens } from '@/api/features/l2-tokens'
 import { useL2Live } from '@/api/features/l2-waits'
 import { SimulatedTag } from '@/components/SimulatedTag'
 import { Button } from '@/components/ui/button'
@@ -28,6 +28,8 @@ export function Component() {
   const current = useDoctorCurrent(room)
   const callNext = useCallNext()
   const seen = useMarkSeen()
+  const missed = useNotPresent()
+  const move = useMoveRoom()
   const patient = current.data?.patient ?? null
 
   const call = () =>
@@ -44,6 +46,31 @@ export function Component() {
       { visitId: patient.item.visit_id, role: 'doctor' },
       {
         onSuccess: () => toast.success(t('f.doctor.seenDone', { token: patient.token })),
+        onError: (e) => toast.error(String(e.message)),
+      },
+    )
+
+  const notPresent = () =>
+    patient &&
+    missed.mutate(
+      { visitId: patient.item.visit_id, role: 'doctor' },
+      {
+        onSuccess: (r) =>
+          r.left
+            ? toast.warning(t('f.tokens.leftToast', { token: r.token }))
+            : toast.success(t('f.tokens.missedToast', { token: r.token, n: r.missed_count, max: r.max_missed, min: r.recall_after_min })),
+        onError: (e) => toast.error(String(e.message)),
+      },
+    )
+  const moveTo = (to: string) =>
+    patient &&
+    move.mutate(
+      { visitId: patient.item.visit_id, room: to, role: 'doctor' },
+      {
+        onSuccess: (info) => {
+          toast.success(t('f.tokens.moved', { token: info.token, room: info.room }))
+          setParams({ room: to }, { replace: true })
+        },
         onError: (e) => toast.error(String(e.message)),
       },
     )
@@ -77,7 +104,15 @@ export function Component() {
                   <CheckCircle2 aria-hidden className="size-4" /> {t('f.doctor.seen')}
                 </Button>
                 <DoctorOverride visitId={patient.item.visit_id} level={patient.item.level} onDone={() => void current.refetch()} />
-                {(['f.doctor.notPresent', 'f.doctor.refer', 'f.doctor.requestRecheck'] as const).map((k) => (
+                <Button variant="ghost" onClick={notPresent} disabled={missed.isPending}>
+                  <UserX aria-hidden className="size-4" /> {t('f.doctor.notPresent')}
+                </Button>
+                {rooms.filter((r) => r !== room).map((r) => (
+                  <Button key={r} variant="ghost" onClick={() => moveTo(r)} disabled={move.isPending}>
+                    <ArrowRightLeft aria-hidden className="size-4" /> {t('f.tokens.moveTo', { room: r })}
+                  </Button>
+                ))}
+                {(['f.doctor.refer', 'f.doctor.requestRecheck'] as const).map((k) => (
                   <Button key={k} variant="ghost" disabled title={t('f.doctor.later')}>{t(k)}</Button>
                 ))}
               </>

@@ -4,3 +4,7 @@ rooms: ["Room 1", "Room 2"]          # simulated room names: the brief gives two
 display_next: 10                     # next tokens shown on the display
 rotate_languages_s: 8                # en -> te -> hi
 announce: true                       # chime + speech on the display (after a tap; browsers need a gesture)
+# F31 missed tokens and room balancing.
+recall_after_min: 10                 # a "not present" patient is skipped by call next for this long (queue clock)
+max_missed: 3                        # the 3rd "not present" ends the visit: seen, "left without being seen"
+missed_on_display: 5                 # "Token 47 missed, please come to the desk" lines on the display

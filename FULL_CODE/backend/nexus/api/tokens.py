@@ -14,6 +14,7 @@ Room names are simulated: the brief gives two doctors, not rooms.
 from __future__ import annotations
 
 import logging
+from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request
@@ -24,8 +25,10 @@ from sqlalchemy import select
 from nexus.api import deps, events
 from nexus.config import get_settings
 from nexus.contracts import IntakeRecord, TriageResult
+from nexus.db import Database
 from nexus.db.models import ActionRow, QueueItemRow
 from nexus.db.queue import Actor, QueueError, QueueItem, list_queue, to_item
+from nexus.features.l2.recall import MissResult, RoomLoad, missed_tokens, move_room, not_present, room_loads
 from nexus.features.l2.tokens import (
     DisplayPayload,
     TokenInfo,
@@ -67,6 +70,17 @@ class CallNextResponse(BaseModel):
 class TokensResponse(BaseModel):
     rooms: list[str] = Field(description="simulated room names")
     tokens: list[TokenInfo]
+    loads: list[RoomLoad] = Field(default_factory=list, description="F31: per-room load")
+    suggested_room: str | None = Field(
+        default=None, description="F31: free room idle longest, then fewest consults in the last hour"
+    )
+
+
+class MoveRequest(BaseModel):
+    room: str = Field(examples=["Room 2"])
+    role: Literal["nurse", "doctor"] | None = Field(
+        default=None, description="default nurse; from the session when signed in"
+    )
 
 
 @events.on_triaged
@@ -168,8 +182,68 @@ async def seen(visit_id: str, req: SeenRequest, request: Request) -> QueueItem:
     "/tokens", response_model=TokensResponse, summary="Rooms and the token of every queued visit (F6)"
 )
 async def tokens(request: Request) -> TokensResponse:
-    found = await run_in_threadpool(token_map, deps.database(request))
-    return TokensResponse(rooms=tokens_config(get_settings()).rooms, tokens=list(found.values()))
+    db, cfg = deps.database(request), get_settings()
+    found = await run_in_threadpool(token_map, db)
+    loads, suggested = await run_in_threadpool(room_loads, db, cfg, datetime.now())
+    return TokensResponse(
+        rooms=tokens_config(cfg).rooms, tokens=list(found.values()), loads=loads, suggested_room=suggested
+    )
+
+
+@router.post(
+    "/tokens/{visit_id}/not-present",
+    response_model=MissResult,
+    summary="A called patient did not come: back to waiting, recalled later; the last miss ends the visit (F31)",
+    description="missed_count + 1; skipped by call next for recall_after_min; the display shows 'Token N missed, "
+    "please come to the desk'. At max_missed the visit ends as seen, reason 'left without being seen'. Audited.",
+    responses={404: {"description": "not in the queue"}, 409: {"description": "not called"}},
+)
+async def not_present_endpoint(visit_id: str, req: SeenRequest, request: Request) -> MissResult:
+    cfg, now, actor = get_settings(), deps.now(request), deps.actor(request, req.role, default="nurse")
+    try:
+        result = await run_in_threadpool(not_present, deps.database(request), visit_id, actor, cfg, now)
+    except QueueError as exc:
+        raise _error(exc) from exc
+    db = deps.database(request)
+    row = await run_in_threadpool(_queue_row, db, visit_id)
+    hub = deps.hub(request)
+    if row is not None:
+        item = to_item(row, cfg.policy, now)
+        hub.publish({"type": "remove" if result.left else "upsert", "item": item.model_dump(mode="json")})
+        if result.left:
+            await events.emit_action(request.app, row, "seen", actor)
+    hub.publish({"type": "tokens.missed", "token": result.token, "left": result.left})
+    return result
+
+
+@router.post(
+    "/tokens/{visit_id}/move",
+    response_model=TokenInfo,
+    summary="Move a called patient to another room (F31, audited)",
+    responses={
+        404: {"description": "not in the queue"},
+        409: {"description": "not called"},
+        422: {"description": "unknown or same room"},
+    },
+)
+async def move(visit_id: str, req: MoveRequest, request: Request) -> TokenInfo:
+    actor = deps.actor(request, req.role, default="nurse")
+    try:
+        info = await run_in_threadpool(
+            move_room, deps.database(request), visit_id, req.room, actor, get_settings()
+        )
+    except QueueError as exc:
+        raise _error(exc) from exc
+    deps.hub(request).publish({"type": "tokens.moved", "token": info.token, "room": info.room})
+    return info
+
+
+def _queue_row(db: Database, visit_id: str) -> QueueItemRow | None:
+    with db.sessions() as s:
+        row = s.get(QueueItemRow, visit_id)
+        if row is not None:
+            s.expunge(row)
+        return row
 
 
 def _display(request: Request) -> DisplayPayload:
@@ -178,7 +252,7 @@ def _display(request: Request) -> DisplayPayload:
     found = token_map(db)
     numbers = {vid: t.token for vid, t in found.items()}
     waits = {vid: e.minutes_p50 for vid, e in predict_waits(items, now, cfg).items()}
-    return build_display(items, numbers, recent_calls(db), waits, now, cfg)
+    return build_display(items, numbers, recent_calls(db), waits, now, cfg, missed_tokens(db))
 
 
 @router.get(

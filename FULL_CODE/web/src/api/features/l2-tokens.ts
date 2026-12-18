@@ -18,6 +18,8 @@ export interface DisplayPayload {
   next_tokens: number[]
   waiting: number
   typical_wait_min: number | null
+  /** F31: tokens called but not present, newest first. */
+  missed: number[]
   rotate_languages_s: number
   announce: boolean
   updated_at: string
@@ -37,9 +39,29 @@ export interface TokenInfo {
   called_at: string | null
 }
 
+export interface RoomLoad {
+  room: string
+  busy: boolean
+  idle_since: string | null
+  consults_last_hour: number
+}
+
 export interface TokensResponse {
   rooms: string[]
   tokens: TokenInfo[]
+  /** F31: per-room load and the suggested room for the next call. */
+  loads: RoomLoad[]
+  suggested_room: string | null
+}
+
+export interface MissResult {
+  visit_id: string
+  token: number
+  missed_count: number
+  max_missed: number
+  /** This miss ended the visit (seen, "left without being seen"). */
+  left: boolean
+  recall_after_min: number
 }
 
 export const DISPLAY_POLL_MS = 5_000
@@ -80,6 +102,26 @@ export function useMarkSeen() {
   return useMutation({
     mutationFn: ({ visitId, role }: { visitId: string; role: string }) =>
       post<QueueItem>(`/tokens/${encodeURIComponent(visitId)}/seen`, { role }),
+    onSuccess: () => refreshAfterCall(qc),
+  })
+}
+
+/** F31: a called patient did not come. */
+export function useNotPresent() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ visitId, role }: { visitId: string; role: string }) =>
+      post<MissResult>(`/tokens/${encodeURIComponent(visitId)}/not-present`, { role }),
+    onSuccess: () => refreshAfterCall(qc),
+  })
+}
+
+/** F31: move a called patient to another room (audited). */
+export function useMoveRoom() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ visitId, room, role }: { visitId: string; room: string; role: string }) =>
+      post<TokenInfo>(`/tokens/${encodeURIComponent(visitId)}/move`, { room, role }),
     onSuccess: () => refreshAfterCall(qc),
   })
 }

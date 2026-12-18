@@ -20,7 +20,16 @@
     "f.tokens.calledTo": "called → {room}",
     "f.tokens.callNextNone": "Nobody is waiting",
     "f.tokens.called": "Token {token} → {room}",
-    "f.tokens.roomsSimulated": "Rooms are simulated (two doctors per the brief)"
+    "f.tokens.roomsSimulated": "Rooms are simulated (two doctors per the brief)",
+    "f.tokens.missed": "Token {token} missed, please come to the desk",
+    "f.tokens.scan": "Scan to follow your token on your phone",
+    "f.tokens.notPresent": "Not present",
+    "f.tokens.moveTo": "Move to {room}",
+    "f.tokens.suggested": "suggested",
+    "f.tokens.suggestedHint": "Free room idle longest, then fewest consults in the last hour",
+    "f.tokens.missedToast": "Token {token} not present ({n} of {max}); called again after {min} min",
+    "f.tokens.leftToast": "Token {token}: left without being seen",
+    "f.tokens.moved": "Token {token} moved to {room}"
   },
   "hi": {
     "f.tokens.title": "ओपीडी प्रतीक्षा क्षेत्र",
@@ -43,7 +52,16 @@
     "f.tokens.calledTo": "बुलाया → {room}",
     "f.tokens.callNextNone": "कोई प्रतीक्षा में नहीं है",
     "f.tokens.called": "टोकन {token} → {room}",
-    "f.tokens.roomsSimulated": "कक्ष काल्पनिक हैं (ब्रीफ़ के अनुसार दो डॉक्टर)"
+    "f.tokens.roomsSimulated": "कक्ष काल्पनिक हैं (ब्रीफ़ के अनुसार दो डॉक्टर)",
+    "f.tokens.missed": "टोकन {token} छूट गया, कृपया डेस्क पर आएँ",
+    "f.tokens.scan": "अपने फ़ोन पर टोकन देखने के लिए स्कैन करें",
+    "f.tokens.notPresent": "मौजूद नहीं",
+    "f.tokens.moveTo": "{room} में भेजें",
+    "f.tokens.suggested": "सुझाया गया",
+    "f.tokens.suggestedHint": "सबसे लंबे समय से खाली कमरा, फिर पिछले एक घंटे में सबसे कम परामर्श",
+    "f.tokens.missedToast": "टोकन {token} मौजूद नहीं ({n} / {max}); {min} मिनट बाद फिर बुलाया जाएगा",
+    "f.tokens.leftToast": "टोकन {token}: बिना दिखाए चले गए",
+    "f.tokens.moved": "टोकन {token} को {room} में भेजा गया"
   },
   "te": {
     "f.tokens.title": "ఓపీడీ నిరీక్షణ ప్రాంతం",
@@ -66,6 +84,15 @@
     "f.tokens.calledTo": "పిలిచారు → {room}",
     "f.tokens.callNextNone": "ఎవరూ వేచి లేరు",
     "f.tokens.called": "టోకెన్ {token} → {room}",
-    "f.tokens.roomsSimulated": "గదులు కల్పితం (బ్రీఫ్ ప్రకారం ఇద్దరు డాక్టర్లు)"
+    "f.tokens.roomsSimulated": "గదులు కల్పితం (బ్రీఫ్ ప్రకారం ఇద్దరు డాక్టర్లు)",
+    "f.tokens.missed": "టోకెన్ {token} తప్పిపోయింది, దయచేసి డెస్క్‌కు రండి",
+    "f.tokens.scan": "మీ ఫోన్‌లో టోకెన్ చూడటానికి స్కాన్ చేయండి",
+    "f.tokens.notPresent": "హాజరు లేరు",
+    "f.tokens.moveTo": "{room}కి మార్చండి",
+    "f.tokens.suggested": "సూచించినది",
+    "f.tokens.suggestedHint": "ఎక్కువసేపు ఖాళీగా ఉన్న గది, తర్వాత గత గంటలో తక్కువ సంప్రదింపులు",
+    "f.tokens.missedToast": "టోకెన్ {token} హాజరు లేరు ({n} / {max}); {min} నిమి తర్వాత మళ్లీ పిలుస్తారు",
+    "f.tokens.leftToast": "టోకెన్ {token}: చూపించుకోకుండా వెళ్లిపోయారు",
+    "f.tokens.moved": "టోకెన్ {token}ను {room}కి మార్చారు"
   }
 }

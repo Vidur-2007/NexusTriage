@@ -237,3 +237,73 @@ That is the existing paper-form wording, and it should be fixed in `intake_form.
   "system".
 - The core `ActionRequest` role defaults to nurse, so with sign-in on a doctor must send `role: doctor`
   on queue actions. The web does this; other clients must too.
+
+## Phase 8: F30 patient status page, F31 missed tokens and room balancing (branch `feat/l2-tier4`)
+
+Branched from `feat/l2-tier23`, not `main`: #12, #13 and #16 are not merged yet.
+
+**F30 patient status page**
+- `npm install qrcode` and `@types/qrcode` (the one allowed addition). npm reported no vulnerabilities.
+- `status.yaml`: simulated room/floor and en/te/hi directions for all 13 departments, `poll_s` and the
+  comment limit.
+- API (`api/status.py`, `features/l2/status.py`):
+  - `GET /api/status/{token}?date=`. The date defaults to the queue clock's day.
+  - `PatientStatus` forbids extra fields and has none for a complaint, level, flag or vital.
+  - It gives the state (waiting / called / missed / seen / left), people ahead, the F4 band, the room
+    once called, and now calling.
+  - The department and directions appear only after a nurse **accept**.
+  - `POST /api/status/{token}/feedback`: once, after the visit; stored as `feature_records(kind=feedback)`.
+  - `GET /api/status/feedback/summary` (counts and averages) feeds L3's ops page.
+  - Status posts are public when sign-in is on (`auth.yaml public_posts` now takes `/api/status/*`
+    prefixes).
+- `/status/:token` page:
+  - Mobile-first, with a remembered en/te/hi switch.
+  - Feedback: three smiley questions, an optional comment and a complaint tick.
+  - `/status/find` asks for the token number.
+- QR codes are drawn locally on `VITE_PUBLIC_URL`, or this origin if unset:
+  - on `/display` (it opens `/status/find`: one screen can't carry a QR per patient);
+  - on the console result card (`slots/result/l2-status-qr.tsx`, opening `/status/<token>`).
+
+**F31 missed tokens and room balancing** (`features/l2/recall.py`, `tokens.yaml` `recall_after_min` 10,
+`max_missed` 3)
+- `POST /api/tokens/{id}/not-present`:
+  - adds one to `missed_count`, clears the call, puts the patient back to waiting, and closes the consult
+    as `missed`;
+  - audited as `token_missed`, e.g. "Token 47 not present in Room 1 (1 of 3); recall after 10 min";
+  - call next skips the patient for 10 min (queue clock);
+  - the display shows "Token 47 missed, please come to the desk" and leaves it off the Next row;
+  - the 3rd miss is queue `seen` with reason "left without being seen" (L3's abandonment).
+- `POST /api/tokens/{id}/move {room}`: audited as `token_move` ("Token 2: Room 1 -> Room 2"); the token,
+  display, open consult and doctor view follow the move.
+- `GET /api/tokens` now has `loads` and `suggested_room` (the free room idle longest, then the fewest
+  consults in the last hour). The Queue page marks the suggested room's button.
+- Not present also appears on called queue rows. The Doctor page wires Not present and "Move to Room 2";
+  Refer and Request re-check wait for Phase 9.
+
+**Tests:** 9 backend tests in `test_status_recall.py`:
+- the status payload has no clinical fields;
+- the department appears only after accept;
+- feedback once, after the visit;
+- 404s;
+- feedback is public with sign-in on;
+- the full missed cycle to "left without being seen";
+- the move audit and the room suggestion.
+
+Plus 9 vitest tests: the status page states, language, feedback, find; and the display's missed line and
+QR.
+
+**Live run** (8010/5181):
+- Token 1: Not present. Call next skipped it and took token 2, which was then moved to Room 2.
+- The display showed "Token 1 missed…" and a QR code. The phone showed "missed" for 1, "Go to Room 2
+  now" with Ophthalmology directions for 2 (accepted), and Telugu people-ahead and wait for 4.
+- Feedback in Hindi after seen; the summary counted it.
+
+**Bugs found and fixed in the live run**
+- The thank-you message vanished after sending (the refetch closed the form); the test now covers it.
+- A missed token also showed in the Next row.
+- Missed consults showed only "–" in "My patients today".
+
+**Known gaps**
+- Token numbers are sequential, so anyone can open another token's page or post its feedback. The page
+  shows no more than the display does, plus the wait band and directions.
+- Department names on the status page are in English.

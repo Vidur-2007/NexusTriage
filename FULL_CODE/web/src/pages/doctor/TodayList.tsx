@@ -30,7 +30,7 @@ export function TodayList({ room }: { room: string }) {
                 <td className="py-1.5">#{c.token}</td>
                 <td className="py-1.5">{c.level === 'ABSTAIN' ? t('override.nurseNow') : c.level ? levelShort(Number(c.level) as 1 | 2 | 3 | 4 | 5) : '–'}</td>
                 <td className="py-1.5">{hhmm(c.called_wall)}</td>
-                <td className="py-1.5">{c.status === 'open' ? <span className="text-accent">{t('f.doctor.inConsult')}</span> : hhmm(c.seen_wall)}</td>
+                <td className="py-1.5">{c.status === 'open' ? <span className="text-accent">{t('f.doctor.inConsult')}</span> : c.status === 'missed' ? <span className="text-l3">{t('f.doctor.missed')}</span> : hhmm(c.seen_wall)}</td>
                 <td className="py-1.5 text-right">{c.minutes != null ? fmtConsult(c.minutes) : '–'}</td>
               </tr>
             ))}

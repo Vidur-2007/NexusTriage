@@ -105,11 +105,22 @@ export function Component() {
 
       <section aria-label="Call next" className="mb-6 flex flex-wrap items-center gap-2">
         <BellRing aria-hidden className="size-5 text-accent" />
-        {(tokens.data?.rooms ?? []).map((room) => (
-          <Button key={room} variant="primary" onClick={() => call(room)} disabled={callNext.isPending}>
-            {t('f.tokens.callNext', { room })}
-          </Button>
-        ))}
+        {(tokens.data?.rooms ?? []).map((room) => {
+          const suggested = tokens.data?.suggested_room === room
+          return (
+            <Button
+              key={room}
+              variant={suggested ? 'primary' : 'secondary'}
+              onClick={() => call(room)}
+              disabled={callNext.isPending}
+              title={suggested ? t('f.tokens.suggestedHint') : undefined}
+              data-suggested={suggested || undefined}
+            >
+              {t('f.tokens.callNext', { room })}
+              {suggested && <span className="rounded-full bg-bg/25 px-1.5 text-[10px] uppercase tracking-wide">{t('f.tokens.suggested')}</span>}
+            </Button>
+          )
+        })}
         {tokens.data && <SimulatedTag tooltip={t('f.tokens.roomsSimulated')} />}
         <div role="radiogroup" aria-label={t('f.reassess.chip')} className="ml-auto flex gap-1.5">
           <button role="radio" aria-checked={!recheckOnly} onClick={() => setFilter(false)} className={cn('rounded-full border hairline px-3 py-1 text-xs', !recheckOnly ? 'bg-accent text-bg' : 'text-muted hover:text-text')}>

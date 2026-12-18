@@ -13,7 +13,7 @@ from __future__ import annotations
 import threading
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 from statistics import median
@@ -36,6 +36,9 @@ _DEFAULTS: dict[str, Any] = {
     "display_next": 10,
     "rotate_languages_s": 8,
     "announce": True,
+    "recall_after_min": 10,
+    "max_missed": 3,
+    "missed_on_display": 5,
 }
 _DONE = ("called", "seen")
 
@@ -48,6 +51,11 @@ class TokensConfig(BaseModel):
     display_next: int = Field(default=10, ge=1)
     rotate_languages_s: float = Field(default=8, gt=0)
     announce: bool = True
+    recall_after_min: float = Field(
+        default=10, ge=0, description="F31: a missed patient is skipped this long"
+    )
+    max_missed: int = Field(default=3, ge=1, description="F31: this many misses end the visit")
+    missed_on_display: int = Field(default=5, ge=0)
 
 
 class NowCalling(BaseModel):
@@ -67,6 +75,9 @@ class DisplayPayload(BaseModel):
     next_tokens: list[int]
     waiting: int
     typical_wait_min: float | None = Field(description="median expected wait of the waiting patients (F4)")
+    missed: list[int] = Field(
+        default_factory=list, description="F31: tokens called but not present, newest first"
+    )
     rotate_languages_s: float
     announce: bool
     updated_at: datetime
@@ -129,8 +140,10 @@ def build_display(
     waits_p50: dict[str, float],
     now: datetime,
     cfg: Settings,
+    missed: Sequence[int] = (),
 ) -> DisplayPayload:
-    """The display payload: latest call per room, the next tokens in call order, the typical wait."""
+    """The display payload: latest call per room, the next tokens in call order, the typical wait, and
+    the missed tokens (F31) for "Token 47 missed, please come to the desk"."""
     tc = tokens_config(cfg)
     latest: dict[str, Call] = {}
     for c in calls:
@@ -138,14 +151,17 @@ def build_display(
             latest[c.room] = c
     waiting = [it for it in items if it.status not in _DONE and it.visit_id in tokens]
     p50 = [waits_p50[it.visit_id] for it in waiting if it.visit_id in waits_p50]
+    gone = set(missed)
     return DisplayPayload(
         now_calling=[
             NowCalling(token=c.token, room=c.room, called_at=c.called_at)
             for c in sorted(latest.values(), key=lambda c: c.called_at, reverse=True)
         ],
-        next_tokens=[tokens[it.visit_id] for it in waiting[: tc.display_next]],
+        # a missed token is on its own line ("please come to the desk"), not also in the next row
+        next_tokens=[n for n in (tokens[it.visit_id] for it in waiting) if n not in gone][: tc.display_next],
         waiting=len(waiting),
         typical_wait_min=round(median(p50), 1) if p50 else None,
+        missed=list(missed)[: tc.missed_on_display],
         rotate_languages_s=tc.rotate_languages_s,
         announce=tc.announce,
         updated_at=now,
@@ -155,6 +171,7 @@ def build_display(
 # --- database ---------------------------------------------------------------------------------------
 
 CONSULT_KIND = "consult"  # feature_records: one per call, closed at seen (wall-clock minutes, real clicks)
+MISSED_KIND = "token_missed"  # F31: one per "not present" (queue time, count, final)
 _call_lock = threading.Lock()  # two "call next" clicks at once must not call the same patient
 
 
@@ -229,8 +246,10 @@ def call_next(
     if room not in rooms:
         raise QueueError(422, f"unknown room {room!r}; rooms are {', '.join(rooms)}")
     with _call_lock:
-        busy = open_consults(db)  # a doctor override on a called patient changes its status, not the call
-        nxt = pick_next([it for it in list_queue(db, cfg.policy, now) if it.visit_id not in busy])
+        # A doctor override on a called patient changes its status, not the call; a patient marked not
+        # present is skipped for recall_after_min (F31).
+        skip = set(open_consults(db)) | recently_missed(db, now, cfg)
+        nxt = pick_next([it for it in list_queue(db, cfg.policy, now) if it.visit_id not in skip])
         if nxt is None:
             raise QueueError(404, "nobody is waiting")
         row = apply_action(db, nxt.visit_id, "call", None, room, actor, cfg)
@@ -246,6 +265,23 @@ def _open_consult(db: Database, visit_id: str, room: str, token: int, role: str,
                            "called_queue": now.isoformat(), "role": role},
         visit_id=visit_id, status="open",
     )  # fmt: skip
+
+
+def recently_missed(db: Database, now: datetime, cfg: Settings) -> set[str]:
+    """Visits marked not present less than ``recall_after_min`` ago (queue clock) and not called since."""
+    window = timedelta(minutes=tokens_config(cfg).recall_after_min)
+    recent = {
+        r.visit_id
+        for r in list_records(db, MISSED_KIND)
+        if now - datetime.fromisoformat(str(r.payload["at_queue"])) < window
+    }
+    if not recent:
+        return set()
+    with db.sessions() as s:
+        uncalled = s.scalars(
+            select(TokenRow.visit_id).where(TokenRow.visit_id.in_(recent), TokenRow.called_at.is_(None))
+        ).all()
+    return set(uncalled)
 
 
 def open_consults(db: Database) -> dict[str, FeatureRecord]:
@@ -302,6 +338,7 @@ def close_consult(db: Database, visit_id: str) -> None:
 
 __all__ = [
     "CONSULT_KIND",
+    "MISSED_KIND",
     "Call",
     "DisplayPayload",
     "NowCalling",
@@ -317,6 +354,7 @@ __all__ = [
     "pack_tokens",
     "pick_next",
     "recent_calls",
+    "recently_missed",
     "token_for",
     "token_map",
     "tokens_config",
