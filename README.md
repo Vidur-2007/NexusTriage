@@ -204,7 +204,7 @@ Principles that drove every decision:
   Four of these rules are ones the official baseline misses. Each rule carries its primer section and a reason template.
 - **Expected-cost decision:** the cost of every level and of ABSTAIN, under the scorer's cost matrix, using the calibrated probabilities. Only options at or above the rule floor are allowed. ABSTAIN is offered only when the floor allows Level 3 or less urgent.
 - **Department routing:** Level 1/2 → Emergency/Casualty; paediatric age cut-off at 12; specialty-locked complaint categories; otherwise the department model.
-- **FastAPI backend** with 19 paths: triage, batch CSV, what-if, rules and a rule tester, live queue over WebSocket, queue replay, simulation, metrics, audit, models, model card, config reload, demo cases.
+- **FastAPI backend** with 19 original core paths (122 in total with the feature packs): triage, batch CSV, what-if, rules and a rule tester, live queue over WebSocket, queue replay, simulation, metrics, audit, models, model card, config reload, demo cases.
 - **Queue and audit** in SQLite (WAL). Every triage, action, batch and config reload goes into a **SHA-256 hash-chained** audit log.
 - **Override policy:** anyone may escalate; making a case less urgent needs the doctor role and a written reason.
 - **CLI:** `run`, `baseline`, `train`, `bench`, `ladder`, `package`, `serve`.
@@ -395,7 +395,7 @@ Every result carries, in a fixed order: the rule banner (every rule that fired, 
 
 ## 5. Results
 
-Every number here comes from the unchanged official scorer (`FULL_CODE/backend/tools/evaluate_official.py`) on the **holdout week, arrivals 23–29 Aug 2026 (5,533 visits, 215 true emergencies)**. The models behind these numbers were trained on 3–22 Aug only; the holdout was scored once, after the last change.
+Every number here comes from the unchanged official scorer (`FULL_CODE/backend/tools/evaluate_official.py`) on the **holdout week, arrivals 23–29 Aug 2026 (5,533 visits, 215 true emergencies)**. The models behind these numbers were trained on 3–22 Aug only; these are development-holdout results; this split was evaluated repeatedly during development.
 
 ### Holdout scores
 
@@ -885,7 +885,7 @@ One visit from the front desk to the audit log, with the real API running (`npm 
 
 Two things are separate from this flow:
 - **Acknowledge** is for the emergency alert (F1) that pops up for Level 1/2 results. It stops the escalation timer; it does not call or treat the patient.
-- **Journey:** for a Level 1/2 visit, `/emergencies` shows its timeline (triage, acknowledgement, call, seen) and how much earlier it was seen than first-come-first-served (from the simulator).
+- **Journey:** `/emergencies?visit=<visit ID>` shows the timeline of any triaged visit (triage, acknowledgement, call, seen); the board lists Level 1/2 cases, and other pages (staff vs AI, incidents) link visits there. The "seen N minutes earlier than first-come-first-served" comparison exists only for visits from the data pack (replays), using the simulator; a case entered live in the console has no FCFS comparison.
 
 ---
 
@@ -898,7 +898,7 @@ Two things are separate from this flow:
 - **No invented reasons.** Reasons come from rule hits, lexicon matches, model contributions and the cost calculation. Counterfactuals are labelled "input-sensitivity example, not a treatment recommendation".
 - **Tamper-evident audit.** Each triage, action, batch and config reload is logged with the config hash, and each row's SHA-256 covers the previous row's, so an edited or deleted row breaks the chain (`GET /api/audit` checks it).
 - **No LLM in the decision.** The optional LLM layer only translates, answers primer questions and transcribes voice for the nurse to check; it is off by default.
-- **Privacy.** Synthetic data only. With the default settings nothing leaves the laptop and no external API is called. If the optional LLM layer is switched on with a cloud provider (Groq or Gemini), the text, audio or images sent to it (translation, primer Q&A, voice transcription, form and prescription reading) go to that provider; a local Ollama keeps them on the machine. Keys, if any, live only in `.env`.
+- **Privacy.** Synthetic data only. With the default settings nothing leaves the laptop and no external API is called. If the optional LLM layer is switched on with a cloud provider (Groq or Gemini), the text, audio or images sent to it (translation, primer Q&A, voice transcription, form and prescription reading) go to that provider; a local Ollama keeps the supported text requests (translation, primer Q&A) on the machine, but voice transcription always uses Groq and image reading always uses Gemini. Keys, if any, live only in `.env`.
 - **Fairness is measured, not assumed.** Recall and ABSTAIN rate by age band, sex, language, arrival mode and missing vitals, with gaps over 5 points marked on `/safety`.
 - **Clear labelling.** "Clinician-assisting", "synthetic data" and "not for clinical use" appear on the landing page, in the console footer, on the printed slip and in the model card.
 
