@@ -108,7 +108,11 @@ function Sidebar() {
                   >
                     {({ isActive }) => (
                       <>
-                        {isActive && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-lg bg-raised" transition={{ type: 'spring', stiffness: 400, damping: 30 }} />}
+                        {isActive && (
+                          <motion.span layoutId="nav-active" className="absolute inset-0 rounded-lg bg-raised" transition={{ type: 'spring', stiffness: 400, damping: 30 }}>
+                            <span aria-hidden className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent" />
+                          </motion.span>
+                        )}
                         <Icon aria-hidden className={cn('relative size-4', isActive && 'text-accent')} />
                         <span className="relative">{t(label)}</span>
                       </>
