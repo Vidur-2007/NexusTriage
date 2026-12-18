@@ -7,7 +7,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from pydantic import ValidationError
 
-from nexus.api import deps
+from nexus.api import deps, events
 from nexus.api.schemas import TriageRequest, WhatIfRequest
 from nexus.config import get_settings
 from nexus.contracts import TriageResult
@@ -23,7 +23,8 @@ router = APIRouter(tags=["triage"])
     summary="Triage one intake form",
     description="visit_id and arrival_ts are optional; the server fills them. The level is never less "
     "urgent than the rule floor; ABSTAIN means 'cannot assess, send to nurse now'. With enqueue=true "
-    "(default) the visit enters the live queue and the triage is written to the audit log.",
+    "(default) the visit enters the live queue and the triage is written to the audit log. Re-triaging a "
+    "queued visit (same visit_id) keeps the more urgent of the new and the current level.",
 )
 async def triage_one(req: TriageRequest, request: Request, enqueue: bool = True) -> TriageResult:
     record = req.to_record()
@@ -33,6 +34,7 @@ async def triage_one(req: TriageRequest, request: Request, enqueue: bool = True)
         row = await run_in_threadpool(record_triage, deps.database(request), result, record.arrival_ts, actor)
         item = to_item(row, get_settings().policy, deps.now(request))
         deps.hub(request).publish({"type": "upsert", "item": item.model_dump(mode="json")})
+        await events.emit_triaged(request.app, record, result, row, req.source or "console")
     return result
 
 

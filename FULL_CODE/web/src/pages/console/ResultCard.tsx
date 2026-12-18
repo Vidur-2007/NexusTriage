@@ -10,6 +10,7 @@ import { LevelBadge } from '@/components/LevelBadge'
 import { ModelVotes } from '@/components/ModelVotes'
 import { RuleBanner } from '@/components/RuleBanner'
 import { ShapBars } from '@/components/ShapBars'
+import { ResultSlots } from '@/components/slots/ResultSlots'
 import { PrintSlipButton, TriageSlip } from '@/components/TriageSlip'
 import { SimilarCases } from '@/components/SimilarCases'
 import { doubtfulVitals, similarSummary } from '@/lib/result'
@@ -50,7 +51,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 const BAND: Record<string, string> = { High: 'text-l4', Medium: 'text-l3', Low: 'text-l2' }
-const DONE: Record<QueueAction, MessageKey> = { accept: 'result.accept', escalate: 'result.escalate', remeasure: 'result.remeasure', override: 'result.override' }
+const DONE: Record<QueueAction, MessageKey> = { accept: 'result.accept', escalate: 'result.escalate', remeasure: 'result.remeasure', override: 'result.override', call: 'result.call', seen: 'result.seen' }
 
 /** Fixed order (Part D spec, Console): rule banner, level, complaint, reasons, counterfactual, similar, details. */
 export function ResultCard({ result, record, level, note, focusMode, onChanged, onRemeasure }: Props) {
@@ -151,6 +152,8 @@ export function ResultCard({ result, record, level, note, focusMode, onChanged, 
       )}
 
       <WhatIf key={result.visit_id + result.latency_ms} record={record} result={result} />
+
+      <ResultSlots result={result} />
 
       <Accordion type="multiple" className="rounded-[14px] border hairline px-4">
         <AccordionItem value="votes" title={t('result.votes')}>
