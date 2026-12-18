@@ -8,7 +8,7 @@ import { StatusPage } from './StatusPage'
 const base: PatientStatus = {
   token: 47, date: '2026-08-25', state: 'waiting', people_ahead: 14, wait: { p10: 8.2, p50: 12.4, p90: 17.6 }, room: '',
   missed_count: 0, now_calling: [{ token: 41, room: 'Room 2', called_at: '2026-08-25T10:02:00' }], department: null,
-  directions: null, feedback_open: false, poll_s: 10, updated_at: '2026-08-25T10:03:00',
+  directions: null, feedback_open: false, delay_reasons: [], poll_s: 10, updated_at: '2026-08-25T10:03:00',
 }
 let current: PatientStatus | null = base
 const posted: unknown[] = []
@@ -105,5 +105,28 @@ describe('patient status page', () => {
     expect(screen.getByLabelText('Enter your token number')).toHaveValue('47')
     fireEvent.click(screen.getByRole('button', { name: 'Show my status' }))
     await waitFor(() => expect(screen.getByTestId('status-token')).toHaveTextContent('Token 47'))
+  })
+})
+
+describe('status page delay reasons (F34)', () => {
+  it('says why the wait is long, in the chosen language', async () => {
+    current = { ...base, delay_reasons: [
+      { code: 'emergencies_ahead', n: 3, usual: null, weekday: null, hour: null, room: '', simulated: false },
+      { code: 'busier_than_usual', n: 40, usual: 20, weekday: 0, hour: 10, room: '', simulated: false },
+      { code: 'room_on_break', n: null, usual: null, weekday: null, hour: null, room: 'Room 2', simulated: true },
+    ] }
+    page('/status/47?lang=en')
+    const box = await screen.findByTestId('status-reasons')
+    expect(box).toHaveTextContent('3 emergency patients arrived after you and are seen first')
+    expect(box).toHaveTextContent('Busier than a usual Monday at 10:00')
+    expect(box).toHaveTextContent('Room 2 doctor is on a short break')
+    fireEvent.click(screen.getByRole('radio', { name: 'हिन्दी' }))
+    expect(screen.getByTestId('status-reasons')).toHaveTextContent('सामान्य सोमवार 10:00 बजे से ज़्यादा भीड़')
+  })
+
+  it('shows no reasons block when there are none', async () => {
+    page()
+    await screen.findByTestId('status-token')
+    expect(screen.queryByTestId('status-reasons')).toBeNull()
   })
 })

@@ -108,6 +108,22 @@ function StateCard({ st, lang }: { st: PatientStatus; lang: Lang }) {
           <p className="text-xs text-muted">{s('f.status.waitNote')}</p>
         </>
       )}
+      {st.delay_reasons.length > 0 && (
+        <div data-testid="status-reasons" className="border-t hairline pt-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">{s('f.status.why')}</p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm">
+            {st.delay_reasons.map((r, i) => (
+              <li key={i}>
+                {r.code === 'emergencies_ahead'
+                  ? s('f.status.reasonEmergencies', { n: r.n ?? 0 })
+                  : r.code === 'room_on_break'
+                    ? s('f.status.reasonBreak', { room: roomLabel(lang, r.room) })
+                    : s('f.status.reasonBusier', { day: s(`f.status.day${r.weekday ?? 0}` as Parameters<typeof str>[1]), hour: String(r.hour ?? 0).padStart(2, '0') })}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   )
 }

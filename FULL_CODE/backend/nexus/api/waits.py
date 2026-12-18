@@ -21,15 +21,19 @@ from html import escape
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
-from nexus.api import deps, slip_extras
+from nexus.api import deps, events, slip_extras
 from nexus.config import BACKEND_DIR, get_settings
-from nexus.contracts import TriageResult
-from nexus.db.queue import QueueItem, list_queue
+from nexus.contracts import IntakeRecord, TriageResult
+from nexus.db.models import QueueItemRow
+from nexus.db.queue import Actor, QueueItem, list_queue
+from nexus.features.l2.delays import DelayReason, delay_reasons
 from nexus.features.l2.reassess import Compliance, DueRecheck, compliance, due_rechecks
+from nexus.features.l2.wait_checks import LiveAccuracy, close_on_call, live_accuracy, record_estimate
+from nexus.features.l2.wait_model import ModelStatus, model_status
 from nexus.features.l2.waits import ASSUMES, WaitEstimate, predict_waits, wait_config
 
 router = APIRouter(tags=["waits"])
@@ -52,6 +56,7 @@ class WaitsResponse(BaseModel):
     estimates: list[WaitEstimate] = Field(description="in queue order")
     assumes: str
     backtest: BacktestSummary | None = Field(description="null until tools/wait_backtest.py has run")
+    model: ModelStatus = Field(description="F34: v1 (Monte Carlo) or v2 (LightGBM quantiles), and why")
 
 
 class ReassessResponse(BaseModel):
@@ -108,7 +113,28 @@ async def waits(request: Request) -> WaitsResponse:
         estimates=ordered,
         assumes=ASSUMES,
         backtest=backtest_summary(),
+        model=model_status(get_settings()),
     )
+
+
+@router.get(
+    "/waits/accuracy",
+    response_model=LiveAccuracy,
+    summary="Live accuracy: estimate at triage vs the real wait to the call, per level (F34)",
+)
+async def accuracy(request: Request) -> LiveAccuracy:
+    return await run_in_threadpool(live_accuracy, deps.database(request))
+
+
+@router.get(
+    "/waits/{visit_id}/reasons",
+    response_model=list[DelayReason],
+    summary="Why the wait is what it is: emergencies ahead, busier than usual, room on break (F34)",
+)
+async def reasons(visit_id: str, request: Request) -> list[DelayReason]:
+    cfg, now, db = get_settings(), deps.now(request), deps.database(request)
+    items = await run_in_threadpool(list_queue, db, cfg.policy, now)
+    return await run_in_threadpool(delay_reasons, visit_id, items, now, cfg, db)
 
 
 @router.get(
@@ -162,3 +188,28 @@ def _slip_wait(result: TriageResult, item: QueueItem | None, request: Request) -
 
 
 slip_extras.register(40, _slip_wait)
+
+
+def _estimate_at_triage(app: FastAPI, visit_id: str, level: str, reset: bool) -> None:
+    cfg, db = get_settings(), app.state.db
+    now = app.state.clock.now()
+    est = predict_waits(list_queue(db, cfg.policy, now), now, cfg).get(visit_id)
+    if est is not None:
+        record_estimate(db, visit_id, level, est, model_status(cfg).version, now, reset=reset)
+
+
+@events.on_triaged
+async def _store_estimate(
+    app: FastAPI, record: IntakeRecord, result: TriageResult, row: QueueItemRow, source: str
+) -> None:
+    """F34: keep the estimate given at triage (a re-check keeps the first; a replay re-run resets it)."""
+    if source == "batch":
+        return
+    await run_in_threadpool(_estimate_at_triage, app, record.visit_id, str(row.level), source == "replay")
+
+
+@events.on_action
+async def _score_on_call(app: FastAPI, row: QueueItemRow, action: str, actor: Actor) -> None:
+    """F34: a call closes the visit's estimate with the real wait (queue clock)."""
+    if action == "call":
+        await run_in_threadpool(close_on_call, app.state.db, row.visit_id, app.state.clock.now())

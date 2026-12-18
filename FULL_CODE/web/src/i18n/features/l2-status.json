@@ -34,7 +34,18 @@
     "f.status.ok": "Okay",
     "f.status.good": "Happy",
     "f.status.qrStaff": "Patient's phone: scan to follow token {token}",
-    "f.status.qrStaffHint": "Opens the patient status page (wait, room, directions). No complaint or level on it."
+    "f.status.qrStaffHint": "Opens the patient status page (wait, room, directions). No complaint or level on it.",
+    "f.status.why": "Why the wait",
+    "f.status.reasonEmergencies": "{n} emergency patients arrived after you and are seen first",
+    "f.status.reasonBusier": "Busier than a usual {day} at {hour}:00",
+    "f.status.reasonBreak": "{room} doctor is on a short break",
+    "f.status.day0": "Monday",
+    "f.status.day1": "Tuesday",
+    "f.status.day2": "Wednesday",
+    "f.status.day3": "Thursday",
+    "f.status.day4": "Friday",
+    "f.status.day5": "Saturday",
+    "f.status.day6": "Sunday"
   },
   "hi": {
     "f.status.title": "आपका OPD टोकन",
@@ -71,7 +82,18 @@
     "f.status.ok": "ठीक",
     "f.status.good": "ख़ुश",
     "f.status.qrStaff": "मरीज़ का फ़ोन: टोकन {token} देखने के लिए स्कैन करें",
-    "f.status.qrStaffHint": "मरीज़ स्थिति पेज खोलता है (प्रतीक्षा, कमरा, रास्ता)। उसमें शिकायत या स्तर नहीं है।"
+    "f.status.qrStaffHint": "मरीज़ स्थिति पेज खोलता है (प्रतीक्षा, कमरा, रास्ता)। उसमें शिकायत या स्तर नहीं है।",
+    "f.status.why": "प्रतीक्षा का कारण",
+    "f.status.reasonEmergencies": "आपके बाद {n} आपातकालीन मरीज़ आए और उन्हें पहले देखा जा रहा है",
+    "f.status.reasonBusier": "सामान्य {day} {hour}:00 बजे से ज़्यादा भीड़",
+    "f.status.reasonBreak": "{room} के डॉक्टर छोटे ब्रेक पर हैं",
+    "f.status.day0": "सोमवार",
+    "f.status.day1": "मंगलवार",
+    "f.status.day2": "बुधवार",
+    "f.status.day3": "गुरुवार",
+    "f.status.day4": "शुक्रवार",
+    "f.status.day5": "शनिवार",
+    "f.status.day6": "रविवार"
   },
   "te": {
     "f.status.title": "మీ OPD టోకెన్",
@@ -108,6 +130,17 @@
     "f.status.ok": "పర్వాలేదు",
     "f.status.good": "సంతోషం",
     "f.status.qrStaff": "రోగి ఫోన్: టోకెన్ {token} చూడటానికి స్కాన్ చేయండి",
-    "f.status.qrStaffHint": "రోగి స్థితి పేజీ తెరుస్తుంది (నిరీక్షణ, గది, దారి). అందులో ఫిర్యాదు లేదా స్థాయి ఉండదు."
+    "f.status.qrStaffHint": "రోగి స్థితి పేజీ తెరుస్తుంది (నిరీక్షణ, గది, దారి). అందులో ఫిర్యాదు లేదా స్థాయి ఉండదు.",
+    "f.status.why": "నిరీక్షణకు కారణం",
+    "f.status.reasonEmergencies": "మీ తర్వాత {n} అత్యవసర రోగులు వచ్చారు, వారిని ముందు చూస్తున్నారు",
+    "f.status.reasonBusier": "సాధారణ {day} {hour}:00 కంటే ఎక్కువ రద్దీ",
+    "f.status.reasonBreak": "{room} డాక్టర్ చిన్న విరామంలో ఉన్నారు",
+    "f.status.day0": "సోమవారం",
+    "f.status.day1": "మంగళవారం",
+    "f.status.day2": "బుధవారం",
+    "f.status.day3": "గురువారం",
+    "f.status.day4": "శుక్రవారం",
+    "f.status.day5": "శనివారం",
+    "f.status.day6": "ఆదివారం"
   }
 }

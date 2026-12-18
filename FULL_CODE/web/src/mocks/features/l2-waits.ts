@@ -1,6 +1,6 @@
 /** MSW handlers for F4/F5 (L2): GET /api/waits, /api/waits/:id, /api/reassess, /api/reassess/compliance. */
 import { delay, http, HttpResponse } from 'msw'
-import type { DueRecheck, ReassessResponse, WaitEstimate, WaitsResponse } from '@/api/features/l2-waits'
+import type { DelayReason, LiveAccuracy, DueRecheck, ReassessResponse, WaitEstimate, WaitsResponse } from '@/api/features/l2-waits'
 import { MOCK_MIN_PER_PATIENT, mockQueue } from './l2-queue'
 
 const api = (path: string) => `*/api${path}`
@@ -34,8 +34,22 @@ export const handlers = [
         mae_by_level: { '1': 0.24, ABSTAIN: 0.21, '2': 0.21, '3': 0.22, '4': 1.39, '5': 70.15, all: 22.43 },
         coverage_by_level: { '1': 0.75, ABSTAIN: 0.826, '2': 0.816, '3': 0.848, '4': 0.498, '5': 0.075, all: 0.447 },
       },
+      model: { version: 'v2', reason: 'v2 beat v1 on the holdout days (MAE 5.67 vs 23.9 min)', v1_mae: 23.9, v2_mae: 5.67 },
     }
     return (await delay(40), HttpResponse.json(body))
+  }),
+  http.get(api('/waits/accuracy'), () => {
+    const body: LiveAccuracy = { n: 0, open: 0, by_level: {}, versions: {} }
+    return HttpResponse.json(body)
+  }),
+  http.get(api('/waits/:visitId/reasons'), async ({ params, request }) => {
+    const queue = await mockQueue(request.url)
+    const me = queue.findIndex((i) => i.visit_id === params.visitId)
+    const own = queue[me]
+    const urgent = (l: unknown) => l === 1 || l === 2 || l === 'ABSTAIN'
+    const n = own && !urgent(own.level) ? queue.slice(0, me).filter((i) => urgent(i.level) && i.arrival_ts > own.arrival_ts).length : 0
+    const body: DelayReason[] = n ? [{ code: 'emergencies_ahead', n, usual: null, weekday: null, hour: null, room: '', simulated: false }] : []
+    return HttpResponse.json(body)
   }),
   http.get(api('/waits/:visitId'), async ({ params, request }) => {
     const est = (await estimates(request.url)).find((e) => e.visit_id === params.visitId)

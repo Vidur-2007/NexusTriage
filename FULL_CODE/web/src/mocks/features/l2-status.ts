@@ -26,7 +26,7 @@ export const handlers = [
       room: call?.room ?? '', missed_count: 0,
       now_calling: [...latest.values()].map(({ token: t, room, called_at }) => ({ token: t, room, called_at })),
       department: item.status === 'accepted' ? item.department : null, directions: null,
-      feedback_open: false, poll_s: 10, updated_at: new Date().toISOString(),
+      feedback_open: false, delay_reasons: [], poll_s: 10, updated_at: new Date().toISOString(),
     }
     return HttpResponse.json(body)
   }),

@@ -379,3 +379,63 @@ accessible name included every option. It now uses explicit `htmlFor` labels.
 **Known gaps**
 - Department names are English only.
 - Task due times use the wall clock, also during a fast replay.
+
+## Phase 10: F34 wait model v2 and accuracy monitoring (branch `feat/l2-tier4`)
+
+**Model** (`tools/wait_model.py`, `features/l2/wait_model.py`)
+- Data: the 20 train days (3–22 Aug) and the 7 holdout days run through the F4 backtest's queue:
+  Nexus policy, 2 doctors, pipeline levels, the pack's consult minutes.
+- Snapshots: each arrival's newcomer plus 3 other waiting patients in training (57,619 rows); each
+  newcomer on the holdout (5,533).
+- Features: patients ahead by level, own level, minutes waited, minutes since 08:00, weekday, a
+  short-day flag (Sundays and 15 Aug), doctors, arrivals in the last 30 min, patients with a doctor now.
+- LightGBM quantile models (0.1/0.5/0.9) in `models/wait_model.joblib` (gitignored); report in
+  `backend/reports/wait_model.json`.
+
+| level | n | v1 MAE | v2 MAE | v1 p10–p90 cov | v2 cov |
+|---|---|---|---|---|---|
+| 1 | 34 | 0.17 | 0.20 | 88.2% | 94.1% |
+| ABSTAIN | 125 | 0.20 | 0.21 | 87.2% | 97.6% |
+| 2 | 233 | 0.19 | 0.22 | 87.1% | 92.7% |
+| 3 | 931 | 0.21 | 0.24 | 85.9% | 89.7% |
+| 4 | 2527 | 2.36 | 1.23 | 48.6% | 80.3% |
+| 5 | 1683 | 74.86 | 16.61 | 15.1% | 51.2% |
+| all | 5533 | 23.90 | 5.67 | 47.4% | 74.0% |
+
+- v2 wins overall. v1 is as good for Levels 1–3, within 0.03 min. v2 learns that later emergencies jump
+  ahead of Levels 4–5.
+- **Simulated days, not measured waits.** Train-day levels are in-sample for the triage models.
+
+**When v2 is used:** only if the model file exists and the report, written for that exact file (sha256),
+says v2 won. Otherwise v1. `GET /api/waits` reports `model {version, reason}`, and the Queue header
+shows it.
+- Live, each v2 band is raised to at least the band of the patient ahead, so the estimates never go down
+  along the queue.
+- The F4 backtest always runs v1.
+
+**Live accuracy**
+- The estimate at triage is stored as `feature_records(kind=wait_check)`; a re-check keeps the first one,
+  a replay re-run resets it.
+- A call closes it with the real wait on the queue clock.
+- `GET /api/waits/accuracy` gives MAE and coverage by level, shown in the Queue header.
+
+**Delay reasons** (`features/l2/delays.py`, `GET /api/waits/{id}/reasons`, also in `PatientStatus`):
+- "N emergencies arrived ahead of you" (Levels 1, nurse-now and 2 who arrived later and are ahead).
+- "Busier than a usual Monday at 10:00": last-hour arrivals against the train days' median for that
+  weekday and hour. L3's forecast endpoint is still a stub on their branches, so this uses the pack.
+- "Room 2 on break (simulated)" from the `doctor.yaml` breaks.
+- Shown on the console result card and the status page, in all three languages.
+
+**Tests:** 8 backend tests (fallback to v1 with no file, no report, a loss or a sha mismatch; v2 when it
+won; dispatch and the running max; live accuracy, re-check keep and replay reset; the three reasons) and
+4 vitest tests. The feature tests pass with and without the model file.
+
+**Live run** (8010/5181):
+- `/api/waits` reported v2.
+- Two calls were scored, MAE 0.15 min. A Level 5 behind two later Level 2s had the reason
+  "emergencies_ahead n=2".
+- The Queue header line rendered.
+- Screenshot: `docs/screenshots/l2-queue-wait-model-live.jpg`.
+- Fixed in the run: v2 estimates could go down along the queue (waited time); the running max fixes it.
+
+`git merge origin/main`: already up to date.

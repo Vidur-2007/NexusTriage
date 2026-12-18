@@ -4,6 +4,7 @@ import messages from '@/i18n/features/l2-status.json'
 import type { Lang } from '@/store/ui'
 import { get, post } from '../client'
 import type { NowCalling } from './l2-tokens'
+import type { DelayReason } from './l2-waits'
 
 export interface Direction {
   room: string
@@ -26,6 +27,8 @@ export interface PatientStatus {
   department: string | null
   directions: Direction | null
   feedback_open: boolean
+  /** F34: why the wait (counts only). */
+  delay_reasons: DelayReason[]
   poll_s: number
   updated_at: string
 }

@@ -26,7 +26,7 @@ from nexus.api.sim import _levels
 from nexus.config import Settings
 from nexus.db.models import QueueItemRow
 from nexus.db.queue import LANE_RANK, QueueItem, to_item
-from nexus.features.l2.waits import consult_distribution, predict_waits, wait_config
+from nexus.features.l2.waits import consult_distribution, predict_waits_v1, wait_config
 from nexus.sim.queue_model import QueueConfig, run_queue
 
 LEVEL_ORDER = ["1", "ABSTAIN", "2", "3", "4", "5"]
@@ -79,7 +79,7 @@ def backtest_day(log: pd.DataFrame, levels: dict[str, str], cfg: Settings) -> pd
         cut = next(k for k, it in enumerate(items) if it.visit_id == r["visit_id"])
         in_consult = np.flatnonzero((start <= arrival[i]) & (end > arrival[i]))
         called = [_item(recs[j], cfg, now, "called") for j in in_consult]  # with a doctor right now
-        est = predict_waits(called + items[: cut + 1], now, cfg, consult=pool)[r["visit_id"]]
+        est = predict_waits_v1(called + items[: cut + 1], now, cfg, consult=pool)[r["visit_id"]]
         rows.append({
             "visit_id": r["visit_id"], "level": r["level"], "actual": r["wait_min"], "position": est.position,
             "p10": est.minutes_p10, "p50": est.minutes_p50, "p90": est.minutes_p90,

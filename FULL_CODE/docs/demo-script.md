@@ -160,3 +160,37 @@ Checked on the real backend on 18 Dec (`feat/l2-tier23`).
 **Simulated:** the doctor roster, room names, and the kiosk patients (demo input).
 **Real:** consult minutes from clicks, the kiosk's urgent check (backed by the pipeline's red flags), and
 the sign-in rules.
+
+### L2 tier 4: patient phone page, missed tokens, referrals, tasks, wait model v2
+
+Checked on the real backend on 18 Dec (`feat/l2-tier4`).
+
+10. **Patient status page:** scan the QR code on `/display` (it opens `/status/find`), or the one on the
+    console result card (`/status/<token>`). Set `VITE_PUBLIC_URL` to the laptop's LAN address so a phone
+    can reach it.
+    - The page shows people ahead, the wait band, "Go to Room 2 now" once called, and the likely
+      department with directions after the nurse accepts. Room and floor numbers are a simulated layout.
+    - It switches between Telugu, Hindi and English, and asks for feedback after the visit.
+    - Say: "No complaint, level or flag ever reaches this page; the API has no field for them."
+11. **Missed token:** on `/doctor`, Call next, then "Not present". The display shows "Token N missed,
+    please come to the desk". Call next skips that patient for 10 min; the 3rd miss closes the visit as
+    "left without being seen".
+    - "Move to Room 2" is audited. The Queue page marks the suggested room on Call next.
+12. **Referral:** in the doctor view, Refer → Cardiology, urgent, with a reason. The note starts from the
+    handover summary, or the stored triage until L1's endpoint is merged.
+    - On `/referrals` a teammate (simulated department) presses Acknowledge. "Patient sent" stays
+      disabled until all three checklist items are ticked.
+13. **Tasks and notes:** in the doctor view, "Request re-check" puts a task in the nurses' `/tasks` inbox,
+    due in 15 min and red once overdue. The nurse's re-check triage closes it.
+    - Visit notes appear live on the console result card and in the doctor view.
+14. **Wait model v2:** the Queue header shows the model in use ("v2 beat v1 on the holdout days (MAE 5.67
+    vs 23.9 min)") and the live MAE from real calls.
+    - Say: "v1 is as good for Levels 1–3, about 0.2 min. v2 learns that later emergencies jump ahead, so
+      Level 5 drops from 75 to 17 min."
+    - The console result card and the patient page say why the wait is long, for example "2 emergencies
+      arrived ahead of you", "busier than a usual Monday at 10:00", or "Room 2 on break (simulated)".
+
+**Simulated:** room/floor directions, the doctor roster and breaks, receiving departments, and the
+backtest days behind v1 vs v2.
+**Real:** the pack's arrival and consult times, the pipeline's levels, live accuracy from real calls, and
+the audit trail.

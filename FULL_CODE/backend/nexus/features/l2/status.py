@@ -23,6 +23,7 @@ from nexus.db.models import ActionRow, QueueItemRow, TokenRow
 from nexus.db.queue import QueueError, list_queue
 from nexus.db.records import add_record, list_records
 from nexus.features.l2._config import feature_config
+from nexus.features.l2.delays import DelayReason, delay_reasons
 from nexus.features.l2.tokens import MISSED_KIND, NowCalling, recent_calls
 from nexus.features.l2.waits import predict_waits
 
@@ -71,6 +72,9 @@ class PatientStatus(BaseModel):
     department: str | None = Field(description="only after the nurse accepted the triage; never the level")
     directions: Direction | None = Field(description="simulated room and floor for that department")
     feedback_open: bool = Field(description="the visit is over and no feedback was given yet")
+    delay_reasons: list[DelayReason] = Field(
+        default_factory=list, description="F34: counts only, while waiting"
+    )
     poll_s: int
     updated_at: datetime
 
@@ -162,10 +166,12 @@ def patient_status(db: Database, token: int, day: date, now: datetime, cfg: Sett
     state = _state(db, vid, row, tok)
     ahead: int | None = None
     band: WaitBand | None = None
+    reasons: list[DelayReason] = []
     if state in ("waiting", "missed"):
         items = list_queue(db, cfg.policy, now)
         order = [it.visit_id for it in items if it.status not in ("called", "seen")]
         ahead = order.index(vid) if vid in order else None
+        reasons = delay_reasons(vid, items, now, cfg, db)
         est = predict_waits(items, now, cfg).get(vid)
         if est is not None:
             band = WaitBand(
@@ -179,7 +185,7 @@ def patient_status(db: Database, token: int, day: date, now: datetime, cfg: Sett
         token=token, date=day, state=state, people_ahead=ahead, wait=band,
         room=tok.room if state == "called" else "", missed_count=tok.missed_count,
         now_calling=_now_calling(db), department=dept, directions=sc.directions.get(dept) if dept else None,
-        feedback_open=done and not given, poll_s=sc.poll_s, updated_at=now,
+        feedback_open=done and not given, delay_reasons=reasons, poll_s=sc.poll_s, updated_at=now,
     )  # fmt: skip
 
 

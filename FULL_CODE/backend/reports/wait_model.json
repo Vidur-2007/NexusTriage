@@ -1,0 +1,144 @@
+{
+  "label": "simulated days",
+  "train_dates": [
+    "2026-08-03",
+    "2026-08-04",
+    "2026-08-05",
+    "2026-08-06",
+    "2026-08-07",
+    "2026-08-08",
+    "2026-08-09",
+    "2026-08-10",
+    "2026-08-11",
+    "2026-08-12",
+    "2026-08-13",
+    "2026-08-14",
+    "2026-08-15",
+    "2026-08-16",
+    "2026-08-17",
+    "2026-08-18",
+    "2026-08-19",
+    "2026-08-20",
+    "2026-08-21",
+    "2026-08-22"
+  ],
+  "test_dates": [
+    "2026-08-23",
+    "2026-08-24",
+    "2026-08-25",
+    "2026-08-26",
+    "2026-08-27",
+    "2026-08-28",
+    "2026-08-29"
+  ],
+  "n_train_snapshots": 57619,
+  "n_test": 5533,
+  "method": "Nexus priority queue, 2 doctors from 08:00, pipeline levels, the pack's real consult_minutes; train snapshots: each newcomer + up to 3 other waiting patients; test: each newcomer. v1 = F4 Monte Carlo, v2 = LightGBM quantile models (0.1/0.5/0.9).",
+  "features": [
+    "ahead_1",
+    "ahead_ABSTAIN",
+    "ahead_2",
+    "ahead_3",
+    "ahead_4",
+    "ahead_5",
+    "own_rank",
+    "waited_min",
+    "minutes_open",
+    "weekday",
+    "short_day",
+    "doctors",
+    "arrivals_30",
+    "in_consult"
+  ],
+  "v1": {
+    "1": {
+      "n": 34,
+      "mae_min": 0.17,
+      "coverage_p10_p90": 0.882,
+      "actual_wait_median_min": 0.12
+    },
+    "ABSTAIN": {
+      "n": 125,
+      "mae_min": 0.2,
+      "coverage_p10_p90": 0.872,
+      "actual_wait_median_min": 0.22
+    },
+    "2": {
+      "n": 233,
+      "mae_min": 0.19,
+      "coverage_p10_p90": 0.871,
+      "actual_wait_median_min": 0.25
+    },
+    "3": {
+      "n": 931,
+      "mae_min": 0.21,
+      "coverage_p10_p90": 0.859,
+      "actual_wait_median_min": 0.28
+    },
+    "4": {
+      "n": 2527,
+      "mae_min": 2.36,
+      "coverage_p10_p90": 0.486,
+      "actual_wait_median_min": 1.83
+    },
+    "5": {
+      "n": 1683,
+      "mae_min": 74.86,
+      "coverage_p10_p90": 0.151,
+      "actual_wait_median_min": 121.3
+    },
+    "all": {
+      "n": 5533,
+      "mae_min": 23.9,
+      "coverage_p10_p90": 0.474,
+      "actual_wait_median_min": 1.57
+    }
+  },
+  "v2": {
+    "1": {
+      "n": 34,
+      "mae_min": 0.2,
+      "coverage_p10_p90": 0.941,
+      "actual_wait_median_min": 0.12
+    },
+    "ABSTAIN": {
+      "n": 125,
+      "mae_min": 0.21,
+      "coverage_p10_p90": 0.976,
+      "actual_wait_median_min": 0.22
+    },
+    "2": {
+      "n": 233,
+      "mae_min": 0.22,
+      "coverage_p10_p90": 0.927,
+      "actual_wait_median_min": 0.25
+    },
+    "3": {
+      "n": 931,
+      "mae_min": 0.24,
+      "coverage_p10_p90": 0.897,
+      "actual_wait_median_min": 0.28
+    },
+    "4": {
+      "n": 2527,
+      "mae_min": 1.23,
+      "coverage_p10_p90": 0.803,
+      "actual_wait_median_min": 1.83
+    },
+    "5": {
+      "n": 1683,
+      "mae_min": 16.61,
+      "coverage_p10_p90": 0.512,
+      "actual_wait_median_min": 121.3
+    },
+    "all": {
+      "n": 5533,
+      "mae_min": 5.67,
+      "coverage_p10_p90": 0.74,
+      "actual_wait_median_min": 1.57
+    }
+  },
+  "winner": "v2",
+  "model_sha256": "235a4e7b77880e82d7a20423a35e68074251b83c7b0bd8f9add2b924650673d6",
+  "note": "Waits are simulated, not measured. Train-day levels are in-sample for the triage models."
+}

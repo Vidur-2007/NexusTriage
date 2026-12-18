@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { ApiError, request } from '@/api/client'
 import { useCallNext, useTokens } from '@/api/features/l2-tokens'
-import { fmtMinutes, useL2Live, useReassess, useWaits, type BacktestSummary } from '@/api/features/l2-waits'
+import { fmtMinutes, liveVars, useL2Live, useReassess, useWaitAccuracy, useWaits, type BacktestSummary } from '@/api/features/l2-waits'
 import { useQueue, useReplayStatus, useStartReplay } from '@/api/hooks'
 import type { ReplayStatus } from '@/api/types'
 import { useQueueStream } from '@/api/ws'
@@ -41,6 +41,7 @@ export function Component() {
   const role = useUi((s) => s.role)
   useL2Live()
   const waits = useWaits()
+  const accuracy = useWaitAccuracy()
   const reassess = useReassess()
   const tokens = useTokens()
   const callNext = useCallNext()
@@ -99,6 +100,13 @@ export function Component() {
                 <SimulatedTag tooltip={t('f.waits.simulatedDay')} className="align-middle" />
               </span>
             )}
+          </p>
+        )}
+        {waits.data?.model && (
+          <p className="tabular w-full text-xs text-muted" data-testid="l2-wait-model" title={waits.data.model.reason}>
+            {t(waits.data.model.version === 'v2' ? 'f.waits.modelV2' : 'f.waits.modelV1')} · {waits.data.model.reason}
+            {' · '}
+            {accuracy.data && accuracy.data.n > 0 ? t('f.waits.live', liveVars(accuracy.data)) : t('f.waits.liveNone')}
           </p>
         )}
       </header>
