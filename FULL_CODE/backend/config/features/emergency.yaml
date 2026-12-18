@@ -1,2 +1,4 @@
-# Owner: L1. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L1. F3 emergency board, case timeline, minutes saved vs FCFS (01-LAPTOP-1-SPEC.md F3).
 enabled: true
+levels: ["1", "2"]     # a visit is on the board when its triaged or current level is one of these
+show_abstain: true     # also list "nurse now" (ABSTAIN) visits

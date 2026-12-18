@@ -77,3 +77,55 @@
 - **After stopping a replay** (this branch, without PR #11), the clock returns to wall time, so a replay alert left open escalates at once and stays until someone acknowledges it. PR #11 freezes the clock instead.
 - **"Real" in the stats** counts every alert not acknowledged by the simulated responder. That includes replay alerts still open when the replay stopped.
 - **Hindi and Telugu** strings need proofreading.
+
+## Phase 2: F2 handover summary, F3 emergency board and timeline (18 Dec, branch `feat/l1-tier1`)
+
+**F2, handover summary:**
+- `nexus/features/l1/handover.py`: `handover_summary(record, result, item, actions)`. A pure template (no model, no LLM) with the spec's seven lines: who, waiting and token; the complaint in the patient's words and language; red flags with their phrase; cleaned vitals with notes (`102.7 read as °F → 39.3 °C`) or `missing`; rules fired; the suggestion and any staff change (`Now: Level 1 after nurse escalation ("looks worse")`); known conditions and medicines.
+- API: `GET /api/queue/{visit_id}/handover`. A slip section (order 50) prints the lines HTML-escaped.
+- Web: a collapsible "Handover" block on the console result card, with Copy.
+- Config: `config/features/handover.yaml`.
+
+**F3, emergency board and timeline:**
+- `nexus/features/l1/emergency.py`:
+  - `emergency_cases` lists the day's Level 1/2 and nurse-now visits.
+  - `case_timeline` gives arrived, triaged, alert raised/escalated/acknowledged, staff actions, called (token room when F6 has one) and seen, with minutes from arrival.
+  - `fcfs_comparison`: the real FCFS start from `arrival_log.fcfs_consult_start_ts` against the simulated Nexus start, taken from `api/sim.py`'s cached `simulation()` (read-only, 2 doctors).
+- API: `GET /api/emergency/cases?date=` and `GET /api/emergency/{visit_id}/timeline`. For a live visit, `comparison` is null with a `comparison_note` saying why.
+- Web:
+  - `/emergencies`: the live board (feed-driven, "not yet seen" filter); the timeline with Replay at 10× (a gap is capped at 3 s; reduced motion shows all steps); the card "Seen N min earlier than first-come-first-served (FCFS time from the pack; Nexus time simulated, 2 doctors)" with `SimulatedTag`.
+  - "Journey" links from the console result card and every queue row open `/emergencies?visit=<id>`.
+- Config: `config/features/emergency.yaml`.
+
+**Live run** (fresh database, holdout models, replay of 25 Aug at 60×):
+- **Board:** 34 cases by 10:30.
+- **Case `OPD-LECPT6RK`** (Level 2, RF_SEIZURE, "inko jhatke aaye the"):
+  - Arrived 10:23:01, triaged 10:23:06, high alert raised 10:23:06.
+  - First replay: escalated 10:25:06, simulated acknowledgement 10:25:10, called 10:42:45, seen 11:02:47.
+- **Minutes saved: 37.0.** FCFS start 11:00:09 (from `arrival_log.csv`, real); Nexus start 10:23:09 (simulated: start_min 143.15 after 08:00).
+- **Second replay of the same day:** only the new journey is shown.
+- **Live patient typed in during the replay:** comparison null ("live visit: not in the data pack").
+- **Handover and slip** for the case: the seven lines, escaped on the slip.
+
+**Tests:**
+- Handover snapshots for the chest-pain, ABSTAIN and Fahrenheit cases (explanation pinned, so they don't depend on the model binaries); the staff-change line; slip escaping.
+- Minutes saved by hand on a five-patient morning: 5.0 min earlier for the Level 2 patient, 5.0 min later for a Level 5 patient.
+- The pack visit above, pinned at 37.0; runs only when the holdout bundle and data are installed.
+- Null comparison for a live visit; timeline ordering; board contents; replay episodes; a live visit during a replay.
+- Web: board, saved card, null note, replay steps and the handover block.
+
+**Simulated:** the Nexus start and the minutes saved, labelled in the API (`*_simulated`, `simulated: [...]`) and in the UI. Acknowledgements by the simulated responder in a replay.
+
+**Real:** the FCFS start, the arrival time and every step from a real click.
+
+**Decisions:**
+- **Journey events in queue-clock time:** each triage and staff action is stored as a `journey` record in `feature_records`, in queue-clock time. The audit log and actions table use wall-clock time, which can't be lined up with a replayed August day. The audit log stays the record of truth; visits triaged before this feature fall back to it.
+- **One episode per replay:** replaying a visit starts a new episode, and only the latest is shown.
+- **Live patient during a replay:** the core gives them a wall-clock arrival, so their journey uses wall time.
+- **Comparison window:** a pack visit typed in live on another day gets no comparison; the FCFS time applies only to the pack's day.
+
+**Known gaps:**
+- **Sample cap:** days with more than 1,000 arrivals (24 Aug, 31 Aug and 7 Sep) are beyond `sim.yaml: timeline.max_rows` for their later visits, so those visits show no comparison. That file is Part C's.
+- **Live journey vs simulation:** the live replay's called and seen times come from real clicks, not the simulation, so they are a different measure from minutes saved.
+- **Language label:** the pipeline labels some Hinglish as "English" (`text.language`, Part C).
+- **Hindi and Telugu** strings need proofreading.

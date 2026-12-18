@@ -1,0 +1,20 @@
+{
+  "en": {
+    "f.handover.title": "Handover",
+    "f.handover.copy": "Copy",
+    "f.handover.copied": "Copied",
+    "f.handover.copyFailed": "Copy failed"
+  },
+  "hi": {
+    "f.handover.title": "हैंडओवर",
+    "f.handover.copy": "कॉपी करें",
+    "f.handover.copied": "कॉपी हो गया",
+    "f.handover.copyFailed": "कॉपी नहीं हुआ"
+  },
+  "te": {
+    "f.handover.title": "హ్యాండోవర్",
+    "f.handover.copy": "కాపీ చేయండి",
+    "f.handover.copied": "కాపీ అయింది",
+    "f.handover.copyFailed": "కాపీ కాలేదు"
+  }
+}
