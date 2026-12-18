@@ -342,36 +342,49 @@ def _has_writing(dark: Array, rect_mm: list[float], ppm: float) -> bool:
 
 
 def build_draft(
-    fields: dict[str, FieldGuess], ticked: dict[str, list[str]], cfg: dict[str, Any]
+    fields: dict[str, FieldGuess], ticked: dict[str, list[str]], cfg: dict[str, Any], lang: str = "en"
 ) -> IntakeDraft:
-    """The console form's fields from the marks. Phrases come from ``intake_form.yaml``; blank when unread."""
-    phrase: dict[str, tuple[str, str]] = {}
+    """The console form's fields from the marks; blank when unread. Each text field is worded in ``lang``
+    only when every ticked item in it has a ``phrase_<lang>`` (one triage reads exactly like the English):
+    a mix of scripts can hide a red flag, so otherwise the whole field stays English."""
+    items: dict[str, dict[str, Any]] = {}
     for group in cfg["ticks"].values():
         for item in group["items"]:
-            phrase[item["key"]] = (str(item["target"]), str(item["phrase"]))
-    by_target: dict[str, list[str]] = {"complaint": [], "conditions": [], "medications": []}
-    problem_phrases: list[str] = []
+            items[str(item["key"])] = item
+    picked: dict[str, list[dict[str, Any]]] = {
+        "problems": [],
+        "complaint": [],
+        "conditions": [],
+        "medications": [],
+    }
     for group, keys in ticked.items():
         for key in keys:
-            target, text = phrase[key]
-            if group == "problems":
-                problem_phrases.append(text)
-            else:
-                by_target[target].append(text)
-    complaint = ", ".join(problem_phrases)
+            picked["problems" if group == "problems" else str(items[key]["target"])].append(items[key])
     days = fields.get("days", FieldGuess()).value
+
+    def words(*targets: str) -> tuple[list[str], dict[str, str]]:
+        chosen = [i for t in targets for i in picked[t]]
+        use = lang if all(f"phrase_{lang}" in i for i in chosen) else "en"
+        key = "phrase" if use == "en" else f"phrase_{use}"
+        texts = [str(i[key]) for i in chosen]
+        return texts, cfg["duration"].get(use, cfg["duration"]["en"])
+
+    texts, duration = words("problems", "complaint")
+    problems, extra = texts[: len(picked["problems"])], texts[len(picked["problems"]) :]
+    complaint = ", ".join(problems)
     if complaint and days is not None:
         n = int(days)
-        complaint += " since today" if n == 0 else f" for {n} day" if n == 1 else f" for {n} days"
-    complaint = ", ".join(p for p in [complaint, *by_target["complaint"]] if p)
+        when = duration["today"] if n == 0 else duration["one"] if n == 1 else duration["many"].format(n=n)
+        complaint += f" {when}"
+    complaint = ", ".join(p for p in [complaint, *extra] if p)
 
     # Marked fields named like the intake fields (age, sex, vitals, weight, ...) go straight in.
     marked = {n: g.value for n, g in fields.items() if g.value is not None and n in IntakeDraft.model_fields}
     return IntakeDraft(
         **marked,
         chief_complaint=complaint,
-        known_conditions=", ".join(by_target["conditions"]),
-        current_medications=", ".join(by_target["medications"]),
+        known_conditions=", ".join(words("conditions")[0]),
+        current_medications=", ".join(words("medications")[0]),
     )
 
 
@@ -457,8 +470,10 @@ def _tick_labels(ticked: dict[str, list[str]], cfg: dict[str, Any]) -> dict[str,
     return out
 
 
-def read_form(image_bytes: bytes, cfg: dict[str, Any]) -> FormScan:
-    """Read a photo of the printed form (paper form scan, offline reader). Raises ValueError if unreadable."""
+def read_form(image_bytes: bytes, cfg: dict[str, Any], lang: str = "en") -> FormScan:
+    """Read a photo of the printed form (paper form scan, offline reader). Raises ValueError if unreadable.
+
+    ``lang`` is the console's language: the draft's ticked phrases are worded in it where triage allows."""
     start = time.perf_counter()
     read = cfg["read"]
     grey = load_grey(image_bytes, int(read["max_side_px"]), int(read["max_image_bytes"]))
@@ -494,7 +509,7 @@ def read_form(image_bytes: bytes, cfg: dict[str, Any]) -> FormScan:
         fields=fields,
         ticked=ticked,
         tick_labels=_tick_labels(ticked, cfg),
-        draft=build_draft(fields, ticked, cfg),
+        draft=build_draft(fields, ticked, cfg, lang),
         crops=crops,
         page_preview=_data_url(preview, "JPEG", quality=70),
         warnings=warnings,

@@ -1,5 +1,6 @@
 /** One react-query hook per endpoint (master spec Section 8). */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useUi } from '@/store/ui'
 import { get, post } from './client'
 import type {
   ActionRequest,
@@ -90,6 +91,8 @@ export const useScanForm = () =>
     mutationFn: (photo: Blob) => {
       const form = new FormData()
       form.append('file', photo, 'form.jpg')
+      // The draft's ticked phrases come back in the screen's language where triage reads them the same.
+      form.append('lang', useUi.getState().lang)
       return post<FormScan>('/intake-form/scan', form)
     },
   })

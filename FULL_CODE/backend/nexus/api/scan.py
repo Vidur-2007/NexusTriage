@@ -18,7 +18,7 @@ from collections.abc import Callable
 from functools import partial
 from typing import Any
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
@@ -32,6 +32,7 @@ router = APIRouter(prefix="/intake-form", tags=["scan"])
 ANY_FORM_WARNING = "Read by Gemini from a non-template form: check every field"
 HANDWRITING_UNREAD = "Handwriting not read: check the boxes in the photo"
 GEMINI_NOTE = "handwriting read by Gemini: check against the photo"
+LANGS = ("en", "hi", "te")  # console languages; the scan draft is worded in the one sent
 
 
 class ScanStatus(BaseModel):
@@ -89,8 +90,13 @@ def _add_handwriting(scan: FormScan, text: dict[str, str]) -> FormScan:
 
 
 @router.post("/scan", response_model=FormScan)
-async def scan_form(file: UploadFile = File(...)) -> FormScan:  # noqa: B008 (FastAPI idiom)
-    """Read a photo of a filled paper form into a draft. 413 if too large, 422 if unreadable."""
+async def scan_form(
+    file: UploadFile = File(...),  # noqa: B008 (FastAPI idiom)
+    lang: str = Form("en"),
+) -> FormScan:
+    """Read a photo of a filled paper form into a draft. 413 if too large, 422 if unreadable.
+
+    ``lang`` (en, hi, te) is the console's language: ticked phrases are worded in it where triage allows."""
     cfg = _form_cfg()
     settings = get_settings()
     limit = int(cfg["read"]["max_image_bytes"])
@@ -98,7 +104,8 @@ async def scan_form(file: UploadFile = File(...)) -> FormScan:  # noqa: B008 (Fa
     if len(data) > limit:
         raise HTTPException(status_code=413, detail=f"image is over {limit // 1_000_000} MB")
     try:
-        scan: FormScan = await run_in_threadpool(read_form, data, cfg)
+        lang = lang if lang in LANGS else "en"
+        scan: FormScan = await run_in_threadpool(read_form, data, cfg, lang)
     except ImageTooLargeError as exc:
         raise HTTPException(status_code=413, detail=str(exc)) from exc
     except ValueError as exc:

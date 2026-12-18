@@ -88,25 +88,25 @@ ticks:
     columns: 4
     row_step_mm: 9.5
     items:
-      - {key: chest_pain,    target: complaint, phrase: chest pain,              en: Chest pain,         te: ఛాతీ నొప్పి,        hi: सीने में दर्द}
-      - {key: breathing,     target: complaint, phrase: struggling to breathe,    en: Breathing trouble,  te: ఊపిరి ఆడటం లేదు,   hi: साँस की तकलीफ़}
-      - {key: fever,         target: complaint, phrase: fever,                   en: Fever,              te: జ్వరం,             hi: बुखार}
-      - {key: vomiting,      target: complaint, phrase: vomiting,                en: Vomiting,           te: వాంతులు,           hi: उल्टी}
-      - {key: loose_motions, target: complaint, phrase: loose motions,           en: Loose motions,      te: విరేచనాలు,         hi: दस्त}
-      - {key: headache,      target: complaint, phrase: headache,                en: Headache,           te: తలనొప్పి,          hi: सिरदर्द}
-      - {key: fits,          target: complaint, phrase: fits,                    en: Fits / seizure,     te: ఫిట్స్,            hi: दौरा पड़ना}
-      - {key: fainting,      target: complaint, phrase: fainting,                en: Fainting,           te: స్పృహ తప్పడం,     hi: बेहोशी}
+      - {key: chest_pain,    target: complaint, phrase: chest pain, phrase_hi: सीने में दर्द,              en: Chest pain,         te: ఛాతీ నొప్పి,        hi: सीने में दर्द}
+      - {key: breathing,     target: complaint, phrase: struggling to breathe, phrase_hi: साँस नहीं ले पा रहे,    en: Breathing trouble,  te: ఊపిరి ఆడటం లేదు,   hi: साँस की तकलीफ़}
+      - {key: fever,         target: complaint, phrase: fever, phrase_hi: बुखार,                   en: Fever,              te: జ్వరం,             hi: बुखार}
+      - {key: vomiting,      target: complaint, phrase: vomiting, phrase_hi: उल्टी,                en: Vomiting,           te: వాంతులు,           hi: उल्टी}
+      - {key: loose_motions, target: complaint, phrase: loose motions, phrase_hi: दस्त,           en: Loose motions,      te: విరేచనాలు,         hi: दस्त}
+      - {key: headache,      target: complaint, phrase: headache, phrase_hi: सिरदर्द,                en: Headache,           te: తలనొప్పి,          hi: सिरदर्द}
+      - {key: fits,          target: complaint, phrase: fits, phrase_hi: दौरा पड़ना,                    en: Fits / seizure,     te: ఫిట్స్,            hi: दौरा पड़ना}
+      - {key: fainting,      target: complaint, phrase: fainting, phrase_hi: चक्कर आकर गिरना,                en: Fainting,           te: స్పృహ తప్పడం,     hi: बेहोशी}
       - {key: bleeding,      target: complaint, phrase: bleeding,                en: Bleeding,           te: రక్తస్రావం,        hi: खून बहना}
-      - {key: injury,        target: complaint, phrase: injury after fall,       en: Injury / fall,      te: గాయం / పడిపోవడం,   hi: चोट / गिरना}
-      - {key: snake_bite,    target: complaint, phrase: snake bite,              en: Snake bite,         te: పాము కాటు,         hi: साँप का काटना}
-      - {key: animal_bite,   target: complaint, phrase: dog bite,                en: Dog / animal bite,  te: కుక్క కాటు,        hi: कुत्ते का काटना}
-      - {key: stomach_pain,  target: complaint, phrase: stomach pain,            en: Stomach pain,       te: కడుపు నొప్పి,      hi: पेट दर्द}
-      - {key: burns,         target: complaint, phrase: burns,                   en: Burns,              te: కాలిన గాయాలు,     hi: जलना}
-      - {key: weak_side,     target: complaint, phrase: one side of body weak,    en: Weakness one side,  te: ఒక వైపు బలహీనత,   hi: एक तरफ़ कमज़ोरी}
-      - {key: eye,           target: complaint, phrase: eye problem,             en: Eye problem,        te: కంటి సమస్య,        hi: आँख की समस्या}
-      - {key: cough,         target: complaint, phrase: cough,                   en: Cough,              te: దగ్గు,             hi: खाँसी}
-      - {key: rash,          target: complaint, phrase: rash,                    en: Rash,               te: దద్దుర్లు,          hi: चकत्ते}
-      - {key: poison,        target: complaint, phrase: swallowed poison,        en: Swallowed poison,   te: విషం తాగారు,      hi: ज़हर खाया}
+      - {key: injury,        target: complaint, phrase: injury after fall, phrase_hi: चोट / गिरना,       en: Injury / fall,      te: గాయం / పడిపోవడం,   hi: चोट / गिरना}
+      - {key: snake_bite,    target: complaint, phrase: snake bite, phrase_hi: साँप का काटना,              en: Snake bite,         te: పాము కాటు,         hi: साँप का काटना}
+      - {key: animal_bite,   target: complaint, phrase: dog bite, phrase_hi: कुत्ते ने काटा,                en: Dog / animal bite,  te: కుక్క కాటు,        hi: कुत्ते का काटना}
+      - {key: stomach_pain,  target: complaint, phrase: stomach pain, phrase_hi: पेट दर्द,            en: Stomach pain,       te: కడుపు నొప్పి,      hi: पेट दर्द}
+      - {key: burns,         target: complaint, phrase: burns, phrase_hi: जलना,                   en: Burns,              te: కాలిన గాయాలు,     hi: जलना}
+      - {key: weak_side,     target: complaint, phrase: one side of body weak, phrase_hi: शरीर के एक तरफ़ लकवा,    en: Weakness one side,  te: ఒక వైపు బలహీనత,   hi: एक तरफ़ कमज़ोरी}
+      - {key: eye,           target: complaint, phrase: eye problem, phrase_hi: आँख की समस्या,             en: Eye problem,        te: కంటి సమస్య,        hi: आँख की समस्या}
+      - {key: cough,         target: complaint, phrase: cough, phrase_hi: खाँसी,                   en: Cough,              te: దగ్గు,             hi: खाँसी}
+      - {key: rash,          target: complaint, phrase: rash, phrase_hi: चकत्ते,                    en: Rash,               te: దద్దుర్లు,          hi: चकत्ते}
+      - {key: poison,        target: complaint, phrase: swallowed poison, phrase_hi: ज़हर खाया,        en: Swallowed poison,   te: విషం తాగారు,      hi: ज़हर खाया}
       - {key: preg_bleed,    target: complaint, phrase: bleeding in pregnancy,   en: Bleeding in pregnancy, te: గర్భంలో రక్తస్రావం, hi: गर्भ में खून आना}
   conditions:
     label: {en: "Do you have any of these?", te: "మీకు ఇవేమైనా ఉన్నాయా?", hi: "क्या आपको इनमें से कुछ है?"}
@@ -114,25 +114,31 @@ ticks:
     columns: 4
     row_step_mm: 9.5
     items:
-      - {key: diabetes,  target: conditions, phrase: diabetes,               en: Diabetes / sugar,  te: షుగర్,              hi: शुगर}
+      - {key: diabetes,  target: conditions, phrase: diabetes, phrase_hi: मधुमेह,               en: Diabetes / sugar,  te: షుగర్,              hi: शुगर}
       - {key: bp,        target: conditions, phrase: hypertension,           en: High BP,           te: బీపీ,               hi: बीपी}
-      - {key: asthma,    target: conditions, phrase: asthma,                 en: Asthma / COPD,     te: ఆస్తమా,             hi: दमा}
-      - {key: heart,     target: conditions, phrase: heart disease,          en: Heart disease,     te: గుండె జబ్బు,        hi: दिल की बीमारी}
-      - {key: kidney,    target: conditions, phrase: kidney disease,         en: Kidney disease,    te: కిడ్నీ జబ్బు,        hi: किडनी की बीमारी}
-      - {key: epilepsy,  target: conditions, phrase: epilepsy,               en: Epilepsy,          te: మూర్ఛ వ్యాధి,       hi: मिर्गी}
+      - {key: asthma,    target: conditions, phrase: asthma, phrase_hi: दमा,                 en: Asthma / COPD,     te: ఆస్తమా,             hi: दमा}
+      - {key: heart,     target: conditions, phrase: heart disease, phrase_hi: दिल की बीमारी,          en: Heart disease,     te: గుండె జబ్బు,        hi: दिल की बीमारी}
+      - {key: kidney,    target: conditions, phrase: kidney disease, phrase_hi: किडनी की बीमारी,         en: Kidney disease,    te: కిడ్నీ జబ్బు,        hi: किडनी की बीमारी}
+      - {key: epilepsy,  target: conditions, phrase: epilepsy, phrase_hi: मिर्गी,               en: Epilepsy,          te: మూర్ఛ వ్యాధి,       hi: मिर्गी}
       - {key: chemo,     target: conditions, phrase: cancer on chemotherapy, en: Cancer / chemo,    te: క్యాన్సర్ / కీమో,   hi: कैंसर / कीमो}
-      - {key: delivered, target: complaint,  phrase: after delivery,         en: Delivered baby in last 6 weeks, te: ఇటీవల ప్రసవం, hi: हाल में प्रसव}
+      - {key: delivered, target: complaint,  phrase: after delivery, phrase_hi: हाल में प्रसव,         en: Delivered baby in last 6 weeks, te: ఇటీవల ప్రసవం, hi: हाल में प्रसव}
   medicines:
     label: {en: "Medicines you take", te: "మీరు వాడే మందులు", hi: "आप कौन सी दवा लेते हैं"}
     y_mm: 235
     columns: 5
     row_step_mm: 9.5
     items:
-      - {key: insulin,   target: medications, phrase: insulin,       en: Insulin,        te: ఇన్సులిన్,        hi: इंसुलिन}
+      - {key: insulin,   target: medications, phrase: insulin, phrase_hi: इंसुलिन,       en: Insulin,        te: ఇన్సులిన్,        hi: इंसुलिन}
       - {key: sugar_tab, target: medications, phrase: sugar ki goli, en: Sugar tablets,  te: షుగర్ మాత్రలు,   hi: शुगर की गोली}
       - {key: bp_tab,    target: medications, phrase: bp tablet,    en: BP tablets,     te: బీపీ మాత్రలు,     hi: बीपी की गोली}
       - {key: inhaler,   target: medications, phrase: inhaler,       en: Inhaler,        te: ఇన్హేలర్,         hi: इन्हेलर}
-      - {key: thinner,   target: medications, phrase: blood thinner, en: Blood thinner,  te: రక్తం పలుచన మాత్ర, hi: खून पतला करने की दवा}
+      - {key: thinner,   target: medications, phrase: blood thinner, phrase_hi: खून पतला करने की दवा, en: Blood thinner,  te: రక్తం పలుచన మాత్ర, hi: खून पतला करने की दवा}
+# Complaint wording per screen language. A tick item's phrase_<lang> is used only where triage reads it
+# exactly like the English phrase (tests/scan/test_phrases.py checks every one); otherwise the English
+# phrase is kept. Telugu script isn't read by triage yet, so Telugu forms fill in English.
+duration:
+  en: {today: "since today", one: "for 1 day", many: "for {n} days"}
+  hi: {today: "आज से", one: "1 दिन से", many: "{n} दिन से"}
 tick_layout: {x_mm: 18, column_span_mm: 180}
 
 # Handwriting boxes: cropped from the photo for the nurse to read (and sent to Gemini when it is on).

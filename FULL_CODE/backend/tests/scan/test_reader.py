@@ -282,6 +282,10 @@ def test_api_scan(client: TestClient, chest_page: Image.Image) -> None:
     body = r.json()
     assert body["template_found"] is True
     assert body["draft"]["chief_complaint"] == "chest pain, struggling to breathe for 2 days"
+    r = client.post(
+        "/api/intake-form/scan", files={"file": ("form.jpg", photo, "image/jpeg")}, data={"lang": "hi"}
+    )
+    assert r.json()["draft"]["chief_complaint"] == "सीने में दर्द, साँस नहीं ले पा रहे 2 दिन से"
 
 
 def test_api_scan_errors(client: TestClient, cfg: dict[str, Any]) -> None:
