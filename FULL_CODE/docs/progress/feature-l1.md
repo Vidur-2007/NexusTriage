@@ -220,12 +220,12 @@ Many of the 56 rows are rarely-worded emergencies (anaphylaxis, poisoning). The 
   - The preview reads "Level 3 → Level 2: RF_DENGUE_WARNING", shows the updated complaint and says when the queue keeps a more urgent current level. "Use updated triage" and "Keep" follow.
   - `pages/Console.tsx` listens for `nexus:result-replaced`, so the card shows the re-triaged result. The card keeps the more urgent level, as the queue does.
 
-**Phrase check:** a throwaway script, since deleted, ran every append phrase in the context its question targets (2–3 base complaints each, 50 rows), with the holdout models loaded. Three phrases missed at first and were changed in the YAML only; the lexicon was not touched:
+**Phrase check:** a throwaway script, since deleted, ran every append phrase in the context its question targets (2–3 base complaints each, 57 rows), with the holdout models loaded. Three phrases missed at first and were changed in the YAML only; the lexicon was not touched:
 - "vomiting again and again" became "vomiting everything" (the lexicon's persistent-vomiting concept).
 - "road traffic accident" did not fire: the lexicon only counts high-energy accidents or ones with a head injury. It is now two options, "hit by car" and "road accident with head injury".
 - "scorpion sting" alone is correctly not a flag in an adult. It is now two options: "scorpion sting with sweating" fires RF_SCORPION_STING; "scorpion sting" alone does not, except in a child, where it does.
 
-All 50 rows now fire what they should; the table is in the commit report.
+All 57 rows now fire what they should; the table is in the commit report.
 
 **Live check** (real backend with the holdout models, headless Chrome):
 - **The form:** male, 32, 39.3 °C, "bukhar hai 4 din se, body pain". It triaged to Level 3 and showed "Ask 1 quick question" (fever signs).
