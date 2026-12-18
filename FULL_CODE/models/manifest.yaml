@@ -1,7 +1,7 @@
-version: 20261217T191212396681Z-final
+version: 20261217T145603719272Z-holdout
 trained: true
 stage: phases-1-3
-final: true
+final: false
 blend_method: safety_max
 weights: &id001
   logreg: 0.04792406549013015
@@ -107,109 +107,80 @@ options:
   - '2026-08-22'
 config_hash: b61524d971a3
 feature_signature: f7e027726edf629854024993933dbf77338d093ec783e756280d6381b23b2835
-training_rows: 21455
+training_rows: 13557
 training_start: '2026-08-03T08:00:51'
-training_end: '2026-08-29T13:58:02'
-calibration_rows: 0
-calibration_days: []
+training_end: '2026-08-19T13:54:26'
+calibration_rows: 1399
+calibration_days:
+- '2026-08-23'
+- '2026-08-24'
 models:
 - name: logreg
-  weight: 0.04792406549013015
+  weight: 1.0
   task: emergency
+  holdout:
+    ap: 0.9429312983735534
+    brier: 0.004889446401067365
+    recall: 0.958139534883721
+    recall_definition: Full reporting-week pipeline recall using this emergency component,
+      with the same rules and task heads
+  weight_role: Eligible for the probability maximum; not an additive weight
 - name: lightgbm
-  weight: 0.22687903562500866
+  weight: 1.0
   task: emergency
+  holdout:
+    ap: 0.9529477616458566
+    brier: 0.004034394218815374
+    recall: 0.9534883720930233
+    recall_definition: Full reporting-week pipeline recall using this emergency component,
+      with the same rules and task heads
+  weight_role: Eligible for the probability maximum; not an additive weight
 - name: catboost
-  weight: 0.18652322078297076
+  weight: 1.0
   task: emergency
+  holdout:
+    ap: 0.9443299194848144
+    brier: 0.0037050432642407043
+    recall: 0.9534883720930233
+    recall_definition: Full reporting-week pipeline recall using this emergency component,
+      with the same rules and task heads
+  weight_role: Eligible for the probability maximum; not an additive weight
 - name: xgboost
-  weight: 0.08782163345230559
+  weight: 1.0
   task: emergency
+  holdout:
+    ap: 0.9478000258198831
+    brier: 0.004091874327409035
+    recall: 0.9534883720930233
+    recall_definition: Full reporting-week pipeline recall using this emergency component,
+      with the same rules and task heads
+  weight_role: Eligible for the probability maximum; not an additive weight
 - name: cost_weighted_lightgbm
-  weight: 0.17289274676673566
+  weight: 1.0
   task: emergency
+  holdout:
+    ap: 0.9525032750863055
+    brier: 0.0042462190609734
+    recall: 0.9534883720930233
+    recall_definition: Full reporting-week pipeline recall using this emergency component,
+      with the same rules and task heads
+  weight_role: Eligible for the probability maximum; not an additive weight
 - name: ebm
-  weight: 0.27795929788284923
+  weight: 1.0
   task: emergency
+  holdout:
+    ap: 0.9618252922395893
+    brier: 0.0034971623395733315
+    recall: 0.9534883720930233
+    recall_definition: Full reporting-week pipeline recall using this emergency component,
+      with the same rules and task heads
+  weight_role: Eligible for the probability maximum; not an additive weight
 task_status:
   emergency: trained
   severity: trained
   department: trained
   red_flags: trained where fit positives >= min_flag_positives; rare codes use lexicon
-holdout_metrics: {}
-audit:
-  folds:
-  - fold: 0
-    validation_days:
-    - '2026-08-05'
-    - '2026-08-06'
-    - '2026-08-09'
-    - '2026-08-10'
-    - '2026-08-12'
-    - '2026-08-15'
-    validation_rows: 4218
-  - fold: 1
-    validation_days:
-    - '2026-08-04'
-    - '2026-08-07'
-    - '2026-08-08'
-    - '2026-08-17'
-    - '2026-08-22'
-    validation_rows: 4384
-  - fold: 2
-    validation_days:
-    - '2026-08-14'
-    - '2026-08-16'
-    - '2026-08-18'
-    - '2026-08-19'
-    - '2026-08-23'
-    - '2026-08-24'
-    validation_rows: 4217
-  - fold: 3
-    validation_days:
-    - '2026-08-03'
-    - '2026-08-13'
-    - '2026-08-20'
-    - '2026-08-25'
-    - '2026-08-28'
-    validation_rows: 4313
-  - fold: 4
-    validation_days:
-    - '2026-08-11'
-    - '2026-08-21'
-    - '2026-08-26'
-    - '2026-08-27'
-    - '2026-08-29'
-    validation_rows: 4323
-  preprocessing: Vocabulary, IDF, scaling and SVD refitted within every grouped fold
-  calibration: Fit-period OOF isotonic; cross-fitted calibration for learning blend
-    weights
-  task_positive_counts:
-    flag:RF_CHEST_PAIN_CARDIAC: 131
-    flag:RF_STROKE_SIGNS: 43
-    flag:RF_RESP_DISTRESS: 71
-    flag:RF_ALTERED_SENSORIUM: 69
-    flag:RF_SEIZURE: 59
-    flag:RF_SEVERE_BLEEDING: 35
-    flag:RF_PREGNANCY_BLEEDING: 37
-    flag:RF_ECLAMPSIA_SIGNS: 15
-    flag:RF_REDUCED_FETAL_MOVEMENT: 10
-    flag:RF_POISONING: 39
-    flag:RF_SNAKEBITE: 37
-    flag:RF_SEVERE_DEHYDRATION: 46
-    flag:RF_HIGH_FEVER_INFANT: 25
-    flag:RF_CHILD_DANGER_SIGNS: 94
-    flag:RF_SEPSIS_SIGNS: 37
-    flag:RF_MENINGITIS_SIGNS: 10
-    flag:RF_DENGUE_WARNING: 49
-    flag:RF_SUICIDAL: 42
-    flag:RF_TRAUMA_MAJOR: 46
-    flag:RF_ANAPHYLAXIS: 19
-    flag:RF_HYPOGLYCAEMIA: 10
-    flag:RF_ACUTE_ABDOMEN: 36
-    flag:RF_THUNDERCLAP_HEADACHE: 10
-selection_version: 20261217T145603719272Z-holdout
-selection_holdout_metrics:
+holdout_metrics:
   primary_score: 0.938693
   primary_score_range: '[-0.6, 1.0], higher is better'
   emergency_recall: 0.95814
@@ -288,7 +259,827 @@ selection_holdout_metrics:
     emergency_recall: 0.2
     department_accuracy: 0.1
     red_flag_f1: 0.1
-conformal_note: Final refit uses all labels; no independent calibration remains and
-  sets are disabled.
-artifact: 20261217T191212396681Z-final/bundle.joblib
-artifact_sha256: e6c55c4fd9d65b0b215b8c1f87914cfe5c114be5178a86b672c35b6fcf87d6da
+audit:
+  folds:
+  - fold: 0
+    validation_days:
+    - '2026-08-08'
+    - '2026-08-10'
+    - '2026-08-14'
+    validation_rows: 2732
+  - fold: 1
+    validation_days:
+    - '2026-08-06'
+    - '2026-08-09'
+    - '2026-08-15'
+    - '2026-08-16'
+    - '2026-08-17'
+    validation_rows: 2790
+  - fold: 2
+    validation_days:
+    - '2026-08-03'
+    - '2026-08-13'
+    - '2026-08-19'
+    validation_rows: 2780
+  - fold: 3
+    validation_days:
+    - '2026-08-07'
+    - '2026-08-11'
+    - '2026-08-12'
+    validation_rows: 2630
+  - fold: 4
+    validation_days:
+    - '2026-08-04'
+    - '2026-08-05'
+    - '2026-08-18'
+    validation_rows: 2625
+  preprocessing: Vocabulary, IDF, scaling and SVD refitted within every grouped fold
+  calibration: Fit-period OOF isotonic; cross-fitted calibration for learning blend
+    weights
+  task_positive_counts:
+    flag:RF_CHEST_PAIN_CARDIAC: 86
+    flag:RF_STROKE_SIGNS: 27
+    flag:RF_RESP_DISTRESS: 50
+    flag:RF_ALTERED_SENSORIUM: 40
+    flag:RF_SEIZURE: 35
+    flag:RF_SEVERE_BLEEDING: 25
+    flag:RF_PREGNANCY_BLEEDING: 23
+    flag:RF_POISONING: 18
+    flag:RF_SNAKEBITE: 22
+    flag:RF_SEVERE_DEHYDRATION: 28
+    flag:RF_HIGH_FEVER_INFANT: 16
+    flag:RF_CHILD_DANGER_SIGNS: 58
+    flag:RF_SEPSIS_SIGNS: 23
+    flag:RF_DENGUE_WARNING: 31
+    flag:RF_SUICIDAL: 21
+    flag:RF_TRAUMA_MAJOR: 29
+    flag:RF_ANAPHYLAXIS: 14
+    flag:RF_ACUTE_ABDOMEN: 20
+comparison:
+- method: weighted_average
+  primary: 0.943691
+  recall: 0.953271
+  ap: 0.9727217667508076
+  brier: 0.0035593389009729508
+  ece: 0.002072064898665542
+  missed_emergencies: 5
+  abstain_rate: 0.023255813953488372
+  n_scored: 2365
+  period: 2026-08-20 to 2026-08-22
+  eligible: true
+  flag_thresholds:
+    RF_CHEST_PAIN_CARDIAC: 1.000001
+    RF_STROKE_SIGNS: 1.000001
+    RF_RESP_DISTRESS: 1.000001
+    RF_ALTERED_SENSORIUM: 1.000001
+    RF_SEIZURE: 1.000001
+    RF_SEVERE_BLEEDING: 1.000001
+    RF_PREGNANCY_BLEEDING: 1.000001
+    RF_ECLAMPSIA_SIGNS: 0.5
+    RF_REDUCED_FETAL_MOVEMENT: 0.5
+    RF_POISONING: 1.000001
+    RF_SNAKEBITE: 1.000001
+    RF_SCORPION_STING: 0.5
+    RF_SEVERE_DEHYDRATION: 1.000001
+    RF_HIGH_FEVER_INFANT: 1.000001
+    RF_CHILD_DANGER_SIGNS: 1.000001
+    RF_SEPSIS_SIGNS: 0.05
+    RF_MENINGITIS_SIGNS: 0.5
+    RF_DENGUE_WARNING: 1.000001
+    RF_SUICIDAL: 1.000001
+    RF_ACUTE_PSYCHOSIS_AGITATION: 0.5
+    RF_TRAUMA_MAJOR: 1.000001
+    RF_ANAPHYLAXIS: 1.000001
+    RF_DKA_SIGNS: 0.5
+    RF_HYPOGLYCAEMIA: 0.5
+    RF_HEAT_STROKE: 0.5
+    RF_ACUTE_ABDOMEN: 1.000001
+    RF_THUNDERCLAP_HEADACHE: 0.5
+    RF_TESTICULAR_TORSION: 0.5
+    RF_EYE_EMERGENCY: 0.5
+    RF_BURNS_MAJOR: 0.5
+  chosen: false
+- method: stacking
+  primary: 0.944334
+  recall: 0.953271
+  ap: 0.9664298951036211
+  brier: 0.0035387562297483216
+  ece: 0.002374087466237037
+  missed_emergencies: 5
+  abstain_rate: 0.02241014799154334
+  n_scored: 2365
+  period: 2026-08-20 to 2026-08-22
+  eligible: true
+  flag_thresholds:
+    RF_CHEST_PAIN_CARDIAC: 1.000001
+    RF_STROKE_SIGNS: 1.000001
+    RF_RESP_DISTRESS: 1.000001
+    RF_ALTERED_SENSORIUM: 1.000001
+    RF_SEIZURE: 1.000001
+    RF_SEVERE_BLEEDING: 1.000001
+    RF_PREGNANCY_BLEEDING: 1.000001
+    RF_ECLAMPSIA_SIGNS: 0.5
+    RF_REDUCED_FETAL_MOVEMENT: 0.5
+    RF_POISONING: 1.000001
+    RF_SNAKEBITE: 1.000001
+    RF_SCORPION_STING: 0.5
+    RF_SEVERE_DEHYDRATION: 1.000001
+    RF_HIGH_FEVER_INFANT: 1.000001
+    RF_CHILD_DANGER_SIGNS: 1.000001
+    RF_SEPSIS_SIGNS: 0.05
+    RF_MENINGITIS_SIGNS: 0.5
+    RF_DENGUE_WARNING: 1.000001
+    RF_SUICIDAL: 1.000001
+    RF_ACUTE_PSYCHOSIS_AGITATION: 0.5
+    RF_TRAUMA_MAJOR: 1.000001
+    RF_ANAPHYLAXIS: 1.000001
+    RF_DKA_SIGNS: 0.5
+    RF_HYPOGLYCAEMIA: 0.5
+    RF_HEAT_STROKE: 0.5
+    RF_ACUTE_ABDOMEN: 1.000001
+    RF_THUNDERCLAP_HEADACHE: 0.5
+    RF_TESTICULAR_TORSION: 0.5
+    RF_EYE_EMERGENCY: 0.5
+    RF_BURNS_MAJOR: 0.5
+  chosen: false
+- method: safety_max
+  primary: 0.952499
+  recall: 0.971963
+  ap: 0.970666968987247
+  brier: 0.004785438094164084
+  ece: 0.00413464440389505
+  missed_emergencies: 3
+  abstain_rate: 0.02748414376321353
+  n_scored: 2365
+  period: 2026-08-20 to 2026-08-22
+  eligible: true
+  flag_thresholds:
+    RF_CHEST_PAIN_CARDIAC: 1.000001
+    RF_STROKE_SIGNS: 1.000001
+    RF_RESP_DISTRESS: 1.000001
+    RF_ALTERED_SENSORIUM: 1.000001
+    RF_SEIZURE: 1.000001
+    RF_SEVERE_BLEEDING: 1.000001
+    RF_PREGNANCY_BLEEDING: 1.000001
+    RF_ECLAMPSIA_SIGNS: 0.5
+    RF_REDUCED_FETAL_MOVEMENT: 0.5
+    RF_POISONING: 1.000001
+    RF_SNAKEBITE: 1.000001
+    RF_SCORPION_STING: 0.5
+    RF_SEVERE_DEHYDRATION: 1.000001
+    RF_HIGH_FEVER_INFANT: 1.000001
+    RF_CHILD_DANGER_SIGNS: 1.000001
+    RF_SEPSIS_SIGNS: 0.05
+    RF_MENINGITIS_SIGNS: 0.5
+    RF_DENGUE_WARNING: 1.000001
+    RF_SUICIDAL: 1.000001
+    RF_ACUTE_PSYCHOSIS_AGITATION: 0.5
+    RF_TRAUMA_MAJOR: 1.000001
+    RF_ANAPHYLAXIS: 1.000001
+    RF_DKA_SIGNS: 0.5
+    RF_HYPOGLYCAEMIA: 0.5
+    RF_HEAT_STROKE: 0.5
+    RF_ACUTE_ABDOMEN: 1.000001
+    RF_THUNDERCLAP_HEADACHE: 0.5
+    RF_TESTICULAR_TORSION: 0.5
+    RF_EYE_EMERGENCY: 0.5
+    RF_BURNS_MAJOR: 0.5
+  chosen: true
+- method: logreg
+  primary: 0.942593
+  recall: 0.953271
+  ap: 0.9650081226498075
+  brier: 0.004493726340771172
+  ece: 0.0019470399492049761
+  missed_emergencies: 5
+  abstain_rate: 0.023678646934460888
+  n_scored: 2365
+  period: 2026-08-20 to 2026-08-22
+  eligible: true
+  flag_thresholds:
+    RF_CHEST_PAIN_CARDIAC: 1.000001
+    RF_STROKE_SIGNS: 1.000001
+    RF_RESP_DISTRESS: 1.000001
+    RF_ALTERED_SENSORIUM: 1.000001
+    RF_SEIZURE: 1.000001
+    RF_SEVERE_BLEEDING: 1.000001
+    RF_PREGNANCY_BLEEDING: 1.000001
+    RF_ECLAMPSIA_SIGNS: 0.5
+    RF_REDUCED_FETAL_MOVEMENT: 0.5
+    RF_POISONING: 1.000001
+    RF_SNAKEBITE: 1.000001
+    RF_SCORPION_STING: 0.5
+    RF_SEVERE_DEHYDRATION: 1.000001
+    RF_HIGH_FEVER_INFANT: 1.000001
+    RF_CHILD_DANGER_SIGNS: 1.000001
+    RF_SEPSIS_SIGNS: 0.05
+    RF_MENINGITIS_SIGNS: 0.5
+    RF_DENGUE_WARNING: 1.000001
+    RF_SUICIDAL: 1.000001
+    RF_ACUTE_PSYCHOSIS_AGITATION: 0.5
+    RF_TRAUMA_MAJOR: 1.000001
+    RF_ANAPHYLAXIS: 1.000001
+    RF_DKA_SIGNS: 0.5
+    RF_HYPOGLYCAEMIA: 0.5
+    RF_HEAT_STROKE: 0.5
+    RF_ACUTE_ABDOMEN: 1.000001
+    RF_THUNDERCLAP_HEADACHE: 0.5
+    RF_TESTICULAR_TORSION: 0.5
+    RF_EYE_EMERGENCY: 0.5
+    RF_BURNS_MAJOR: 0.5
+  chosen: false
+- method: lightgbm
+  primary: 0.948805
+  recall: 0.962617
+  ap: 0.9687603854884781
+  brier: 0.003949344923287887
+  ece: 0.0015779214024175306
+  missed_emergencies: 4
+  abstain_rate: 0.024947145877378434
+  n_scored: 2365
+  period: 2026-08-20 to 2026-08-22
+  eligible: true
+  flag_thresholds:
+    RF_CHEST_PAIN_CARDIAC: 1.000001
+    RF_STROKE_SIGNS: 1.000001
+    RF_RESP_DISTRESS: 1.000001
+    RF_ALTERED_SENSORIUM: 1.000001
+    RF_SEIZURE: 1.000001
+    RF_SEVERE_BLEEDING: 1.000001
+    RF_PREGNANCY_BLEEDING: 1.000001
+    RF_ECLAMPSIA_SIGNS: 0.5
+    RF_REDUCED_FETAL_MOVEMENT: 0.5
+    RF_POISONING: 1.000001
+    RF_SNAKEBITE: 1.000001
+    RF_SCORPION_STING: 0.5
+    RF_SEVERE_DEHYDRATION: 1.000001
+    RF_HIGH_FEVER_INFANT: 1.000001
+    RF_CHILD_DANGER_SIGNS: 1.000001
+    RF_SEPSIS_SIGNS: 0.05
+    RF_MENINGITIS_SIGNS: 0.5
+    RF_DENGUE_WARNING: 1.000001
+    RF_SUICIDAL: 1.000001
+    RF_ACUTE_PSYCHOSIS_AGITATION: 0.5
+    RF_TRAUMA_MAJOR: 1.000001
+    RF_ANAPHYLAXIS: 1.000001
+    RF_DKA_SIGNS: 0.5
+    RF_HYPOGLYCAEMIA: 0.5
+    RF_HEAT_STROKE: 0.5
+    RF_ACUTE_ABDOMEN: 1.000001
+    RF_THUNDERCLAP_HEADACHE: 0.5
+    RF_TESTICULAR_TORSION: 0.5
+    RF_EYE_EMERGENCY: 0.5
+    RF_BURNS_MAJOR: 0.5
+  chosen: false
+- method: catboost
+  primary: 0.944334
+  recall: 0.953271
+  ap: 0.9599633301663811
+  brier: 0.003546213735447497
+  ece: 0.0021399022293442822
+  missed_emergencies: 5
+  abstain_rate: 0.02241014799154334
+  n_scored: 2365
+  period: 2026-08-20 to 2026-08-22
+  eligible: true
+  flag_thresholds:
+    RF_CHEST_PAIN_CARDIAC: 1.000001
+    RF_STROKE_SIGNS: 1.000001
+    RF_RESP_DISTRESS: 1.000001
+    RF_ALTERED_SENSORIUM: 1.000001
+    RF_SEIZURE: 1.000001
+    RF_SEVERE_BLEEDING: 1.000001
+    RF_PREGNANCY_BLEEDING: 1.000001
+    RF_ECLAMPSIA_SIGNS: 0.5
+    RF_REDUCED_FETAL_MOVEMENT: 0.5
+    RF_POISONING: 1.000001
+    RF_SNAKEBITE: 1.000001
+    RF_SCORPION_STING: 0.5
+    RF_SEVERE_DEHYDRATION: 1.000001
+    RF_HIGH_FEVER_INFANT: 1.000001
+    RF_CHILD_DANGER_SIGNS: 1.000001
+    RF_SEPSIS_SIGNS: 0.05
+    RF_MENINGITIS_SIGNS: 0.5
+    RF_DENGUE_WARNING: 1.000001
+    RF_SUICIDAL: 1.000001
+    RF_ACUTE_PSYCHOSIS_AGITATION: 0.5
+    RF_TRAUMA_MAJOR: 1.000001
+    RF_ANAPHYLAXIS: 1.000001
+    RF_DKA_SIGNS: 0.5
+    RF_HYPOGLYCAEMIA: 0.5
+    RF_HEAT_STROKE: 0.5
+    RF_ACUTE_ABDOMEN: 1.000001
+    RF_THUNDERCLAP_HEADACHE: 0.5
+    RF_TESTICULAR_TORSION: 0.5
+    RF_EYE_EMERGENCY: 0.5
+    RF_BURNS_MAJOR: 0.5
+  chosen: false
+- method: xgboost
+  primary: 0.944336
+  recall: 0.953271
+  ap: 0.9671385084207295
+  brier: 0.004105150985742108
+  ece: 0.0024562287935336823
+  missed_emergencies: 5
+  abstain_rate: 0.023678646934460888
+  n_scored: 2365
+  period: 2026-08-20 to 2026-08-22
+  eligible: true
+  flag_thresholds:
+    RF_CHEST_PAIN_CARDIAC: 1.000001
+    RF_STROKE_SIGNS: 1.000001
+    RF_RESP_DISTRESS: 1.000001
+    RF_ALTERED_SENSORIUM: 1.000001
+    RF_SEIZURE: 1.000001
+    RF_SEVERE_BLEEDING: 1.000001
+    RF_PREGNANCY_BLEEDING: 1.000001
+    RF_ECLAMPSIA_SIGNS: 0.5
+    RF_REDUCED_FETAL_MOVEMENT: 0.5
+    RF_POISONING: 1.000001
+    RF_SNAKEBITE: 1.000001
+    RF_SCORPION_STING: 0.5
+    RF_SEVERE_DEHYDRATION: 1.000001
+    RF_HIGH_FEVER_INFANT: 1.000001
+    RF_CHILD_DANGER_SIGNS: 1.000001
+    RF_SEPSIS_SIGNS: 0.05
+    RF_MENINGITIS_SIGNS: 0.5
+    RF_DENGUE_WARNING: 1.000001
+    RF_SUICIDAL: 1.000001
+    RF_ACUTE_PSYCHOSIS_AGITATION: 0.5
+    RF_TRAUMA_MAJOR: 1.000001
+    RF_ANAPHYLAXIS: 1.000001
+    RF_DKA_SIGNS: 0.5
+    RF_HYPOGLYCAEMIA: 0.5
+    RF_HEAT_STROKE: 0.5
+    RF_ACUTE_ABDOMEN: 1.000001
+    RF_THUNDERCLAP_HEADACHE: 0.5
+    RF_TESTICULAR_TORSION: 0.5
+    RF_EYE_EMERGENCY: 0.5
+    RF_BURNS_MAJOR: 0.5
+  chosen: false
+- method: cost_weighted_lightgbm
+  primary: 0.949573
+  recall: 0.962617
+  ap: 0.9675352527418304
+  brier: 0.004042218371892618
+  ece: 0.0025838736266282202
+  missed_emergencies: 4
+  abstain_rate: 0.02536997885835095
+  n_scored: 2365
+  period: 2026-08-20 to 2026-08-22
+  eligible: true
+  flag_thresholds:
+    RF_CHEST_PAIN_CARDIAC: 1.000001
+    RF_STROKE_SIGNS: 1.000001
+    RF_RESP_DISTRESS: 1.000001
+    RF_ALTERED_SENSORIUM: 1.000001
+    RF_SEIZURE: 1.000001
+    RF_SEVERE_BLEEDING: 1.000001
+    RF_PREGNANCY_BLEEDING: 1.000001
+    RF_ECLAMPSIA_SIGNS: 0.5
+    RF_REDUCED_FETAL_MOVEMENT: 0.5
+    RF_POISONING: 1.000001
+    RF_SNAKEBITE: 1.000001
+    RF_SCORPION_STING: 0.5
+    RF_SEVERE_DEHYDRATION: 1.000001
+    RF_HIGH_FEVER_INFANT: 1.000001
+    RF_CHILD_DANGER_SIGNS: 1.000001
+    RF_SEPSIS_SIGNS: 0.05
+    RF_MENINGITIS_SIGNS: 0.5
+    RF_DENGUE_WARNING: 1.000001
+    RF_SUICIDAL: 1.000001
+    RF_ACUTE_PSYCHOSIS_AGITATION: 0.5
+    RF_TRAUMA_MAJOR: 1.000001
+    RF_ANAPHYLAXIS: 1.000001
+    RF_DKA_SIGNS: 0.5
+    RF_HYPOGLYCAEMIA: 0.5
+    RF_HEAT_STROKE: 0.5
+    RF_ACUTE_ABDOMEN: 1.000001
+    RF_THUNDERCLAP_HEADACHE: 0.5
+    RF_TESTICULAR_TORSION: 0.5
+    RF_EYE_EMERGENCY: 0.5
+    RF_BURNS_MAJOR: 0.5
+  chosen: false
+- method: ebm
+  primary: 0.943368
+  recall: 0.953271
+  ap: 0.9624291600736866
+  brier: 0.003730310180331932
+  ece: 0.00265182087382709
+  missed_emergencies: 5
+  abstain_rate: 0.024101479915433405
+  n_scored: 2365
+  period: 2026-08-20 to 2026-08-22
+  eligible: true
+  flag_thresholds:
+    RF_CHEST_PAIN_CARDIAC: 1.000001
+    RF_STROKE_SIGNS: 1.000001
+    RF_RESP_DISTRESS: 1.000001
+    RF_ALTERED_SENSORIUM: 1.000001
+    RF_SEIZURE: 1.000001
+    RF_SEVERE_BLEEDING: 1.000001
+    RF_PREGNANCY_BLEEDING: 1.000001
+    RF_ECLAMPSIA_SIGNS: 0.5
+    RF_REDUCED_FETAL_MOVEMENT: 0.5
+    RF_POISONING: 1.000001
+    RF_SNAKEBITE: 1.000001
+    RF_SCORPION_STING: 0.5
+    RF_SEVERE_DEHYDRATION: 1.000001
+    RF_HIGH_FEVER_INFANT: 1.000001
+    RF_CHILD_DANGER_SIGNS: 1.000001
+    RF_SEPSIS_SIGNS: 0.05
+    RF_MENINGITIS_SIGNS: 0.5
+    RF_DENGUE_WARNING: 1.000001
+    RF_SUICIDAL: 1.000001
+    RF_ACUTE_PSYCHOSIS_AGITATION: 0.5
+    RF_TRAUMA_MAJOR: 1.000001
+    RF_ANAPHYLAXIS: 1.000001
+    RF_DKA_SIGNS: 0.5
+    RF_HYPOGLYCAEMIA: 0.5
+    RF_HEAT_STROKE: 0.5
+    RF_ACUTE_ABDOMEN: 1.000001
+    RF_THUNDERCLAP_HEADACHE: 0.5
+    RF_TESTICULAR_TORSION: 0.5
+    RF_EYE_EMERGENCY: 0.5
+    RF_BURNS_MAJOR: 0.5
+  chosen: false
+conformal:
+  available: true
+  alpha: 0.1
+  threshold: 0.15827655487391246
+  coverage: 0.9046927914852443
+  avg_set_size: 0.9146105466860184
+  n_evaluation: 4134
+  evaluation_days:
+  - '2026-08-25'
+  - '2026-08-26'
+  - '2026-08-27'
+  - '2026-08-28'
+  - '2026-08-29'
+  calibration:
+    rows: 1399
+    days:
+    - '2026-08-23'
+    - '2026-08-24'
+  note: Calibration dates are after C's lexicon-mining period and are excluded from
+    Part B model/threshold selection. Coverage excludes calibration dates. Temporal
+    exchangeability is unproven; this is development evidence, not a clinical guarantee.
+surrogate:
+  fidelity: 0.9927706488342671
+  balanced_fidelity: 0.9418715218373797
+  depth: 4
+  operating_point: 0.1
+  nodes:
+  - id: '0'
+    samples: 13557
+    value: 0.049568488603673376
+    feature: danger_hits
+    threshold: 0.5
+    left: '1'
+    right: '14'
+  - id: '1'
+    samples: 12942
+    value: 0.008499459125328387
+    feature: language=unknown
+    threshold: 0.5
+    left: '2'
+    right: '9'
+  - id: '2'
+    samples: 12567
+    value: 0.004296968250179041
+    feature: arrival_mode=walk-in
+    threshold: 0.5
+    left: '3'
+    right: '6'
+  - id: '3'
+    samples: 1428
+    value: 0.028011204481792718
+    feature: age
+    threshold: 64.5
+    left: '4'
+    right: '5'
+  - id: '4'
+    samples: 1249
+    value: 0.013610888710968775
+  - id: '5'
+    samples: 179
+    value: 0.12849162011173185
+  - id: '6'
+    samples: 11139
+    value: 0.0012568453182511894
+    feature: usable_count
+    threshold: 1.5
+    left: '7'
+    right: '8'
+  - id: '7'
+    samples: 126
+    value: 0.015873015873015872
+  - id: '8'
+    samples: 11013
+    value: 0.001089621356578589
+  - id: '9'
+    samples: 375
+    value: 0.14933333333333335
+    feature: arrival_mode=walk-in
+    threshold: 0.5
+    left: '10'
+    right: '11'
+  - id: '10'
+    samples: 45
+    value: 0.7555555555555555
+  - id: '11'
+    samples: 330
+    value: 0.06666666666666667
+    feature: spo2_pct
+    threshold: 96.5
+    left: '12'
+    right: '13'
+  - id: '12'
+    samples: 181
+    value: 0.11049723756906077
+  - id: '13'
+    samples: 149
+    value: 0.013422818791946308
+  - id: '14'
+    samples: 615
+    value: 0.9138211382113821
+    feature: flag_count
+    threshold: 0.5
+    left: '15'
+    right: '20'
+  - id: '15'
+    samples: 139
+    value: 0.6187050359712231
+    feature: complaint_category=medical
+    threshold: 0.5
+    left: '16'
+    right: '17'
+  - id: '16'
+    samples: 56
+    value: 0.3392857142857143
+  - id: '17'
+    samples: 83
+    value: 0.8072289156626506
+    feature: resource_estimate
+    threshold: 0.5
+    left: '18'
+    right: '19'
+  - id: '18'
+    samples: 34
+    value: 1.0
+  - id: '19'
+    samples: 49
+    value: 0.673469387755102
+  - id: '20'
+    samples: 476
+    value: 1.0
+  scope: Mimics selected-model P(emergency) >= operating_point. Does not mimic safety
+    floors or final cost decisions.
+ebm:
+  shapes:
+  - feature: spo2_pct
+    x:
+    - 93.0
+    - 97.0
+    - 98.0
+    - 99.0
+    - 100.0
+    y:
+    - -0.10810800135191885
+    - -0.16098014935842334
+    - -0.16723446767598854
+    - -0.17308582690956514
+    - -0.1761631275044431
+  - feature: pulse_bpm
+    x:
+    - 61.0
+    - 70.0
+    - 74.0
+    - 78.0
+    - 80.0
+    - 84.0
+    - 88.0
+    - 91.0
+    - 96.0
+    - 100.0
+    - 110.0
+    - 145.0
+    y:
+    - 0.07840392335459628
+    - -0.5932988389928604
+    - -0.5831949779841878
+    - -0.5811553141866012
+    - -0.5811553141866012
+    - -0.4863338328803989
+    - -0.4755381734024906
+    - 0.3318975693256033
+    - 0.35400123688154617
+    - 0.3184534796236812
+    - 1.083914397305408
+    - 1.6476482729724045
+  - feature: age
+    x:
+    - 0.9166666666666666
+    - 7.0
+    - 17.0
+    - 21.0
+    - 26.0
+    - 30.0
+    - 35.0
+    - 42.0
+    - 49.0
+    - 55.0
+    - 66.0
+    - 81.0
+    y:
+    - -1.2102044525992022
+    - -0.9599109790142556
+    - -0.41664243460789807
+    - -0.3565145310711447
+    - -0.32749070248830986
+    - -0.1685930638071344
+    - -0.16637011957317602
+    - -0.06803109803008306
+    - 0.26109827413042186
+    - 0.5718458531369537
+    - 1.197110178759683
+    - 1.2350011713569888
+  - feature: temp_c
+    x:
+    - 36.5
+    - 36.7
+    - 36.8
+    - 36.9
+    - 37.0
+    - 37.1
+    - 37.3
+    - 37.8
+    - 38.2
+    - 38.7
+    - 39.3
+    y:
+    - 0.6554341042009499
+    - 0.7792895761659622
+    - 0.15245225922231792
+    - 0.15060944683916644
+    - 0.20400269368523874
+    - -0.002209354291239654
+    - -0.6163033103265951
+    - -0.6338905104080685
+    - -0.563556065316318
+    - -0.05611177117975344
+    - -1.3125012095439894
+  scope: EBM native additive raw-log-odds terms, on structured features
+pdp:
+- feature: spo2_pct
+  x:
+  - 93.0
+  - 97.0
+  - 98.0
+  - 99.0
+  - 100.0
+  y:
+  - 0.08318470814504259
+  - 0.08272776157200251
+  - 0.08313102031326194
+  - 0.08304283961598234
+  - 0.08304008274122836
+- feature: pulse_bpm
+  x:
+  - 61.0
+  - 70.0
+  - 74.0
+  - 78.0
+  - 80.0
+  - 84.0
+  - 88.0
+  - 91.0
+  - 96.0
+  - 100.0
+  - 110.0
+  - 145.0
+  y:
+  - 0.08192990326313858
+  - 0.0819297027512371
+  - 0.0819297027512371
+  - 0.08192949846891161
+  - 0.08192949846891161
+  - 0.0821347510071749
+  - 0.08213475099140362
+  - 0.0845250648397977
+  - 0.08452190077855441
+  - 0.08447926903627667
+  - 0.08464055721464564
+  - 0.08463768642278773
+- feature: age
+  x:
+  - 0.9166666666666666
+  - 7.0
+  - 17.0
+  - 21.0
+  - 26.0
+  - 30.0
+  - 35.0
+  - 42.0
+  - 49.0
+  - 55.0
+  - 66.0
+  - 81.0
+  y:
+  - 0.08174411739978125
+  - 0.08174411739978125
+  - 0.0825657717268625
+  - 0.08254319669810481
+  - 0.08247684691335674
+  - 0.08308565879629658
+  - 0.0830723191389645
+  - 0.08378279801596537
+  - 0.08421357451035849
+  - 0.0843190067623138
+  - 0.08785681686796931
+  - 0.08840935886098374
+- feature: temp_c
+  x:
+  - 36.5
+  - 36.7
+  - 36.8
+  - 36.9
+  - 37.0
+  - 37.1
+  - 37.3
+  - 37.8
+  - 38.2
+  - 38.7
+  - 39.3
+  y:
+  - 0.08441870273163676
+  - 0.08487446942753495
+  - 0.08408807082800158
+  - 0.08382584243947085
+  - 0.08391702689103121
+  - 0.07812006575298903
+  - 0.07774590032372766
+  - 0.07774590032372766
+  - 0.07773924730613554
+  - 0.07810717060074018
+  - 0.0780263254070255
+shap_summary:
+- feature: 'ebm: complaint_category=medical'
+  mean_abs: 1.2450741212549425
+  scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
+- feature: 'ebm: pulse_bpm'
+  mean_abs: 0.5614486201744424
+  scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
+- feature: 'ebm: temp_c'
+  mean_abs: 0.5526607200309925
+  scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
+- feature: 'ebm: flag_count'
+  mean_abs: 0.5379979179621686
+  scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
+- feature: 'ebm: age'
+  mean_abs: 0.510264313554526
+  scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
+- feature: 'ebm: resource_estimate'
+  mean_abs: 0.49621146322026943
+  scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
+- feature: 'ebm: arrival_mode=walk-in'
+  mean_abs: 0.4375773816842097
+  scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
+- feature: 'ebm: spo2_pct'
+  mean_abs: 0.3966454076795798
+  scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
+- feature: 'ebm: max_allowed_level'
+  mean_abs: 0.3419577854634188
+  scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
+- feature: 'ebm: weekday'
+  mean_abs: 0.1880292675542111
+  scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
+- feature: 'ebm: usable_count'
+  mean_abs: 0.16852054612182926
+  scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
+- feature: 'ebm: danger_hits'
+  mean_abs: 0.16690732483268783
+  scope: Native component raw log-odds; not SHAP of a calibrated probability mixture
+weight_semantics: Per-model markers identify eligibility for max; request-level votes
+  identify its actual maximizer
+artifact: 20261217T145603719272Z-holdout/bundle.joblib
+artifact_sha256: 5fa2bad1a0a47ca01ee5ff48d8dae07207574c7439278152d34ec07c8459e89c
+latency:
+  endpoint: POST /api/triage
+  n: 200
+  mode: in-process ASGI (TestClient), temp database
+  enqueue_and_audit: true
+  explain: true
+  records: holdout sample, seed 0
+  git_sha: 4835a9d
+  config_hash: b61524d971a3
+  models: 20261217T145603719272Z-holdout
+  measured: '2026-12-17T22:33:09'
+  p50_ms: 123.14
+  p95_ms: 236.88
+  p99_ms: 304.1
+  max_ms: 325.2
+  pipeline_p50_ms: 113.99
+  pipeline_p95_ms: 223.28
+  note: 'p*_ms: client wall time per request; pipeline_*: TriageResult.latency_ms
+    (stages only, without HTTP, explanation, queue and audit)'

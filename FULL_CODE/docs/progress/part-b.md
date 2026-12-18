@@ -123,3 +123,10 @@ fitting period, so Part B cannot learn them. Suggested lexicon additions (varian
   (`results/20261218-003639-holdout`). The final bundle has trained on the holdout week, so it has no honest
   holdout number of its own; the numbers we quote stay the holdout bundle's. The old manifest and bundle are
   kept in `models/backup/` (gitignored).
+- **Demo serves the holdout bundle again** (18 Dec, branch `docs/readme`): with the final manifest every result
+  showed "Low confidence" (conformal sets are disabled after the final refit, so the band is always Low) and
+  `/lab` was empty (the final manifest has no comparison, SHAP summary, surrogate, EBM, PDP, conformal or latency).
+  `models/manifest.yaml` points at `20261217T145603719272Z-holdout` again, byte-for-byte the committed holdout
+  manifest, so every number the app shows matches the models answering. The submission CSV stays from the final
+  models (`20261217T191212396681Z-final`; its manifest is in tag `v1.0-prototype` and `reports/final_training.json`).
+  All 8 demo cases pass on the holdout models.
