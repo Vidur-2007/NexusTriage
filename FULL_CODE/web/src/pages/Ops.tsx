@@ -8,6 +8,7 @@ import { BarList, DayStrip, Heatmap, HourBars, LevelMix } from './ops/charts'
 import { hh } from './ops/format'
 import { LivePanel } from './ops/LivePanel'
 import { TrendsPanel } from './ops/TrendsPanel'
+import { AskPanel } from './ops/AskPanel'
 import { Panel, SourceChip } from './ops/Panel'
 import { useT, type MessageKey } from '@/i18n'
 
@@ -69,6 +70,8 @@ export function Component() {
       </header>
 
       <LivePanel />
+
+      <AskPanel />
 
       {overview.data && (
         <Panel title={t('f.ops.panel.days')} source="pack">

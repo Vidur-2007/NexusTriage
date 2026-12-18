@@ -26,7 +26,6 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from nexus.api import deps
 from nexus.audit import append_entry
 from nexus.config import PolicyConfig, Settings, get_settings
 from nexus.db.models import FeatureRecordRow, IntakeRecordRow, QueueItemRow, TriageHistoryRow
@@ -183,6 +182,8 @@ class OverloadWatcher:
         ]
         self.last = {d.department: d.status for d in current.departments}
         if changes:
+            from nexus.api import deps  # late: nexus.api imports the feature routers, which import this
+
             actor = deps.actor_for_app(app, "system")
             wall = datetime.now()
             db = app.state.db

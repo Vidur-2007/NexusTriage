@@ -30,6 +30,8 @@ vi.mock('@/api/features/l3-trends', async (importOriginal) => ({
   },
 }))
 
+vi.mock('./ops/AskPanel', () => ({ AskPanel: () => null }))
+
 class NoopObserver {
   observe() {}
   unobserve() {}

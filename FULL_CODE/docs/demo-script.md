@@ -82,4 +82,9 @@ Before: data pack in `FULL_CODE/data/`; `python tools/ops_precompute.py` once (a
 
 Say: patient counts are real (the queue); department capacities are team-chosen, so they are labelled simulated everywhere.
 
-Screenshots: `docs/screenshots/l3-ops.jpg`, `docs/screenshots/l3-staffing.jpg`.
+4. **Side-by-side replay (/replay-compare).** 10 Aug at 300x: by 10:30 FCFS has 11 emergencies waiting (longest 38 min), Nexus 1. Same arrivals and consult times from the pack, one clock. Drag the scrubber; try 3 doctors (*Simulated*).
+5. **Trends and briefing (/ops).** The trends panel: no outbreak in the pack, only borderline days, and it says so. Tick "Simulate outbreak": dengue goes above the band on the last three days, labelled synthetic. "Print briefing" opens the one-page A4 summary for the selected day.
+6. **Model monitoring (/monitor).** Tab Model: holdout vs the last 200 triages, all green. Upload an odd CSV (all ambulance, blank vitals): inputs turn red with a plain line ("Missing SpO₂ shifted …"). Tab Staff vs AI: agreement rate and the override list from real clicks.
+7. **Ask the data (/ops).** Click "Busiest departments on 25 Aug": "I read this as: department load on 25 Aug", *matched by keywords*, *our pipeline*, then the sentence, chart and table. Click "Emergency wait under FCFS": the answer carries *Simulated*. Type "tell me a joke": it says it cannot map it. Switch to हिंदी: chips, the read-as line and the answer are in Hindi; the question still goes to the server in English. With an LLM key set, the chip reads *read by AI*: the AI only picks the question type and dates, never the numbers.
+
+Screenshots: `docs/screenshots/l3-ops.jpg`, `l3-staffing.jpg`, `l3-replay.jpg`, `l3-trends.jpg`, `l3-monitor-file.jpg`, `l3-monitor-staff.jpg`, `l3-analytics.jpg`.
