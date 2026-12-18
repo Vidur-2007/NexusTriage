@@ -69,7 +69,10 @@ def test_empty_tables_say_no_data(app: FastAPI) -> None:
 
 
 def test_filled_tables(app: FastAPI) -> None:
-    now = datetime.now().replace(microsecond=0)
+    now = datetime.now().replace(
+        hour=12, minute=0, second=0, microsecond=0
+    )  # noon: every arrival below falls on the same day, whatever the hour
+    app.state.clock.freeze(now)
     day = now.date().isoformat()
     with app.state.db.sessions() as s, s.begin():
         s.add_all([
