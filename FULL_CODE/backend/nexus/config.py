@@ -31,8 +31,8 @@ TOOLS_DIR = BACKEND_DIR / "tools"
 
 # Top-level YAML files with a typed section here (owner A). Everything else is kept as a dict.
 _TYPED_FILES = {"paths", "costs", "vitals", "rules", "departments", "policy", "demo"}
-# Other known top-level files (owners B and C); missing files default to {}.
-_DICT_FILES = {"models", "sim", "llm"}
+# Other known top-level files (owners B and C, plus the paper-form scan); missing files default to {}.
+_DICT_FILES = {"models", "sim", "llm", "intake_form"}
 # Sub-directories loaded as {file stem: content} (owner C).
 _DICT_DIRS = {"lexicon", "text"}
 
@@ -194,6 +194,7 @@ class Settings(BaseSettings):
     models: dict[str, Any] = Field(default_factory=dict)
     sim: dict[str, Any] = Field(default_factory=dict)
     llm: dict[str, Any] = Field(default_factory=dict)
+    intake_form: dict[str, Any] = Field(default_factory=dict)  # paper form layout + reader (nexus/scan)
     lexicon: dict[str, Any] = Field(default_factory=dict)
     text: dict[str, Any] = Field(default_factory=dict)
     extra: dict[str, Any] = Field(default_factory=dict)
