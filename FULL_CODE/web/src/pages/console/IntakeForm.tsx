@@ -6,7 +6,9 @@ import type { TriageRequest, VitalName } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { VitalChip } from '@/components/VitalChip'
 import { cn } from '@/lib/cn'
-import { useT } from '@/i18n'
+import type { MessageKey } from '@/i18n'
+import { useLabels } from '@/i18n/labels'
+import { useUi } from '@/store/ui'
 import { cleanVitals, VITAL_LABELS } from '@/lib/vitals'
 import { VoiceButton } from './VoiceButton'
 import { ARRIVAL_MODES, EMPTY_FORM, intakeSchema, showsPregnancy, type IntakeInput } from './schema'
@@ -29,6 +31,9 @@ interface Props {
   ref?: Ref<IntakeFormHandle>
 }
 
+// Each pick is shown in the screen's language. Hindi picks insert the Hindi phrase (triage reads Devanagari
+// the same as English: same flags, same category); Telugu script isn't read by triage yet, so Telugu picks
+// insert the English phrase.
 const QUICK_PICKS = ['chest pain', 'fever', 'breathing difficulty', 'vomiting', 'headache', 'injury', 'snake bite', 'eye redness']
 // No example numbers in vital fields: a grey "98" reads like a recorded SpO2. Blank means not measured.
 const VITALS: VitalName[] = ['bp_systolic', 'bp_diastolic', 'pulse_bpm', 'temp_c', 'spo2_pct']
@@ -37,8 +42,9 @@ const field = 'h-11 w-full rounded-lg border hairline bg-surface px-3 text-[15px
 const labelCls = 'mb-1 block text-xs font-medium text-muted'
 const ring = 'border-abstain ring-2 ring-abstain/60'
 
-function Segmented<T extends string>({ form, name, options, labels, check = false }: { form: UseFormReturn<IntakeInput, unknown, TriageRequest>; name: 'sex' | 'arrival_mode' | 'pregnant'; options: readonly T[]; labels?: Record<string, string>; check?: boolean }) {
+function Segmented<T extends string>({ form, name, options, check = false }: { form: UseFormReturn<IntakeInput, unknown, TriageRequest>; name: 'sex' | 'arrival_mode' | 'pregnant'; options: readonly T[]; check?: boolean }) {
   const value = useWatch({ control: form.control, name })
+  const { option } = useLabels()
   return (
     <div role="radiogroup" aria-label={name.replace('_', ' ')} data-check={check || undefined} className={cn('grid auto-cols-fr grid-flow-col gap-1 rounded-lg border hairline bg-surface p-1', check && ring)}>
       {options.map((o) => (
@@ -50,7 +56,7 @@ function Segmented<T extends string>({ form, name, options, labels, check = fals
           )}
         >
           <input type="radio" value={o} className="sr-only" {...form.register(name)} />
-          {labels?.[o] ?? o}
+          {option(o)}
         </label>
       ))}
     </div>
@@ -92,10 +98,16 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
 
   useEffect(() => setFocus('age_years'), [setFocus])
 
-  const t = useT()
+  const { t, vital } = useLabels()
+  const lang = useUi((s) => s.lang)
   const complaint = useWatch({ control, name: 'chief_complaint' })
   const addPick = (p: string) => setValue('chief_complaint', complaint ? `${complaint}, ${p}` : p, { shouldDirty: true })
-  const errors = Object.values(formState.errors).map((e) => e?.message).filter(Boolean) as string[]
+  // Schema messages are i18n keys; a number error names its vital.
+  const errors = Object.entries(formState.errors).flatMap(([name, e]) => {
+    const msg = e?.message
+    if (!msg) return []
+    return [msg === 'err.number' ? t('err.number', { label: vital(name as VitalName) }) : t(msg as MessageKey)]
+  })
 
   return (
     <form
@@ -106,7 +118,7 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
       className="space-y-5"
     >
       <fieldset className="grid grid-cols-[1fr_1fr] gap-3">
-        <legend className="sr-only">Patient</legend>
+        <legend className="sr-only">{t('form.patient')}</legend>
         <div>
           <label htmlFor="age_years" className={labelCls}>{t('form.age')}</label>
           <input id="age_years" inputMode="numeric" autoComplete="off" className={cn(field, 'tabular', checkCls('age_years'))} {...checkAttr('age_years')} aria-invalid={!!formState.errors.age_years} {...register('age_years')} />
@@ -116,7 +128,7 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
           {showPregnant ? (
             <>
               <span className={labelCls}>{t('form.pregnant')}</span>
-              <Segmented form={form} name="pregnant" check={check.has('pregnant')} options={['Y', 'N', 'unknown'] as const} labels={{ Y: 'Yes', N: 'No', unknown: 'Unsure' }} />
+              <Segmented form={form} name="pregnant" check={check.has('pregnant')} options={['Y', 'N', 'unknown'] as const} />
             </>
           ) : (
             <div className={cn(!showMonths && 'invisible')} aria-hidden={!showMonths}>
@@ -127,11 +139,11 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
         </div>
         <div className="col-span-2">
           <span className={labelCls}>{t('form.sex')}</span>
-          <Segmented form={form} name="sex" check={check.has('sex')} options={['M', 'F', 'Other'] as const} labels={{ M: 'Male', F: 'Female', Other: 'Other' }} />
+          <Segmented form={form} name="sex" check={check.has('sex')} options={['M', 'F', 'Other'] as const} />
         </div>
         <div className="col-span-2">
           <span className={labelCls}>{t('form.arrival')}</span>
-          <Segmented form={form} name="arrival_mode" check={check.has('arrival_mode')} options={ARRIVAL_MODES} labels={{ 'walk-in': 'Walk-in', 'brought by family': 'Family', 'ambulance-referred': 'Ambulance' }} />
+          <Segmented form={form} name="arrival_mode" check={check.has('arrival_mode')} options={ARRIVAL_MODES} />
         </div>
       </fieldset>
 
@@ -145,7 +157,7 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
             return (
               <div key={name} className={cn(name === 'spo2_pct' && 'col-span-2 sm:col-span-1')}>
                 <label htmlFor={name} className={labelCls}>
-                  {meta.label} <span className="font-normal">({meta.unit})</span>
+                  {vital(name)} <span className="font-normal">({meta.unit})</span>
                 </label>
                 <input
                   id={name}
@@ -174,7 +186,7 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
         <textarea
           id="chief_complaint"
           rows={3}
-          placeholder="e.g. seene mein dard, pasina"
+          placeholder={t('form.complaintHint')}
           className={cn(field, 'h-auto py-2 leading-relaxed', checkCls('chief_complaint'))}
           {...checkAttr('chief_complaint')}
           onKeyDown={(e) => {
@@ -185,24 +197,27 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
           }}
           {...register('chief_complaint')}
         />
-        <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Quick picks">
+        <div className="mt-2 flex flex-wrap gap-1.5" aria-label={t('form.quickPicks')}>
           <VoiceButton onText={(text) => setValue('chief_complaint', complaint ? `${complaint}, ${text}` : text, { shouldDirty: true })} />
-          {QUICK_PICKS.map((p) => (
-            <button key={p} type="button" tabIndex={-1} onClick={() => addPick(p)} className="rounded-full border hairline px-2.5 py-1 text-xs text-muted hover:border-accent hover:text-text">
-              + {p}
-            </button>
-          ))}
+          {QUICK_PICKS.map((p) => {
+            const label = t(`pick.${p}` as MessageKey)
+            return (
+              <button key={p} type="button" tabIndex={-1} onClick={() => addPick(lang === 'hi' ? label : p)} className="rounded-full border hairline px-2.5 py-1 text-xs text-muted hover:border-accent hover:text-text">
+                + {label}
+              </button>
+            )
+          })}
         </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label htmlFor="known_conditions" className={labelCls}>{t('form.conditions')}</label>
-          <input id="known_conditions" autoComplete="off" placeholder="e.g. sugar; BP" className={cn(field, checkCls('known_conditions'))} {...checkAttr('known_conditions')} {...register('known_conditions')} />
+          <input id="known_conditions" autoComplete="off" placeholder={t('form.conditionsHint')} className={cn(field, checkCls('known_conditions'))} {...checkAttr('known_conditions')} {...register('known_conditions')} />
         </div>
         <div>
           <label htmlFor="current_medications" className={labelCls}>{t('form.medicines')}</label>
-          <input id="current_medications" autoComplete="off" placeholder="e.g. metformin 500" className={cn(field, checkCls('current_medications'))} {...checkAttr('current_medications')} {...register('current_medications')} />
+          <input id="current_medications" autoComplete="off" placeholder={t('form.medicinesHint')} className={cn(field, checkCls('current_medications'))} {...checkAttr('current_medications')} {...register('current_medications')} />
         </div>
       </div>
 
@@ -218,7 +233,7 @@ export function IntakeForm({ onSubmit, pending, highlight = [], ref }: Props) {
           {pending && <span className="sr-only">{t('form.triaging')}</span>}
           <kbd className="tabular ml-1 rounded bg-bg/15 px-1.5 text-[11px]">Enter</kbd>
         </Button>
-        <Button variant="ghost" size="lg" onClick={clearForm} aria-label="Clear form (Esc)">
+        <Button variant="ghost" size="lg" onClick={clearForm} aria-label={t('form.clear')}>
           <Eraser aria-hidden className="size-4" /> <kbd className="tabular text-[11px]">Esc</kbd>
         </Button>
       </div>

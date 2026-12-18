@@ -446,6 +446,17 @@ def _read_marks(
     return fields, ticked
 
 
+def _tick_labels(ticked: dict[str, list[str]], cfg: dict[str, Any]) -> dict[str, dict[str, str]]:
+    """The printed label of each ticked item in every language, keyed "group.key"."""
+    out: dict[str, dict[str, str]] = {}
+    for group, keys in ticked.items():
+        items = {str(i["key"]): i for i in cfg["ticks"][group]["items"]}
+        for key in keys:
+            item = items.get(key, {})
+            out[f"{group}.{key}"] = {lang: str(item[lang]) for lang in ("en", "hi", "te") if lang in item}
+    return out
+
+
 def read_form(image_bytes: bytes, cfg: dict[str, Any]) -> FormScan:
     """Read a photo of the printed form (paper form scan, offline reader). Raises ValueError if unreadable."""
     start = time.perf_counter()
@@ -482,6 +493,7 @@ def read_form(image_bytes: bytes, cfg: dict[str, Any]) -> FormScan:
         template_found=True,
         fields=fields,
         ticked=ticked,
+        tick_labels=_tick_labels(ticked, cfg),
         draft=build_draft(fields, ticked, cfg),
         crops=crops,
         page_preview=_data_url(preview, "JPEG", quality=70),

@@ -40,6 +40,12 @@ export const SCAN_FIXTURE: FormScan = {
     arrival_mode: guess('brought by family', 0.64),
   },
   ticked: { problems: ['chest_pain', 'breathing'], conditions: ['diabetes'], medicines: ['insulin'] },
+  tick_labels: {
+    'problems.chest_pain': { en: 'Chest pain', te: 'ఛాతీ నొప్పి', hi: 'सीने में दर्द' },
+    'problems.breathing': { en: 'Breathing trouble', te: 'ఊపిరి ఆడటం లేదు', hi: 'साँस की तकलीफ़' },
+    'conditions.diabetes': { en: 'Diabetes / sugar', te: 'షుగర్', hi: 'शुगर' },
+    'medicines.insulin': { en: 'Insulin', te: 'ఇన్సులిన్', hi: 'इंसुलिन' },
+  },
   draft: {
     age_years: '58',
     age_months: '',

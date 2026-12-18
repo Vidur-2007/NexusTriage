@@ -46,6 +46,8 @@ class FormScan(BaseModel):
     # every digit group (vitals, weight, age, months, days) and choice group; "describe"/"medicines" from Gemini
     fields: dict[str, FieldGuess] = Field(default_factory=dict)
     ticked: dict[str, list[str]] = Field(default_factory=dict)  # tick group -> item keys, in form order
+    # "group.key" -> the printed label per language ({"en", "hi", "te"}), for every ticked item
+    tick_labels: dict[str, dict[str, str]] = Field(default_factory=dict)
     draft: IntakeDraft = Field(default_factory=IntakeDraft)
     crops: dict[str, str] = Field(default_factory=dict)  # handwriting box -> PNG data URL
     page_preview: str = ""  # small JPEG data URL of the straightened page

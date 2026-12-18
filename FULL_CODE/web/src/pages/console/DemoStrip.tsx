@@ -2,6 +2,7 @@ import { Check, ChevronLeft, ChevronRight, Presentation, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { DemoCase, LevelOrAbstain } from '@/api/types'
 import { LevelBadge } from '@/components/LevelBadge'
+import { useT } from '@/i18n'
 import { useUi } from '@/store/ui'
 
 interface Props {
@@ -16,6 +17,7 @@ const Kbd = ({ children }: { children: string }) => <kbd className="tabular roun
 /** Demo mode (master spec Section 12): the 8 cases in order, what each one shows, and the keys to drive it.
  *  On desktop it sits over the result column, so the form and its Triage button stay uncovered. */
 export function DemoStrip({ cases, level, onPick }: Props) {
+  const t = useT()
   const current = useUi((s) => s.demoCase)
   const exit = () => useUi.getState().setDemoMode(false)
   const c = cases?.find((d) => d.id === current)
@@ -35,7 +37,7 @@ export function DemoStrip({ cases, level, onPick }: Props) {
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-accent">
-          <Presentation aria-hidden className="size-4" /> Demo {c ? `${c.id} / ${cases!.length}` : ''}
+          <Presentation aria-hidden className="size-4" /> {t('demo.mode')} {c ? `${c.id} / ${cases!.length}` : ''}
         </span>
         <div className="min-w-0 flex-1">
           {c ? (
@@ -44,34 +46,34 @@ export function DemoStrip({ cases, level, onPick }: Props) {
               <p className="truncate text-xs text-muted">{c.shows}</p>
             </>
           ) : (
-            <p className="text-sm text-muted">{cases ? 'Press Alt+N to load case 1.' : 'Demo cases need the data pack on the server.'}</p>
+            <p className="text-sm text-muted">{cases ? t('demo.pressN') : t('demo.needData')}</p>
           )}
         </div>
         {c && (
           <div className="flex items-center gap-2 text-xs text-muted">
-            expected <LevelBadge level={c.expected.level} size="sm" />
-            {matches && <Check aria-label="matches" className="size-4 text-l4" />}
+            {t('demo.expected')} <LevelBadge level={c.expected.level} size="sm" />
+            {matches && <Check aria-label={t('demo.matches')} className="size-4 text-l4" />}
           </div>
         )}
         <div className="flex items-center gap-1">
-          <button type="button" onClick={() => go(idx - 1)} disabled={idx <= 0} aria-label="Previous case (Alt+P)" className="rounded-lg p-2 text-muted hover:bg-raised hover:text-text disabled:opacity-30">
+          <button type="button" onClick={() => go(idx - 1)} disabled={idx <= 0} aria-label={t('demo.prev')} className="rounded-lg p-2 text-muted hover:bg-raised hover:text-text disabled:opacity-30">
             <ChevronLeft aria-hidden className="size-4" />
           </button>
-          <button type="button" onClick={() => go(idx + 1)} disabled={!cases || idx >= cases.length - 1} aria-label="Next case (Alt+N)" className="rounded-lg p-2 text-muted hover:bg-raised hover:text-text disabled:opacity-30">
+          <button type="button" onClick={() => go(idx + 1)} disabled={!cases || idx >= cases.length - 1} aria-label={t('demo.next')} className="rounded-lg p-2 text-muted hover:bg-raised hover:text-text disabled:opacity-30">
             <ChevronRight aria-hidden className="size-4" />
           </button>
-          <button type="button" onClick={exit} aria-label="Leave demo mode" className="rounded-lg p-2 text-muted hover:bg-raised hover:text-text">
+          <button type="button" onClick={exit} aria-label={t('demo.leave')} className="rounded-lg p-2 text-muted hover:bg-raised hover:text-text">
             <X aria-hidden className="size-4" />
           </button>
         </div>
       </div>
       <p className="mt-2 hidden flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted md:flex">
-        <span><Kbd>Alt+N</Kbd> next</span>
-        <span><Kbd>Alt+P</Kbd> previous</span>
-        <span><Kbd>Enter</Kbd> triage</span>
-        <span><Kbd>Alt+1…8</Kbd> jump</span>
-        <span><Kbd>Esc</Kbd> clear</span>
-        <span className="hidden xl:inline"><Kbd>Ctrl K</Kbd> pages</span>
+        <span><Kbd>Alt+N</Kbd> {t('demo.k.next')}</span>
+        <span><Kbd>Alt+P</Kbd> {t('demo.k.prev')}</span>
+        <span><Kbd>Enter</Kbd> {t('demo.k.triage')}</span>
+        <span><Kbd>Alt+1…8</Kbd> {t('demo.k.jump')}</span>
+        <span><Kbd>Esc</Kbd> {t('demo.k.clear')}</span>
+        <span className="hidden xl:inline"><Kbd>Ctrl K</Kbd> {t('demo.k.pages')}</span>
       </p>
     </motion.aside>
   )

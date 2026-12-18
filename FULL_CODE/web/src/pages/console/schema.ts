@@ -4,9 +4,10 @@ import type { IntakeRecord, TriageRequest } from '@/api/types'
 
 const trimmed = () => z.string().check(z.trim())
 
-const optionalNumber = (label: string) =>
+// Messages are i18n keys (src/i18n/en.json): the form translates them when it shows them.
+const optionalNumber = () =>
   z.pipe(
-    trimmed().check(z.refine((v) => v === '' || Number.isFinite(Number(v)), `${label}: enter a number`)),
+    trimmed().check(z.refine((v) => v === '' || Number.isFinite(Number(v)), 'err.number')),
     z.transform((v) => (v === '' ? null : Number(v))),
   )
 
@@ -16,23 +17,23 @@ export const intakeSchema = z.pipe(
   z.object({
     age_years: z.pipe(
       trimmed().check(
-        z.minLength(1, 'Age is required'),
-        z.refine((v) => v === '' || (/^\d+$/.test(v) && Number(v) <= 120), 'Age: whole years, 0–120'),
+        z.minLength(1, 'err.ageRequired'),
+        z.refine((v) => v === '' || (/^\d+$/.test(v) && Number(v) <= 120), 'err.age'),
       ),
       z.transform(Number),
     ),
     age_months: z.pipe(
-      trimmed().check(z.refine((v) => v === '' || (/^\d+$/.test(v) && Number(v) <= 23), 'Months: 0–23')),
+      trimmed().check(z.refine((v) => v === '' || (/^\d+$/.test(v) && Number(v) <= 23), 'err.months')),
       z.transform((v) => (v === '' ? null : Number(v))),
     ),
-    sex: z.enum(['M', 'F', 'Other'], { error: 'Choose a sex' }),
+    sex: z.enum(['M', 'F', 'Other'], { error: 'err.sex' }),
     pregnant: z.enum(['Y', 'N', 'unknown', '']),
-    arrival_mode: z.enum(ARRIVAL_MODES, { error: 'Choose how the patient arrived' }),
-    bp_systolic: optionalNumber('BP systolic'),
-    bp_diastolic: optionalNumber('BP diastolic'),
-    pulse_bpm: optionalNumber('Pulse'),
-    temp_c: optionalNumber('Temperature'),
-    spo2_pct: optionalNumber('SpO2'),
+    arrival_mode: z.enum(ARRIVAL_MODES, { error: 'err.arrival' }),
+    bp_systolic: optionalNumber(),
+    bp_diastolic: optionalNumber(),
+    pulse_bpm: optionalNumber(),
+    temp_c: optionalNumber(),
+    spo2_pct: optionalNumber(),
     chief_complaint: z.string(),
     known_conditions: z.string(),
     current_medications: z.string(),

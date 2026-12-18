@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import type { LevelOrAbstain } from '@/api/types'
 import { levelMeta } from '@/design/levels'
 import { springs } from '@/design/motion'
+import { useLabels } from '@/i18n/labels'
 import { cn } from '@/lib/cn'
 
 interface Props {
@@ -14,10 +15,13 @@ interface Props {
 
 /** Triage level: colour + icon + number + name + target time; never colour alone. */
 export function LevelBadge({ level, size = 'md', layoutId, className }: Props) {
+  const { t, levelName, levelTarget } = useLabels()
   const meta = levelMeta(level)
   const Icon = meta.icon
   const abstain = level === 'ABSTAIN'
-  const label = abstain ? meta.name : `Level ${level}, ${meta.name}, ${meta.target.toLowerCase()}`
+  const name = levelName(level)
+  const target = levelTarget(level)
+  const label = abstain ? name : `${t('level.n', { n: level })}, ${name}, ${target.toLowerCase()}`
   if (size === 'sm') {
     return (
       <motion.span
@@ -28,7 +32,7 @@ export function LevelBadge({ level, size = 'md', layoutId, className }: Props) {
         style={{ color: meta.color, backgroundColor: `color-mix(in oklab, ${meta.color} 16%, transparent)` }}
       >
         <Icon aria-hidden className="size-3.5" />
-        {abstain ? 'Nurse' : `L${level}`}
+        {abstain ? t('role.nurse') : `L${level}`}
       </motion.span>
     )
   }
@@ -59,9 +63,9 @@ export function LevelBadge({ level, size = 'md', layoutId, className }: Props) {
       <span className="flex flex-col">
         <span className={cn('flex items-center gap-2 font-display font-semibold', lg ? 'text-2xl' : 'text-lg')} style={{ color: meta.color }}>
           {!abstain && <Icon aria-hidden className="size-5" />}
-          {abstain ? meta.name : `Level ${level} · ${meta.name}`}
+          {abstain ? name : `${t('level.n', { n: level })} · ${name}`}
         </span>
-        <span className="text-sm text-muted">Target: {meta.target}</span>
+        <span className="text-sm text-muted">{t('level.target', { target })}</span>
       </span>
     </motion.div>
   )

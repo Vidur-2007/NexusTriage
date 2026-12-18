@@ -69,7 +69,7 @@ describe('ScanFormButton', () => {
     expect(row('arrival_mode').querySelector('[data-confidence="check"]')).toHaveTextContent('check')
     expect(row('age_months').querySelector('[data-confidence="blank"]')).toBeInTheDocument()
     expect(row('chief_complaint')).toHaveTextContent('chest pain, struggling to breathe for 2 days')
-    expect(within(dialog).getByRole('region', { name: 'Ticked' })).toHaveTextContent('chest pain')
+    expect(within(dialog).getByRole('region', { name: 'Ticked' })).toHaveTextContent('Chest pain')
     expect(within(dialog).getByRole('region', { name: 'Check these' })).toHaveTextContent('Handwriting in describe not read')
     expect(within(dialog).getByRole('img', { name: 'Straightened page' })).toBeInTheDocument()
     // The first empty handwriting box has focus so staff can type what they read.

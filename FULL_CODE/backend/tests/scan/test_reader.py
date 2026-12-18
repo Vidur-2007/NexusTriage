@@ -295,3 +295,10 @@ def test_api_scan_errors(client: TestClient, cfg: dict[str, Any]) -> None:
     assert r.status_code == 200
     assert r.json()["template_found"] is False
     assert r.json()["warnings"] == [NO_MARKERS]
+
+
+def test_tick_labels_in_every_language(cfg: dict[str, Any], chest_page: Image.Image) -> None:
+    scan = read_form(photograph(chest_page), cfg)
+    keys = {f"{g}.{k}" for g, ks in scan.ticked.items() for k in ks}
+    assert set(scan.tick_labels) == keys
+    assert scan.tick_labels["problems.chest_pain"] == {"en": "Chest pain", "hi": "सीने में दर्द", "te": "ఛాతీ నొప్పి"}

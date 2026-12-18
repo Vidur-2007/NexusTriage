@@ -8,6 +8,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormScan, VitalName } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { useT, type MessageKey } from '@/i18n'
+import { useLabels } from '@/i18n/labels'
+import { useUi } from '@/store/ui'
 import { cn } from '@/lib/cn'
 import { VITAL_LABELS } from '@/lib/vitals'
 import type { IntakeInput } from './schema'
@@ -27,7 +29,6 @@ const FIELD_LABELS: [string, MessageKey][] = [
 ]
 const VITALS: VitalName[] = ['bp_systolic', 'bp_diastolic', 'pulse_bpm', 'temp_c', 'spo2_pct']
 const BOX_LABELS: Record<Box, MessageKey> = { describe: 'scan.box.describe', medicines: 'scan.box.medicines' }
-const SHOWN: Record<string, string> = { M: 'Male', F: 'Female', Y: 'Yes', N: 'No', unknown: 'Unsure', 'walk-in': 'Walk-in', 'brought by family': 'Family', 'ambulance-referred': 'Ambulance' }
 
 function Pill({ level }: { level: Confidence }) {
   const t = useT()
@@ -44,7 +45,8 @@ interface Props {
 }
 
 export function ScanReview({ scan, onFill, onRetake }: Props) {
-  const t = useT()
+  const { t, vital, option } = useLabels()
+  const lang = useUi((s) => s.lang)
   const [text, setText] = useState<Handwriting>(() => initialHandwriting(scan))
   const firstEmpty = useRef<HTMLTextAreaElement>(null)
   const boxes = BOXES.filter((b) => scan.crops[b])
@@ -56,7 +58,7 @@ export function ScanReview({ scan, onFill, onRetake }: Props) {
   const draft = scan.draft as unknown as Record<string, string>
   const rows = [
     // Staff vitals first (measured before the patient fills the rest), then weight and the patient's fields.
-    ...VITALS.map((v) => ({ key: v, label: `${VITAL_LABELS[v].label} (${VITAL_LABELS[v].unit})` })),
+    ...VITALS.map((v) => ({ key: v, label: `${vital(v)} (${VITAL_LABELS[v].unit})` })),
     ...FIELD_LABELS.map(([key, label]) => ({ key, label: t(label) })),
   ]
     .map((r) => ({ ...r, guess: scan.fields[r.key], value: scan.fields[r.key]?.value ?? draft[r.key] ?? '' }))
@@ -81,7 +83,7 @@ export function ScanReview({ scan, onFill, onRetake }: Props) {
                 <div key={r.key} className="flex items-center gap-3 border-t hairline px-3 py-2 text-sm first:border-t-0" data-field={r.key}>
                   <dt className="w-40 shrink-0 text-muted">{r.label}</dt>
                   <dd className="min-w-0 flex-1">
-                    <span className="break-words">{r.value ? (SHOWN[r.value] ?? r.value) : '—'}</span>
+                    <span className="break-words">{r.value ? option(r.value) : '—'}</span>
                     {r.guess?.note && r.guess.note !== 'not marked' && <span className="block text-xs text-muted">{r.guess.note}</span>}
                     {r.key === 'weight_kg' && r.value && <span className="block text-xs text-muted">{t('scan.weightNote')}</span>}
                   </dd>
@@ -96,7 +98,7 @@ export function ScanReview({ scan, onFill, onRetake }: Props) {
               <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">{t('scan.ticked')}</h3>
               <ul className="flex flex-wrap gap-1.5">
                 {ticked.map(({ group, k }) => (
-                  <li key={`${group}.${k}`} className="rounded-full border hairline bg-raised px-2.5 py-1 text-xs">{k.replaceAll('_', ' ')}</li>
+                  <li key={`${group}.${k}`} className="rounded-full border hairline bg-raised px-2.5 py-1 text-xs">{scan.tick_labels?.[`${group}.${k}`]?.[lang] ?? k.replaceAll('_', ' ')}</li>
                 ))}
               </ul>
             </section>

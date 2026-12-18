@@ -468,6 +468,8 @@ export interface FormScan {
   template_found: boolean
   fields: Record<string, FieldGuess>
   ticked: Record<string, string[]>
+  /** "group.key" → the printed label per language, for every ticked item. */
+  tick_labels?: Record<string, Partial<Record<'en' | 'hi' | 'te', string>>>
   draft: IntakeDraft
   /** Handwriting box name → image data URL (PNG). */
   crops: Record<string, string>

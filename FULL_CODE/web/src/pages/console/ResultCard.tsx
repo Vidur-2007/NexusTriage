@@ -16,6 +16,8 @@ import { doubtfulVitals, similarSummary } from '@/lib/result'
 import { Accordion, AccordionItem } from '@/components/ui/accordion'
 import { VitalChip } from '@/components/VitalChip'
 import { levelMeta } from '@/design/levels'
+import type { MessageKey } from '@/i18n'
+import { useLabels } from '@/i18n/labels'
 import { g, VITAL_LABELS } from '@/lib/vitals'
 import { Actions } from './Actions'
 import { TranslatedReasons } from './TranslatedReasons'
@@ -48,9 +50,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 const BAND: Record<string, string> = { High: 'text-l4', Medium: 'text-l3', Low: 'text-l2' }
+const DONE: Record<QueueAction, MessageKey> = { accept: 'result.accept', escalate: 'result.escalate', remeasure: 'result.remeasure', override: 'result.override' }
 
 /** Fixed order (Part D spec, Console): rule banner, level, complaint, reasons, counterfactual, similar, details. */
 export function ResultCard({ result, record, level, note, focusMode, onChanged, onRemeasure }: Props) {
+  const { t, vital, levelShort } = useLabels()
   const ex = result.explanation
   const abstain = level === 'ABSTAIN'
   const meta = levelMeta(level)
@@ -72,7 +76,7 @@ export function ResultCard({ result, record, level, note, focusMode, onChanged, 
   }
 
   return (
-    <article className="space-y-5" aria-label={`Triage result for ${result.visit_id}`}>
+    <article className="space-y-5" aria-label={t('result.for', { id: result.visit_id })}>
       {slip}
       <RuleBanner floor={result.rule_floor} />
 
@@ -83,50 +87,50 @@ export function ResultCard({ result, record, level, note, focusMode, onChanged, 
           <LevelBadge level={level} size="lg" layoutId={`level-${result.visit_id}`} />
           {note && (
             <p className="text-sm text-muted">
-              {note.action === 'accept' ? 'Accepted' : `${note.action[0]!.toUpperCase()}${note.action.slice(1)}d`} by you
-              {note.from !== note.to && <> · suggested {note.from === 'ABSTAIN' ? 'nurse' : `Level ${note.from}`}</>}
+              {t(DONE[note.action])}
+              {note.from !== note.to && <> · {t('result.suggested', { level: levelShort(note.from) })}</>}
             </p>
           )}
           <dl className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
             <div className="flex items-center gap-1.5">
-              <dt><Building2 aria-label="Department" className="size-4 text-muted" /></dt>
+              <dt><Building2 aria-label={t('result.department')} className="size-4 text-muted" /></dt>
               <dd className="font-medium">{result.department || '—'}</dd>
             </div>
             {ex && (
               <div className="flex items-center gap-1.5">
-                <dt><Gauge aria-label="Confidence" className="size-4 text-muted" /></dt>
+                <dt><Gauge aria-label={t('result.confidence')} className="size-4 text-muted" /></dt>
                 <dd>
-                  <span className={BAND[ex.confidence_band]}>{ex.confidence_band} confidence</span>
+                  <span className={BAND[ex.confidence_band]}>{t(`result.band.${ex.confidence_band}` as MessageKey)}</span>
                   {result.confidence != null && <span className="tabular text-muted"> · {(result.confidence * 100).toFixed(0)}%</span>}
                 </dd>
               </div>
             )}
             <div className="flex items-center gap-1.5">
-              <dt><Timer aria-label="Latency" className="size-4 text-muted" /></dt>
+              <dt><Timer aria-label={t('result.latency')} className="size-4 text-muted" /></dt>
               <dd className="tabular text-muted">{result.latency_ms.toFixed(0)} ms</dd>
             </div>
           </dl>
         </div>
       )}
       {result.red_flags.length > 0 && (
-        <div className="flex flex-wrap gap-2" aria-label="Red flags">
+        <div className="flex flex-wrap gap-2" aria-label={t('result.redFlags')}>
           {result.red_flags.map((c) => <FlagPill key={c} code={c} title={result.text.flags.find((f) => f.code === c)?.context_rule} />)}
         </div>
       )}
 
       {actions}
 
-      <Section title="Complaint">
+      <Section title={t('result.complaint')}>
         <HighlightedComplaint text={result.text.original} flags={result.text.flags} shap={ex?.shap_top ?? []} />
         <p className="mt-1 text-xs text-muted">
-          Language: {result.text.language}
-          {result.text.flags.length > 0 && <> · <span className="underline decoration-l1 decoration-2 underline-offset-4">red flag phrase</span></>}
-          {ex?.shap_top.some((s) => s.span) && <> · <span className="rounded-sm bg-l2/25 px-0.5">raises</span> / <span className="rounded-sm bg-l5/25 px-0.5">lowers</span> urgency</>}
+          {t('result.language', { language: result.text.language })}
+          {result.text.flags.length > 0 && <> · <span className="underline decoration-l1 decoration-2 underline-offset-4">{t('result.redFlagPhrase')}</span></>}
+          {ex?.shap_top.some((s) => s.span) && <> · <span className="rounded-sm bg-l2/25 px-0.5">{t('result.raises')}</span> / <span className="rounded-sm bg-l5/25 px-0.5">{t('result.lowers')}</span> {t('result.urgency')}</>}
         </p>
       </Section>
 
       {ex && ex.reasons.length > 0 && (
-        <Section title="Why">
+        <Section title={t('result.why')}>
           <ol className="list-inside list-decimal space-y-1 text-sm marker:text-muted">
             {ex.reasons.slice(0, 3).map((r) => <li key={r}>{r}</li>)}
           </ol>
@@ -135,7 +139,7 @@ export function ResultCard({ result, record, level, note, focusMode, onChanged, 
       )}
 
       {ex && ex.counterfactuals.length > 0 && (
-        <Section title="What would change it">
+        <Section title={t('result.change')}>
           <CounterfactualList items={ex.counterfactuals} limit={1} />
         </Section>
       )}
@@ -149,39 +153,39 @@ export function ResultCard({ result, record, level, note, focusMode, onChanged, 
       <WhatIf key={result.visit_id + result.latency_ms} record={record} result={result} />
 
       <Accordion type="multiple" className="rounded-[14px] border hairline px-4">
-        <AccordionItem value="votes" title="Model votes">
+        <AccordionItem value="votes" title={t('result.votes')}>
           <ModelVotes model={result.model} />
           {ex && <p className="mt-1 text-xs text-muted">{ex.agreement}</p>}
         </AccordionItem>
-        <AccordionItem value="cost" title="Expected cost per option">
+        <AccordionItem value="cost" title={t('result.cost')}>
           <CostChart decision={result.decision} />
         </AccordionItem>
         {ex && (
-          <AccordionItem value="conformal" title="Conformal set">
+          <AccordionItem value="conformal" title={t('result.conformal')}>
             <ConformalSet explanation={ex} />
           </AccordionItem>
         )}
         {ex && (
-          <AccordionItem value="shap" title="All contributions (SHAP)">
+          <AccordionItem value="shap" title={t('result.shap')}>
             <ShapBars items={ex.shap_top} />
           </AccordionItem>
         )}
         {ex && ex.similar_cases.length > 0 && (
-          <AccordionItem value="similar" title="Similar past visits">
+          <AccordionItem value="similar" title={t('result.similar')}>
             <SimilarCases cases={ex.similar_cases} />
           </AccordionItem>
         )}
-        <AccordionItem value="vitals" title={`Vitals (${result.vitals.usable_count} usable)`}>
+        <AccordionItem value="vitals" title={t('result.vitals', { n: result.vitals.usable_count })}>
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-muted">
-              <tr><th className="pb-1 font-medium">Vital</th><th className="pb-1 font-medium">Recorded</th><th className="pb-1 font-medium">Used</th><th className="pb-1 font-medium">State</th></tr>
+              <tr><th className="pb-1 font-medium">{t('result.vital')}</th><th className="pb-1 font-medium">{t('result.recorded')}</th><th className="pb-1 font-medium">{t('result.used')}</th><th className="pb-1 font-medium">{t('result.state')}</th></tr>
             </thead>
             <tbody>
               {(Object.keys(result.vitals.readings) as VitalName[]).map((n) => {
                 const r = result.vitals.readings[n]
                 return (
                   <tr key={n} className="border-t hairline">
-                    <td className="py-1.5">{VITAL_LABELS[n].label}</td>
+                    <td className="py-1.5">{vital(n)}</td>
                     <td className="tabular">{r.raw == null ? '—' : g(r.raw)}</td>
                     <td className="tabular">{r.value == null ? '—' : `${g(r.value)} ${VITAL_LABELS[n].unit}`}</td>
                     <td><VitalChip reading={r} /></td>
@@ -194,7 +198,7 @@ export function ResultCard({ result, record, level, note, focusMode, onChanged, 
         </AccordionItem>
       </Accordion>
       <p className="tabular text-[11px] text-muted">
-        {result.visit_id} · pipeline {result.versions.pipeline} · config {result.versions.config} · models {result.versions.models}
+        {result.visit_id} · {t('result.versions', { pipeline: result.versions.pipeline, config: result.versions.config, models: result.versions.models })}
         <span className="sr-only"> · {meta.name}</span>
       </p>
     </article>
