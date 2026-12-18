@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./design/fonts.css";
 @import "./design/tokens.css";
 
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
