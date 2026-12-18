@@ -23,7 +23,7 @@ from nexus.pipeline import read_intake_csv, triage_frame
 from nexus.sim.staffing import BRIEF_DOCTORS, staffing_table
 
 router = APIRouter(tags=["simulation"])
-_cache: dict[tuple[str, int, str, str], SimulationResponse] = {}
+_cache: dict[tuple[str, int, bool, str, str], SimulationResponse] = {}
 _day_cache: dict[tuple[str, str, str], tuple[pd.DataFrame, dict[str, str]]] = {}
 _staffing_cache: dict[tuple[str, str, str], StaffingResponse] = {}
 DEFAULT_DATE = dt.date(2026, 8, 25)  # a holdout weekday
@@ -82,11 +82,16 @@ def _day(cfg: Settings, day: str) -> tuple[pd.DataFrame, dict[str, str]]:
     return _day_cache[key]
 
 
-def _simulate(cfg: Settings, day: str, doctors: int) -> SimulationResponse:
+def _simulate(cfg: Settings, day: str, doctors: int, include_end: bool = False) -> SimulationResponse:
     log, levels = _day(cfg, day)
+    timeline = {**(cfg.sim.get("timeline") or {}), "include_end": include_end}
     results = {
         policy: sim.simulate(
-            log, levels, cfg.model_copy(update={"sim": {**cfg.sim, "policy": policy, "doctors": doctors}})
+            log,
+            levels,
+            cfg.model_copy(
+                update={"sim": {**cfg.sim, "policy": policy, "doctors": doctors, "timeline": timeline}}
+            ),
         )
         for policy in ("fcfs", "nexus")
     }
@@ -104,11 +109,14 @@ def simulation(
     doctors: Annotated[
         int, Query(ge=1, le=5, description="2 is the brief; other counts are a simulated what-if")
     ] = BRIEF_DOCTORS,
+    include_end: Annotated[
+        bool, Query(description="add end_min (consult end, minutes from opd_start) to each timeline row")
+    ] = False,
 ) -> SimulationResponse:
     cfg = get_settings()
-    key = (date.isoformat(), doctors, cfg.config_hash, str(cfg.resolved_data_dir))
+    key = (date.isoformat(), doctors, include_end, cfg.config_hash, str(cfg.resolved_data_dir))
     if key not in _cache:
-        _cache[key] = _simulate(cfg, date.isoformat(), doctors)
+        _cache[key] = _simulate(cfg, date.isoformat(), doctors, include_end)
     return _cache[key]
 
 
