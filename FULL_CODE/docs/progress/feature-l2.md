@@ -237,3 +237,205 @@ That is the existing paper-form wording, and it should be fixed in `intake_form.
   "system".
 - The core `ActionRequest` role defaults to nurse, so with sign-in on a doctor must send `role: doctor`
   on queue actions. The web does this; other clients must too.
+
+## Phase 8: F30 patient status page, F31 missed tokens and room balancing (branch `feat/l2-tier4`)
+
+Branched from `feat/l2-tier23`, not `main`: #12, #13 and #16 are not merged yet.
+
+**F30 patient status page**
+- `npm install qrcode` and `@types/qrcode` (the one allowed addition). npm reported no vulnerabilities.
+- `status.yaml`: simulated room/floor and en/te/hi directions for all 13 departments, `poll_s` and the
+  comment limit.
+- API (`api/status.py`, `features/l2/status.py`):
+  - `GET /api/status/{token}?date=`. The date defaults to the queue clock's day.
+  - `PatientStatus` forbids extra fields and has none for a complaint, level, flag or vital.
+  - It gives the state (waiting / called / missed / seen / left), people ahead, the F4 band, the room
+    once called, and now calling.
+  - The department and directions appear only after a nurse **accept**.
+  - `POST /api/status/{token}/feedback`: once, after the visit; stored as `feature_records(kind=feedback)`.
+  - `GET /api/status/feedback/summary` (counts and averages) feeds L3's ops page.
+  - Status posts are public when sign-in is on (`auth.yaml public_posts` now takes `/api/status/*`
+    prefixes).
+- `/status/:token` page:
+  - Mobile-first, with a remembered en/te/hi switch.
+  - Feedback: three smiley questions, an optional comment and a complaint tick.
+  - `/status/find` asks for the token number.
+- QR codes are drawn locally on `VITE_PUBLIC_URL`, or this origin if unset:
+  - on `/display` (it opens `/status/find`: one screen can't carry a QR per patient);
+  - on the console result card (`slots/result/l2-status-qr.tsx`, opening `/status/<token>`).
+
+**F31 missed tokens and room balancing** (`features/l2/recall.py`, `tokens.yaml` `recall_after_min` 10,
+`max_missed` 3)
+- `POST /api/tokens/{id}/not-present`:
+  - adds one to `missed_count`, clears the call, puts the patient back to waiting, and closes the consult
+    as `missed`;
+  - audited as `token_missed`, e.g. "Token 47 not present in Room 1 (1 of 3); recall after 10 min";
+  - call next skips the patient for 10 min (queue clock);
+  - the display shows "Token 47 missed, please come to the desk" and leaves it off the Next row;
+  - the 3rd miss is queue `seen` with reason "left without being seen" (L3's abandonment).
+- `POST /api/tokens/{id}/move {room}`: audited as `token_move` ("Token 2: Room 1 -> Room 2"); the token,
+  display, open consult and doctor view follow the move.
+- `GET /api/tokens` now has `loads` and `suggested_room` (the free room idle longest, then the fewest
+  consults in the last hour). The Queue page marks the suggested room's button.
+- Not present also appears on called queue rows. The Doctor page wires Not present and "Move to Room 2";
+  Refer and Request re-check wait for Phase 9.
+
+**Tests:** 9 backend tests in `test_status_recall.py`:
+- the status payload has no clinical fields;
+- the department appears only after accept;
+- feedback once, after the visit;
+- 404s;
+- feedback is public with sign-in on;
+- the full missed cycle to "left without being seen";
+- the move audit and the room suggestion.
+
+Plus 9 vitest tests: the status page states, language, feedback, find; and the display's missed line and
+QR.
+
+**Live run** (8010/5181):
+- Token 1: Not present. Call next skipped it and took token 2, which was then moved to Room 2.
+- The display showed "Token 1 missed…" and a QR code. The phone showed "missed" for 1, "Go to Room 2
+  now" with Ophthalmology directions for 2 (accepted), and Telugu people-ahead and wait for 4.
+- Feedback in Hindi after seen; the summary counted it.
+
+**Bugs found and fixed in the live run**
+- The thank-you message vanished after sending (the refetch closed the form); the test now covers it.
+- A missed token also showed in the Next row.
+- Missed consults showed only "–" in "My patients today".
+
+**Known gaps**
+- Token numbers are sequential, so anyone can open another token's page or post its feedback. The page
+  shows no more than the display does, plus the wait band and directions.
+- Department names on the status page are in English.
+
+## Phase 9: F32 referral board, F33 tasks and visit notes (branch `feat/l2-tier4`)
+
+**F32 referrals**
+- `referrals.yaml`: `ack_warn_min` 15, urgencies, the transfer checklist (identity checked, handover
+  given, escort arranged), `receiving_simulated: true`.
+- API (`api/referrals.py`, `features/l2/referrals.py`):
+  - Board settings (13 departments).
+  - Prefill: L1's handover lines via `nexus.api.handover.build` when #17 is merged; until then the
+    stored triage (complaint, level and department, red flags, first reasons). "Reason for referral"
+    comes last.
+  - Create, list (today, by department) and status changes, stored as `feature_records(kind=referral)`.
+  - Transitions: sent → acknowledged → completed, or rejected with a reason from sent or acknowledged.
+    Anything else gets 409.
+  - "Patient sent" (completed) gets 422 until every checklist item is ticked; the server enforces it too.
+  - Every change is audited (`referral_<status>`) and published as `referrals.updated`.
+- `/referrals` board: grouped by receiving department, with a department filter and open counts.
+  - A referral still "sent" after 15 min is highlighted.
+  - The checklist must be ticked before "Patient sent".
+  - It carries a Simulated tag: in the demo the receiving department is a teammate.
+- Doctor "Refer": a dialog with department, urgency and reason, and the note prefilled and editable.
+
+**F33 tasks and visit notes**
+- `tasks.yaml`: default due minutes per type (recheck 15, bring_report 30, escort 10, other 30),
+  `due_soon_min` 5, the note limit, and `close_recheck_on_triage`.
+- API (`api/tasks.py`, `features/l2/tasks.py`):
+  - Tasks are `kind=task` with wall-clock due times, `overdue`/`due_soon`, and created/done audited.
+  - `/api/tasks/summary` feeds the overlay.
+  - A re-check triage (source `recheck`) closes the visit's open re-check tasks.
+  - Visit notes are `kind=visit_note` under `/api/visits/{id}/notes`, audited with the length only, and
+    published as `notes.added`.
+- Admin is blocked on `/api/visits` as well.
+- `/tasks` inbox:
+  - per role, overdue first, with due-in / overdue / due-soon labels;
+  - Done; a re-check task links to the console in re-check mode;
+  - "Show done".
+- Overlay "N overdue tasks" for the current role.
+- The visit-notes thread (`pages/tasks/VisitNotes.tsx`), live via the feed, shows on the console result
+  card (`slots/result/l2-notes.tsx`) and in the doctor view.
+- Doctor "Request re-check" creates a `recheck` task for nurses.
+
+**Tests**
+- 11 backend tests:
+  - prefill from the triage, and from the L1 handover when present;
+  - status transitions audited and published;
+  - the checklist enforced;
+  - a rejection needs a reason;
+  - the board filter and ack warning;
+  - task due logic;
+  - inbox, done and summary;
+  - a re-check triage closes the task;
+  - the notes thread audited without the text.
+- 4 vitest tests: the checklist gates Patient sent; overdue highlight and reject reason; the inbox order
+  and labels; posting a note.
+
+**Live run** (8010/5181):
+- Doctor called a Level 2 chest pain, added a visit note and referred to Cardiology (urgent). The note
+  was prefilled from the triage plus the reason.
+- Request re-check put a nurse task in the inbox, due in 15 min.
+- Board: Acknowledge; "Patient sent" stayed disabled with 2 of 3 ticks, then completed.
+- A re-check triage closed the task.
+- The audit has `visit_note` (length only), `referral_sent`/`acknowledged`/`completed`, `task_created`
+  and `task_done`.
+- Screenshots: `docs/screenshots/l2-refer-dialog.jpg`, `l2-referral-board.jpg`, `l2-tasks-nurse.jpg`,
+  `l2-doctor-refer-recheck-notes.jpg`.
+
+**Fixed during the run:** the Refer dialog's department select was wrapped in its label, so its
+accessible name included every option. It now uses explicit `htmlFor` labels.
+
+**Known gaps**
+- Department names are English only.
+- Task due times use the wall clock, also during a fast replay.
+
+## Phase 10: F34 wait model v2 and accuracy monitoring (branch `feat/l2-tier4`)
+
+**Model** (`tools/wait_model.py`, `features/l2/wait_model.py`)
+- Data: the 20 train days (3–22 Aug) and the 7 holdout days run through the F4 backtest's queue:
+  Nexus policy, 2 doctors, pipeline levels, the pack's consult minutes.
+- Snapshots: each arrival's newcomer plus 3 other waiting patients in training (57,619 rows); each
+  newcomer on the holdout (5,533).
+- Features: patients ahead by level, own level, minutes waited, minutes since 08:00, weekday, a
+  short-day flag (Sundays and 15 Aug), doctors, arrivals in the last 30 min, patients with a doctor now.
+- LightGBM quantile models (0.1/0.5/0.9) in `models/wait_model.joblib` (gitignored); report in
+  `backend/reports/wait_model.json`.
+
+| level | n | v1 MAE | v2 MAE | v1 p10–p90 cov | v2 cov |
+|---|---|---|---|---|---|
+| 1 | 34 | 0.17 | 0.20 | 88.2% | 94.1% |
+| ABSTAIN | 125 | 0.20 | 0.21 | 87.2% | 97.6% |
+| 2 | 233 | 0.19 | 0.22 | 87.1% | 92.7% |
+| 3 | 931 | 0.21 | 0.24 | 85.9% | 89.7% |
+| 4 | 2527 | 2.36 | 1.23 | 48.6% | 80.3% |
+| 5 | 1683 | 74.86 | 16.61 | 15.1% | 51.2% |
+| all | 5533 | 23.90 | 5.67 | 47.4% | 74.0% |
+
+- v2 wins overall. v1 is as good for Levels 1–3, within 0.03 min. v2 learns that later emergencies jump
+  ahead of Levels 4–5.
+- **Simulated days, not measured waits.** Train-day levels are in-sample for the triage models.
+
+**When v2 is used:** only if the model file exists and the report, written for that exact file (sha256),
+says v2 won. Otherwise v1. `GET /api/waits` reports `model {version, reason}`, and the Queue header
+shows it.
+- Live, each v2 band is raised to at least the band of the patient ahead, so the estimates never go down
+  along the queue.
+- The F4 backtest always runs v1.
+
+**Live accuracy**
+- The estimate at triage is stored as `feature_records(kind=wait_check)`; a re-check keeps the first one,
+  a replay re-run resets it.
+- A call closes it with the real wait on the queue clock.
+- `GET /api/waits/accuracy` gives MAE and coverage by level, shown in the Queue header.
+
+**Delay reasons** (`features/l2/delays.py`, `GET /api/waits/{id}/reasons`, also in `PatientStatus`):
+- "N emergencies arrived ahead of you" (Levels 1, nurse-now and 2 who arrived later and are ahead).
+- "Busier than a usual Monday at 10:00": last-hour arrivals against the train days' median for that
+  weekday and hour. L3's forecast endpoint is still a stub on their branches, so this uses the pack.
+- "Room 2 on break (simulated)" from the `doctor.yaml` breaks.
+- Shown on the console result card and the status page, in all three languages.
+
+**Tests:** 8 backend tests (fallback to v1 with no file, no report, a loss or a sha mismatch; v2 when it
+won; dispatch and the running max; live accuracy, re-check keep and replay reset; the three reasons) and
+4 vitest tests. The feature tests pass with and without the model file.
+
+**Live run** (8010/5181):
+- `/api/waits` reported v2.
+- Two calls were scored, MAE 0.15 min. A Level 5 behind two later Level 2s had the reason
+  "emergencies_ahead n=2".
+- The Queue header line rendered.
+- Screenshot: `docs/screenshots/l2-queue-wait-model-live.jpg`.
+- Fixed in the run: v2 estimates could go down along the queue (waited time); the running max fixes it.
+
+`git merge origin/main`: already up to date.

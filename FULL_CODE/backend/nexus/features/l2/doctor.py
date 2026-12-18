@@ -83,7 +83,7 @@ class ConsultEntry(BaseModel):
     called_wall: datetime
     seen_wall: datetime | None
     minutes: float | None = Field(description="call -> seen; None while the consult is open")
-    status: str = Field(description="open | done")
+    status: str = Field(description="open | done | missed (not present, F31)")
 
 
 def doctor_config(cfg: Settings) -> DoctorConfig:
@@ -188,7 +188,7 @@ def _entry(r: FeatureRecord, levels: dict[str, str]) -> ConsultEntry:
         called_wall=datetime.fromisoformat(str(r.payload["called_wall"])),
         seen_wall=datetime.fromisoformat(str(seen)) if seen else None,
         minutes=float(minutes) if minutes is not None else None,
-        status="done" if r.status == "done" else "open",
+        status=r.status if r.status in ("done", "missed") else "open",
     )  # fmt: skip
 
 

@@ -25,6 +25,14 @@ export interface BacktestSummary {
   coverage_by_level: Record<string, number>
 }
 
+/** F34: which wait model the API uses, and why (v2 only if it beat v1 on the holdout days). */
+export interface ModelStatus {
+  version: 'v1' | 'v2'
+  reason: string
+  v1_mae: number | null
+  v2_mae: number | null
+}
+
 export interface WaitsResponse {
   queue_time: string
   enabled: boolean
@@ -32,6 +40,32 @@ export interface WaitsResponse {
   estimates: WaitEstimate[]
   assumes: string
   backtest: BacktestSummary | null
+  model: ModelStatus
+}
+
+export interface LevelAccuracy {
+  n: number
+  mae_min: number | null
+  coverage_p10_p90: number | null
+}
+
+/** F34 live accuracy: the estimate given at triage against the real wait to the call. */
+export interface LiveAccuracy {
+  n: number
+  open: number
+  by_level: Record<string, LevelAccuracy>
+  versions: Record<string, number>
+}
+
+/** F34 delay reason (counts only; the status page shows them too). */
+export interface DelayReason {
+  code: 'emergencies_ahead' | 'busier_than_usual' | 'room_on_break'
+  n: number | null
+  usual: number | null
+  weekday: number | null
+  hour: number | null
+  room: string
+  simulated: boolean
 }
 
 export type DueKind = 'first' | 'repeat' | 'courtesy'
@@ -59,6 +93,8 @@ export const l2Keys = {
   tokens: ['l2', 'tokens'] as const,
   display: ['l2', 'display'] as const,
   doctor: ['l2', 'doctor'] as const,
+  accuracy: ['l2', 'accuracy'] as const,
+  reasons: ['l2', 'reasons'] as const,
 }
 
 const POLL_MS = 15_000
@@ -97,6 +133,33 @@ export function useL2Live(): void {
     },
     ['upsert', 'remove', 'tokens.*', 'doctor.*'],
   )
+}
+
+export const useWaitAccuracy = () =>
+  useQuery({ queryKey: l2Keys.accuracy, queryFn: () => get<LiveAccuracy>('/waits/accuracy'), refetchInterval: 30_000 })
+
+export const useDelayReasons = (visitId: string) =>
+  useQuery({
+    queryKey: [...l2Keys.reasons, visitId],
+    queryFn: () => get<DelayReason[]>(`/waits/${encodeURIComponent(visitId)}/reasons`),
+    enabled: !!visitId,
+    refetchInterval: 30_000,
+    retry: false,
+  })
+
+/** Live MAE vars for the queue header: worst of Levels 1–3 (incl. nurse-now), Level 4, Level 5. */
+export function liveVars(a: LiveAccuracy): { l13: string; l4: string; l5: string; n: number } {
+  const m = (k: string) => a.by_level[k]?.mae_min
+  const f = (v: number | null | undefined) => (v == null ? '–' : v < 10 ? v.toFixed(1) : String(Math.round(v)))
+  const low = ['1', 'ABSTAIN', '2', '3'].map(m).filter((v): v is number => v != null)
+  return { l13: f(low.length ? Math.max(...low) : null), l4: f(m('4')), l5: f(m('5')), n: a.n }
+}
+
+/** A delay reason in the staff UI language. */
+export function reasonText(t: (k: MessageKey, v?: Vars) => string, r: DelayReason): string {
+  if (r.code === 'emergencies_ahead') return t('f.waits.reasonEmergencies', { n: r.n ?? 0 })
+  if (r.code === 'room_on_break') return t('f.waits.reasonBreak', { room: r.room })
+  return t('f.waits.reasonBusier', { day: t(`f.waits.day${r.weekday ?? 0}` as MessageKey), hour: String(r.hour ?? 0).padStart(2, '0') })
 }
 
 /** "~12 min" style label for a p50 in minutes. */

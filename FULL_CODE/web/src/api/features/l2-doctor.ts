@@ -49,7 +49,7 @@ export interface ConsultEntry {
   seen_wall: string | null
   /** Call -> seen on the wall clock (real clicks); null while open. */
   minutes: number | null
-  status: 'open' | 'done'
+  status: 'open' | 'done' | 'missed'
 }
 
 export interface DoctorTodayResponse {

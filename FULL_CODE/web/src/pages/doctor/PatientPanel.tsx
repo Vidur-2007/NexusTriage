@@ -9,6 +9,7 @@ import { VitalChip } from '@/components/VitalChip'
 import { Button } from '@/components/ui/button'
 import { useLabels } from '@/i18n/labels'
 import { VITAL_LABELS } from '@/lib/vitals'
+import { VisitNotes } from '@/pages/tasks/VisitNotes'
 
 const h3 = 'mb-2 text-xs font-semibold uppercase tracking-wide text-muted'
 
@@ -116,6 +117,7 @@ export function PatientPanel({ patient }: { patient: CurrentPatient }) {
           </ul>
         </section>
       )}
+      <VisitNotes visitId={item.visit_id} role="doctor" />
       <NoteBox visitId={item.visit_id} />
     </div>
   )

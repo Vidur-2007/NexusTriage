@@ -90,12 +90,17 @@ class AuthMiddleware:
         session = await run_in_threadpool(store.get, token, now, touch=acting) if token else None
         if session is not None:
             scope.setdefault("state", {})[SESSION_KEY] = session
-        if acting and path not in store.config.public_posts:
+        if acting and not _public(path, store.config.public_posts):
             refusal = _refuse(session, path, store)
             if refusal is not None:
                 await refusal(scope, receive, send)
                 return
         await self.app(scope, receive, send)
+
+
+def _public(path: str, public: list[str]) -> bool:
+    """Exact paths, or prefixes written with a trailing ``*`` (``/api/status/*``)."""
+    return any(path.startswith(p[:-1]) if p.endswith("*") else path == p for p in public)
 
 
 def _refuse(session: Session | None, path: str, store: SessionStore) -> JSONResponse | None:

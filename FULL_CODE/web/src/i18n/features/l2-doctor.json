@@ -40,7 +40,8 @@
     "f.doctor.colCalled": "Called",
     "f.doctor.colSeen": "Seen",
     "f.doctor.colMinutes": "Length",
-    "f.doctor.inConsult": "in consult"
+    "f.doctor.inConsult": "in consult",
+    "f.doctor.missed": "not present"
   },
   "hi": {
     "f.doctor.title": "डॉक्टर दृश्य",
@@ -83,7 +84,8 @@
     "f.doctor.colCalled": "बुलाया",
     "f.doctor.colSeen": "देखा",
     "f.doctor.colMinutes": "अवधि",
-    "f.doctor.inConsult": "परामर्श में"
+    "f.doctor.inConsult": "परामर्श में",
+    "f.doctor.missed": "मौजूद नहीं"
   },
   "te": {
     "f.doctor.title": "డాక్టర్ వీక్షణ",
@@ -126,6 +128,7 @@
     "f.doctor.colCalled": "పిలిచారు",
     "f.doctor.colSeen": "చూశారు",
     "f.doctor.colMinutes": "వ్యవధి",
-    "f.doctor.inConsult": "సంప్రదింపులో"
+    "f.doctor.inConsult": "సంప్రదింపులో",
+    "f.doctor.missed": "హాజరు లేరు"
   }
 }

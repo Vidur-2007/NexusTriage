@@ -127,7 +127,9 @@ def test_waits_in_queue_order_with_backtest(client: TestClient) -> None:
     body = client.get("/api/waits").json()
     assert [e["visit_id"] for e in body["estimates"]] == queue
     assert [e["position"] for e in body["estimates"]] == [1, 2]
-    assert body["estimates"][0]["minutes_p50"] == 0.0
+    assert (
+        body["estimates"][0]["minutes_p50"] < 0.5
+    )  # next, with a free doctor (v1 or v2, whichever is active)
     assert body["average_p50_min"] is not None
     if body["backtest"] is not None:
         assert body["backtest"]["label"] == "simulated day"

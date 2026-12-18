@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { ApiError, request } from '@/api/client'
 import { useCallNext, useTokens } from '@/api/features/l2-tokens'
-import { fmtMinutes, useL2Live, useReassess, useWaits, type BacktestSummary } from '@/api/features/l2-waits'
+import { fmtMinutes, liveVars, useL2Live, useReassess, useWaitAccuracy, useWaits, type BacktestSummary } from '@/api/features/l2-waits'
 import { useQueue, useReplayStatus, useStartReplay } from '@/api/hooks'
 import type { ReplayStatus } from '@/api/types'
 import { useQueueStream } from '@/api/ws'
@@ -41,6 +41,7 @@ export function Component() {
   const role = useUi((s) => s.role)
   useL2Live()
   const waits = useWaits()
+  const accuracy = useWaitAccuracy()
   const reassess = useReassess()
   const tokens = useTokens()
   const callNext = useCallNext()
@@ -101,15 +102,33 @@ export function Component() {
             )}
           </p>
         )}
+        {waits.data?.model && (
+          <p className="tabular w-full text-xs text-muted" data-testid="l2-wait-model" title={waits.data.model.reason}>
+            {t(waits.data.model.version === 'v2' ? 'f.waits.modelV2' : 'f.waits.modelV1')} · {waits.data.model.reason}
+            {' · '}
+            {accuracy.data && accuracy.data.n > 0 ? t('f.waits.live', liveVars(accuracy.data)) : t('f.waits.liveNone')}
+          </p>
+        )}
       </header>
 
       <section aria-label="Call next" className="mb-6 flex flex-wrap items-center gap-2">
         <BellRing aria-hidden className="size-5 text-accent" />
-        {(tokens.data?.rooms ?? []).map((room) => (
-          <Button key={room} variant="primary" onClick={() => call(room)} disabled={callNext.isPending}>
-            {t('f.tokens.callNext', { room })}
-          </Button>
-        ))}
+        {(tokens.data?.rooms ?? []).map((room) => {
+          const suggested = tokens.data?.suggested_room === room
+          return (
+            <Button
+              key={room}
+              variant={suggested ? 'primary' : 'secondary'}
+              onClick={() => call(room)}
+              disabled={callNext.isPending}
+              title={suggested ? t('f.tokens.suggestedHint') : undefined}
+              data-suggested={suggested || undefined}
+            >
+              {t('f.tokens.callNext', { room })}
+              {suggested && <span className="rounded-full bg-bg/25 px-1.5 text-[10px] uppercase tracking-wide">{t('f.tokens.suggested')}</span>}
+            </Button>
+          )
+        })}
         {tokens.data && <SimulatedTag tooltip={t('f.tokens.roomsSimulated')} />}
         <div role="radiogroup" aria-label={t('f.reassess.chip')} className="ml-auto flex gap-1.5">
           <button role="radio" aria-checked={!recheckOnly} onClick={() => setFilter(false)} className={cn('rounded-full border hairline px-3 py-1 text-xs', !recheckOnly ? 'bg-accent text-bg' : 'text-muted hover:text-text')}>

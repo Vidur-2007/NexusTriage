@@ -116,11 +116,58 @@ def predict_waits(
     *,
     consult: npt.NDArray[np.float64] | None = None,
 ) -> dict[str, WaitEstimate]:
-    """Expected remaining wait of every waiting patient, keyed by ``visit_id``.
+    """Expected remaining wait of every waiting patient, keyed by ``visit_id`` (v2 when it is active).
 
     ``items`` must already be in ``list_queue`` order. ``now`` is the queue clock; estimates are
-    minutes from it. ``consult`` overrides the consult-time distribution (tests).
+    minutes from it. ``consult`` forces v1 with that consult-time distribution (tests, the F4 backtest).
     """
+    if consult is None:
+        from nexus.features.l2.wait_model import load_bundle, model_status
+
+        if model_status(cfg).version == "v2":
+            bundle = load_bundle(cfg)
+            if bundle is not None:
+                return predict_waits_v2(items, now, cfg, bundle)
+    return predict_waits_v1(items, now, cfg, consult=consult)
+
+
+def predict_waits_v2(
+    items: Sequence[QueueItem], now: datetime, cfg: Settings, bundle: dict[str, Any]
+) -> dict[str, WaitEstimate]:
+    """F34 v2: the LightGBM quantile models on each waiting patient's queue snapshot.
+
+    Each band is raised to at least the band of the patient ahead (a running maximum along the queue): the
+    model sees every patient on their own, and "already waited" can make a later patient look quicker.
+    """
+    from nexus.features.l2.wait_model import arrivals_within, predict_quantiles, queue_features
+
+    wc = wait_config(cfg)
+    queue = [it for it in items if it.status not in set(wc.exclude_status)]
+    if not queue:
+        return {}
+    busy = min(sum(it.status in set(wc.busy_status) for it in items), wc.doctors)
+    q = predict_quantiles(bundle, queue_features(queue, now, wc.doctors, arrivals_within(items, now), busy))
+    # Nobody can be expected to start before a patient ahead of them (non-preemptive queue): running max.
+    q = np.maximum.accumulate(q, axis=0)
+    out: dict[str, WaitEstimate] = {}
+    ahead: Counter[str] = Counter()
+    for i, it in enumerate(queue):
+        out[it.visit_id] = WaitEstimate(
+            visit_id=it.visit_id, position=i + 1, ahead=dict(ahead),
+            minutes_p10=round(float(q[i, 0]), 1), minutes_p50=round(float(q[i, 1]), 1), minutes_p90=round(float(q[i, 2]), 1),
+        )  # fmt: skip
+        ahead[str(it.level)] += 1
+    return out
+
+
+def predict_waits_v1(
+    items: Sequence[QueueItem],
+    now: datetime,
+    cfg: Settings,
+    *,
+    consult: npt.NDArray[np.float64] | None = None,
+) -> dict[str, WaitEstimate]:
+    """F4 v1: Monte Carlo over the queue with the pack's consult-minute distribution."""
     del now  # waits are measured from the queue clock; the walk itself needs no absolute time
     wc = wait_config(cfg)
     queue = [it for it in items if it.status not in set(wc.exclude_status)]
@@ -149,4 +196,13 @@ def predict_waits(
     return out
 
 
-__all__ = ["ASSUMES", "WaitConfig", "WaitEstimate", "consult_distribution", "predict_waits", "wait_config"]
+__all__ = [
+    "ASSUMES",
+    "WaitConfig",
+    "WaitEstimate",
+    "consult_distribution",
+    "predict_waits",
+    "predict_waits_v1",
+    "predict_waits_v2",
+    "wait_config",
+]
