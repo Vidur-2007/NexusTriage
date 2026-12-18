@@ -1,2 +1,10 @@
-# Owner: L2. Feature pack config (docs/specs/features/00-OVERALL-SPEC.md Section 5).
+# Owner: L2. F5 re-check reminders. First reminder at the primer's target time (primer Section 2, via
+# policy.yaml queue_target_minutes); the repeats, the Level 5 courtesy check and the ABSTAIN 5 min target
+# are team-chosen, not from the primer.
 enabled: true
+first_due: from_policy               # policy.yaml queue_target_minutes
+repeat_min: {"ABSTAIN": 5, "2": 10, "3": 30, "4": 60}
+level5_courtesy_min: 180             # Level 5 has no target; a courtesy check after 3 h
+unattended_factor: 2.0               # waited > 2 x first due with no staff action at all
+skip_levels: ["1"]                   # Level 1 goes to the doctor now (F1 alert), not to a re-check
+exclude_status: [called, seen]

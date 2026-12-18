@@ -1,0 +1,38 @@
+{
+  "en": {
+    "f.reassess.button": "Re-check vitals",
+    "f.reassess.unattended": "Unattended",
+    "f.reassess.unattendedHint": "Waited more than twice the first re-check time with no staff action at all.",
+    "f.reassess.first": "Waited {waited} min, Level {level} target is {interval} min (primer Section 2)",
+    "f.reassess.firstAbstain": "Waited {waited} min, nurse-now target is {interval} min (team-chosen)",
+    "f.reassess.repeat": "Due again: Level {level} re-checks every {interval} min (team-chosen)",
+    "f.reassess.courtesy": "Waited {waited} min; Level 5 courtesy check after {interval} min (team-chosen)",
+    "f.reassess.counter": "{n} due for re-check",
+    "f.reassess.chip": "Due for re-check",
+    "f.reassess.chipAll": "All waiting"
+  },
+  "hi": {
+    "f.reassess.button": "वाइटल्स फिर से जाँचें",
+    "f.reassess.unattended": "ध्यान नहीं दिया गया",
+    "f.reassess.unattendedHint": "पहली दोबारा जाँच के समय से दोगुने से ज़्यादा इंतज़ार, और स्टाफ़ की कोई कार्रवाई नहीं।",
+    "f.reassess.first": "{waited} मिनट इंतज़ार, स्तर {level} का लक्ष्य {interval} मिनट है (प्राइमर खंड 2)",
+    "f.reassess.firstAbstain": "{waited} मिनट इंतज़ार, अभी-नर्स का लक्ष्य {interval} मिनट है (टीम द्वारा तय)",
+    "f.reassess.repeat": "फिर से जाँच का समय: स्तर {level} हर {interval} मिनट पर (टीम द्वारा तय)",
+    "f.reassess.courtesy": "{waited} मिनट इंतज़ार; स्तर 5 की शिष्टाचार जाँच {interval} मिनट बाद (टीम द्वारा तय)",
+    "f.reassess.counter": "{n} दोबारा जाँच के लिए",
+    "f.reassess.chip": "दोबारा जाँच बाकी",
+    "f.reassess.chipAll": "सभी प्रतीक्षारत"
+  },
+  "te": {
+    "f.reassess.button": "వైటల్స్ మళ్ళీ చూడండి",
+    "f.reassess.unattended": "ఎవరూ చూడలేదు",
+    "f.reassess.unattendedHint": "మొదటి రీ-చెక్ సమయానికి రెట్టింపు కంటే ఎక్కువ వేచి ఉన్నారు, సిబ్బంది ఏ చర్యా తీసుకోలేదు.",
+    "f.reassess.first": "{waited} నిమిషాలు వేచి ఉన్నారు, స్థాయి {level} లక్ష్యం {interval} నిమిషాలు (ప్రైమర్ విభాగం 2)",
+    "f.reassess.firstAbstain": "{waited} నిమిషాలు వేచి ఉన్నారు, నర్సు-ఇప్పుడే లక్ష్యం {interval} నిమిషాలు (బృందం ఎంచుకున్నది)",
+    "f.reassess.repeat": "మళ్ళీ చూడాల్సిన సమయం: స్థాయి {level} ప్రతి {interval} నిమిషాలకు (బృందం ఎంచుకున్నది)",
+    "f.reassess.courtesy": "{waited} నిమిషాలు వేచి ఉన్నారు; స్థాయి 5 మర్యాద తనిఖీ {interval} నిమిషాల తర్వాత (బృందం ఎంచుకున్నది)",
+    "f.reassess.counter": "{n} మందికి రీ-చెక్ సమయం",
+    "f.reassess.chip": "రీ-చెక్ బాకీ",
+    "f.reassess.chipAll": "అందరూ"
+  }
+}

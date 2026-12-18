@@ -1,18 +1,32 @@
-import { History, Square, Wifi, WifiOff } from 'lucide-react'
+import { BellRing, History, Square, Wifi, WifiOff } from 'lucide-react'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { request } from '@/api/client'
+import { ApiError, request } from '@/api/client'
+import { useCallNext, useTokens } from '@/api/features/l2-tokens'
+import { fmtMinutes, useL2Live, useReassess, useWaits, type BacktestSummary } from '@/api/features/l2-waits'
 import { useQueue, useReplayStatus, useStartReplay } from '@/api/hooks'
 import type { ReplayStatus } from '@/api/types'
 import { useQueueStream } from '@/api/ws'
+import { SimulatedTag } from '@/components/SimulatedTag'
 import { Button } from '@/components/ui/button'
+import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
+import { useUi } from '@/store/ui'
 import { QueueLanes } from './queue/QueueLanes'
 import { SimPanel } from './queue/SimPanel'
 
 const SPEEDS = [30, 60, 120] as const
 const FIRST_DAY = '2026-08-01'
 const LAST_DAY = '2026-08-29'
+
+/** Backtest MAE for the header: worst of Levels 1–3 (incl. nurse-now), then Level 4 and Level 5. */
+function backtestVars(b: BacktestSummary) {
+  const m = b.mae_by_level
+  const l13 = Math.max(...['1', 'ABSTAIN', '2', '3'].map((k) => m[k] ?? 0))
+  const f = (v: number | undefined) => (v === undefined ? '–' : v < 10 ? v.toFixed(1) : String(Math.round(v)))
+  return { l13: f(l13), l4: f(m['4']), l5: f(m['5']) }
+}
 
 export function Component() {
   const queue = useQueue()
@@ -23,9 +37,33 @@ export function Component() {
   const status = useReplayStatus()
   const replay: ReplayStatus | undefined = status.data
 
+  const t = useT()
+  const role = useUi((s) => s.role)
+  useL2Live()
+  const waits = useWaits()
+  const reassess = useReassess()
+  const tokens = useTokens()
+  const callNext = useCallNext()
+  const [params, setParams] = useSearchParams()
+  const recheckOnly = params.get('filter') === 'recheck'
+
   const items = queue.data ?? []
+  const dueIds = new Set(reassess.data?.due.map((d) => d.visit_id) ?? [])
+  const shown = recheckOnly ? items.filter((i) => dueIds.has(i.visit_id)) : items
   const overdue = items.filter((i) => i.overdue).length
   const running = replay?.status === 'running'
+  const avg = waits.data?.average_p50_min
+  const backtest = waits.data?.backtest
+
+  const call = (room: string) =>
+    callNext.mutate(
+      { room, role },
+      {
+        onSuccess: (r) => toast.success(t('f.tokens.called', { token: r.token, room: r.room })),
+        onError: (e) => toast.error(e instanceof ApiError && e.status === 404 ? t('f.tokens.callNextNone') : String(e.message)),
+      },
+    )
+  const setFilter = (recheck: boolean) => setParams(recheck ? { filter: 'recheck' } : {}, { replace: true })
 
   const startReplay = () =>
     start.mutate(
@@ -51,7 +89,37 @@ export function Component() {
           {stream === 'live' ? 'live' : stream === 'connecting' ? 'connecting…' : 'reconnecting…'}
         </span>
         <span className="tabular text-sm text-muted">{items.length} waiting{overdue > 0 && <> · <span className="text-l1">{overdue} overdue</span></>}</span>
+        {avg != null && (
+          <p className="tabular w-full text-sm text-muted" data-testid="l2-wait-header">
+            {t('f.waits.header', { min: fmtMinutes(avg) })}
+            {backtest && (
+              <span title={t('f.waits.backtestHint', { dates: backtest.dates.join(', ') })}>
+                {' · '}
+                {t('f.waits.backtest', backtestVars(backtest))}{' '}
+                <SimulatedTag tooltip={t('f.waits.simulatedDay')} className="align-middle" />
+              </span>
+            )}
+          </p>
+        )}
       </header>
+
+      <section aria-label="Call next" className="mb-6 flex flex-wrap items-center gap-2">
+        <BellRing aria-hidden className="size-5 text-accent" />
+        {(tokens.data?.rooms ?? []).map((room) => (
+          <Button key={room} variant="primary" onClick={() => call(room)} disabled={callNext.isPending}>
+            {t('f.tokens.callNext', { room })}
+          </Button>
+        ))}
+        {tokens.data && <SimulatedTag tooltip={t('f.tokens.roomsSimulated')} />}
+        <div role="radiogroup" aria-label={t('f.reassess.chip')} className="ml-auto flex gap-1.5">
+          <button role="radio" aria-checked={!recheckOnly} onClick={() => setFilter(false)} className={cn('rounded-full border hairline px-3 py-1 text-xs', !recheckOnly ? 'bg-accent text-bg' : 'text-muted hover:text-text')}>
+            {t('f.reassess.chipAll')}
+          </button>
+          <button role="radio" aria-checked={recheckOnly} onClick={() => setFilter(true)} className={cn('tabular rounded-full border px-3 py-1 text-xs', recheckOnly ? 'border-l3 bg-l3 text-bg' : 'border-l3/50 text-l3 hover:bg-l3/15')}>
+            {t('f.reassess.chip')} ({dueIds.size})
+          </button>
+        </div>
+      </section>
 
       <section aria-label="Replay a day" className="mb-6 flex flex-wrap items-end gap-3 rounded-[14px] border hairline bg-surface/60 p-4">
         <History aria-hidden className="mb-2.5 size-5 text-accent" />
@@ -83,7 +151,7 @@ export function Component() {
 
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_30rem]">
         <section aria-label="Queue lanes" aria-busy={queue.isPending}>
-          {queue.isPending ? <div className="space-y-2">{Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton h-12" />)}</div> : <QueueLanes items={items} />}
+          {queue.isPending ? <div className="space-y-2">{Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton h-12" />)}</div> : <QueueLanes items={shown} />}
         </section>
         <aside aria-label="FCFS vs Nexus simulation" className="rounded-[14px] border hairline bg-surface/60 p-5 xl:sticky xl:top-20 xl:self-start">
           <h2 className="mb-4 font-display text-xl font-semibold">FCFS vs Nexus · {date}</h2>

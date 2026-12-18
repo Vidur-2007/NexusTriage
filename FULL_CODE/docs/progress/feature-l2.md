@@ -1,1 +1,80 @@
 # Feature build progress: Laptop 2 (patient flow, front desk, doctor workflow)
+
+## Phase 1: F4 predicted wait (18 Dec, branch `feat/l2-tier1`)
+
+**Landed**
+- `features/l2/waits.py`: `predict_waits` walks the queue in `list_queue` order and skips called/seen
+  patients. It simulates the two doctors for each Monte Carlo draw (300 draws, seed 11, numpy).
+  A called patient keeps a doctor busy for a sampled remaining consult.
+- Consult times come from the train split of `arrival_log.csv`, so the backtest days stay unseen.
+- `api/waits.py`: `GET /api/waits`, `GET /api/waits/{visit_id}`, and a slip section (order 40).
+- `tools/wait_backtest.py` → `reports/wait_backtest.json`.
+- Web: the queue-row "~12 min" with the band in a tooltip, "Position N · expected wait" on the result
+  card, and a header line with the average wait and the backtest MAE (Simulated tag).
+
+**Backtest** (simulated day: 2026-08-25 and 2026-08-27, Nexus priority queue, pipeline levels, the
+pack's consult minutes): MAE 0.21–0.24 min for Levels 1–3 and ABSTAIN, 1.39 min for Level 4, and
+70.2 min for Level 5. p10–p90 coverage is 75–85% for Levels 1–3, 50% for Level 4 and 8% for Level 5.
+
+**Known gaps**
+- Level 5 is under-estimated because later emergencies jump ahead (the `assumes` text says so).
+  F34 is the fix.
+
+## Phase 2: F5 re-check reminders
+
+**Landed**
+- `features/l2/reassess.py`:
+  - First reminder at the primer's target time (policy.yaml).
+  - Repeats and the Level 5 courtesy check at 180 min are team-chosen (`reassess.yaml`).
+  - "Unattended" is more than 2× the first reminder time with no staff action.
+  - A `triage_history` row with source `recheck`, or a `remeasure` action, clears the reminder.
+    Wall-clock stamps are mapped onto the replay clock first.
+- Endpoints: `GET /api/reassess` and `GET /api/reassess/compliance?date=`.
+- Web:
+  - Amber "Re-check vitals" (→ `/console?load=<id>&recheck=1`) and red "Unattended" on queue rows.
+  - An overlay counter linking to `/queue?filter=recheck`.
+  - A "Due for re-check" chip on the Queue page.
+
+**Checked live** (60× replay of 25 Aug): a Level 3 that had waited 118 min was re-checked with worse
+vitals and went to Level 2, and the reminder cleared. A calmer re-check kept it at 2; the audit says
+"kept current 2 (more urgent)".
+
+**Simulated**
+- The repeat intervals, the Level 5 courtesy check and the ABSTAIN 5 min target are ours.
+- Level 1 gets no re-check: it is F1's alert.
+
+## Phase 3: F6 tokens, call next, display
+
+**Landed**
+- `features/l2/tokens.py` + `api/tokens.py`:
+  - A token on `on_triaged`: the pack's `token_no` for pack visits, otherwise the next number above
+    the pack's numbers for that date. A replay clears old calls.
+  - `POST /api/tokens/call-next` (queue action `call`, audited with the room).
+  - `POST /api/tokens/{id}/seen` (action `seen`; consult minutes timed on the wall clock in
+    `feature_records` kind `consult`).
+  - `GET /api/tokens`.
+  - `GET /api/display`: tokens and rooms only; the model forbids extra fields.
+- Web:
+  - "Call next → Room 1 / Room 2" on the Queue page.
+  - Token, room and "Seen" on queue rows.
+  - `/display`: full screen, rotating en/te/hi, the next ten tokens, the safety line in all three
+    languages, a clock, the feed plus a 5 s poll, and an optional chime and speech.
+
+**Simulated:** room names.
+
+## Phase 4: tier 1 wrap-up
+
+**Checked live**
+- A 60× replay of 25 Aug with real-mode web.
+- Three calls: the nurse-now lane goes first, then by level.
+- The display updates.
+- Waits and re-checks are live.
+
+**Screenshots:** `docs/screenshots/l2-*.jpg`.
+
+**Known gaps**
+- Nothing sees patients during a replay unless staff press Call next/Seen. So in a long replay the queue
+  only grows and most rows end up due for a re-check (121 due by 10:45 on 25 Aug). For the demo, call
+  patients while it runs, or replay a short window.
+- The 4 `tests/scan/test_phrases.py` failures were on `main` before this branch.
+- Every Telugu and Hindi string in `i18n/features/l2-*.json` needs a native speaker's proofread.

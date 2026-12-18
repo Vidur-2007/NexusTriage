@@ -1,0 +1,142 @@
+{
+  "label": "simulated day",
+  "dates": [
+    "2026-08-25",
+    "2026-08-27"
+  ],
+  "method": "Nexus priority queue, 2 doctors from 08:00, pipeline levels, the day's real consult_minutes; predictor sees only the queue at each arrival (300 draws, seed 11, consult distribution from the train split).",
+  "overall": {
+    "1": {
+      "n": 8,
+      "mae_min": 0.24,
+      "coverage_p10_p90": 0.75,
+      "actual_wait_median_min": 0.27
+    },
+    "ABSTAIN": {
+      "n": 46,
+      "mae_min": 0.21,
+      "coverage_p10_p90": 0.826,
+      "actual_wait_median_min": 0.27
+    },
+    "2": {
+      "n": 76,
+      "mae_min": 0.21,
+      "coverage_p10_p90": 0.816,
+      "actual_wait_median_min": 0.27
+    },
+    "3": {
+      "n": 289,
+      "mae_min": 0.22,
+      "coverage_p10_p90": 0.848,
+      "actual_wait_median_min": 0.33
+    },
+    "4": {
+      "n": 805,
+      "mae_min": 1.39,
+      "coverage_p10_p90": 0.498,
+      "actual_wait_median_min": 2.03
+    },
+    "5": {
+      "n": 550,
+      "mae_min": 70.15,
+      "coverage_p10_p90": 0.075,
+      "actual_wait_median_min": 129.78
+    },
+    "all": {
+      "n": 1774,
+      "mae_min": 22.43,
+      "coverage_p10_p90": 0.447,
+      "actual_wait_median_min": 2.19
+    }
+  },
+  "per_date": {
+    "2026-08-25": {
+      "1": {
+        "n": 4,
+        "mae_min": 0.27,
+        "coverage_p10_p90": 0.75,
+        "actual_wait_median_min": 0.42
+      },
+      "ABSTAIN": {
+        "n": 27,
+        "mae_min": 0.21,
+        "coverage_p10_p90": 0.852,
+        "actual_wait_median_min": 0.3
+      },
+      "2": {
+        "n": 42,
+        "mae_min": 0.23,
+        "coverage_p10_p90": 0.762,
+        "actual_wait_median_min": 0.25
+      },
+      "3": {
+        "n": 149,
+        "mae_min": 0.22,
+        "coverage_p10_p90": 0.852,
+        "actual_wait_median_min": 0.3
+      },
+      "4": {
+        "n": 403,
+        "mae_min": 1.57,
+        "coverage_p10_p90": 0.437,
+        "actual_wait_median_min": 2.8
+      },
+      "5": {
+        "n": 282,
+        "mae_min": 78.02,
+        "coverage_p10_p90": 0.057,
+        "actual_wait_median_min": 142.32
+      },
+      "all": {
+        "n": 907,
+        "mae_min": 25.01,
+        "coverage_p10_p90": 0.416,
+        "actual_wait_median_min": 3.03
+      }
+    },
+    "2026-08-27": {
+      "1": {
+        "n": 4,
+        "mae_min": 0.2,
+        "coverage_p10_p90": 0.75,
+        "actual_wait_median_min": 0.17
+      },
+      "ABSTAIN": {
+        "n": 19,
+        "mae_min": 0.2,
+        "coverage_p10_p90": 0.789,
+        "actual_wait_median_min": 0.23
+      },
+      "2": {
+        "n": 34,
+        "mae_min": 0.2,
+        "coverage_p10_p90": 0.882,
+        "actual_wait_median_min": 0.32
+      },
+      "3": {
+        "n": 140,
+        "mae_min": 0.21,
+        "coverage_p10_p90": 0.843,
+        "actual_wait_median_min": 0.35
+      },
+      "4": {
+        "n": 402,
+        "mae_min": 1.2,
+        "coverage_p10_p90": 0.56,
+        "actual_wait_median_min": 1.42
+      },
+      "5": {
+        "n": 268,
+        "mae_min": 61.87,
+        "coverage_p10_p90": 0.093,
+        "actual_wait_median_min": 125.94
+      },
+      "all": {
+        "n": 867,
+        "mae_min": 19.73,
+        "coverage_p10_p90": 0.48,
+        "actual_wait_median_min": 1.58
+      }
+    }
+  }
+}
